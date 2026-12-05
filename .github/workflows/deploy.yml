@@ -1,0 +1,34 @@
+name: Driftsätt till Supabase
+
+# Körs bara för hand (Actions → Driftsätt till Supabase → Run workflow), så att ingenting
+# når den riktiga databasen utan att någon har bestämt det.
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "Vad ska driftsättas?"
+        type: choice
+        options: [allt, migrationer, funktioner]
+        default: allt
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+      - if: inputs.what != 'funktioner'
+        run: supabase db push
+      - if: inputs.what != 'migrationer'
+        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_ID"

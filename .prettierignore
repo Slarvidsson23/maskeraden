@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+dist
+coverage
+supabase/.temp
+*.md
+*.sql
+packages/ui/src/tokens.gen.css
