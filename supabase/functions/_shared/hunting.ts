@@ -1,0 +1,112 @@
+// Jakt: används både av spelarens jakt och av rutinerna.
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
+import {
+  cryptoRng,
+  DEFAULT_PROFILE,
+  ENGINE_VERSION,
+  generationLimits,
+  hunt,
+  isDenied,
+  type HuntMethodId,
+  type HuntOutcome,
+  type HuntRights,
+} from "../../../packages/rules-engine/src/index.ts";
+import { problem } from "./http.ts";
+import { toSheet, type CharacterRow, type SheetRow } from "./sheet.ts";
+import { dbError } from "./supabase.ts";
+
+const RIGHTS: Record<string, HuntRights> = {
+  commons: "commons",
+  elysium: "forbidden",
+  forbidden: "forbidden",
+};
+
+export interface HuntRequest {
+  areaId: string;
+  method: HuntMethodId;
+  /** Önskat antal blodpunkter. 0 eller mindre betyder "så mycket som ryms". */
+  desired: number;
+  willpower: boolean;
+  idempotencyKey: string;
+  /** En rutin använder förra nattens timmar och skickar ingen egen notis. */
+  viaRoutine?: boolean;
+}
+
+export type HuntResult =
+  | { data: { result: unknown }; outcome: HuntOutcome; areaName: string }
+  | { response: Response; reason?: string };
+
+export async function runHunt(db: SupabaseClient, characterId: string, r: HuntRequest): Promise<HuntResult> {
+  const [{ data: c }, { data: s }, { data: area }, { data: persona }] = await Promise.all([
+    db
+      .from("character")
+      .select("id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id")
+      .eq("id", characterId)
+      .single(),
+    db.from("character_sheet").select("*").eq("character_id", characterId).single(),
+    db
+      .from("area")
+      .select(
+        "id, name, status, hunt_difficulty, capacity_left, exposure, district:district_id (chronicle_id)",
+      )
+      .eq("id", r.areaId)
+      .maybeSingle(),
+    db.from("persona").select("id").eq("character_id", characterId).eq("is_primary", true).single(),
+  ]);
+  if (!c || !s || !persona) return { response: problem("NOT_FOUND", "Rollpersonen finns inte.") };
+  const district = area?.district as unknown as { chronicle_id: string } | null;
+  if (!area || district?.chronicle_id !== c.chronicle_id)
+    return { response: problem("NOT_FOUND", "Området finns inte.") };
+  if (c.kind !== "vampire") return { response: problem("DENIED", "Bara vampyrer jagar blod.") };
+  const { data: grounds } = await db.rpc("hunting_grounds", { p_character: characterId });
+  const ground = (grounds as { area_id: string; failures_tonight: number }[] | null)?.find(
+    (g) => g.area_id === area.id,
+  );
+  const sheet = toSheet(c as CharacterRow, s as SheetRow);
+  const generation = c.temp_generation ?? c.true_generation ?? 13;
+  const bloodMax = generationLimits(generation).maxBlood;
+  const desired =
+    Number.isInteger(r.desired) && r.desired > 0 ? r.desired : Math.max(0, bloodMax - sheet.bloodCur);
+  const bg = (s.backgrounds ?? {}) as Record<string, number>;
+  const out = hunt(
+    {
+      sheet,
+      clan: c.true_clan ?? "",
+      bloodMax,
+      selfControl: Number((s.virtues as Record<string, number>)?.self_control ?? 1),
+      area: {
+        huntDifficulty: area.hunt_difficulty,
+        capacityLeft: area.capacity_left,
+        exposure: area.exposure,
+      },
+      rights: RIGHTS[area.status] ?? "none",
+      method: r.method,
+      desired,
+      failuresTonight: ground?.failures_tonight ?? 0,
+      willpower: r.willpower,
+      backgrounds: { fame: bg.fame ?? 0, domain: bg.domain ?? 0, herd: bg.herd ?? 0 },
+    },
+    cryptoRng(),
+  );
+  if (isDenied(out))
+    return { response: problem("DENIED", out.reason, { reason: out.code }), reason: out.reason };
+  const { data, error } = await db.rpc("record_hunt", {
+    p: {
+      idempotency_key: r.idempotencyKey,
+      character_id: characterId,
+      persona_id: persona.id,
+      area_id: area.id,
+      method: r.method,
+      desired,
+      willpower: r.willpower,
+      blood_max: bloodMax,
+      profile_version: DEFAULT_PROFILE.version,
+      engine_version: ENGINE_VERSION,
+      rng_ref: "webcrypto",
+      via_routine: r.viaRoutine === true,
+      outcome: out,
+    },
+  });
+  if (error) return { response: dbError(error) };
+  return { data: data as { result: unknown }, outcome: out, areaName: area.name as string };
+}

@@ -1,0 +1,165 @@
+/** Läsningar för livet i staden: tillhåll, rutiner, brev, rykten, kalender och stories. */
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { useCallback, useEffect, useState } from "react";
+import { callFn } from "./api.ts";
+import { Q } from "./queries.ts";
+
+export interface Haven {
+  id: string;
+  name: string;
+  security: number;
+  discretion: number;
+  daylight: number;
+  storage: number;
+  rooms: string[];
+  area_id: string;
+}
+
+export interface Routine {
+  id: string;
+  kind: "hunt" | "train";
+  params: { areaId?: string; method?: string; ability?: string };
+  active: boolean;
+  paused_reason: string | null;
+}
+
+export interface Training {
+  ability: string;
+  target_level: number;
+  progress: number;
+  threshold: number;
+  met_at: string | null;
+}
+
+export interface Lore {
+  lore_id: string;
+  title: string;
+  body: string;
+  learned_at: string;
+}
+
+export interface Letter {
+  id: string;
+  direction: "in" | "out";
+  other_persona_id: string;
+  other_label: string;
+  body: string;
+  sent_at: string;
+  delivered_at: string | null;
+}
+
+export interface Rumor {
+  version_id: string;
+  rumor_id: string;
+  claim: string;
+  source_claim: string;
+  teller: string;
+  told_by_me: boolean;
+  happened_at: string;
+}
+
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  description: string;
+  starts_at: string;
+  ends_at: string;
+  place_id: string;
+  place: string;
+  host: string;
+  visibility: "public" | "invite";
+  going: number | null;
+  maybe: number | null;
+  my_status: "yes" | "maybe" | "no" | null;
+  is_host: boolean;
+}
+
+export function useHaven(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
+  const [haven, setHaven] = useState<Haven | null | undefined>(undefined);
+  const [routines, setRoutines] = useState<Routine[]>([]);
+  const [training, setTraining] = useState<Training[]>([]);
+  const [lore, setLore] = useState<Lore[]>([]);
+  useEffect(() => {
+    if (!client || !characterId) return;
+    client
+      .from("haven")
+      .select(Q.haven)
+      .eq("character_id", characterId)
+      .maybeSingle()
+      .then(({ data }) => setHaven((data as unknown as Haven | null) ?? null));
+    client
+      .from("routine")
+      .select(Q.routines)
+      .eq("character_id", characterId)
+      .order("created_at")
+      .then(({ data }) => setRoutines((data ?? []) as Routine[]));
+    client
+      .from("training_progress")
+      .select(Q.training)
+      .eq("character_id", characterId)
+      .is("met_at", null)
+      .then(({ data }) => setTraining((data ?? []) as Training[]));
+    client
+      .from("lore_fragment")
+      .select(Q.lore)
+      .eq("character_id", characterId)
+      .order("learned_at", { ascending: false })
+      .then(({ data }) => setLore((data ?? []) as Lore[]));
+  }, [client, characterId, refresh]);
+  return { haven, routines, training, lore };
+}
+
+export function useInbox(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
+  const [letters, setLetters] = useState<Letter[] | null>(null);
+  const [rumors, setRumors] = useState<Rumor[] | null>(null);
+  const [events, setEvents] = useState<CalendarEvent[] | null>(null);
+  useEffect(() => {
+    if (!client || !characterId) return;
+    client
+      .rpc("my_letters", { p_character: characterId })
+      .then(({ data }) => setLetters((data ?? []) as Letter[]));
+    client
+      .rpc("my_rumors", { p_character: characterId })
+      .then(({ data }) => setRumors((data ?? []) as Rumor[]));
+    client
+      .rpc("calendar", { p_character: characterId })
+      .then(({ data }) => setEvents((data ?? []) as CalendarEvent[]));
+  }, [client, characterId, refresh]);
+  return { letters, rumors, events };
+}
+
+export interface StoryListItem {
+  id: string;
+  title: string;
+  teaser: string;
+  area: string;
+  hours: number;
+  status: "open" | "resting" | "active";
+}
+
+export interface StoryView {
+  runId: string;
+  storyId: string;
+  title: string;
+  lastText: string | null;
+  text: string;
+  choices: { id: string; label: string; available: boolean; chance: "goda" | "jämna" | "dåliga" | null }[];
+}
+
+export function useStories(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
+  const [stories, setStories] = useState<StoryListItem[] | null>(null);
+  const [current, setCurrent] = useState<StoryView | null>(null);
+  const reload = useCallback(async () => {
+    if (!client || !characterId) return;
+    const [l, c] = await Promise.all([
+      callFn<{ stories: StoryListItem[] }>(client, "stories/list", {}, { characterId }),
+      callFn<{ current: StoryView | null }>(client, "stories/current", {}, { characterId }),
+    ]);
+    if (l.ok) setStories(l.data.stories);
+    if (c.ok) setCurrent(c.data.current);
+  }, [client, characterId]);
+  useEffect(() => {
+    void reload();
+  }, [reload, refresh]);
+  return { stories, current, setCurrent, reload };
+}

@@ -5,8 +5,8 @@ import { callFn } from "../lib/api.ts";
 import type { Place, ResponseWindow, SceneInfo, SceneParticipant } from "../lib/game.ts";
 import { CHOICE_LABEL, POWER_LABEL, render, type Observation } from "../lib/templates.ts";
 
-type Mode = "say" | "emote" | "whisper";
-const MODE_LABEL: Record<Mode, string> = { say: "Säg", emote: "Gestalta", whisper: "Viska" };
+type Mode = "say" | "emote" | "whisper" | "rumor";
+const MODE_LABEL: Record<Mode, string> = { say: "Säg", emote: "Gestalta", whisper: "Viska", rumor: "Rykte" };
 
 /** Platser att gå till. Kartan kommer senare; tills dess en lista. */
 export function PlacesView(props: {
@@ -356,12 +356,21 @@ export function SceneView(props: {
     if (m !== "introduce" && !text.trim()) return;
     setBusy(true);
     setError(null);
-    const r = await callFn(
-      client,
-      "scenes/post",
-      { sceneId: scene.scene_id, mode: m, body: m === "introduce" ? "" : text, toPersonaId: to || null },
-      { characterId },
-    );
+    // Ett rykte hörs av alla som uppfattar dig i rummet, men står inte i scenens logg.
+    const r =
+      m === "rumor"
+        ? await callFn(client, "city/rumors/tell", { sceneId: scene.scene_id, claim: text }, { characterId })
+        : await callFn(
+            client,
+            "scenes/post",
+            {
+              sceneId: scene.scene_id,
+              mode: m,
+              body: m === "introduce" ? "" : text,
+              toPersonaId: to || null,
+            },
+            { characterId },
+          );
     setBusy(false);
     if (r.ok) {
       if (m !== "introduce") setText("");
@@ -515,7 +524,13 @@ export function SceneView(props: {
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) void send(e);
               }}
-              placeholder={mode === "emote" ? "vänder sig långsamt mot honom …" : "Skriv …"}
+              placeholder={
+                mode === "emote"
+                  ? "vänder sig långsamt mot honom …"
+                  : mode === "rumor"
+                    ? "Det sägs att …"
+                    : "Skriv …"
+              }
               aria-label={MODE_LABEL[mode]}
             />
             <button className="btn btn-primary" disabled={busy || (mode === "whisper" && !to)}>

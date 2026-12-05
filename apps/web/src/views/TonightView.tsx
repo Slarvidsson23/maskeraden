@@ -1,5 +1,6 @@
 import type { MyCharacter } from "../lib/session.ts";
-import { render, type Observation } from "../lib/templates.ts";
+import type { CalendarEvent } from "../lib/city.ts";
+import { render, when, type Observation } from "../lib/templates.ts";
 
 /** Startvyn "I natt". Lugn och luftig, en primär knapp. */
 export function TonightView(props: {
@@ -8,6 +9,8 @@ export function TonightView(props: {
   inScene: string | null;
   news?: Observation[];
   hoursLeft?: number | null;
+  events?: CalendarEvent[];
+  onCalendar?: () => void;
   onCreate: () => void;
   onGo: () => void;
 }) {
@@ -55,13 +58,37 @@ export function TonightView(props: {
               </div>
             </>
           )}
+          {props.events && props.events.length > 0 && (
+            <>
+              <div className="overline" style={{ marginTop: 32 }}>
+                I kalendern
+              </div>
+              <div className="mk-col" style={{ maxWidth: 640, marginTop: 8 }}>
+                {props.events.slice(0, 3).map((e) => (
+                  <button
+                    key={e.id}
+                    className="mk-card pick"
+                    style={{ textAlign: "left" }}
+                    onClick={props.onCalendar}
+                  >
+                    <div className="t-ui-label">{e.title}</div>
+                    <div className="t-ui-caption muted">
+                      {when(e.starts_at)} · {e.place}
+                      {e.my_status === "yes" && " · du kommer"}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           <div className="overline" style={{ marginTop: 32 }}>
             Första listan
           </div>
           <ul className="t-prose-small" style={{ maxWidth: 560 }}>
             <li>Jaga på en allmänning: Söderport eller Centralstationen. Du hittar dem under Karta.</li>
+            <li>Skaffa ett tillhåll innan gryningen. Det gör du under Tillhåll.</li>
             <li>Gå till Stadsmuseet och presentera dig vid hovet.</li>
-            <li>Lär dig några namn. De du möter hamnar i kontaktboken.</li>
+            <li>Lär dig några namn. De du möter hamnar i kontaktboken, och dem kan du skriva brev till.</li>
           </ul>
         </>
       )}

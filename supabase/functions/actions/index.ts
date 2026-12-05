@@ -10,16 +10,15 @@ import {
   DEFAULT_PROFILE,
   disciplines,
   ENGINE_VERSION,
-  generationLimits,
-  hunt,
   HUNT_METHODS,
   isDenied,
   type HuntMethodId,
-  type HuntRights,
 } from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
+import { runHunt } from "../_shared/hunting.ts";
+import { touchNight } from "../_shared/night.ts";
 
 const POWER_IDS: readonly disciplines.PowerId[] = [
   "dominate.command",
@@ -158,8 +157,8 @@ Deno.serve(async (req) => {
   if (!body) return problem("BAD_REQUEST", "Ogiltig JSON.");
   if (path !== "/preview") {
     // Första aktiviteten under natten kostar 1 blod.
-    const { error: e } = await serviceClient().rpc("touch_night", { p_character: characterId });
-    if (e) return dbError(e);
+    const e = await touchNight(serviceClient(), characterId);
+    if (e) return e;
   }
 
   if (path === "/hunt") return await doHunt(req, characterId, body);
@@ -287,12 +286,6 @@ Deno.serve(async (req) => {
   return problem("NOT_FOUND", "Okänd väg.");
 });
 
-const RIGHTS: Record<string, HuntRights> = {
-  commons: "commons",
-  elysium: "forbidden",
-  forbidden: "forbidden",
-};
-
 async function doHunt(req: Request, characterId: string, b: Record<string, unknown>): Promise<Response> {
   const key = req.headers.get("Idempotency-Key");
   if (!key || !UUID_RE.test(key)) return problem("IDEMPOTENCY_KEY_REQUIRED", "Idempotency-Key krävs.");
@@ -300,71 +293,13 @@ async function doHunt(req: Request, characterId: string, b: Record<string, unkno
     return problem("BAD_REQUEST", "areaId saknas.");
   const method = b.method as HuntMethodId;
   if (!(method in HUNT_METHODS)) return problem("BAD_REQUEST", "Okänt sätt att jaga.");
-  const desired = Number(b.desired);
-  const db = serviceClient();
-  const [{ data: c }, { data: s }, { data: area }, { data: persona }] = await Promise.all([
-    db
-      .from("character")
-      .select("id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id")
-      .eq("id", characterId)
-      .single(),
-    db.from("character_sheet").select("*").eq("character_id", characterId).single(),
-    db
-      .from("area")
-      .select("id, status, hunt_difficulty, capacity_left, exposure, district:district_id (chronicle_id)")
-      .eq("id", b.areaId)
-      .maybeSingle(),
-    db.from("persona").select("id").eq("character_id", characterId).eq("is_primary", true).single(),
-  ]);
-  if (!c || !s || !persona) return problem("NOT_FOUND", "Rollpersonen finns inte.");
-  const district = area?.district as unknown as { chronicle_id: string } | null;
-  if (!area || district?.chronicle_id !== c.chronicle_id) return problem("NOT_FOUND", "Området finns inte.");
-  if (c.kind !== "vampire") return problem("DENIED", "Bara vampyrer jagar blod.");
-  const { data: grounds } = await db.rpc("hunting_grounds", { p_character: characterId });
-  const ground = (grounds as { area_id: string; failures_tonight: number }[] | null)?.find(
-    (g) => g.area_id === area.id,
-  );
-  const sheet = toSheet(c as CharacterRow, s as SheetRow);
-  const generation = c.temp_generation ?? c.true_generation ?? 13;
-  const bloodMax = generationLimits(generation).maxBlood;
-  const bg = (s.backgrounds ?? {}) as Record<string, number>;
-  const out = hunt(
-    {
-      sheet,
-      clan: c.true_clan ?? "",
-      bloodMax,
-      selfControl: Number((s.virtues as Record<string, number>)?.self_control ?? 1),
-      area: {
-        huntDifficulty: area.hunt_difficulty,
-        capacityLeft: area.capacity_left,
-        exposure: area.exposure,
-      },
-      rights: RIGHTS[area.status] ?? "none",
-      method,
-      desired: Number.isInteger(desired) ? desired : 0,
-      failuresTonight: ground?.failures_tonight ?? 0,
-      willpower: b.willpower === true,
-      backgrounds: { fame: bg.fame ?? 0, domain: bg.domain ?? 0, herd: bg.herd ?? 0 },
-    },
-    cryptoRng(),
-  );
-  if (isDenied(out)) return problem("DENIED", out.reason, { reason: out.code });
-  const { data, error } = await db.rpc("record_hunt", {
-    p: {
-      idempotency_key: key,
-      character_id: characterId,
-      persona_id: persona.id,
-      area_id: area.id,
-      method,
-      desired,
-      willpower: b.willpower === true,
-      blood_max: bloodMax,
-      profile_version: DEFAULT_PROFILE.version,
-      engine_version: ENGINE_VERSION,
-      rng_ref: "webcrypto",
-      outcome: out,
-    },
+  const r = await runHunt(serviceClient(), characterId, {
+    areaId: b.areaId,
+    method,
+    desired: Number(b.desired),
+    willpower: b.willpower === true,
+    idempotencyKey: key,
   });
-  if (error) return dbError(error);
-  return json(data);
+  if ("response" in r) return r.response;
+  return json(r.data);
 }

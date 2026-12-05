@@ -2,6 +2,7 @@
 //   POST /court/present  { text }                          Begär presentation. Ger gästpass i tre nätter.
 //   POST /court/decide   { caseId, decision, note }        Furste eller seneschal avgör en presentation.
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
+import { touchNight } from "../_shared/night.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 
 const DECISIONS = ["recognized", "conditions", "denied"] as const;
@@ -14,8 +15,8 @@ Deno.serve(async (req) => {
   const b = await readJson(req);
   if (!b) return problem("BAD_REQUEST", "Ogiltig JSON.");
   const db = serviceClient();
-  const { error: tn } = await db.rpc("touch_night", { p_character: characterId });
-  if (tn) return dbError(tn);
+  const tn = await touchNight(db, characterId);
+  if (tn) return tn;
 
   switch (subpath(req, "court")) {
     case "/present": {

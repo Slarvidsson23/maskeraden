@@ -9,6 +9,7 @@
 import type { AbilityGroup, AttributeGroup, Background, ClanId, Virtue } from "./catalog.ts";
 import { ABILITY_GROUPS, ARCHETYPES, ATTRIBUTE_GROUPS, BACKGROUNDS, CLANS, VIRTUES } from "./catalog.ts";
 import { generationLimits } from "./generation.ts";
+import { evaluateMerits } from "./merits.ts";
 import type { Attribute, Discipline } from "./sheet.ts";
 import { ATTRIBUTES } from "./sheet.ts";
 
@@ -47,6 +48,9 @@ export interface CreationDraft {
   willpower?: number;
   /** Specialiteter, bara för värden 4 eller högre. */
   specialties?: Partial<Record<string, string>>;
+  /** Merits och Flaws, som id ur katalogen. */
+  merits?: string[];
+  flaws?: string[];
 }
 
 export interface CreationIssue {
@@ -65,8 +69,10 @@ export interface CreationReport {
   freebies: {
     available: number;
     spent: number;
-    breakdown: Partial<Record<keyof typeof FREEBIE_COST, number>>;
+    breakdown: Partial<Record<keyof typeof FREEBIE_COST | "merits", number>>;
   };
+  /** Merits och Flaws som spelledaren ska bedöma. */
+  stRequired: string[];
   attributes: Record<AttributeGroup, GroupBudget>;
   abilities: Record<AbilityGroup, GroupBudget>;
   disciplines: GroupBudget;
@@ -213,8 +219,14 @@ export function validateCreation(
     if (v < 4) issue(`specialties.${k}`, "En specialitet kräver värdet 4 eller mer.");
   }
 
+  /* Merits och Flaws */
+  const mr = evaluateMerits(draft.merits ?? [], draft.flaws ?? [], draft.clan);
+  issues.push(...mr.issues);
+  const available = rules.freebies + mr.flawBonus;
+
   /* Freebies */
   const breakdown = {
+    merits: mr.meritCost,
     attribute: attr.extra * FREEBIE_COST.attribute,
     ability: ab.extra * FREEBIE_COST.ability,
     discipline: Math.max(0, discUsed - 3) * FREEBIE_COST.discipline,
@@ -224,7 +236,7 @@ export function validateCreation(
     willpower: Math.max(0, willpower - willBase) * FREEBIE_COST.willpower,
   };
   const spent = Object.values(breakdown).reduce((a, b) => a + b, 0);
-  if (spent > rules.freebies) issue("freebies", `Det kostar ${spent} freebies. Du har ${rules.freebies}.`);
+  if (spent > available) issue("freebies", `Det kostar ${spent} freebies. Du har ${available}.`);
 
   /* Oanvända punkter i grundfördelningen */
   if (attr.unspent > 0) issue("attributes", `${attr.unspent} punkter kvar att fördela på Attributes.`);
@@ -242,7 +254,8 @@ export function validateCreation(
   return {
     valid: issues.length === 0,
     issues,
-    freebies: { available: rules.freebies, spent, breakdown },
+    freebies: { available, spent, breakdown },
+    stRequired: mr.stRequired,
     attributes: groupReport(attr.budgets, attrUsed),
     abilities: groupReport(ab.budgets, abUsed),
     disciplines: { budget: 3, used: discUsed },

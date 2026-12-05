@@ -5,6 +5,8 @@ import {
   BACKGROUNDS,
   CLANS,
   CONCEPTS,
+  MAX_FLAW_POINTS,
+  MERITS,
   playableClans,
   quickstart,
   TRAIT_LABEL,
@@ -377,6 +379,50 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
                 </span>
               </div>
             ))}
+          </div>
+          <div className="mk-card span-all">
+            <h2 className="t-ui-heading" style={{ margin: 0 }}>
+              Merits och Flaws
+            </h2>
+            <p className="t-prose-small muted">
+              Merits kostar freebies. Flaws ger fler, högst {MAX_FLAW_POINTS}. De flesta bedöms av
+              spelledningen innan de gäller fullt ut; du får besked i inkorgen.
+            </p>
+            <div className="group-grid">
+              {(["merit", "flaw"] as const).map((kind) => (
+                <fieldset key={kind} className="mk-col" style={{ border: 0, padding: 0, gap: 4 }}>
+                  <legend className="t-ui-label">{kind === "merit" ? "Merits" : "Flaws"}</legend>
+                  {MERITS.filter((x) => x.kind === kind && !x.excludedClans?.includes(draft.clan)).map(
+                    (x) => {
+                      const list = kind === "merit" ? (draft.merits ?? []) : (draft.flaws ?? []);
+                      const on = list.includes(x.id);
+                      return (
+                        <label key={x.id} className="mk-row" style={{ alignItems: "flex-start", gap: 8 }}>
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            onChange={() =>
+                              set((d) => {
+                                const k = kind === "merit" ? "merits" : "flaws";
+                                const cur = d[k] ?? [];
+                                d[k] = on ? cur.filter((i) => i !== x.id) : [...cur, x.id];
+                              })
+                            }
+                          />
+                          <span>
+                            <span className="t-ui-body">
+                              {x.name} ({kind === "merit" ? `${x.points}` : `+${x.points}`})
+                            </span>
+                            <br />
+                            <span className="t-ui-caption muted">{x.text}</span>
+                          </span>
+                        </label>
+                      );
+                    },
+                  )}
+                </fieldset>
+              ))}
+            </div>
           </div>
         </section>
       )}

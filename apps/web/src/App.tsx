@@ -14,12 +14,16 @@ import {
   useStaffRoles,
 } from "./lib/game.ts";
 import { supabase } from "./lib/supabase.ts";
+import { useHaven, useInbox, useStories } from "./lib/city.ts";
 import { useMyCharacters, useSession } from "./lib/session.ts";
 import { ContactsView } from "./views/ContactsView.tsx";
 import { CourtView } from "./views/CourtView.tsx";
 import { StaffView } from "./views/StaffView.tsx";
 import { CreatorView } from "./views/CreatorView.tsx";
 import { HuntPanel } from "./views/HuntPanel.tsx";
+import { HavenView } from "./views/HavenView.tsx";
+import { InboxView } from "./views/InboxView.tsx";
+import { StoriesPanel } from "./views/StoriesPanel.tsx";
 import { SheetView } from "./views/SheetView.tsx";
 import { LoginView } from "./views/LoginView.tsx";
 import { OnboardingView } from "./views/OnboardingView.tsx";
@@ -64,7 +68,11 @@ export function App() {
     reloadNews,
   } = useScene(supabase, active?.id ?? null);
   const [tick, setTick] = useState(0);
-  const grounds = useHuntingGrounds(supabase, view === "map" ? (active?.id ?? null) : null, tick);
+  const grounds = useHuntingGrounds(
+    supabase,
+    view === "map" || view === "haven" ? (active?.id ?? null) : null,
+    tick,
+  );
   const { sheet: fullSheet, ledger } = useSheet(
     supabase,
     view === "sheet" ? (active?.id ?? null) : null,
@@ -72,8 +80,15 @@ export function App() {
   );
   const { contacts, reload: reloadContacts } = useContacts(
     supabase,
-    view === "contacts" ? (active?.id ?? null) : null,
+    view === "contacts" || view === "inbox" ? (active?.id ?? null) : null,
   );
+  const havenData = useHaven(supabase, view === "haven" ? (active?.id ?? null) : null, tick);
+  const inbox = useInbox(
+    supabase,
+    view === "inbox" || view === "tonight" ? (active?.id ?? null) : null,
+    tick,
+  );
+  const stories = useStories(supabase, view === "map" ? (active?.id ?? null) : null, tick);
   const court = useCourt(supabase, view === "court" ? (active?.id ?? null) : null, tick);
   const staffRoles = useStaffRoles(supabase, signedIn);
   const refresh = () => {
@@ -135,6 +150,8 @@ export function App() {
         inScene={scene ? scene.place.name : null}
         news={news}
         hoursLeft={night?.hours_left ?? null}
+        events={inbox.events ?? []}
+        onCalendar={() => setView("inbox")}
         onCreate={() => setCreating(true)}
         onGo={() => setView(scene ? "scenes" : "map")}
       />
@@ -158,7 +175,42 @@ export function App() {
             onDone={refresh}
           />
         )}
+        {active && (
+          <StoriesPanel
+            client={client}
+            characterId={active.id}
+            stories={stories.stories}
+            current={stories.current}
+            setCurrent={stories.setCurrent}
+            onDone={refresh}
+          />
+        )}
       </>
+    );
+  else if (view === "haven" && active)
+    content = (
+      <HavenView
+        client={client}
+        characterId={active.id}
+        {...havenData}
+        grounds={grounds}
+        hoursLeft={night?.hours_left ?? null}
+        onChanged={() => {
+          refresh();
+          void reloadScene();
+        }}
+      />
+    );
+  else if (view === "inbox" && active)
+    content = (
+      <InboxView
+        client={client}
+        characterId={active.id}
+        {...inbox}
+        contacts={contacts}
+        places={places}
+        onChanged={refresh}
+      />
     );
   else if (view === "sheet" && active && persona)
     content = (

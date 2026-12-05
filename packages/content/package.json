@@ -1,0 +1,21 @@
+{
+  "name": "@maskeraden/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Spelets innehåll: stories, lore och texter. Valideras mot regelmotorn.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@maskeraden/rules-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.2",
+    "vitest": "^3.0.5"
+  }
+}

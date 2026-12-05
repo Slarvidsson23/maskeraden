@@ -53,6 +53,12 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
   ALREADY_RECOGNIZED: ["DENIED", "Du är redan erkänd vid hovet."],
   STALE: ["CONFLICT", "Rollbladet har ändrats. Ladda om och försök igen."],
   INSUFFICIENT_XP: ["DENIED", "Du har inte tillräckligt med XP."],
+  HAVEN_EXISTS: ["DENIED", "Du har redan ett tillhåll."],
+  SCENE_RULE: ["DENIED", "Det går inte här."],
+  ROUTINE_LIMIT: ["DENIED", "Du kan ha högst tre rutiner."],
+  NO_AUDIENCE: ["DENIED", "Ingen är där för att höra."],
+  STORY_ACTIVE: ["DENIED", "Gör klart den story du redan är i först."],
+  STORY_COOLDOWN: ["DENIED", "Den storyn har du redan upplevt för den här gången."],
 };
 
 export function dbError(error: { message?: string; code?: string } | null): Response {

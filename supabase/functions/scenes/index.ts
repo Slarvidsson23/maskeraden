@@ -6,6 +6,7 @@
 //   POST /scenes/reveal { sceneId }   Träd fram
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { runDetections } from "../_shared/perception.ts";
+import { touchNight } from "../_shared/night.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 
 const MODES = ["say", "emote", "whisper", "introduce"] as const;
@@ -21,8 +22,8 @@ Deno.serve(async (req) => {
   const db = serviceClient();
   // Första aktiviteten under natten kostar 1 blod.
   if (subpath(req, "scenes") !== "/leave") {
-    const { error: e } = await db.rpc("touch_night", { p_character: characterId });
-    if (e) return dbError(e);
+    const e = await touchNight(db, characterId);
+    if (e) return e;
   }
 
   switch (subpath(req, "scenes")) {
