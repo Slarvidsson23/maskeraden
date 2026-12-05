@@ -49,13 +49,19 @@ export function useMyCharacters(client: SupabaseClient | null, signedIn: boolean
     client
       .from("character")
       .select(
-        "id, kind, status, true_clan, true_generation, persona (id, display_name, epithet, is_primary), " +
+        // persona har flera vägar till character (direkt, och via recognition och scene_participant),
+        // så relationen måste namnges.
+        "id, kind, status, true_clan, true_generation, " +
+          "persona!persona_character_id_fkey (id, display_name, epithet, is_primary), " +
           "character_sheet (disciplines, blood_cur, willpower_cur, willpower_perm, humanity)",
       )
       .order("created_at")
       .then(({ data, error: e }) => {
-        if (e) setError("Det gick inte att hämta dina rollpersoner.");
-        else setCharacters((data ?? []) as unknown as MyCharacter[]);
+        if (e) {
+          console.error(e);
+          setError("Det gick inte att hämta dina rollpersoner.");
+          setCharacters([]);
+        } else setCharacters((data ?? []) as unknown as MyCharacter[]);
       });
   }, [client, signedIn]);
   useEffect(reload, [reload]);
