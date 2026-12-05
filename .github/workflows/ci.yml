@@ -38,7 +38,8 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - run: deno check supabase/functions/*/index.ts
+      - run: deno check */index.ts
+        working-directory: supabase/functions
 
   database:
     name: Databas (migrationer och pgTAP)
