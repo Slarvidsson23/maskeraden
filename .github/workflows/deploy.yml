@@ -26,9 +26,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
       - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
       - if: inputs.what != 'funktioner'
-        run: supabase db push
+        run: supabase db push --remote
       - if: inputs.what != 'migrationer'
-        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_ID"
+        run: supabase functions deploy --use-api
