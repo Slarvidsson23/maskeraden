@@ -239,7 +239,7 @@ async function main() {
   );
 
   // Kontaktbok och anteckning
-  const contacts = await b.rpc("my_contacts", { p_character: B });
+  const contacts = await b.rpc("my_contacts", { p_character_id: B });
   check(!contacts.error && contacts.data?.length === 1, "kontaktboken", contacts.error);
   const upd = await b
     .from("recognition")

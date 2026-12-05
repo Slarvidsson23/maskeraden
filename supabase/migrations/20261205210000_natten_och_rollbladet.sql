@@ -519,3 +519,17 @@ $$;
 
 revoke execute on function public.hunting_grounds(uuid) from public, anon;
 grant execute on function public.hunting_grounds(uuid) to authenticated, service_role;
+
+-- Svarsfönstrets väntande verkan ligger i game_private, som PostgREST inte exponerar.
+-- Spelservern läser den genom den här funktionen.
+create or replace function public.window_pending_effect(p_window uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select pending_effect from game_private.response_window_effect where window_id = p_window;
+$$;
+revoke execute on function public.window_pending_effect(uuid) from public, anon, authenticated;
+grant execute on function public.window_pending_effect(uuid) to service_role;

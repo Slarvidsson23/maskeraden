@@ -234,25 +234,21 @@ Deno.serve(async (req) => {
     if (!w || w.character_id !== characterId) return problem("NOT_FOUND", "Finns inte.");
     if (w.status !== "open" || new Date(w.deadline) < new Date())
       return problem("DENIED", "Tiden att svara har gått ut.", { reason: "WINDOW_CLOSED" });
-    const { data: eff } = await db
-      .schema("game_private")
-      .from("response_window_effect")
-      .select("pending_effect")
-      .eq("window_id", windowId)
-      .maybeSingle();
+    // game_private exponeras inte i PostgREST, så den väntande verkan läses via en serverfunktion.
+    const { data: pending } = await db.rpc("window_pending_effect", { p_window: windowId });
     const { data: sheet } = await db
       .from("character_sheet")
       .select("willpower_cur")
       .eq("character_id", characterId)
       .single();
-    if (!eff || !sheet) return problem("INTERNAL", "Något gick fel.");
+    if (!pending || !sheet) return problem("INTERNAL", "Något gick fel.");
     const resolution = disciplines.respond(
       {
         characterId,
         choices: w.choices,
         defaultChoice: w.default_choice,
         seconds: 0,
-        pendingEffect: eff.pending_effect,
+        pendingEffect: pending,
       },
       choice,
       { willpowerCur: sheet.willpower_cur } as Parameters<typeof disciplines.respond>[2],

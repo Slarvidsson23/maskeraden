@@ -217,7 +217,7 @@ export function useContacts(client: SupabaseClient | null, characterId: string |
   const reload = useCallback(() => {
     if (!client || !characterId) return;
     client
-      .rpc("my_contacts", { p_character: characterId })
+      .rpc("my_contacts", { p_character_id: characterId })
       .then(({ data }) => setContacts((data ?? []) as Contact[]));
   }, [client, characterId]);
   useEffect(reload, [reload]);
