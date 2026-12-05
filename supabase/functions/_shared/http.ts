@@ -16,6 +16,7 @@ export type ErrorCode =
   | "NOT_IMPLEMENTED"
   | "IDEMPOTENCY_KEY_REQUIRED"
   | "DENIED"
+  | "CONFLICT"
   | "INTERNAL";
 
 const STATUS: Record<ErrorCode, number> = {
@@ -25,6 +26,7 @@ const STATUS: Record<ErrorCode, number> = {
   NOT_IMPLEMENTED: 501,
   IDEMPOTENCY_KEY_REQUIRED: 428,
   DENIED: 422,
+  CONFLICT: 409,
   INTERNAL: 500,
 };
 
@@ -43,3 +45,19 @@ export function problem(code: ErrorCode, detail: string, extra: Record<string, u
 }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function readJson(req: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const b = await req.json();
+    return typeof b === "object" && b !== null ? (b as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Vägen efter funktionens namn, till exempel "/join" för /functions/v1/scenes/join. */
+export function subpath(req: Request, fn: string): string {
+  const p = new URL(req.url).pathname;
+  const i = p.indexOf(`/${fn}`);
+  return (i >= 0 ? p.slice(i + fn.length + 1) : p) || "/";
+}

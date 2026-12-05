@@ -49,3 +49,12 @@ verify_jwt = true
 
 [functions.health]
 verify_jwt = false
+
+[functions.account]
+verify_jwt = true
+
+[functions.characters]
+verify_jwt = true
+
+[functions.scenes]
+verify_jwt = true

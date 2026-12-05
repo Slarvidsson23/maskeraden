@@ -1,5 +1,5 @@
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export type SessionState =
   { status: "loading" } | { status: "signed_out" } | { status: "signed_in"; session: Session };
@@ -29,23 +29,35 @@ export interface MyCharacter {
   kind: "vampire" | "ghoul" | "mortal_pc";
   status: string;
   true_clan: string | null;
-  persona: { display_name: string; epithet: string | null; is_primary: boolean }[];
+  true_generation: number | null;
+  persona: { id: string; display_name: string; epithet: string | null; is_primary: boolean }[];
+  character_sheet: {
+    disciplines: Record<string, number>;
+    blood_cur: number;
+    willpower_cur: number;
+    willpower_perm: number;
+    humanity: number;
+  } | null;
 }
 
 /** Spelarens egna rollpersoner. RLS ser till att inga andra kommer med. */
 export function useMyCharacters(client: SupabaseClient | null, signedIn: boolean) {
   const [characters, setCharacters] = useState<MyCharacter[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
+  const reload = useCallback(() => {
     if (!client || !signedIn) return;
     client
       .from("character")
-      .select("id, kind, status, true_clan, persona (display_name, epithet, is_primary)")
+      .select(
+        "id, kind, status, true_clan, true_generation, persona (id, display_name, epithet, is_primary), " +
+          "character_sheet (disciplines, blood_cur, willpower_cur, willpower_perm, humanity)",
+      )
       .order("created_at")
       .then(({ data, error: e }) => {
         if (e) setError("Det gick inte att hämta dina rollpersoner.");
-        else setCharacters((data ?? []) as MyCharacter[]);
+        else setCharacters((data ?? []) as unknown as MyCharacter[]);
       });
   }, [client, signedIn]);
-  return { characters, error };
+  useEffect(reload, [reload]);
+  return { characters, error, reload };
 }

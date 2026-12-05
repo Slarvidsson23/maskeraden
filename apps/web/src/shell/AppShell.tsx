@@ -31,6 +31,8 @@ export function AppShell(props: {
   /** Andel av natten som gått, 0–1. */
   nightProgress: number;
   aside?: ReactNode;
+  /** Räknare, bara för det som kräver svar av spelaren. */
+  badges?: Partial<Record<ViewId, number>>;
   children: ReactNode;
 }) {
   const { character, view, onNavigate } = props;
@@ -79,6 +81,11 @@ export function AppShell(props: {
               <Icon name={n.icon} />
             )}
             {n.label}
+            {(props.badges?.[n.id] ?? 0) > 0 && (
+              <span className="pill" aria-label={`${props.badges?.[n.id]} väntar på svar`}>
+                {props.badges?.[n.id]}
+              </span>
+            )}
           </button>
         ))}
         <div style={{ flex: 1 }} />

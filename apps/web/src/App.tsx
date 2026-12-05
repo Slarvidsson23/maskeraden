@@ -1,9 +1,15 @@
 import { useState } from "react";
+import { generationLimits } from "@maskeraden/rules-engine";
 import type { Clan } from "@maskeraden/ui";
 import { AppShell, type ViewId } from "./shell/AppShell.tsx";
+import { callFn } from "./lib/api.ts";
+import { useAccount, usePlaces, useScene } from "./lib/game.ts";
 import { supabase } from "./lib/supabase.ts";
 import { useMyCharacters, useSession } from "./lib/session.ts";
+import { CreatorView } from "./views/CreatorView.tsx";
 import { LoginView } from "./views/LoginView.tsx";
+import { OnboardingView } from "./views/OnboardingView.tsx";
+import { PlacesView, SceneView } from "./views/SceneView.tsx";
 import { TonightView } from "./views/TonightView.tsx";
 
 const CLANS: readonly Clan[] = [
@@ -26,8 +32,15 @@ export function nightProgress(now: Date): number {
 export function App() {
   const session = useSession(supabase);
   const signedIn = session.status === "signed_in";
-  const { characters, error } = useMyCharacters(supabase, signedIn);
+  const { account, reload: reloadAccount } = useAccount(supabase, signedIn);
+  const { characters, error, reload: reloadCharacters } = useMyCharacters(supabase, signedIn);
   const [view, setView] = useState<ViewId>("tonight");
+  const [creating, setCreating] = useState(false);
+  const [entering, setEntering] = useState(false);
+  const places = usePlaces(signedIn ? supabase : null);
+
+  const active = characters?.find((c) => c.status === "active") ?? null;
+  const { scene, feed, windows, reload: reloadScene } = useScene(supabase, active?.id ?? null);
 
   if (session.status === "loading")
     return (
@@ -35,25 +48,99 @@ export function App() {
         Hämtar…
       </p>
     );
-  if (!signedIn) return <LoginView client={supabase} />;
+  if (!signedIn || !supabase) return <LoginView client={supabase} />;
+  if (account === undefined || characters === null)
+    return (
+      <p className="muted" style={{ padding: 32 }}>
+        Hämtar…
+      </p>
+    );
+  if (!account?.signum || !account.adult_confirmed_at)
+    return <OnboardingView client={supabase} onDone={reloadAccount} />;
+  if (creating || (characters.length === 0 && !error))
+    return (
+      <CreatorView
+        client={supabase}
+        onCreated={() => {
+          setCreating(false);
+          reloadCharacters();
+          setView("map");
+        }}
+      />
+    );
 
-  const first = characters?.[0];
-  const persona = first?.persona.find((p) => p.is_primary) ?? first?.persona[0];
-  const clan = CLANS.find((c) => c === first?.true_clan);
+  const client = supabase;
+  const persona = active?.persona.find((p) => p.is_primary) ?? active?.persona[0];
+  const clan = CLANS.find((c) => c === active?.true_clan);
+  const sheet = active?.character_sheet ?? null;
+  const bloodMax = active?.true_generation ? generationLimits(active.true_generation).maxBlood : undefined;
+
+  async function enter(placeId: string) {
+    if (!active) return;
+    setEntering(true);
+    const r = await callFn(client, "scenes/join", { placeId }, { characterId: active.id });
+    setEntering(false);
+    if (r.ok) {
+      await reloadScene();
+      setView("scenes");
+    }
+  }
+
+  let content;
+  if (view === "tonight")
+    content = (
+      <TonightView
+        characters={characters}
+        error={error}
+        inScene={scene ? scene.place.name : null}
+        onCreate={() => setCreating(true)}
+        onGo={() => setView(scene ? "scenes" : "map")}
+      />
+    );
+  else if (view === "map") content = <PlacesView places={places} onEnter={enter} busy={entering} />;
+  else if (view === "scenes")
+    content =
+      scene && active ? (
+        <SceneView
+          client={client}
+          characterId={active.id}
+          scene={scene}
+          feed={feed}
+          windows={windows}
+          disciplines={sheet?.disciplines ?? {}}
+          onChanged={() => {
+            void reloadScene();
+            reloadCharacters();
+          }}
+        />
+      ) : (
+        <section>
+          <p className="t-prose">Du är inte på någon plats just nu.</p>
+          <button className="btn" onClick={() => setView("map")}>
+            Välj en plats
+          </button>
+        </section>
+      );
+  else content = <p className="muted">Den här vyn byggs i fas 1.</p>;
 
   return (
     <AppShell
-      character={persona ? { name: persona.display_name, clan } : null}
+      character={
+        persona
+          ? {
+              name: persona.display_name,
+              clan,
+              blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : undefined,
+            }
+          : null
+      }
       view={view}
       onNavigate={setView}
-      onSignOut={() => void supabase?.auth.signOut()}
+      onSignOut={() => void client.auth.signOut()}
       nightProgress={nightProgress(new Date())}
+      badges={{ scenes: windows.length }}
     >
-      {view === "tonight" ? (
-        <TonightView characters={characters} error={error} />
-      ) : (
-        <p className="muted">Den här vyn byggs i fas 1.</p>
-      )}
+      {content}
     </AppShell>
   );
 }

@@ -1,0 +1,514 @@
+import {
+  ABILITY_GROUPS,
+  ARCHETYPES,
+  ATTRIBUTE_GROUPS,
+  BACKGROUNDS,
+  CLANS,
+  CONCEPTS,
+  playableClans,
+  quickstart,
+  TRAIT_LABEL,
+  validateCreation,
+  VIRTUES,
+  type ClanId,
+  type CreationDraft,
+  type CreationReport,
+} from "@maskeraden/rules-engine";
+import { ClanMark, type Clan } from "@maskeraden/ui";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { useMemo, useState } from "react";
+import { callFn } from "../lib/api.ts";
+
+const STEPS = ["Koncept och klan", "Attributes", "Abilities", "Fördelar", "Persona", "Granskning"] as const;
+const GROUP_LABEL: Record<string, string> = {
+  physical: "Physical",
+  social: "Social",
+  mental: "Mental",
+  talents: "Talents",
+  skills: "Skills",
+  knowledges: "Knowledges",
+};
+const CONTENT_THEMES: [string, string][] = [
+  ["compulsion", "Tvång och sinneskontroll"],
+  ["blood_bond", "Blodsband"],
+  ["body_horror", "Kroppsskräck"],
+  ["torture", "Tortyr"],
+];
+
+/** Punkter som rad med knappar. Tangentbord: pil vänster och höger. */
+export function Dots(props: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+  disabled?: boolean;
+}) {
+  const { value, min, max, onChange, label } = props;
+  return (
+    <div className="dots-row">
+      <span className="dots-label">{label}</span>
+      <span className="dots" role="group" aria-label={`${label}: ${value}`}>
+        {Array.from({ length: 5 }, (_, i) => i + 1).map((n) => (
+          <button
+            key={n}
+            type="button"
+            className={`dot${n <= value ? " on" : ""}`}
+            aria-label={`${label} ${n}`}
+            aria-pressed={n <= value}
+            disabled={props.disabled || n > max || (n < min && n > value)}
+            onClick={() => onChange(n === value && n > min ? n - 1 : Math.max(min, n))}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") onChange(Math.min(max, value + 1));
+              if (e.key === "ArrowLeft") onChange(Math.max(min, value - 1));
+            }}
+          />
+        ))}
+      </span>
+    </div>
+  );
+}
+
+function Budget({ used, budget, label }: { used: number; budget: number; label: string }) {
+  const over = used > budget;
+  return (
+    <span className={`chip ${over ? "chip-amber" : used === budget ? "chip-brass" : ""}`}>
+      {label} {used}/{budget}
+      {over ? " · freebies" : ""}
+    </span>
+  );
+}
+
+export function CreatorView({ client, onCreated }: { client: SupabaseClient; onCreated: () => void }) {
+  const [step, setStep] = useState(0);
+  const [concept, setConcept] = useState(CONCEPTS[0]!.id);
+  const [draft, setDraft] = useState<CreationDraft>(() => quickstart(CONCEPTS[0]!.id, "toreador"));
+  const [name, setName] = useState("");
+  const [shortDesc, setShortDesc] = useState("");
+  const [appearance, setAppearance] = useState("");
+  const [limits, setLimits] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const report: CreationReport = useMemo(() => validateCreation(draft), [draft]);
+  const clan = CLANS[draft.clan];
+  const maxTrait = report.derived.maxTrait;
+
+  const set = (f: (d: CreationDraft) => void) =>
+    setDraft((d) => {
+      const n = structuredClone(d);
+      f(n);
+      return n;
+    });
+
+  const pickQuickstart = (c: string, k: ClanId) => {
+    setConcept(c);
+    setDraft(quickstart(c, k));
+  };
+
+  async function create() {
+    setBusy(true);
+    setError(null);
+    const r = await callFn<{ id: string }>(client, "characters", {
+      draft,
+      concept,
+      persona: { name, shortDesc, appearance },
+      contentLimits: limits,
+    });
+    setBusy(false);
+    if (r.ok) onCreated();
+    else setError(r.error.issues?.map((i) => i.message).join(" ") || r.error.detail);
+  }
+
+  const personaReady = name.trim().length >= 2 && shortDesc.trim().length >= 3;
+
+  return (
+    <main className="page">
+      <div className="overline">Rollskaparen</div>
+      <h1 className="t-display-l" style={{ margin: "6px 0 4px" }}>
+        {name.trim() || "Ny rollperson"}
+      </h1>
+      <ol className="steps" aria-label="Steg">
+        {STEPS.map((s, i) => (
+          <li key={s}>
+            <button
+              className={`step${i === step ? " on" : ""}`}
+              onClick={() => setStep(i)}
+              aria-current={i === step}
+            >
+              {i + 1}. {s}
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mk-row budget-bar" aria-live="polite">
+        <span
+          className={`chip ${report.freebies.spent > report.freebies.available ? "chip-blood" : "chip-brass"}`}
+        >
+          Freebies {report.freebies.spent}/{report.freebies.available}
+        </span>
+        <span className="chip">Generation {report.derived.generation}</span>
+        <span className="chip">Humanity {report.derived.humanity}</span>
+        <span className="chip">Vilja {report.derived.willpower}</span>
+        <span className="chip chip-blood">
+          Blod {report.derived.bloodStart}/{report.derived.bloodMax}
+        </span>
+      </div>
+
+      {step === 0 && (
+        <section className="mk-col" style={{ gap: 24 }}>
+          <div>
+            <h2 className="t-ui-heading">Klan</h2>
+            <div className="card-grid">
+              {playableClans(1).map((c) => (
+                <button
+                  key={c.id}
+                  className={`mk-card pick${draft.clan === c.id ? " on" : ""}`}
+                  onClick={() => pickQuickstart(concept, c.id)}
+                  aria-pressed={draft.clan === c.id}
+                >
+                  <span className="mk-row">
+                    <ClanMark clan={c.id as Clan} />
+                    <span className="t-title" style={{ fontSize: 22 }}>
+                      {c.name}
+                    </span>
+                  </span>
+                  <span className="t-ui-caption muted">
+                    {c.disciplines.map((d) => TRAIT_LABEL[d]).join(", ")}
+                  </span>
+                  <span className="t-prose-small">{c.entry}</span>
+                  <span className="t-ui-caption muted">Svaghet: {c.weakness}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h2 className="t-ui-heading">Koncept</h2>
+            <p className="t-ui-caption muted">
+              Ett koncept fyller i en färdig fördelning som du kan ändra i nästa steg.
+            </p>
+            <div className="card-grid">
+              {CONCEPTS.map((c) => (
+                <button
+                  key={c.id}
+                  className={`mk-card pick${concept === c.id ? " on" : ""}`}
+                  onClick={() => pickQuickstart(c.id, draft.clan)}
+                  aria-pressed={concept === c.id}
+                >
+                  <span className="t-title" style={{ fontSize: 20 }}>
+                    {c.name}
+                  </span>
+                  <span className="t-prose-small">{c.pitch}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {step === 1 && (
+        <section className="group-grid">
+          {(Object.keys(ATTRIBUTE_GROUPS) as (keyof typeof ATTRIBUTE_GROUPS)[]).map((g) => (
+            <div key={g} className="mk-card">
+              <div className="mk-row" style={{ justifyContent: "space-between" }}>
+                <h2 className="t-ui-heading" style={{ margin: 0 }}>
+                  {GROUP_LABEL[g]}
+                </h2>
+                <Budget label="" used={report.attributes[g].used} budget={report.attributes[g].budget} />
+              </div>
+              {ATTRIBUTE_GROUPS[g].map((a) => (
+                <Dots
+                  key={a}
+                  label={TRAIT_LABEL[a]!}
+                  value={draft.attributes[a]}
+                  min={a === "appearance" && clan.appearanceZero ? 0 : 1}
+                  max={a === "appearance" && clan.appearanceZero ? 0 : maxTrait}
+                  disabled={a === "appearance" && clan.appearanceZero}
+                  onChange={(v) => set((d) => void (d.attributes[a] = v))}
+                />
+              ))}
+            </div>
+          ))}
+          <p className="t-ui-caption muted span-all">
+            7, 5 och 3 punkter fördelas på grupperna, utöver 1 i varje. Den bästa ordningen väljs åt dig. Fler
+            punkter kostar 5 freebies styck.
+          </p>
+        </section>
+      )}
+
+      {step === 2 && (
+        <section className="group-grid">
+          {(Object.keys(ABILITY_GROUPS) as (keyof typeof ABILITY_GROUPS)[]).map((g) => (
+            <div key={g} className="mk-card">
+              <div className="mk-row" style={{ justifyContent: "space-between" }}>
+                <h2 className="t-ui-heading" style={{ margin: 0 }}>
+                  {GROUP_LABEL[g]}
+                </h2>
+                <Budget label="" used={report.abilities[g].used} budget={report.abilities[g].budget} />
+              </div>
+              {ABILITY_GROUPS[g].map((a) => (
+                <Dots
+                  key={a}
+                  label={TRAIT_LABEL[a]!}
+                  value={draft.abilities[a] ?? 0}
+                  min={0}
+                  max={maxTrait}
+                  onChange={(v) =>
+                    set((d) => {
+                      if (v === 0) delete d.abilities[a];
+                      else d.abilities[a] = v;
+                    })
+                  }
+                />
+              ))}
+            </div>
+          ))}
+          <p className="t-ui-caption muted span-all">
+            13, 9 och 5 punkter. Högst 3 i en Ability innan freebies. Varje extra punkt kostar 2 freebies.
+          </p>
+        </section>
+      )}
+
+      {step === 3 && (
+        <section className="group-grid">
+          <div className="mk-card">
+            <div className="mk-row" style={{ justifyContent: "space-between" }}>
+              <h2 className="t-ui-heading" style={{ margin: 0 }}>
+                Disciplines
+              </h2>
+              <Budget label="" used={report.disciplines.used} budget={3} />
+            </div>
+            {clan.disciplines.map((d) => (
+              <Dots
+                key={d}
+                label={TRAIT_LABEL[d]!}
+                value={draft.disciplines[d] ?? 0}
+                min={0}
+                max={3}
+                onChange={(v) =>
+                  set((x) => {
+                    if (v === 0) delete x.disciplines[d];
+                    else x.disciplines[d] = v;
+                  })
+                }
+              />
+            ))}
+          </div>
+          <div className="mk-card">
+            <div className="mk-row" style={{ justifyContent: "space-between" }}>
+              <h2 className="t-ui-heading" style={{ margin: 0 }}>
+                Backgrounds
+              </h2>
+              <Budget label="" used={report.backgrounds.used} budget={5} />
+            </div>
+            {BACKGROUNDS.filter((b) => b !== "status").map((b) => (
+              <Dots
+                key={b}
+                label={TRAIT_LABEL[b]!}
+                value={draft.backgrounds[b] ?? 0}
+                min={0}
+                max={b === "generation" ? 2 : 5}
+                onChange={(v) =>
+                  set((x) => {
+                    if (v === 0) delete x.backgrounds[b];
+                    else x.backgrounds[b] = v;
+                  })
+                }
+              />
+            ))}
+          </div>
+          <div className="mk-card">
+            <div className="mk-row" style={{ justifyContent: "space-between" }}>
+              <h2 className="t-ui-heading" style={{ margin: 0 }}>
+                Virtues
+              </h2>
+              <Budget label="" used={report.virtues.used} budget={7} />
+            </div>
+            {VIRTUES.map((v) => (
+              <Dots
+                key={v}
+                label={TRAIT_LABEL[v]!}
+                value={draft.virtues[v]}
+                min={1}
+                max={5}
+                onChange={(n) =>
+                  set((x) => {
+                    x.virtues[v] = n;
+                    delete x.humanity;
+                    delete x.willpower;
+                  })
+                }
+              />
+            ))}
+            <hr className="mk-rule" />
+            {(
+              [
+                ["humanity", "Humanity", draft.virtues.conscience + draft.virtues.self_control, 2],
+                ["willpower", "Vilja", draft.virtues.courage, 1],
+              ] as const
+            ).map(([k, l, base, cost]) => (
+              <div key={k} className="dots-row">
+                <span className="dots-label">
+                  {l}{" "}
+                  <span className="muted t-ui-caption">
+                    ({cost} freebies per punkt över {base})
+                  </span>
+                </span>
+                <span className="mk-row" style={{ gap: 4 }}>
+                  <button
+                    className="btn btn-quiet"
+                    aria-label={`Sänk ${l}`}
+                    disabled={report.derived[k] <= base}
+                    onClick={() => set((x) => void (x[k] = report.derived[k] - 1))}
+                  >
+                    −
+                  </button>
+                  <span className="t-mono" style={{ minWidth: 20, textAlign: "center" }}>
+                    {report.derived[k]}
+                  </span>
+                  <button
+                    className="btn btn-quiet"
+                    aria-label={`Höj ${l}`}
+                    disabled={report.derived[k] >= 10}
+                    onClick={() => set((x) => void (x[k] = report.derived[k] + 1))}
+                  >
+                    +
+                  </button>
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {step === 4 && (
+        <section className="mk-col" style={{ gap: 16, maxWidth: 640 }}>
+          <label className="mk-col">
+            <span className="t-ui-label">Namn</span>
+            <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+          </label>
+          <label className="mk-col">
+            <span className="t-ui-label">Kort beskrivning</span>
+            <input
+              className="field"
+              value={shortDesc}
+              onChange={(e) => setShortDesc(e.target.value)}
+              maxLength={140}
+              placeholder="en kvinna i grå kappa"
+            />
+            <span className="t-ui-caption muted">
+              Så ser andra dig innan de vet ditt namn. Skriv med liten bokstav, som en del av en mening.
+            </span>
+          </label>
+          <label className="mk-col">
+            <span className="t-ui-label">Utseende</span>
+            <textarea
+              className="field"
+              rows={4}
+              value={appearance}
+              onChange={(e) => setAppearance(e.target.value)}
+              maxLength={1000}
+            />
+          </label>
+          <div className="mk-row" style={{ gap: 16, flexWrap: "wrap" }}>
+            {(["nature", "demeanor"] as const).map((k) => (
+              <label key={k} className="mk-col" style={{ minWidth: 240 }}>
+                <span className="t-ui-label">
+                  {k === "nature" ? "Nature (vem du är)" : "Demeanor (vem du visar)"}
+                </span>
+                <select
+                  className="field"
+                  value={draft[k]}
+                  onChange={(e) => set((d) => void (d[k] = e.target.value))}
+                >
+                  {Object.keys(ARCHETYPES).map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
+                </select>
+                <span className="t-ui-caption muted">{ARCHETYPES[draft[k]]}</span>
+              </label>
+            ))}
+          </div>
+          <fieldset className="mk-ooc" style={{ border: 0 }}>
+            <legend className="t-ui-label">
+              <span className="chip">OOC</span> Innehållsgränser
+            </legend>
+            {CONTENT_THEMES.map(([k, l]) => (
+              <label key={k} className="mk-row" style={{ justifyContent: "space-between", padding: "4px 0" }}>
+                <span>{l}</span>
+                <select
+                  className="field"
+                  value={limits[k] ?? "fade"}
+                  onChange={(e) => setLimits((x) => ({ ...x, [k]: e.target.value }))}
+                >
+                  <option value="ok">Ok</option>
+                  <option value="fade">Tonas ned</option>
+                  <option value="no">Inte alls</option>
+                </select>
+              </label>
+            ))}
+          </fieldset>
+        </section>
+      )}
+
+      {step === 5 && (
+        <section className="mk-col" style={{ gap: 16, maxWidth: 640 }}>
+          <div className="mk-card">
+            <div className="mk-row">
+              <ClanMark clan={draft.clan as Clan} />
+              <div>
+                <div className="t-title">{name || "Namnlös"}</div>
+                <div className="t-prose-small muted">{shortDesc || "Ingen beskrivning än"}</div>
+              </div>
+            </div>
+            <p className="t-ui-body">
+              {clan.name} · {draft.nature} / {draft.demeanor} · Generation {report.derived.generation}
+            </p>
+          </div>
+          {report.issues.length > 0 || !personaReady ? (
+            <div className="mk-card" style={{ borderColor: "var(--amber)" }}>
+              <div className="overline">Kvar att göra</div>
+              <ul>
+                {!personaReady && <li>Ge rollpersonen ett namn och en kort beskrivning.</li>}
+                {report.issues.map((i) => (
+                  <li key={i.field + i.message}>{i.message}</li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="t-prose">
+              Allt stämmer. När du skapar rollpersonen kommer hon till Vinterhamn i natt.
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="t-blood">
+              {error}
+            </p>
+          )}
+          <div>
+            <button
+              className="btn btn-primary"
+              disabled={busy || !report.valid || !personaReady}
+              onClick={create}
+            >
+              {busy ? "Skapar…" : "Skapa rollperson"}
+            </button>
+          </div>
+        </section>
+      )}
+
+      <div className="mk-row" style={{ marginTop: 32, justifyContent: "space-between", maxWidth: 960 }}>
+        <button className="btn btn-quiet" disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
+          Tillbaka
+        </button>
+        {step < STEPS.length - 1 && (
+          <button className="btn" onClick={() => setStep((s) => s + 1)}>
+            Nästa: {STEPS[step + 1]}
+          </button>
+        )}
+      </div>
+    </main>
+  );
+}

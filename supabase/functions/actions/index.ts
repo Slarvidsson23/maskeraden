@@ -2,10 +2,17 @@
 // värden, och låter regelmotorn avgöra. Svaren innehåller bara det användaren får veta.
 //
 //   POST /actions/preview   Förhandsvisa en Discipline mot en annan rollperson (pott, kostnad, risker)
-//   POST /actions           Utför handlingen. Kräver Idempotency-Key. Byggs i nästa steg (fas 1).
-import { DEFAULT_PROFILE, disciplines, isDenied } from "../../../packages/rules-engine/src/index.ts";
-import { corsHeaders, json, problem, UUID_RE } from "../_shared/http.ts";
-import { requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
+//   POST /actions           Utför handlingen. Kräver Idempotency-Key.
+//   POST /actions/respond   Målets svar på ett svarsfönster { windowId, choice }
+import {
+  cryptoRng,
+  DEFAULT_PROFILE,
+  disciplines,
+  ENGINE_VERSION,
+  isDenied,
+} from "../../../packages/rules-engine/src/index.ts";
+import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
+import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 
 const POWER_IDS: readonly disciplines.PowerId[] = [
@@ -76,7 +83,18 @@ async function loadState(
     const c = chars.find((x) => x.id === row.character_id) as CharacterRow | undefined;
     const s = sheets.find((x) => x.character_id === row.character_id) as SheetRow | undefined;
     if (!c || !s) return null;
-    return { characterId: c.id, personaId: row.persona_id, sheet: toSheet(c, s) };
+    const clan = (c as CharacterRow & { true_clan?: string }).true_clan;
+    const nature = (s as SheetRow & { nature?: string }).nature ?? "";
+    return {
+      characterId: c.id,
+      personaId: row.persona_id,
+      sheet: toSheet(c, s),
+      aura: {
+        mood: AURA_BY_NATURE[nature] ?? "dämpat grått",
+        diablerist: false,
+        thaumaturge: clan === "tremere",
+      },
+    };
   };
   const actor = participant(actorRow);
   const target = participant(targetRow);
@@ -102,39 +120,138 @@ async function loadState(
   };
 }
 
+/** Aurans färg av rollpersonens Nature. Fas 1: aktuella känslor från scenen. */
+const AURA_BY_NATURE: Record<string, string> = {
+  Autocrat: "djupt purpur",
+  Bravo: "blodröd kant",
+  Caregiver: "ljust grönt",
+  Judge: "kallt blått",
+  Survivor: "smutsigt gult",
+  Rebel: "orange, oroligt",
+  Visionary: "guld",
+  Martyr: "blekt rosa",
+  Gallant: "skimrande, ombytligt",
+  Conniver: "grönt med grå stråk",
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return problem("BAD_REQUEST", "Bara POST.");
-  const path = new URL(req.url).pathname.replace(/^.*\/actions/, "") || "/";
+  const path = subpath(req, "actions");
 
   const characterId = await requireOwnCharacter(req);
   if (!characterId) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+  const body = await readJson(req);
+  if (!body) return problem("BAD_REQUEST", "Ogiltig JSON.");
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return problem("BAD_REQUEST", "Ogiltig JSON.");
-  }
-
-  if (path === "/preview") {
+  if (path === "/preview" || path === "/") {
     const intent = parseIntent(body);
     if (typeof intent === "string") return problem("BAD_REQUEST", intent);
+    const key = req.headers.get("Idempotency-Key");
+    if (path === "/" && (!key || !UUID_RE.test(key)))
+      return problem("IDEMPOTENCY_KEY_REQUIRED", "Idempotency-Key krävs.");
     const state = await loadState(characterId, intent);
     if (!state) return problem("NOT_FOUND", "Personen eller scenen finns inte här.");
-    const p = disciplines.preview(state, {
-      powerId: intent.powerId,
-      text: intent.text,
-      willpower: intent.willpower,
+    const use = { powerId: intent.powerId, text: intent.text, willpower: intent.willpower };
+
+    if (path === "/preview") {
+      const p = disciplines.preview(state, use);
+      if (isDenied(p)) return problem("DENIED", p.reason, { reason: p.code });
+      return json(p);
+    }
+
+    const out = disciplines.resolve(state, use, cryptoRng());
+    if (isDenied(out)) return problem("DENIED", out.reason, { reason: out.code });
+    const def = disciplines.powerDefinition(intent.powerId);
+    const mine = out.observations.find((o) => o.recipientCharacterId === characterId);
+    // Det användaren får se. Vid dold svårighet: tärningarna och om det tog, inget mer.
+    const rollView = def.hiddenDifficulty
+      ? { pool: out.roll.pool, dice: out.roll.dice, result: out.took ? "success" : "failure" }
+      : {
+          pool: out.roll.pool,
+          difficulty: out.roll.difficulty,
+          dice: out.roll.dice,
+          total: out.roll.total,
+          result: out.roll.result,
+        };
+    const resultView = {
+      power: intent.powerId,
+      took: out.took,
+      template: mine?.template ?? null,
+      params: mine?.params ?? {},
+      roll: rollView,
+    };
+    const { data, error } = await serviceClient().rpc("record_discipline_use", {
+      p: {
+        idempotency_key: key,
+        actor_character_id: characterId,
+        actor_persona_id: state.actor.personaId,
+        scene_id: intent.sceneId,
+        power_id: intent.powerId,
+        target_persona_id: intent.targetPersonaId,
+        text: intent.text ?? null,
+        willpower: intent.willpower ?? false,
+        profile_version: state.profile.version,
+        engine_version: ENGINE_VERSION,
+        rng_ref: "webcrypto",
+        outcome: out,
+        roll_view: rollView,
+        hidden_inputs: {
+          targetWillpower: state.target.sheet.willpowerCur,
+          targetGeneration: state.target.sheet.generation ?? null,
+        },
+        result_view: resultView,
+      },
     });
-    if (isDenied(p)) return problem("DENIED", p.reason, { reason: p.code });
-    return json(p);
+    if (error) return dbError(error);
+    return json(data);
   }
 
-  if (path === "/" || path === "") {
-    const key = req.headers.get("Idempotency-Key");
-    if (!key || !UUID_RE.test(key)) return problem("IDEMPOTENCY_KEY_REQUIRED", "Idempotency-Key krävs.");
-    return problem("NOT_IMPLEMENTED", "Att utföra handlingar byggs i nästa steg.");
+  if (path === "/respond") {
+    const windowId = body.windowId;
+    if (typeof windowId !== "string" || !UUID_RE.test(windowId))
+      return problem("BAD_REQUEST", "windowId saknas.");
+    const choice = body.choice as disciplines.TargetChoice;
+    const db = serviceClient();
+    const { data: w } = await db
+      .from("response_window")
+      .select("id, character_id, choices, default_choice, status, deadline")
+      .eq("id", windowId)
+      .maybeSingle();
+    if (!w || w.character_id !== characterId) return problem("NOT_FOUND", "Finns inte.");
+    if (w.status !== "open" || new Date(w.deadline) < new Date())
+      return problem("DENIED", "Tiden att svara har gått ut.", { reason: "WINDOW_CLOSED" });
+    const { data: eff } = await db
+      .schema("game_private")
+      .from("response_window_effect")
+      .select("pending_effect")
+      .eq("window_id", windowId)
+      .maybeSingle();
+    const { data: sheet } = await db
+      .from("character_sheet")
+      .select("willpower_cur")
+      .eq("character_id", characterId)
+      .single();
+    if (!eff || !sheet) return problem("INTERNAL", "Något gick fel.");
+    const resolution = disciplines.respond(
+      {
+        characterId,
+        choices: w.choices,
+        defaultChoice: w.default_choice,
+        seconds: 0,
+        pendingEffect: eff.pending_effect,
+      },
+      choice,
+      { willpowerCur: sheet.willpower_cur } as Parameters<typeof disciplines.respond>[2],
+    );
+    if (isDenied(resolution)) return problem("DENIED", resolution.reason, { reason: resolution.code });
+    const { error } = await db.rpc("answer_response_window", {
+      p_character: characterId,
+      p_window: windowId,
+      p_resolution: resolution,
+    });
+    if (error) return dbError(error);
+    return json({ ok: true, choice: resolution.choice });
   }
 
   return problem("NOT_FOUND", "Okänd väg.");
