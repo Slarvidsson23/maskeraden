@@ -78,8 +78,9 @@ jobs:
           done
       - name: Röktest
         run: |
+          set -a
           eval "$(supabase status -o env | grep -E '^[A-Z_]+=')"
-          echo "Variabler: $(supabase status -o env | cut -d= -f1 | tr '\n' ' ')"
+          set +a
           node --experimental-strip-types scripts/smoke/smoke.ts
       - if: failure()
         run: tail -n 200 functions.log
