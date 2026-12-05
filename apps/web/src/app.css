@@ -481,3 +481,88 @@ textarea.field {
 .notice-card {
   border-color: var(--frost);
 }
+
+/* ---------- Hovet ---------- */
+.court-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 520px) 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+.sq {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  padding: 6px;
+  background: var(--surface-1);
+}
+.sq.dark {
+  background: var(--surface-2);
+}
+.sq.vacant .board-piece {
+  color: var(--ink-faint);
+}
+.board-piece {
+  font-size: 30px;
+}
+.official {
+  border: 3px double var(--brass);
+}
+@media (max-width: 720px) {
+  .court-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Personal ---------- */
+.staff-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--space-3);
+}
+.staff-tabs {
+  gap: 4px;
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+.staff-item {
+  margin-bottom: 8px;
+}
+.staff-npcs {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: var(--space-6);
+}
+.staff-table {
+  border-collapse: collapse;
+  font: 14px/20px var(--font-ui);
+}
+.staff-table th,
+.staff-table td {
+  text-align: left;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.report {
+  margin-left: 8px;
+  background: none;
+  border: 0;
+  color: var(--ink-faint);
+  cursor: pointer;
+  font-size: 12px;
+}
+.report:hover {
+  color: var(--ooc-ink);
+}

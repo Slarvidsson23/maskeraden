@@ -3,10 +3,21 @@ import { generationLimits } from "@maskeraden/rules-engine";
 import type { Clan } from "@maskeraden/ui";
 import { AppShell, type ViewId } from "./shell/AppShell.tsx";
 import { callFn } from "./lib/api.ts";
-import { useAccount, useContacts, useHuntingGrounds, usePlaces, useScene, useSheet } from "./lib/game.ts";
+import {
+  useAccount,
+  useContacts,
+  useCourt,
+  useHuntingGrounds,
+  usePlaces,
+  useScene,
+  useSheet,
+  useStaffRoles,
+} from "./lib/game.ts";
 import { supabase } from "./lib/supabase.ts";
 import { useMyCharacters, useSession } from "./lib/session.ts";
 import { ContactsView } from "./views/ContactsView.tsx";
+import { CourtView } from "./views/CourtView.tsx";
+import { StaffView } from "./views/StaffView.tsx";
 import { CreatorView } from "./views/CreatorView.tsx";
 import { HuntPanel } from "./views/HuntPanel.tsx";
 import { SheetView } from "./views/SheetView.tsx";
@@ -63,6 +74,8 @@ export function App() {
     supabase,
     view === "contacts" ? (active?.id ?? null) : null,
   );
+  const court = useCourt(supabase, view === "court" ? (active?.id ?? null) : null, tick);
+  const staffRoles = useStaffRoles(supabase, signedIn);
   const refresh = () => {
     setTick((t) => t + 1);
     reloadCharacters();
@@ -102,10 +115,10 @@ export function App() {
   const sheet = active?.character_sheet ?? null;
   const bloodMax = active?.true_generation ? generationLimits(active.true_generation).maxBlood : undefined;
 
-  async function enter(placeId: string) {
+  async function enter(placeId: string, hidden = false) {
     if (!active) return;
     setEntering(true);
-    const r = await callFn(client, "scenes/join", { placeId }, { characterId: active.id });
+    const r = await callFn(client, "scenes/join", { placeId, hidden }, { characterId: active.id });
     setEntering(false);
     if (r.ok) {
       await reloadScene();
@@ -129,7 +142,12 @@ export function App() {
   else if (view === "map")
     content = (
       <>
-        <PlacesView places={places} onEnter={enter} busy={entering} />
+        <PlacesView
+          places={places}
+          onEnter={enter}
+          busy={entering}
+          canHide={(sheet?.disciplines?.obfuscate ?? 0) >= 2}
+        />
         {active && (
           <HuntPanel
             client={client}
@@ -157,6 +175,9 @@ export function App() {
         onChanged={refresh}
       />
     );
+  else if (view === "court" && active)
+    content = <CourtView client={client} characterId={active.id} {...court} onChanged={refresh} />;
+  else if (view === "staff" && staffRoles.length > 0) content = <StaffView client={client} places={places} />;
   else if (view === "contacts" && active)
     content = (
       <ContactsView client={client} characterId={active.id} contacts={contacts} onChanged={reloadContacts} />
@@ -202,6 +223,7 @@ export function App() {
       onSignOut={() => void client.auth.signOut()}
       nightProgress={nightProgress(new Date())}
       badges={{ scenes: windows.length }}
+      staff={staffRoles.length > 0}
     >
       {content}
     </AppShell>

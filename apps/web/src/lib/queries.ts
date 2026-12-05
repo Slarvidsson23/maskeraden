@@ -18,4 +18,5 @@ export const Q = {
     "attributes, abilities, disciplines, backgrounds, virtues, humanity, willpower_perm, willpower_cur, " +
     "blood_cur, nature, demeanor, xp_unspent",
   xpLedger: "type, amount, note, created_at",
+  edicts: "id, issuer_label, title, body, effective_from",
 } as const;

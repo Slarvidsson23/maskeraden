@@ -68,7 +68,7 @@ async function loadState(
 
   const { data: present } = await db
     .from("scene_participant")
-    .select("character_id, persona_id")
+    .select("character_id, persona_id, hidden_level, seen_by")
     .eq("scene_id", intent.sceneId)
     .is("left_at", null);
   if (!present) return null;
@@ -106,18 +106,25 @@ async function loadState(
   const target = participant(targetRow);
   if (!actor || !target) return null;
 
-  // Perceptionsfilter (Obfuscate, sidorum, mörker) kommer i fas 1. Tills dess uppfattar alla alla.
+  // Perception: en dold deltagare uppfattas bara av den som sett igenom (Auspex).
+  const row = (id: string) => present.find((p) => p.character_id === id)!;
+  const perceives = (o: string, t: string) =>
+    o === t || row(t).hidden_level === 0 || (row(t).seen_by as string[]).includes(o);
   const observers = present
     .filter((p) => p.character_id !== actor.characterId && p.character_id !== target.characterId)
     .map((p) => participant(p))
     .filter((p): p is disciplines.Participant => p !== null)
-    .map((p) => ({ ...p, perceivesActor: true, perceivesTarget: true }));
+    .map((p) => ({
+      ...p,
+      perceivesActor: perceives(p.characterId, actor.characterId),
+      perceivesTarget: perceives(p.characterId, target.characterId),
+    }));
 
   const place = scene.place as unknown as { is_elysium: boolean } | null;
   return {
     actor,
     target,
-    actorPerceivesTarget: true,
+    actorPerceivesTarget: perceives(actor.characterId, target.characterId),
     // Blickar modelleras inte än. Ögonkontakt antas i samma scen.
     eyeContact: true,
     observers,
@@ -173,6 +180,20 @@ Deno.serve(async (req) => {
       return json(p);
     }
 
+    // Dominate och Presence drar uppmärksamhet: den som är dold kliver fram först.
+    if (intent.powerId !== "auspex.aura_perception") {
+      const hiddenActor = await serviceClient()
+        .from("scene_participant")
+        .select("hidden_level")
+        .eq("scene_id", intent.sceneId)
+        .eq("character_id", characterId)
+        .is("left_at", null)
+        .maybeSingle();
+      if ((hiddenActor.data?.hidden_level ?? 0) > 0) {
+        await serviceClient().rpc("reveal_in_scene", { p_character: characterId, p_scene: intent.sceneId });
+        for (const o of state.observers) o.perceivesActor = true;
+      }
+    }
     const out = disciplines.resolve(state, use, cryptoRng());
     if (isDenied(out)) return problem("DENIED", out.reason, { reason: out.code });
     const def = disciplines.powerDefinition(intent.powerId);

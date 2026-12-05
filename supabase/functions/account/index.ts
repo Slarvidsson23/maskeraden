@@ -1,5 +1,6 @@
 // Konto: onboarding med signum, bekräftelse av 18 år och uppförandekoden.
 //   POST /account/onboarding  { signum, adult: true, conduct: true }
+//   POST /account/report      { observationId, reason }   Anmäl något till moderatorerna. Ingen annan spelare får veta.
 import { corsHeaders, json, problem, readJson, subpath } from "../_shared/http.ts";
 import { dbError, requireUser, serviceClient } from "../_shared/supabase.ts";
 
@@ -29,6 +30,27 @@ Deno.serve(async (req) => {
     if (error?.code === "23505") return problem("CONFLICT", "Det signumet är upptaget.", { field: "signum" });
     if (error) return dbError(error);
     return json({ ok: true, signum });
+  }
+  if (subpath(req, "account") === "/report") {
+    const b = await readJson(req);
+    if (!b || typeof b.observationId !== "string") return problem("BAD_REQUEST", "Vad gäller anmälan?");
+    const reason = typeof b.reason === "string" ? b.reason.trim() : "";
+    if (reason.length < 3 || reason.length > 1000)
+      return problem("BAD_REQUEST", "Beskriv kort vad som hänt.");
+    const db = serviceClient();
+    // Anmälaren kan bara anmäla något hennes egna rollpersoner har sett.
+    const { data: obs } = await db
+      .from("observation")
+      .select("id, character:recipient_character_id (account_id)")
+      .eq("id", b.observationId)
+      .maybeSingle();
+    const owner = (obs?.character as unknown as { account_id: string } | null)?.account_id;
+    if (!obs || owner !== accountId) return problem("NOT_FOUND", "Finns inte.");
+    const { error } = await db
+      .from("report")
+      .insert({ reporter_account_id: accountId, observation_id: obs.id, reason });
+    if (error) return dbError(error);
+    return json({ ok: true });
   }
   return problem("NOT_FOUND", "Okänd väg.");
 });

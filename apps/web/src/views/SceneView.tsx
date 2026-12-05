@@ -9,7 +9,13 @@ type Mode = "say" | "emote" | "whisper";
 const MODE_LABEL: Record<Mode, string> = { say: "Säg", emote: "Gestalta", whisper: "Viska" };
 
 /** Platser att gå till. Kartan kommer senare; tills dess en lista. */
-export function PlacesView(props: { places: Place[]; onEnter: (placeId: string) => void; busy: boolean }) {
+export function PlacesView(props: {
+  places: Place[];
+  onEnter: (placeId: string, hidden?: boolean) => void;
+  busy: boolean;
+  /** Obfuscate 2: kan gå in osedd. */
+  canHide?: boolean;
+}) {
   return (
     <section>
       <div className="overline">Vinterhamn</div>
@@ -33,9 +39,20 @@ export function PlacesView(props: { places: Place[]; onEnter: (placeId: string) 
                 <span className="chip chip-blood">Ej fredat</span>
               )}
             </div>
-            <button className="btn" disabled={props.busy} onClick={() => props.onEnter(p.id)}>
-              Gå in
-            </button>
+            <span className="mk-row">
+              <button className="btn" disabled={props.busy} onClick={() => props.onEnter(p.id)}>
+                Gå in
+              </button>
+              {props.canHide && (
+                <button
+                  className="btn btn-quiet"
+                  disabled={props.busy}
+                  onClick={() => props.onEnter(p.id, true)}
+                >
+                  Gå in osedd
+                </button>
+              )}
+            </span>
           </div>
         ))}
       </div>
@@ -256,14 +273,25 @@ export function DisciplineCard(props: {
   );
 }
 
-function FeedLine({ o }: { o: Observation }) {
+function FeedLine({ o, onReport }: { o: Observation; onReport?: (o: Observation) => void }) {
   const l = render(o);
+  const report = onReport && (l.kind === "say" || l.kind === "emote" || l.kind === "whisper") && (
+    <button
+      className="report"
+      onClick={() => onReport(o)}
+      aria-label="Anmäl till moderator"
+      title="Anmäl till moderator (OOC)"
+    >
+      ⚑
+    </button>
+  );
   if (l.kind === "say")
     return (
       <div className="line">
         <div className="line-who">
           {cap(l.who)}
           {l.to && <span className="muted"> till {l.to}</span>}
+          {report}
         </div>
         <div className="say">”{l.text}”</div>
       </div>
@@ -271,7 +299,10 @@ function FeedLine({ o }: { o: Observation }) {
   if (l.kind === "emote")
     return (
       <div className="line">
-        <div className="line-who">{cap(l.who)}</div>
+        <div className="line-who">
+          {cap(l.who)}
+          {report}
+        </div>
         <div className="emote">{l.text}</div>
       </div>
     );
@@ -280,6 +311,7 @@ function FeedLine({ o }: { o: Observation }) {
       <div className="line whisper">
         <span className="overline">
           Viskning · {cap(l.who)} till {l.to}
+          {report}
         </span>
         <div>{l.text}</div>
       </div>
@@ -306,6 +338,10 @@ export function SceneView(props: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [target, setTarget] = useState<SceneParticipant | null>(null);
+  const [reporting, setReporting] = useState<Observation | null>(null);
+  const [reason, setReason] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const canHide = (props.disciplines.obfuscate ?? 0) >= 1;
   const logEnd = useRef<HTMLDivElement>(null);
   const others = scene.participants.filter((p) => !p.is_me);
   const me = scene.participants.find((p) => p.is_me);
@@ -340,6 +376,29 @@ export function SceneView(props: {
     props.onChanged();
   }
 
+  async function toggleHidden() {
+    setBusy(true);
+    const r = await callFn(
+      client,
+      scene.hidden ? "scenes/reveal" : "scenes/hide",
+      { sceneId: scene.scene_id },
+      { characterId },
+    );
+    setBusy(false);
+    if (!r.ok) setError(r.error.detail);
+    props.onChanged();
+  }
+
+  async function sendReport() {
+    if (!reporting) return;
+    const r = await callFn(client, "account/report", { observationId: reporting.id, reason });
+    if (r.ok) {
+      setReporting(null);
+      setReason("");
+      setNotice("Tack. En moderator tittar på det. Ingen annan får veta att du anmält.");
+    } else setError(r.error.detail);
+  }
+
   async function leave() {
     await callFn(client, "scenes/leave", { sceneId: scene.scene_id }, { characterId });
     props.onChanged();
@@ -349,18 +408,58 @@ export function SceneView(props: {
     <div className="scene">
       <section className="scene-main">
         <header className="scene-head">
-          <div className="overline">{scene.place.is_elysium ? "Elysium · fredat" : "Ej fredat"}</div>
+          <div className="overline">
+            {scene.place.is_elysium ? "Elysium · fredat" : "Ej fredat"}
+            {scene.hidden && (
+              <span className="chip chip-frost" style={{ marginLeft: 8 }}>
+                Du är dold
+              </span>
+            )}
+          </div>
           <div className="t-display-l">{scene.place.name}</div>
           <div className="t-prose-emote muted" style={{ fontSize: 15 }}>
             {scene.place.mood}
           </div>
         </header>
+        {notice && (
+          <div className="mk-ooc" role="status" style={{ margin: "8px 0" }}>
+            <span className="chip">OOC</span> {notice}
+          </div>
+        )}
+        {reporting && (
+          <div
+            className="mk-ooc mk-col"
+            role="dialog"
+            aria-label="Anmäl till moderator"
+            style={{ margin: "8px 0" }}
+          >
+            <span>
+              <span className="chip">OOC</span> Anmäl till moderator
+            </span>
+            <span className="muted t-ui-caption">{render(reporting).text}</span>
+            <textarea
+              className="field"
+              rows={2}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Vad hände?"
+            />
+            <span className="mk-row">
+              <button className="btn btn-quiet" onClick={() => setReporting(null)}>
+                Avbryt
+              </button>
+              <button className="btn" disabled={reason.trim().length < 3} onClick={sendReport}>
+                Skicka
+              </button>
+            </span>
+          </div>
+        )}
         {props.windows.map((w) => (
           <ResponseCard key={w.id} window={w} busy={busy} onAnswer={(c) => answer(w.id, c)} />
         ))}
         <div className="log" aria-live="polite" aria-label="Scenen">
           {props.feed.map((o) => (
-            <FeedLine key={o.id} o={o} />
+            <FeedLine key={o.id} o={o} onReport={setReporting} />
           ))}
           <div ref={logEnd} />
         </div>
@@ -441,7 +540,15 @@ export function SceneView(props: {
           {others.map((p) => (
             <li key={p.persona_id}>
               <RecognitionEye level={Math.min(5, Math.max(0, p.level)) as 0 | 1 | 2 | 3 | 4 | 5} />
-              <span className="grow">{cap(p.label)}</span>
+              <span className="grow">
+                {cap(p.label)}
+                {p.seen_through && (
+                  <span className="t-frost t-ui-caption" title="Dold för andra. Du ser igenom.">
+                    {" "}
+                    · i skuggan
+                  </span>
+                )}
+              </span>
               <button
                 className="btn btn-quiet"
                 onClick={() => setTarget(p)}
@@ -454,6 +561,11 @@ export function SceneView(props: {
           {others.length === 0 && <li className="muted t-prose-small">Ingen annan är här just nu.</li>}
         </ul>
         <hr className="mk-rule" />
+        {(canHide || scene.hidden) && (
+          <button className="btn btn-quiet" disabled={busy} onClick={toggleHidden}>
+            {scene.hidden ? "Träd fram" : "Göm dig (Obfuscate)"}
+          </button>
+        )}
         <button className="btn btn-quiet" onClick={leave}>
           Lämna platsen
         </button>
