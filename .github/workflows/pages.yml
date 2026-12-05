@@ -1,0 +1,49 @@
+name: Webbappen på GitHub Pages
+
+# Bygger webbklienten och lägger ut den på https://slarvidsson23.github.io/maskeraden/
+# vid varje ändring på main. Kräver att Pages är påslaget: Settings → Pages → Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+    paths: ["apps/web/**", "packages/**", "pnpm-lock.yaml", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_BASE: /maskeraden/
+      # Den publika nyckeln är gjord för att finnas i webbläsaren. Den hemliga nyckeln hör aldrig hemma här.
+      VITE_SUPABASE_URL: https://sumpdypkgejwdbaxickl.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_OkbdDD556eTpgtT938oDvg_jcaP0Hh4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @maskeraden/web build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

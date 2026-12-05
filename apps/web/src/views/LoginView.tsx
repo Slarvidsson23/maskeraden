@@ -12,7 +12,7 @@ export function LoginView({ client }: { client: SupabaseClient | null }) {
     setState("sending");
     const { error } = await client.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL },
     });
     setState(error ? "error" : "sent");
   }

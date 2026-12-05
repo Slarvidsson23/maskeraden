@@ -1,14 +1,16 @@
 import type { MyCharacter } from "../lib/session.ts";
 
-/** Startvyn "I natt". Lugn och luftig, en primär knapp. Innehållet byggs ut i fas 1. */
-export function TonightView({
-  characters,
-  error,
-}: {
+/** Startvyn "I natt". Lugn och luftig, en primär knapp. */
+export function TonightView(props: {
   characters: MyCharacter[] | null;
   error: string | null;
+  inScene: string | null;
+  onCreate: () => void;
+  onGo: () => void;
 }) {
-  const primary = characters?.[0]?.persona.find((p) => p.is_primary) ?? characters?.[0]?.persona[0];
+  const { characters, error } = props;
+  const active = characters?.find((c) => c.status === "active");
+  const primary = active?.persona.find((p) => p.is_primary) ?? active?.persona[0];
   return (
     <section>
       <div className="overline">Kapitel 1 · Isläggning</div>
@@ -20,29 +22,33 @@ export function TonightView({
           {error}
         </p>
       )}
-      {characters === null && !error && <p className="muted">Hämtar…</p>}
-      {characters?.length === 0 && (
+      {active && (
+        <>
+          <p className="t-prose muted" style={{ maxWidth: 560 }}>
+            {props.inScene ? `Du är på ${props.inScene}.` : "Staden väntar. Vart går du först?"}
+          </p>
+          <button className="btn btn-primary" onClick={props.onGo}>
+            {props.inScene ? `Tillbaka till ${props.inScene}` : "Gå ut i natten"}
+          </button>
+          <div className="overline" style={{ marginTop: 32 }}>
+            Första listan
+          </div>
+          <ul className="t-prose-small" style={{ maxWidth: 560 }}>
+            <li>Gå till Stadsmuseet och presentera dig vid hovet.</li>
+            <li>Lär dig några namn. Den som presenterar sig blir ihågkommen.</li>
+            <li>Jakt, tillhåll och rutiner kommer i nästa del av piloten.</li>
+          </ul>
+        </>
+      )}
+      {characters && characters.length > 0 && !active && (
         <div className="mk-card" style={{ marginTop: 24, maxWidth: 520 }}>
           <p className="t-prose" style={{ marginTop: 0 }}>
-            Du har ingen rollperson i Vinterhamn än.
+            Du har ingen aktiv rollperson.
           </p>
-          <button className="btn btn-primary" disabled title="Kommer i nästa steg">
+          <button className="btn btn-primary" onClick={props.onCreate}>
             Skapa rollperson
           </button>
-          <p className="t-ui-caption muted" style={{ marginBottom: 0 }}>
-            Rollskaparen byggs i nästa steg.
-          </p>
         </div>
-      )}
-      {characters && characters.length > 0 && (
-        <>
-          <div className="overline" style={{ marginTop: 24 }}>
-            Sedan sist
-          </div>
-          <div className="mk-card t-prose-small" style={{ marginTop: 8, maxWidth: 560 }}>
-            Inget nytt sedan du var här senast.
-          </div>
-        </>
       )}
     </section>
   );

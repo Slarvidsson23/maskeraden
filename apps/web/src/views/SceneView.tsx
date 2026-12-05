@@ -1,0 +1,477 @@
+import { RecognitionEye } from "@maskeraden/ui";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { callFn } from "../lib/api.ts";
+import type { Place, ResponseWindow, SceneInfo, SceneParticipant } from "../lib/game.ts";
+import { CHOICE_LABEL, POWER_LABEL, render, type Observation } from "../lib/templates.ts";
+
+type Mode = "say" | "emote" | "whisper";
+const MODE_LABEL: Record<Mode, string> = { say: "Säg", emote: "Gestalta", whisper: "Viska" };
+
+/** Platser att gå till. Kartan kommer senare; tills dess en lista. */
+export function PlacesView(props: { places: Place[]; onEnter: (placeId: string) => void; busy: boolean }) {
+  return (
+    <section>
+      <div className="overline">Vinterhamn</div>
+      <h1 className="t-display-l" style={{ margin: "6px 0 16px" }}>
+        Vart går du i natt?
+      </h1>
+      <div className="card-grid">
+        {props.places.map((p) => (
+          <div key={p.id} className={`mk-card place${p.is_elysium ? " elysium" : ""}`}>
+            <div className="overline">{p.is_elysium ? "Elysium" : p.kind === "club" ? "Klubb" : "Plats"}</div>
+            <div className="t-display-l" style={{ fontSize: 26, lineHeight: "30px" }}>
+              {p.name}
+            </div>
+            <div className="t-prose-emote muted" style={{ fontSize: 15 }}>
+              {p.mood}
+            </div>
+            <div className="mk-row" style={{ flexWrap: "wrap", gap: 6, margin: "10px 0" }}>
+              {p.is_elysium ? (
+                <span className="chip chip-brass">Fredat</span>
+              ) : (
+                <span className="chip chip-blood">Ej fredat</span>
+              )}
+            </div>
+            <button className="btn" disabled={props.busy} onClick={() => props.onEnter(p.id)}>
+              Gå in
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Countdown({ deadline }: { deadline: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const left = Math.max(0, Math.round((new Date(deadline).getTime() - now) / 1000));
+  return (
+    <span className="t-mono t-amber" aria-label={`${left} sekunder kvar`}>
+      {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+    </span>
+  );
+}
+
+/** Svarskortet: något griper tag i dig. Bara giltiga val visas. */
+export function ResponseCard(props: {
+  window: ResponseWindow;
+  onAnswer: (choice: string) => void;
+  busy: boolean;
+}) {
+  const w = props.window;
+  return (
+    <div className="mk-float mk-urgent response" role="alertdialog" aria-labelledby={`rw-${w.id}`}>
+      <div className="mk-row" style={{ justifyContent: "space-between" }}>
+        <span id={`rw-${w.id}`} className="overline">
+          Något griper tag i dig
+        </span>
+        <Countdown deadline={w.deadline} />
+      </div>
+      <p className="t-prose" style={{ margin: "8px 0" }}>
+        {w.view.power === "presence.awe"
+          ? `Du kan inte låta bli att se på ${w.view.from}.`
+          : `${w.view.from} möter din blick och säger: ”${w.view.text ?? ""}”.`}
+      </p>
+      {w.choices.map((c) => (
+        <button
+          key={c}
+          className={`btn opt${c === "content_limit" ? " btn-quiet" : ""}`}
+          disabled={props.busy}
+          onClick={() => props.onAnswer(c)}
+        >
+          {CHOICE_LABEL[c]?.label ?? c}
+          <small>{CHOICE_LABEL[c]?.help}</small>
+        </button>
+      ))}
+      <p className="t-ui-caption muted" style={{ marginBottom: 0 }}>
+        Svarar du inte gäller ”{CHOICE_LABEL[w.default_choice]?.label}”.
+      </p>
+    </div>
+  );
+}
+
+interface PreviewData {
+  name: string;
+  poolLabel: string;
+  difficulty: number | null;
+  chance: { success: number; label: string } | null;
+  seenBy: string;
+  risks: string[];
+  cost: { willpower: number };
+}
+
+const POWERS: { id: string; discipline: string; level: number }[] = [
+  { id: "dominate.command", discipline: "dominate", level: 1 },
+  { id: "presence.awe", discipline: "presence", level: 1 },
+  { id: "auspex.aura_perception", discipline: "auspex", level: 2 },
+];
+
+/** Handlingskortet för en Discipline mot en annan persona i scenen. */
+export function DisciplineCard(props: {
+  client: SupabaseClient;
+  characterId: string;
+  sceneId: string;
+  target: SceneParticipant;
+  disciplines: Record<string, number>;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const usable = POWERS.filter((p) => (props.disciplines[p.discipline] ?? 0) >= p.level);
+  const [powerId, setPowerId] = useState(usable[0]?.id ?? "");
+  const [text, setText] = useState("");
+  const [willpower, setWillpower] = useState(false);
+  const [preview, setPreview] = useState<PreviewData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const key = useRef(crypto.randomUUID());
+
+  const body = useMemo(
+    () => ({
+      sceneId: props.sceneId,
+      targetPersonaId: props.target.persona_id,
+      powerId,
+      text: powerId === "dominate.command" ? text : undefined,
+      willpower,
+    }),
+    [props.sceneId, props.target.persona_id, powerId, text, willpower],
+  );
+
+  useEffect(() => {
+    if (!powerId || (powerId === "dominate.command" && !text.trim())) {
+      setPreview(null);
+      return;
+    }
+    let live = true;
+    const t = setTimeout(async () => {
+      const r = await callFn<PreviewData>(props.client, "actions/preview", body, {
+        characterId: props.characterId,
+      });
+      if (!live) return;
+      if (r.ok) {
+        setPreview(r.data);
+        setError(null);
+      } else {
+        setPreview(null);
+        setError(r.error.detail);
+      }
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [body, powerId, text, props.client, props.characterId]);
+
+  async function use() {
+    setBusy(true);
+    const r = await callFn(props.client, "actions", body, {
+      characterId: props.characterId,
+      idempotencyKey: key.current,
+    });
+    setBusy(false);
+    if (r.ok) props.onDone();
+    else setError(r.error.detail);
+  }
+
+  if (usable.length === 0)
+    return (
+      <div className="mk-float action-card">
+        <p>Du har ingen förmåga som går att använda på {props.target.label} än.</p>
+        <button className="btn btn-quiet" onClick={props.onClose}>
+          Stäng
+        </button>
+      </div>
+    );
+
+  return (
+    <div className="mk-float action-card" role="dialog" aria-label="Använd förmåga">
+      <div className="overline">Använd förmåga</div>
+      <div className="mk-row" style={{ flexWrap: "wrap", gap: 6, margin: "8px 0" }}>
+        {usable.map((p) => (
+          <button
+            key={p.id}
+            className={`chip${p.id === powerId ? " chip-brass" : ""}`}
+            onClick={() => setPowerId(p.id)}
+            aria-pressed={p.id === powerId}
+          >
+            {POWER_LABEL[p.id]}
+          </button>
+        ))}
+      </div>
+      <div className="t-ui-body">
+        Mål: <b>{props.target.label}</b>
+      </div>
+      {powerId === "dominate.command" && (
+        <label className="mk-col" style={{ marginTop: 8 }}>
+          <span className="t-ui-label">Befallningen</span>
+          <input
+            className="field t-prose-emote"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={40}
+            placeholder="Stanna."
+          />
+          <span className="t-ui-caption muted">Högst tre ord. Aldrig något som skadar målet självt.</span>
+        </label>
+      )}
+      {preview && (
+        <dl className="kv">
+          <dt>Pott</dt>
+          <dd className="t-mono">{preview.poolLabel}</dd>
+          <dt>Svårighet</dt>
+          <dd className="t-mono">{preview.difficulty ?? "okänd för dig"}</dd>
+          <dt>Chans</dt>
+          <dd>{preview.chance ? preview.chance.label : "Okänd"}</dd>
+          <dt>Ser det</dt>
+          <dd>{preview.seenBy}</dd>
+          {preview.risks.map((r) => (
+            <dd key={r} className="t-amber" style={{ gridColumn: "1 / -1" }}>
+              {r}
+            </dd>
+          ))}
+        </dl>
+      )}
+      <label className="mk-row" style={{ margin: "8px 0" }}>
+        <input type="checkbox" checked={willpower} onChange={(e) => setWillpower(e.target.checked)} />
+        <span>Spendera 1 Vilja för en säker framgång</span>
+      </label>
+      {error && (
+        <p role="alert" className="t-blood" style={{ margin: "4px 0" }}>
+          {error}
+        </p>
+      )}
+      <div className="mk-row" style={{ justifyContent: "flex-end" }}>
+        <button className="btn btn-quiet" onClick={props.onClose}>
+          Avbryt
+        </button>
+        <button className="btn btn-primary" disabled={busy || !preview} onClick={use}>
+          {busy ? "…" : powerId === "dominate.command" ? "Säg det" : "Använd"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function FeedLine({ o }: { o: Observation }) {
+  const l = render(o);
+  if (l.kind === "say")
+    return (
+      <div className="line">
+        <div className="line-who">
+          {cap(l.who)}
+          {l.to && <span className="muted"> till {l.to}</span>}
+        </div>
+        <div className="say">”{l.text}”</div>
+      </div>
+    );
+  if (l.kind === "emote")
+    return (
+      <div className="line">
+        <div className="line-who">{cap(l.who)}</div>
+        <div className="emote">{l.text}</div>
+      </div>
+    );
+  if (l.kind === "whisper")
+    return (
+      <div className="line whisper">
+        <span className="overline">
+          Viskning · {cap(l.who)} till {l.to}
+        </span>
+        <div>{l.text}</div>
+      </div>
+    );
+  return <div className={`line sys ${l.kind}`}>{l.text}</div>;
+}
+
+const cap = (t?: string) => (t ? t[0]!.toUpperCase() + t.slice(1) : "");
+
+/** Scenen: scenhuvud, logg, inmatning och de som rollpersonen uppfattar. */
+export function SceneView(props: {
+  client: SupabaseClient;
+  characterId: string;
+  scene: SceneInfo;
+  feed: Observation[];
+  windows: ResponseWindow[];
+  disciplines: Record<string, number>;
+  onChanged: () => void;
+}) {
+  const { scene, client, characterId } = props;
+  const [mode, setMode] = useState<Mode>("say");
+  const [text, setText] = useState("");
+  const [to, setTo] = useState<string>("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [target, setTarget] = useState<SceneParticipant | null>(null);
+  const logEnd = useRef<HTMLDivElement>(null);
+  const others = scene.participants.filter((p) => !p.is_me);
+  const me = scene.participants.find((p) => p.is_me);
+
+  useEffect(() => {
+    logEnd.current?.scrollIntoView?.({ block: "end" });
+  }, [props.feed.length]);
+
+  async function send(e?: FormEvent, modeOverride?: "introduce") {
+    e?.preventDefault();
+    const m = modeOverride ?? mode;
+    if (m !== "introduce" && !text.trim()) return;
+    setBusy(true);
+    setError(null);
+    const r = await callFn(
+      client,
+      "scenes/post",
+      { sceneId: scene.scene_id, mode: m, body: m === "introduce" ? "" : text, toPersonaId: to || null },
+      { characterId },
+    );
+    setBusy(false);
+    if (r.ok) {
+      if (m !== "introduce") setText("");
+    } else setError(r.error.detail);
+  }
+
+  async function answer(windowId: string, choice: string) {
+    setBusy(true);
+    const r = await callFn(client, "actions/respond", { windowId, choice }, { characterId });
+    setBusy(false);
+    if (!r.ok) setError(r.error.detail);
+    props.onChanged();
+  }
+
+  async function leave() {
+    await callFn(client, "scenes/leave", { sceneId: scene.scene_id }, { characterId });
+    props.onChanged();
+  }
+
+  return (
+    <div className="scene">
+      <section className="scene-main">
+        <header className="scene-head">
+          <div className="overline">{scene.place.is_elysium ? "Elysium · fredat" : "Ej fredat"}</div>
+          <div className="t-display-l">{scene.place.name}</div>
+          <div className="t-prose-emote muted" style={{ fontSize: 15 }}>
+            {scene.place.mood}
+          </div>
+        </header>
+        {props.windows.map((w) => (
+          <ResponseCard key={w.id} window={w} busy={busy} onAnswer={(c) => answer(w.id, c)} />
+        ))}
+        <div className="log" aria-live="polite" aria-label="Scenen">
+          {props.feed.map((o) => (
+            <FeedLine key={o.id} o={o} />
+          ))}
+          <div ref={logEnd} />
+        </div>
+        <form className="scene-input" onSubmit={send}>
+          <div className="mk-row" role="tablist" style={{ gap: 4, marginBottom: 8 }}>
+            {(Object.keys(MODE_LABEL) as Mode[]).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={mode === m}
+                className={`mode${mode === m ? " on" : ""}`}
+                onClick={() => setMode(m)}
+              >
+                {MODE_LABEL[m]}
+              </button>
+            ))}
+            <span style={{ flex: 1 }} />
+            <button
+              type="button"
+              className="btn btn-quiet"
+              disabled={busy}
+              onClick={() => send(undefined, "introduce")}
+            >
+              Presentera dig
+            </button>
+          </div>
+          {(mode === "whisper" || mode === "say") && others.length > 0 && (
+            <label className="mk-row t-ui-caption" style={{ marginBottom: 6 }}>
+              <span className="muted">{mode === "whisper" ? "Till" : "Riktat till"}</span>
+              <select
+                className="field"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+                style={{ padding: "4px 8px" }}
+              >
+                {mode === "say" && <option value="">alla</option>}
+                {mode === "whisper" && <option value="">välj …</option>}
+                {others.map((p) => (
+                  <option key={p.persona_id} value={p.persona_id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div className="mk-row" style={{ alignItems: "stretch" }}>
+            <textarea
+              className={`field grow ${mode === "emote" ? "t-prose-emote" : "t-prose"}`}
+              rows={2}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) void send(e);
+              }}
+              placeholder={mode === "emote" ? "vänder sig långsamt mot honom …" : "Skriv …"}
+              aria-label={MODE_LABEL[mode]}
+            />
+            <button className="btn btn-primary" disabled={busy || (mode === "whisper" && !to)}>
+              Skicka
+            </button>
+          </div>
+          {error && (
+            <p role="alert" className="t-blood" style={{ margin: "6px 0 0" }}>
+              {error}
+            </p>
+          )}
+        </form>
+      </section>
+      <aside className="scene-side">
+        <div className="overline">Du uppfattar</div>
+        <ul className="people">
+          {me && (
+            <li>
+              <span className="muted">Du: {me.label}</span>
+            </li>
+          )}
+          {others.map((p) => (
+            <li key={p.persona_id}>
+              <RecognitionEye level={Math.min(5, Math.max(0, p.level)) as 0 | 1 | 2 | 3 | 4 | 5} />
+              <span className="grow">{cap(p.label)}</span>
+              <button
+                className="btn btn-quiet"
+                onClick={() => setTarget(p)}
+                aria-label={`Använd förmåga på ${p.label}`}
+              >
+                ◆
+              </button>
+            </li>
+          ))}
+          {others.length === 0 && <li className="muted t-prose-small">Ingen annan är här just nu.</li>}
+        </ul>
+        <hr className="mk-rule" />
+        <button className="btn btn-quiet" onClick={leave}>
+          Lämna platsen
+        </button>
+        {target && (
+          <DisciplineCard
+            client={client}
+            characterId={characterId}
+            sceneId={scene.scene_id}
+            target={target}
+            disciplines={props.disciplines}
+            onClose={() => setTarget(null)}
+            onDone={() => {
+              setTarget(null);
+              props.onChanged();
+            }}
+          />
+        )}
+      </aside>
+    </div>
+  );
+}

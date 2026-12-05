@@ -1,6 +1,7 @@
-// Två klienter: en som agerar som spelaren (RLS gäller) och en serverklient för källdata.
+// Två klienter: en som agerar som spelaren (RLS gäller) och en serverklient för källdata och skrivning.
 // Serverklienten används bara efter att spelarens behörighet är kontrollerad.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
+import { problem, type ErrorCode } from "./http.ts";
 
 const url = () => Deno.env.get("SUPABASE_URL")!;
 
@@ -17,6 +18,13 @@ export function serviceClient(): SupabaseClient {
   });
 }
 
+/** Den inloggades konto-id, eller null. */
+export async function requireUser(req: Request): Promise<string | null> {
+  const { data, error } = await userClient(req).auth.getUser();
+  if (error || !data.user) return null;
+  return data.user.id;
+}
+
 /**
  * Kontrollerar att rollpersonen i X-Character-Id tillhör den inloggade.
  * Läsningen görs med spelarens egen klient, så RLS avgör.
@@ -27,4 +35,25 @@ export async function requireOwnCharacter(req: Request): Promise<string | null> 
   const { data, error } = await userClient(req).from("character").select("id").eq("id", id).maybeSingle();
   if (error || !data) return null;
   return data.id as string;
+}
+
+/** Felkoder från databasfunktionerna, översatta till svar för spelaren. */
+const DB_ERRORS: Record<string, [ErrorCode, string]> = {
+  NOT_FOUND: ["NOT_FOUND", "Finns inte."],
+  NOT_PRESENT: ["DENIED", "Du är inte här."],
+  INVALID: ["BAD_REQUEST", "Ogiltig begäran."],
+  ONBOARDING_REQUIRED: ["DENIED", "Välj signum och bekräfta uppförandekoden först."],
+  CHARACTER_LIMIT: ["DENIED", "Du har redan två vampyrer."],
+  SAME_ACCOUNT_IN_SCENE: ["DENIED", "En annan av dina rollpersoner är redan här."],
+  INSUFFICIENT_WILLPOWER: ["DENIED", "Du har ingen Vilja kvar."],
+  WINDOW_CLOSED: ["DENIED", "Tiden att svara har gått ut."],
+};
+
+export function dbError(error: { message?: string; code?: string } | null): Response {
+  const msg = error?.message ?? "";
+  const hit = Object.entries(DB_ERRORS).find(([k]) => msg.includes(k));
+  if (hit) return problem(hit[1][0], hit[1][1], { reason: hit[0] });
+  if (error?.code === "23505") return problem("CONFLICT", "Det är upptaget.");
+  console.error("db", error);
+  return problem("INTERNAL", "Något gick fel. Försök igen.");
 }
