@@ -17,7 +17,10 @@ export function useAccount(client: SupabaseClient | null, signedIn: boolean) {
       .from("account")
       .select("id, signum, adult_confirmed_at, conduct_accepted_at")
       .maybeSingle()
-      .then(({ data }) => setAccount((data as Account | null) ?? null));
+      .then(({ data, error }) => {
+        if (error) console.error(error);
+        setAccount((data as Account | null) ?? null);
+      });
   }, [client, signedIn]);
   useEffect(reload, [reload]);
   return { account, reload };
