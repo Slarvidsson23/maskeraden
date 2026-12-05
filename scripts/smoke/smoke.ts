@@ -256,6 +256,158 @@ async function main() {
   const ledger = await a.from("xp_ledger").select(Q.xpLedger);
   check(!ledger.error, "XP-liggaren går att läsa", ledger.error);
 
+  // ---------- Hovet ----------
+  const board = await b.rpc("court_board");
+  check(
+    !board.error &&
+      board.data?.some(
+        (x: { kind: string; holder_name: string | null }) => x.kind === "prince" && x.holder_name,
+      ),
+    "hovets bräde med fursten",
+    board.error,
+  );
+  const edicts = await b.from("edict").select(Q.edicts);
+  check(!edicts.error && (edicts.data?.length ?? 0) >= 1, "påbuden går att läsa", edicts.error);
+  const pres = await fn(
+    b,
+    "court/present",
+    { text: "Jag är Mira Lind, nyss kommen från Göteborg." },
+    { characterId: B },
+  );
+  check(pres.status === 200, "B begär presentation", pres.data);
+  const mc = await b.rpc("my_court", { p_character: B });
+  check(mc.data?.standing === "guest", "B har gästpass", mc.data ?? mc.error);
+  const noInbox = await b.rpc("court_inbox", { p_character: B });
+  check(!noInbox.error && noInbox.data?.length === 0, "B utan ämbete ser inga ärenden", noInbox.error);
+
+  // ---------- Spelledning ----------
+  const st = await player(`s-${run}@example.com`);
+  const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
+  const stId = (await st.auth.getUser()).data.user!.id;
+  await admin.from("platform_role").insert({ account_id: stId, role: "storyteller" });
+  const notStaff = await fn(a, "staff/queue", {});
+  check(notStaff.status === 404, "en spelare når inte spelledarens verktyg", notStaff);
+  const queue = await fn<{ presentations: { id: string }[] }>(st, "staff/queue", {});
+  check(
+    queue.status === 200 && queue.data.presentations.length >= 1,
+    "presentationen ligger i bedömningskön",
+    queue.data,
+  );
+  const dec = await fn<{ as: string }>(st, "staff/decide", {
+    caseId: queue.data.presentations[0]?.id,
+    decision: "recognized",
+    note: "Välkommen.",
+  });
+  check(
+    dec.status === 200 && /Furste/.test(dec.data.as ?? ""),
+    "spelledaren avgör i furstens namn",
+    dec.data,
+  );
+  check((await b.rpc("my_court", { p_character: B })).data?.standing === "recognized", "B är erkänd");
+
+  const npc = await fn<{ id: string }>(st, "staff/npcs/create", {
+    name: "Elsa Nord",
+    shortDesc: "en kvinna med en hund",
+    clan: "gangrel",
+  });
+  check(npc.status === 201, "en bifigur skapas", npc.data);
+  const nj = await fn<{ sceneId: string }>(st, "staff/npc/join", { npcId: npc.data.id, placeId: museum.id });
+  check(nj.data.sceneId === scene, "bifiguren går in i samma scen", nj.data);
+  const np = await fn(st, "staff/npc/post", {
+    npcId: npc.data.id,
+    sceneId: scene,
+    mode: "say",
+    body: "Kvällen är ung.",
+  });
+  check(np.status === 200, "spelledaren talar som bifiguren", np.data);
+  const bSaw = await b
+    .from("observation")
+    .select(Q.observation)
+    .eq("recipient_character_id", B)
+    .eq("template", "post.say");
+  check(
+    bSaw.data?.some((o) => (o.params as { body?: string }).body === "Kvällen är ung."),
+    "B hör bifiguren",
+    bSaw.data,
+  );
+  const noReason = await fn(st, "staff/insight", { sceneId: scene, reason: "" });
+  check(noReason.status === 400, "insyn kräver en anledning", noReason);
+  const ins = await fn<{ posts: unknown[] }>(st, "staff/insight", {
+    sceneId: scene,
+    reason: "Röktest av insyn",
+  });
+  check(ins.status === 200 && ins.data.posts.length >= 2, "insyn visar alla inlägg", ins.data);
+
+  // ---------- Perception ----------
+  const c = await player(`c-${run}@example.com`);
+  await fn(c, "account/onboarding", { signum: `c_${run}`, adult: true, conduct: true });
+  const cc = await fn<{ id: string }>(c, "characters", {
+    draft: quickstart("journalisten", "nosferatu"),
+    concept: "journalisten",
+    persona: { name: "Gustav Ek", shortDesc: "en figur i regnrock", appearance: "" },
+  });
+  const C = cc.data.id;
+  const before = ((await a.rpc("my_scene", { p_character: A })).data.participants as unknown[]).length;
+  const cj = await fn(c, "scenes/join", { placeId: museum.id, hidden: true }, { characterId: C });
+  check(cj.status === 200, "C går in osedd (Obfuscate 2)", cj.data);
+  const after = ((await a.rpc("my_scene", { p_character: A })).data.participants as unknown[]).length;
+  check(after === before, "A ser inte C, inte ens som antal", { before, after });
+  await fn(
+    c,
+    "scenes/post",
+    { sceneId: scene, mode: "emote", body: "lyssnar från skuggan" },
+    { characterId: C },
+  );
+  const aObs = await a.from("observation").select(Q.observation).eq("recipient_character_id", A);
+  check(
+    !aObs.data?.some((o) => JSON.stringify(o.params).includes("lyssnar från skuggan")),
+    "A ser inte den dolda gestalta",
+  );
+  check(
+    !aObs.data?.some(
+      (o) =>
+        o.template === "scene.arrived" &&
+        (o.shown_persona_ids as string[]).length &&
+        JSON.stringify(o.params).includes("Gustav"),
+    ),
+    "A fick ingen ankomst",
+  );
+  await fn(
+    c,
+    "scenes/post",
+    { sceneId: scene, mode: "say", body: "Ni pratar för högt." },
+    { characterId: C },
+  );
+  const aObs2 = await a
+    .from("observation")
+    .select(Q.observation)
+    .eq("recipient_character_id", A)
+    .eq("template", "scene.revealed");
+  check((aObs2.data?.length ?? 0) === 1, "att tala bryter Obfuscate: A ser C kliva fram", aObs2.data);
+
+  // ---------- Anmälan och påbud ----------
+  const toReport = bSaw.data?.[0];
+  const rep = await fn(b, "account/report", { observationId: toReport?.id, reason: "Röktest av anmälan" });
+  check(rep.status === 200, "B anmäler ett inlägg", rep.data);
+  const stolen = await fn(a, "account/report", { observationId: toReport?.id, reason: "Någon annans" });
+  check(stolen.status === 404, "ingen kan anmäla något den inte själv sett", stolen);
+  const q2 = await fn<{ reports: { id: string }[] }>(st, "staff/queue", {});
+  check(q2.data.reports.length === 1, "anmälan ligger i kön", q2.data);
+  const res = await fn(st, "staff/resolve", {
+    kind: "report",
+    refId: q2.data.reports[0]?.id,
+    note: "Inget att åtgärda",
+  });
+  check(res.status === 200, "spelledaren hanterar anmälan", res.data);
+  const ed = await fn(st, "staff/edict", { title: "Röktestets påbud", body: "Inga tester efter gryningen." });
+  check(ed.status === 200, "ett påbud kungörs", ed.data);
+  const bNews = await b
+    .from("observation")
+    .select(Q.observation)
+    .eq("recipient_character_id", B)
+    .eq("template", "court.edict");
+  check((bNews.data?.length ?? 0) >= 1, "B får påbudet i Sedan sist", bNews.data);
+
   console.log(failures === 0 ? "\nAllt gick igenom." : `\n${failures} kontroller misslyckades.`);
   process.exit(failures === 0 ? 0 : 1);
 }

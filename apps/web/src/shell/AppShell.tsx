@@ -1,7 +1,7 @@
 import { ClanMark, Icon, type Clan, type IconName } from "@maskeraden/ui";
 import type { ReactNode } from "react";
 
-export type ViewId = "tonight" | "map" | "scenes" | "inbox" | "court" | "contacts" | "sheet";
+export type ViewId = "tonight" | "map" | "scenes" | "inbox" | "court" | "contacts" | "sheet" | "staff";
 
 const NAV: { id: ViewId; label: string; icon: IconName | "court" }[] = [
   { id: "tonight", label: "I natt", icon: "moon" },
@@ -33,6 +33,8 @@ export function AppShell(props: {
   aside?: ReactNode;
   /** Räknare, bara för det som kräver svar av spelaren. */
   badges?: Partial<Record<ViewId, number>>;
+  /** Visar Personal för den som har en roll i spelledningen. */
+  staff?: boolean;
   children: ReactNode;
 }) {
   const { character, view, onNavigate } = props;
@@ -89,6 +91,15 @@ export function AppShell(props: {
           </button>
         ))}
         <div style={{ flex: 1 }} />
+        {props.staff && (
+          <button
+            className={`nav ooc${view === "staff" ? " on" : ""}`}
+            aria-current={view === "staff" ? "page" : undefined}
+            onClick={() => onNavigate("staff")}
+          >
+            <span className="chip">OOC</span>Personal
+          </button>
+        )}
         <button className="nav ooc" onClick={props.onSignOut}>
           <span className="chip">OOC</span>Logga ut
         </button>

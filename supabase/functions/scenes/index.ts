@@ -2,7 +2,10 @@
 //   POST /scenes/join   { placeId }
 //   POST /scenes/post   { sceneId, mode: "say"|"emote"|"whisper"|"introduce", body, toPersonaId? }
 //   POST /scenes/leave  { sceneId }
+//   POST /scenes/hide   { sceneId }   Göm dig med Obfuscate (bara när ingen ser dig)
+//   POST /scenes/reveal { sceneId }   Träd fram
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
+import { runDetections } from "../_shared/perception.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 
 const MODES = ["say", "emote", "whisper", "introduce"] as const;
@@ -25,8 +28,13 @@ Deno.serve(async (req) => {
   switch (subpath(req, "scenes")) {
     case "/join": {
       if (!isId(b.placeId)) return problem("BAD_REQUEST", "placeId saknas.");
-      const { data, error } = await db.rpc("join_scene", { p_character: characterId, p_place: b.placeId });
+      const { data, error } = await db.rpc("join_scene", {
+        p_character: characterId,
+        p_place: b.placeId,
+        p_hidden: b.hidden === true,
+      });
       if (error) return dbError(error);
+      await runDetections(db, data as string);
       return json({ sceneId: data });
     }
     case "/post": {
@@ -49,6 +57,19 @@ Deno.serve(async (req) => {
       });
       if (error) return dbError(error);
       return json({ postId: data });
+    }
+    case "/hide": {
+      if (!isId(b.sceneId)) return problem("BAD_REQUEST", "sceneId saknas.");
+      const { error } = await db.rpc("hide_in_scene", { p_character: characterId, p_scene: b.sceneId });
+      if (error) return dbError(error);
+      await runDetections(db, b.sceneId);
+      return json({ ok: true });
+    }
+    case "/reveal": {
+      if (!isId(b.sceneId)) return problem("BAD_REQUEST", "sceneId saknas.");
+      const { error } = await db.rpc("reveal_in_scene", { p_character: characterId, p_scene: b.sceneId });
+      if (error) return dbError(error);
+      return json({ ok: true });
     }
     case "/leave": {
       if (!isId(b.sceneId)) return problem("BAD_REQUEST", "sceneId saknas.");

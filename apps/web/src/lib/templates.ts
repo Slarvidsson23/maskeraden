@@ -122,6 +122,32 @@ export function render(o: Observation): Line {
         kind: "power",
         text: "En aura blir platt och grå i ett ögonblick, som om någon lagt en hand över ett ljus.",
       };
+    case "scene.revealed":
+      return {
+        kind: "system",
+        text: `${cap(label(o, "persona_id"))} kliver fram ur skuggorna, som om mörkret släppt taget.`,
+      };
+    case "scene.you_revealed":
+      return { kind: "system", text: "Du kliver fram. Alla ser dig nu." };
+    case "perception.noticed_hidden":
+      return {
+        kind: "power",
+        text: `Något rör sig i utkanten av blicken. ${cap(label(o, "persona_id"))} står i skuggan och tror att ingen ser.`,
+      };
+    case "court.guest_pass":
+      return {
+        kind: "notice",
+        text: `Din presentation är mottagen. Du har gästpass i ${Number(p.nights)} nätter medan hovet beslutar.`,
+      };
+    case "court.presentation_waiting":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "persona_id"))} väntar på att få presentera sig vid hovet.`,
+      };
+    case "court.decided":
+      return { kind: "notice", text: courtDecision(p) };
+    case "court.edict":
+      return { kind: "notice", text: `Nytt påbud från ${s(p.by)}: ${s(p.title)}.` };
     case "night.awake":
       return {
         kind: "notice",
@@ -216,4 +242,11 @@ function huntText(p: Record<string, unknown>): string {
   if (p.humanity_check === "true" || p.humanity_check === true)
     parts.push("Det här kommer att tynga dig. En spelledare tar upp samvetsprovet med dig.");
   return parts.filter(Boolean).join(" ");
+}
+
+function courtDecision(p: Record<string, unknown>): string {
+  const note = s(p.note) ? ` ”${s(p.note)}”` : "";
+  if (p.decision === "recognized") return `${s(p.by)} erkänner dig som invånare i Vinterhamn.${note}`;
+  if (p.decision === "conditions") return `${s(p.by)} erkänner dig, med villkor.${note}`;
+  return `${s(p.by)} avvisar din presentation. Du har en natt på dig att lämna staden eller ändra dig.${note}`;
 }

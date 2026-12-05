@@ -48,6 +48,9 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
   INSUFFICIENT_WILLPOWER: ["DENIED", "Du har ingen Vilja kvar."],
   WINDOW_CLOSED: ["DENIED", "Tiden att svara har gått ut."],
   NO_HOURS: ["DENIED", "Natten räcker inte till mer i natt."],
+  REQUIREMENT: ["DENIED", "Det kräver en förmåga du inte har."],
+  OBSERVED: ["DENIED", "Du kan inte försvinna medan någon ser dig."],
+  ALREADY_RECOGNIZED: ["DENIED", "Du är redan erkänd vid hovet."],
   STALE: ["CONFLICT", "Rollbladet har ändrats. Ladda om och försök igen."],
   INSUFFICIENT_XP: ["DENIED", "Du har inte tillräckligt med XP."],
 };

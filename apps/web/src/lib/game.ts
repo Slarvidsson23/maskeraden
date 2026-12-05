@@ -54,10 +54,13 @@ export interface SceneParticipant {
   label: string;
   level: number;
   is_me: boolean;
+  /** Dold för andra, men du ser igenom (Auspex). */
+  seen_through?: boolean;
 }
 
 export interface SceneInfo {
   scene_id: string;
+  hidden?: boolean;
   pace: "live" | "short_async" | "async";
   place: { id: string; name: string; mood: string; is_elysium: boolean; rules: Record<string, unknown> };
   participants: SceneParticipant[];
@@ -261,4 +264,85 @@ export function useSheet(client: SupabaseClient | null, characterId: string | nu
       .then(({ data }) => setLedger((data ?? []) as typeof ledger));
   }, [client, characterId, refresh]);
   return { sheet, ledger };
+}
+
+export interface CourtSeat {
+  office_id: string;
+  kind: string;
+  name: string;
+  piece: string;
+  scope_clan: string | null;
+  holder_persona_id: string | null;
+  holder_name: string | null;
+  holder_epithet: string | null;
+}
+
+export interface Edict {
+  id: string;
+  issuer_label: string;
+  title: string;
+  body: string;
+  effective_from: string;
+}
+
+export interface MyCourt {
+  standing: "newcomer" | "guest" | "recognized" | "denied";
+  guest_until: string | null;
+  offices: string[];
+  case: {
+    id: string;
+    status: string;
+    decision: string | null;
+    decided_by: string | null;
+    created_at: string;
+  } | null;
+}
+
+export interface CourtCase {
+  case_id: string;
+  persona_id: string;
+  name: string;
+  short_desc: string;
+  claim: { text?: string };
+  created_at: string;
+}
+
+export function useCourt(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
+  const [board, setBoard] = useState<CourtSeat[]>([]);
+  const [edicts, setEdicts] = useState<Edict[]>([]);
+  const [mine, setMine] = useState<MyCourt | null>(null);
+  const [inbox, setInbox] = useState<CourtCase[]>([]);
+  useEffect(() => {
+    if (!client || !characterId) return;
+    client.rpc("court_board").then(({ data }) => setBoard((data ?? []) as CourtSeat[]));
+    client
+      .from("edict")
+      .select(Q.edicts)
+      .order("effective_from", { ascending: false })
+      .then(({ data }) => setEdicts((data ?? []) as Edict[]));
+    client.rpc("my_court", { p_character: characterId }).then(({ data }) => setMine(data as MyCourt | null));
+    client
+      .rpc("court_inbox", { p_character: characterId })
+      .then(({ data }) => setInbox((data ?? []) as CourtCase[]));
+  }, [client, characterId, refresh]);
+  return { board, edicts, mine, inbox };
+}
+
+/** Plattformsroller för spelledning. Personaldelen visas bara för den som har en. */
+export function useStaffRoles(client: SupabaseClient | null, signedIn: boolean) {
+  const [roles, setRoles] = useState<string[]>([]);
+  useEffect(() => {
+    if (!client || !signedIn) return;
+    client
+      .from("platform_role")
+      .select("role")
+      .then(({ data }) =>
+        setRoles(
+          (data ?? [])
+            .map((r) => r.role as string)
+            .filter((r) => ["storyteller", "head_storyteller", "moderator", "admin"].includes(r)),
+        ),
+      );
+  }, [client, signedIn]);
+  return roles;
 }
