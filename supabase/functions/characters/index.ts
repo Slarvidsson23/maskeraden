@@ -1,11 +1,21 @@
 // Rollpersoner.
 //   POST /characters/validate  { draft }                       Kontrollera ett utkast (samma regler som klienten visar)
 //   POST /characters           { draft, concept, persona, contentLimits }  Skapa rollpersonen
+//   POST /characters/xp        { group, key }  Köp en punkt för XP (X-Character-Id)
 //
 // Regelmotorn validerar allt. Klienten bestämmer aldrig värden själv.
-import { validateCreation, type CreationDraft } from "../../../packages/rules-engine/src/index.ts";
+import {
+  CLANS,
+  generationLimits,
+  isDenied,
+  purchase,
+  validateCreation,
+  type ClanId,
+  type CreationDraft,
+  type TraitKind,
+} from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath } from "../_shared/http.ts";
-import { dbError, requireUser, serviceClient } from "../_shared/supabase.ts";
+import { dbError, requireOwnCharacter, requireUser, serviceClient } from "../_shared/supabase.ts";
 
 const CONTENT_THEMES = ["compulsion", "blood_bond", "body_horror", "torture"] as const;
 const CONTENT_LEVELS = ["ok", "fade", "no"] as const;
@@ -22,6 +32,7 @@ Deno.serve(async (req) => {
   const accountId = await requireUser(req);
   if (!accountId) return problem("UNAUTHENTICATED", "Logga in först.");
   const b = await readJson(req);
+  if (b && subpath(req, "characters") === "/xp") return await buyXp(req, b);
   if (!b || typeof b.draft !== "object" || b.draft === null) return problem("BAD_REQUEST", "Utkast saknas.");
   const draft = b.draft as CreationDraft;
 
@@ -72,3 +83,79 @@ Deno.serve(async (req) => {
   if (error) return dbError(error);
   return json({ id }, 201);
 });
+
+const GROUPS = ["attributes", "abilities", "disciplines", "virtues", "humanity", "willpower"] as const;
+type Group = (typeof GROUPS)[number];
+
+async function buyXp(req: Request, b: Record<string, unknown>): Promise<Response> {
+  const characterId = await requireOwnCharacter(req);
+  if (!characterId) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+  const group = b.group as Group;
+  const key = typeof b.key === "string" ? b.key : group;
+  if (!GROUPS.includes(group)) return problem("BAD_REQUEST", "Okänd grupp.");
+  const db = serviceClient();
+  const [{ data: c }, { data: s }] = await Promise.all([
+    db.from("character").select("true_clan, true_generation, temp_generation").eq("id", characterId).single(),
+    db.from("character_sheet").select("*").eq("character_id", characterId).single(),
+  ]);
+  if (!c || !s) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+  const gen = c.true_generation ?? 13;
+  const cap = generationLimits(gen).maxTrait;
+  let current: number;
+  let kind: TraitKind;
+  let maxTrait = cap;
+  switch (group) {
+    case "attributes":
+      current = Number(s.attributes?.[key] ?? NaN);
+      kind = "attribute";
+      if (key === "appearance" && c.true_clan === "nosferatu")
+        return problem("DENIED", "Nosferatu har alltid Appearance 0.");
+      break;
+    case "abilities":
+      current = Number(s.abilities?.[key] ?? 0);
+      kind = "ability";
+      break;
+    case "disciplines": {
+      current = Number(s.disciplines?.[key] ?? 0);
+      const clan = CLANS[c.true_clan as ClanId];
+      kind = clan?.disciplines.includes(key as never) ? "clanDiscipline" : "otherDiscipline";
+      break;
+    }
+    case "virtues":
+      current = Number(s.virtues?.[key] ?? NaN);
+      kind = "virtue";
+      maxTrait = 5;
+      break;
+    case "humanity":
+      current = s.humanity;
+      kind = "humanityOrPath";
+      maxTrait = 10;
+      break;
+    case "willpower":
+      current = s.willpower_perm;
+      kind = "willpower";
+      maxTrait = 10;
+      break;
+  }
+  if (!Number.isInteger(current)) return problem("BAD_REQUEST", "Okänd egenskap.");
+  // Ny Ability eller Discipline kräver ett lärandetillfälle i spelet. Det kommer med lärare och studier.
+  const p = purchase({
+    kind,
+    current,
+    xpUnspent: s.xp_unspent,
+    maxTrait,
+    hasLearningRecord: false,
+    hasTastedDiscipline: false,
+  });
+  if (isDenied(p)) return problem("DENIED", p.reason, { reason: p.code });
+  const { data, error } = await db.rpc("buy_trait", {
+    p_character: characterId,
+    p_group: group,
+    p_key: key,
+    p_from: p.from,
+    p_to: p.to,
+    p_cost: p.cost,
+  });
+  if (error) return dbError(error);
+  return json(data);
+}

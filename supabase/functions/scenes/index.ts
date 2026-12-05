@@ -16,6 +16,11 @@ Deno.serve(async (req) => {
   const b = await readJson(req);
   if (!b) return problem("BAD_REQUEST", "Ogiltig JSON.");
   const db = serviceClient();
+  // Första aktiviteten under natten kostar 1 blod.
+  if (subpath(req, "scenes") !== "/leave") {
+    const { error: e } = await db.rpc("touch_night", { p_character: characterId });
+    if (e) return dbError(e);
+  }
 
   switch (subpath(req, "scenes")) {
     case "/join": {

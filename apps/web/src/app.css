@@ -392,3 +392,92 @@ textarea.field {
     width: auto;
   }
 }
+
+/* ---------- Rollbladet ---------- */
+.meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+.meter-lab {
+  display: flex;
+  justify-content: space-between;
+  font: 500 13px/18px var(--font-ui);
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+.meter-lab b {
+  color: var(--ink);
+}
+.vials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.vials i {
+  width: 12px;
+  height: 22px;
+  border: 1.5px solid var(--blood-text);
+  border-radius: 2px 2px 6px 6px;
+}
+.vials i.f {
+  background: var(--blood);
+}
+.stones {
+  display: flex;
+  gap: 6px;
+}
+.stones i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-muted);
+}
+.stones i.f {
+  background: var(--ink);
+}
+.candle {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 52px;
+}
+.candle .c {
+  width: 14px;
+  background: var(--moon);
+  border-radius: 2px;
+  position: relative;
+}
+.candle .c::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: -12px;
+  width: 8px;
+  height: 11px;
+  border-radius: 50% 50% 40% 40%;
+  background: var(--amber);
+}
+.dot.static {
+  display: inline-block;
+  cursor: default;
+}
+.xp-btn {
+  padding: 0 8px;
+  min-width: 28px;
+}
+.xp-bar {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.contacts {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+  max-width: 720px;
+}
+.notice-card {
+  border-color: var(--frost);
+}

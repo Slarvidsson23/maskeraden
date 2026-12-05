@@ -52,3 +52,34 @@ jobs:
       - run: supabase db start
       - run: supabase test db
       - run: supabase db lint --level warning
+
+  smoke:
+    name: Röktest mot en riktig Supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - run: supabase start
+      - name: Starta Edge Functions
+        run: |
+          supabase functions serve > functions.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:54321/functions/v1/health && break
+            sleep 2
+          done
+      - name: Röktest
+        run: |
+          eval "$(supabase status -o env | grep -E '^[A-Z_]+=')"
+          echo "Variabler: $(supabase status -o env | cut -d= -f1 | tr '\n' ' ')"
+          node --experimental-strip-types scripts/smoke/smoke.ts
+      - if: failure()
+        run: tail -n 200 functions.log

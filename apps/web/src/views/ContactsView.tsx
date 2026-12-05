@@ -1,0 +1,123 @@
+import { RecognitionEye } from "@maskeraden/ui";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { useState } from "react";
+import type { Contact } from "../lib/game.ts";
+
+const LEVEL_TEXT = ["Okänd", "Sedd", "Sedd igen", "Pratat", "Interagerat", "Känd"];
+
+/** Kontaktboken: de personas rollpersonen känner igen, med egna smeknamn och anteckningar. */
+export function ContactsView(props: {
+  client: SupabaseClient;
+  characterId: string;
+  contacts: Contact[] | null;
+  onChanged: () => void;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const [nickname, setNickname] = useState("");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  async function save(personaId: string) {
+    // Den enda skrivning klienten gör själv: egna anteckningar i den egna kontaktboken (RLS släpper bara dessa kolumner).
+    const { error: e } = await props.client
+      .from("recognition")
+      .update({ nickname: nickname.trim() || null, note: note.trim() || null, noted: !!note.trim() })
+      .eq("observer_character_id", props.characterId)
+      .eq("persona_id", personaId);
+    if (e) setError("Det gick inte att spara.");
+    else {
+      setEditing(null);
+      props.onChanged();
+    }
+  }
+
+  return (
+    <section>
+      <div className="overline">Kontaktbok</div>
+      <h1 className="t-display-l" style={{ margin: "6px 0 16px" }}>
+        De du känner igen
+      </h1>
+      {props.contacts === null && <p className="muted">Hämtar…</p>}
+      {props.contacts?.length === 0 && (
+        <p className="t-prose muted">
+          Ingen än. Gå ut i natten och möt någon. Den som presenterar sig blir ihågkommen.
+        </p>
+      )}
+      <ul className="contacts">
+        {props.contacts?.map((c) => {
+          const name = c.name_known ? c.display_name : null;
+          return (
+            <li key={c.persona_id} className="mk-card">
+              <div className="mk-row" style={{ justifyContent: "space-between" }}>
+                <div>
+                  <div className="t-title" style={{ fontSize: 22 }}>
+                    {c.nickname ? `${c.nickname}` : (name ?? cap(c.short_desc))}
+                  </div>
+                  {c.nickname && (name || c.short_desc) && (
+                    <div className="t-ui-caption muted">{name ?? c.short_desc}</div>
+                  )}
+                  {name && c.epithet && <div className="t-epithet muted">{c.epithet}</div>}
+                  {name && <div className="t-prose-small muted">{c.short_desc}</div>}
+                </div>
+                <span className="mk-col" style={{ alignItems: "flex-end", gap: 4 }}>
+                  <RecognitionEye level={Math.min(5, Math.max(0, c.level)) as 0 | 1 | 2 | 3 | 4 | 5} />
+                  <span className="t-ui-caption muted">{LEVEL_TEXT[c.level] ?? ""}</span>
+                </span>
+              </div>
+              {c.note && editing !== c.persona_id && <p className="t-prose-small">{c.note}</p>}
+              {editing === c.persona_id ? (
+                <div className="mk-col" style={{ marginTop: 8 }}>
+                  <label className="mk-col">
+                    <span className="t-ui-label">Ditt namn på personen</span>
+                    <input
+                      className="field"
+                      value={nickname}
+                      maxLength={40}
+                      onChange={(e) => setNickname(e.target.value)}
+                    />
+                  </label>
+                  <label className="mk-col">
+                    <span className="t-ui-label">Anteckning</span>
+                    <textarea
+                      className="field"
+                      rows={3}
+                      value={note}
+                      maxLength={1000}
+                      onChange={(e) => setNote(e.target.value)}
+                    />
+                  </label>
+                  {error && (
+                    <p role="alert" className="t-blood">
+                      {error}
+                    </p>
+                  )}
+                  <div className="mk-row">
+                    <button className="btn btn-quiet" onClick={() => setEditing(null)}>
+                      Avbryt
+                    </button>
+                    <button className="btn" onClick={() => save(c.persona_id)}>
+                      Spara
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  className="btn btn-quiet"
+                  onClick={() => {
+                    setEditing(c.persona_id);
+                    setNickname(c.nickname ?? "");
+                    setNote(c.note ?? "");
+                  }}
+                >
+                  Anteckna
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+const cap = (t: string) => (t ? t[0]!.toUpperCase() + t.slice(1) : t);

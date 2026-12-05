@@ -122,6 +122,33 @@ export function render(o: Observation): Line {
         kind: "power",
         text: "En aura blir platt och grå i ett ögonblick, som om någon lagt en hand över ett ljus.",
       };
+    case "night.awake":
+      return {
+        kind: "notice",
+        text:
+          Number(p.cost) > 0
+            ? `Du vaknar. Natten tar sitt: 1 blod. Du har ${Number(p.blood)} kvar och ${Number(p.hours)} timmar före gryningen.`
+            : `Du vaknar. Du har ${Number(p.hours)} timmar före gryningen.`,
+      };
+    case "night.hungry":
+      return {
+        kind: "notice",
+        text: `Hungern gnager. Bara ${Number(p.blood)} blod kvar. Jaga innan odjuret gör det åt dig.`,
+      };
+    case "hunt.result":
+      return { kind: "power", text: huntText(p) };
+    case "xp.spent":
+      return {
+        kind: "notice",
+        text: `Du har lärt dig mer: ${TRAIT[s(p.key)] ?? s(p.key)} ${Number(p.to)} för ${Number(p.cost)} XP.`,
+      };
+    case "chapter.settled":
+      return {
+        kind: "notice",
+        text: `Kapitel ${Number(p.number)}${s(p.title) ? ` · ${s(p.title)}` : ""} är över. Din Vilja är återställd.${
+          Number(p.xp) > 0 ? ` Du fick ${Number(p.xp)} XP för deltagande.` : ""
+        }`,
+      };
     case "response.done":
       return { kind: "notice", text: RESPONSE_TEXT[s(p.choice)] ?? "Du har svarat." };
     case "response.timed_out":
@@ -160,4 +187,33 @@ function nthLabel(o: Observation, n: number): string {
 
 function cap(t: string) {
   return t ? t[0]!.toUpperCase() + t.slice(1) : t;
+}
+
+const TRAIT: Record<string, string> = { humanity: "Humanity", willpower: "Vilja" };
+
+const VESSEL_TEXT: Record<string, string> = {
+  fine: "Bytet går vidare utan att minnas något.",
+  weak: "Bytet vinglar iväg, blekt och yr.",
+  hospital: "Bytet faller ihop. Någon ringer en ambulans.",
+  dead: "Hjärtat slutar slå under dina läppar.",
+};
+
+const COMPLICATION_TEXT: Record<string, string> = {
+  witness: "Någon såg dig. Ett ansikte i ett fönster, sedan ingenting.",
+  camera: "En kamera blinkar rött ovanför dörren. Det finns film på dig nu.",
+  struggle: "Bytet slår sig fri och skriker. Du flyr tomhänt.",
+};
+
+function huntText(p: Record<string, unknown>): string {
+  const area = s(p.area);
+  if (p.result === "botch") return `Jakten i ${area} går fel. ${COMPLICATION_TEXT[s(p.complication)] ?? ""}`;
+  if (p.result === "failure" || Number(p.blood) === 0)
+    return `Du jagar i ${area} men hittar ingen i natt. Nästa försök här blir svårare.`;
+  const parts = [`Du jagar i ${area} och dricker ${Number(p.blood)} blod. Du har ${Number(p.blood_now)} nu.`];
+  if (p.lost_control === "true" || p.lost_control === true)
+    parts.push("Hungern tar över och du slutar inte i tid.");
+  parts.push(VESSEL_TEXT[s(p.vessel)] ?? "");
+  if (p.humanity_check === "true" || p.humanity_check === true)
+    parts.push("Det här kommer att tynga dig. En spelledare tar upp samvetsprovet med dig.");
+  return parts.filter(Boolean).join(" ");
 }
