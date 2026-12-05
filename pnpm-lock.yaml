@@ -85,6 +85,19 @@ importers:
         specifier: ^3.0.5
         version: 3.2.7(@types/node@22.20.7)(jsdom@25.0.1)
 
+  packages/content:
+    dependencies:
+      '@maskeraden/rules-engine':
+        specifier: workspace:*
+        version: link:../rules-engine
+    devDependencies:
+      typescript:
+        specifier: ~5.7.2
+        version: 5.7.3
+      vitest:
+        specifier: ^3.0.5
+        version: 3.2.7(@types/node@22.20.7)(jsdom@25.0.1)
+
   packages/rules-engine:
     devDependencies:
       typescript:

@@ -132,3 +132,38 @@ describe("validering vid skapande", () => {
     expect(validateCreation(d).issues.map((i) => i.field)).toContain("specialties.wits");
   });
 });
+
+describe("Merits och Flaws", () => {
+  const base = (): CreationDraft => quickstart("polisen", "ventrue");
+
+  it("en Merit kostar freebies och en Flaw ger fler", () => {
+    const d = base();
+    d.merits = ["iron_will"];
+    d.flaws = ["nightmares", "shy"];
+    const r = validateCreation(d);
+    expect(r.freebies.available).toBe(17);
+    expect(r.freebies.breakdown.merits).toBe(3);
+    expect(r.valid).toBe(true);
+    expect(r.stRequired).toEqual(["iron_will", "nightmares", "shy"]);
+  });
+
+  it("Flaws ger högst 7 freebies", () => {
+    const d = base();
+    d.flaws = ["hunted", "notoriety", "short_fuse"];
+    const r = validateCreation(d);
+    expect(r.freebies.available).toBe(22);
+    expect(r.issues.map((i) => i.field)).toContain("flaws");
+  });
+
+  it("Blush of Health går inte för Nosferatu", () => {
+    const d = quickstart("journalisten", "nosferatu");
+    d.merits = ["blush_of_health"];
+    expect(validateCreation(d).issues.map((i) => i.field)).toContain("merits.blush_of_health");
+  });
+
+  it("okända val nekas", () => {
+    const d = base();
+    d.merits = ["flight"];
+    expect(validateCreation(d).valid).toBe(false);
+  });
+});

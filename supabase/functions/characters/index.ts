@@ -72,6 +72,9 @@ Deno.serve(async (req) => {
     ...draft,
     concept: typeof b.concept === "string" ? b.concept.slice(0, 40) : null,
     derived: report.derived,
+    merits: draft.merits ?? [],
+    flaws: draft.flaws ?? [],
+    st_required: report.stRequired,
     content_limits: limits,
     persona: { name, short_desc: shortDesc, appearance },
   };
@@ -138,13 +141,22 @@ async function buyXp(req: Request, b: Record<string, unknown>): Promise<Response
       break;
   }
   if (!Number.isInteger(current)) return problem("BAD_REQUEST", "Okänd egenskap.");
-  // Ny Ability eller Discipline kräver ett lärandetillfälle i spelet. Det kommer med lärare och studier.
+  // Ny Ability kräver ett lärandetillfälle i spelet: träning eller studier som nått tröskeln.
+  let learned = false;
+  if (current === 0 && group === "abilities") {
+    const { data: met } = await db.rpc("learning_met", {
+      p_character: characterId,
+      p_ability: key,
+      p_target: 1,
+    });
+    learned = met === true;
+  }
   const p = purchase({
     kind,
     current,
     xpUnspent: s.xp_unspent,
     maxTrait,
-    hasLearningRecord: false,
+    hasLearningRecord: learned,
     hasTastedDiscipline: false,
   });
   if (isDenied(p)) return problem("DENIED", p.reason, { reason: p.code });

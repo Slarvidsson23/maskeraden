@@ -11,3 +11,6 @@ export * from "./catalog.ts";
 export * from "./creation.ts";
 export * from "./hunt.ts";
 export * from "./perception.ts";
+export * from "./merits.ts";
+export * from "./training.ts";
+export * from "./story.ts";

@@ -1,13 +1,15 @@
 import { ClanMark, Icon, type Clan, type IconName } from "@maskeraden/ui";
 import type { ReactNode } from "react";
 
-export type ViewId = "tonight" | "map" | "scenes" | "inbox" | "court" | "contacts" | "sheet" | "staff";
+export type ViewId =
+  "tonight" | "map" | "scenes" | "inbox" | "haven" | "court" | "contacts" | "sheet" | "staff";
 
 const NAV: { id: ViewId; label: string; icon: IconName | "court" }[] = [
   { id: "tonight", label: "I natt", icon: "moon" },
   { id: "map", label: "Karta", icon: "place" },
   { id: "scenes", label: "Scener", icon: "scene" },
   { id: "inbox", label: "Inkorg", icon: "letter" },
+  { id: "haven", label: "Tillhåll", icon: "haven" },
   { id: "court", label: "Hov", icon: "court" },
   { id: "contacts", label: "Kontakter", icon: "eye" },
   { id: "sheet", label: "Rollblad", icon: "lore" },

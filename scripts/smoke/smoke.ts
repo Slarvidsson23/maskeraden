@@ -282,8 +282,8 @@ async function main() {
 
   // ---------- Spelledning ----------
   const st = await player(`s-${run}@example.com`);
-  const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
   const stId = (await st.auth.getUser()).data.user!.id;
+  const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
   await admin.from("platform_role").insert({ account_id: stId, role: "storyteller" });
   const notStaff = await fn(a, "staff/queue", {});
   check(notStaff.status === 404, "en spelare når inte spelledarens verktyg", notStaff);
@@ -407,6 +407,119 @@ async function main() {
     .eq("recipient_character_id", B)
     .eq("template", "court.edict");
   check((bNews.data?.length ?? 0) >= 1, "B får påbudet i Sedan sist", bNews.data);
+
+  // ---------- Staden lever ----------
+  const havenAreas = await a.rpc("hunting_grounds", { p_character: A });
+  const kaj = havenAreas.data.find((g: { rights: string }) => g.rights === "commons");
+  const hv = await fn(
+    a,
+    "city/haven/create",
+    { areaId: kaj.area_id, name: "Röktestets källare" },
+    { characterId: A },
+  );
+  check(hv.status === 201, "A skaffar ett tillhåll", hv.data);
+  const myHaven = await a.from("haven").select(Q.haven).eq("character_id", A);
+  check(!myHaven.error && myHaven.data?.length === 1, "A ser sitt tillhåll", myHaven.error);
+  const theirHaven = await b.from("haven").select(Q.haven);
+  check(!theirHaven.error && theirHaven.data?.length === 0, "B ser inte A:s tillhåll", theirHaven.error);
+  const tr = await fn(a, "city/train", { ability: "brawl" }, { characterId: A });
+  check(tr.status === 200 && typeof tr.data.progress === "number", "A övar", tr.data);
+  const trRows = await a.from("training_progress").select(Q.training).eq("character_id", A);
+  check(!trRows.error && trRows.data?.length === 1, "träningen går att läsa", trRows.error);
+  const ru = await fn(
+    a,
+    "city/routines/save",
+    { kind: "hunt", params: { areaId: kaj.area_id, method: "streetwise" } },
+    { characterId: A },
+  );
+  check(ru.status === 201, "A sparar en rutin", ru.data);
+  const ruRows = await a.from("routine").select(Q.routines).eq("character_id", A);
+  check(!ruRows.error && ruRows.data?.length === 1, "rutinerna går att läsa", ruRows.error);
+
+  const letter = await fn(
+    b,
+    "city/letters/send",
+    { toPersonaId: henrik.persona_id, body: "Vi ses på Elysium." },
+    { characterId: B },
+  );
+  check(letter.status === 201, "B skickar ett brev till Henrik", letter.data);
+  await admin.from("letter").update({ deliver_at: new Date().toISOString() }).eq("id", letter.data.letterId);
+  const delivered = await admin.rpc("deliver_letters");
+  check(!delivered.error && (delivered.data as number) >= 1, "brevet levereras", delivered.error);
+  const aLetters = await a.rpc("my_letters", { p_character: A });
+  check(
+    !aLetters.error && aLetters.data?.[0]?.other_label === "Mira Lind",
+    "A läser brevet och lär sig avsändarens namn",
+    aLetters.error ?? aLetters.data,
+  );
+  check(!JSON.stringify(aLetters.data).includes(B), "brevlådan innehåller inga rollperson-id");
+  const mira = aLetters.data?.[0]?.other_persona_id as string;
+
+  const rumor = await fn(
+    a,
+    "city/rumors/tell",
+    { claim: "Det sägs att Sheriffen sover i hamnen.", source: "en hamnarbetare", toPersonaId: mira },
+    { characterId: A },
+  );
+  check(rumor.status === 201, "A berättar ett rykte för Mira", rumor.data);
+  const bRumors = await b.rpc("my_rumors", { p_character: B });
+  check(
+    !bRumors.error && bRumors.data?.some((r: { teller: string }) => r.teller === "Henrik Saar"),
+    "Mira har hört ryktet från Henrik",
+    bRumors.error ?? bRumors.data,
+  );
+
+  const ev = await fn(
+    a,
+    "city/events/create",
+    {
+      placeId: museum.id,
+      title: "Röktestets salong",
+      startsAt: new Date(Date.now() + 3600_000).toISOString(),
+      hours: 2,
+      visibility: "invite",
+      invite: [mira],
+    },
+    { characterId: A },
+  );
+  check(ev.status === 201, "A bjuder in till en salong", ev.data);
+  const bCal = await b.rpc("calendar", { p_character: B });
+  check(
+    !bCal.error && bCal.data?.some((e: { title: string }) => e.title === "Röktestets salong"),
+    "Mira ser inbjudan i kalendern",
+    bCal.error ?? bCal.data,
+  );
+  const rsvp = await fn(
+    b,
+    "city/events/rsvp",
+    { eventId: ev.data.eventId, status: "yes" },
+    { characterId: B },
+  );
+  check(rsvp.status === 200, "Mira tackar ja", rsvp.data);
+
+  const list = await fn<{ stories: { id: string; status: string }[] }>(
+    a,
+    "stories/list",
+    {},
+    { characterId: A },
+  );
+  check(list.status === 200 && list.data.stories.length >= 3, "stories listas", list.data);
+  const startS = await fn<{ current: { runId: string } }>(
+    a,
+    "stories/start",
+    { storyId: "mannen-pa-pollaren" },
+    { characterId: A },
+  );
+  check(startS.status === 201, "A börjar en story", startS.data);
+  const leave = await fn<{ done: boolean }>(
+    a,
+    "stories/choose",
+    { runId: startS.data.current?.runId, choiceId: "leave" },
+    { characterId: A },
+  );
+  check(leave.status === 200 && leave.data.done === true, "storyn tar slut", leave.data);
+  const q3 = await fn<{ merits: unknown[] }>(st, "staff/queue", {});
+  check(Array.isArray(q3.data.merits), "spelledningens kö har Merits och Flaws", q3.data);
 
   console.log(failures === 0 ? "\nAllt gick igenom." : `\n${failures} kontroller misslyckades.`);
   process.exit(failures === 0 ? 0 : 1);

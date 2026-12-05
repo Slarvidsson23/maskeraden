@@ -3,6 +3,8 @@
  * personas: etiketterna (namn eller beskrivning) är redan uträknade för just den här mottagaren.
  */
 
+import { meritInfo, TRAIT_LABEL } from "@maskeraden/rules-engine";
+
 export interface Observation {
   id: string;
   scene_id: string | null;
@@ -179,6 +181,49 @@ export function render(o: Observation): Line {
       return { kind: "notice", text: RESPONSE_TEXT[s(p.choice)] ?? "Du har svarat." };
     case "response.timed_out":
       return { kind: "notice", text: "Du hann inte svara. Tvånget fick sin vilja." };
+    case "haven.created":
+      return { kind: "notice", text: `Du har gjort ${s(p.name)} till ditt tillhåll.` };
+    case "haven.improved":
+      return {
+        kind: "notice",
+        text: p.success
+          ? `Tillhållet blir bättre: ${HAVEN_FIELD[s(p.field)] ?? s(p.field)} är nu ${Number(p.value)}.`
+          : `Du arbetar med tillhållet hela timmen utan att det blir bättre.`,
+      };
+    case "training.result":
+      return {
+        kind: "notice",
+        text: p.met
+          ? `Du har lärt dig nog för att ta nästa steg i ${traitName(s(p.ability))}. Du kan köpa det för XP.`
+          : `Du övar ${traitName(s(p.ability))}: ${Number(p.progress)} av ${Number(p.threshold)}.`,
+      };
+    case "routine.report": {
+      const lines = Array.isArray(p.lines) ? (p.lines as { text?: string }[]) : [];
+      return { kind: "notice", text: ["Medan du sov:", ...lines.map((l) => s(l.text))].join(" ") };
+    }
+    case "letter.received":
+      return { kind: "notice", text: `Ett brev från ${label(o, "from")} har kommit.` };
+    case "rumor.heard":
+      return {
+        kind: "notice",
+        text: `${cap(p.teller_label ? s(p.teller_label) : label(o, "teller"))} berättar: ”${s(p.claim)}”${
+          s(p.source) ? ` (enligt ${s(p.source)})` : ""
+        }`,
+      };
+    case "event.invited":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "host"))} bjuder in dig till ${s(p.title)}, ${when(s(p.starts_at))}.`,
+      };
+    case "story.ended":
+      return { kind: "notice", text: `${s(p.title)}: ${s(p.text)}` };
+    case "merit.decided":
+      return {
+        kind: "notice",
+        text: p.approved
+          ? `Spelledningen har godkänt ${meritName(s(p.id))}.`
+          : `Spelledningen godkände inte ${meritName(s(p.id))}. Hör av dig om du vill byta.`,
+      };
   }
   return { kind: "system", text: "Något händer." };
 }
@@ -249,4 +294,32 @@ function courtDecision(p: Record<string, unknown>): string {
   if (p.decision === "recognized") return `${s(p.by)} erkänner dig som invånare i Vinterhamn.${note}`;
   if (p.decision === "conditions") return `${s(p.by)} erkänner dig, med villkor.${note}`;
   return `${s(p.by)} avvisar din presentation. Du har en natt på dig att lämna staden eller ändra dig.${note}`;
+}
+
+const HAVEN_FIELD: Record<string, string> = {
+  security: "säkerheten",
+  discretion: "diskretionen",
+  daylight: "skyddet mot dagsljus",
+  storage: "förrådet",
+};
+
+function traitName(key: string): string {
+  return TRAIT_LABEL[key] ?? key;
+}
+
+function meritName(id: string): string {
+  return meritInfo(id)?.name ?? id;
+}
+
+/** Tid i spelarens tidszon, kort. */
+export function when(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("sv-SE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }

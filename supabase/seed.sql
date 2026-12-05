@@ -126,3 +126,17 @@ insert into public.edict (id, chronicle_id, issuer_label, title, body, effective
    'Söderport och Centralstationen är allmänningar. Alla erkända invånare och gäster får jaga där, med måtta.',
    '2026-12-01 20:00 Europe/Stockholm')
 on conflict (id) do nothing;
+
+-- Elysium varje lördag under det första kapitlet, med Agnes Wrede som värd.
+insert into public.event (id, chronicle_id, host_character_id, host_persona_id, place_id, title, description, starts_at, ends_at,
+                          visibility)
+select ('01938000-0000-7000-8000-0000000005' || lpad(n::text, 2, '0'))::uuid, '01938000-0000-7000-8000-000000000001',
+       '01938000-0000-7000-8000-000000000301', '01938000-0000-7000-8000-000000000311', p.id,
+       'Elysium på Stadsmuseet',
+       'Fursten tar emot i stora salen. Gäster presenterar sig, ärenden läggs fram och freden gäller inom museets väggar.',
+       (d + time '21:00') at time zone 'Europe/Stockholm', (d + time '21:00') at time zone 'Europe/Stockholm' + interval '4 hours',
+       'public'
+  from generate_series(0, 8) n
+  cross join lateral (select date '2026-12-05' + n * 7 as d) dd
+  join public.place p on p.chronicle_id = '01938000-0000-7000-8000-000000000001' and p.slug = 'stadsmuseet'
+on conflict (id) do nothing;

@@ -1,3 +1,4 @@
+import { meritInfo } from "@maskeraden/rules-engine";
 import { playableClans } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
@@ -15,6 +16,7 @@ const TABS: [Tab, string][] = [
 ];
 
 interface Queue {
+  merits: { character_id: string; name: string; id: string; kind: "merit" | "flaw" }[];
   presentations: {
     id: string;
     name: string;
@@ -133,7 +135,12 @@ function QueueTab({ call }: { call: Call }) {
     if ((await call("decide", { caseId, decision, note: notes[caseId] ?? "" })) !== null) load();
   };
   if (!q) return <p className="muted">Hämtar…</p>;
-  const empty = !q.presentations.length && !q.humanity.length && !q.traces.length && !q.reports.length;
+  const empty =
+    !(q.merits ?? []).length &&
+    !q.presentations.length &&
+    !q.humanity.length &&
+    !q.traces.length &&
+    !q.reports.length;
   const note = (id: string) => (
     <input
       className="field"
@@ -145,6 +152,45 @@ function QueueTab({ call }: { call: Call }) {
   return (
     <div className="mk-col" style={{ gap: 20 }}>
       {empty && <p className="t-prose muted">Kön är tom.</p>}
+      {(q.merits ?? []).length > 0 && (
+        <div>
+          <h2 className="t-ui-heading">Merits och Flaws</h2>
+          {q.merits.map((m) => {
+            const info = meritInfo(m.id);
+            const key = `${m.character_id}:${m.id}`;
+            const decideMerit = async (approved: boolean) => {
+              if (
+                (await call("merit", {
+                  characterId: m.character_id,
+                  id: m.id,
+                  approved,
+                  reason: notes[key] ?? "",
+                })) !== null
+              )
+                load();
+            };
+            return (
+              <div key={key} className="mk-ooc staff-item">
+                <div className="t-ui-caption muted">
+                  {m.name} · {m.kind === "merit" ? "Merit" : "Flaw"}
+                </div>
+                <p style={{ margin: "4px 0" }}>
+                  {info ? `${info.name} (${info.points}): ${info.text}` : m.id}
+                </p>
+                <div className="mk-row">
+                  {note(key)}
+                  <button className="btn" onClick={() => decideMerit(true)}>
+                    Godkänn
+                  </button>
+                  <button className="btn btn-quiet" onClick={() => decideMerit(false)}>
+                    Avslå
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {q.reports.length > 0 && (
         <div>
           <h2 className="t-ui-heading">Anmälningar</h2>

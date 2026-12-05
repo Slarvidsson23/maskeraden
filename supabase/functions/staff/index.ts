@@ -315,6 +315,24 @@ Deno.serve(async (req) => {
       return json({ id: data });
     }
 
+    case "/merit": {
+      // Spelledningens beslut om en Merit eller Flaw som kräver bedömning.
+      if (typeof b.characterId !== "string" || !UUID_RE.test(b.characterId) || typeof b.id !== "string")
+        return problem("BAD_REQUEST", "Rollperson och val krävs.");
+      const { error } = await db.rpc("decide_merit", {
+        p_character: b.characterId,
+        p_id: b.id,
+        p_approved: b.approved === true,
+      });
+      if (error) return dbError(error);
+      await audit(db, staff.accountId, "merit.decide", String(b.reason ?? ""), {
+        character: b.characterId,
+        id: b.id,
+        approved: b.approved === true,
+      });
+      return json({ ok: true });
+    }
+
     case "/areas": {
       const { data } = await db
         .from("area")
