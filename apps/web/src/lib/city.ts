@@ -12,7 +12,7 @@ export interface Haven {
   daylight: number;
   storage: number;
   rooms: string[];
-  area: { name: string } | null;
+  area_id: string;
 }
 
 export interface Routine {

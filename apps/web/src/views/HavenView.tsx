@@ -37,6 +37,7 @@ export function HavenView(props: {
 }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const areaName = props.grounds.find((g) => g.area_id === props.haven?.area_id)?.name;
   const call = async (path: string, body: unknown, ok?: (d: Record<string, unknown>) => string) => {
     setBusy(true);
     const r = await callFn<Record<string, unknown>>(props.client, path, body, {
@@ -73,8 +74,8 @@ export function HavenView(props: {
       {props.haven && (
         <div className="mk-col" style={{ gap: 12 }}>
           <p className="t-prose-small muted">
-            {props.haven.area ? `I ${props.haven.area.name}. ` : ""}Ingen annan ser var du sover. Varje
-            förbättring tar två timmar och ett slag.
+            {areaName ? `I ${areaName}. ` : ""}Ingen annan ser var du sover. Varje förbättring tar två timmar
+            och ett slag.
           </p>
           <div className="card-grid">
             {FIELDS.map((f) => {
