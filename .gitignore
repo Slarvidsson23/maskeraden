@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.turbo/
+*.log
+.DS_Store
+
+# Miljövariabler: bara .env.example checkas in
+.env
+.env.*
+!.env.example
+
+# Supabase lokalt
+supabase/.branches/
+supabase/.temp/
