@@ -1,5 +1,6 @@
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
+import { Q } from "./queries.ts";
 
 export type SessionState =
   { status: "loading" } | { status: "signed_out" } | { status: "signed_in"; session: Session };
@@ -48,13 +49,7 @@ export function useMyCharacters(client: SupabaseClient | null, signedIn: boolean
     if (!client || !signedIn) return;
     client
       .from("character")
-      .select(
-        // persona har flera vägar till character (direkt, och via recognition och scene_participant),
-        // så relationen måste namnges.
-        "id, kind, status, true_clan, true_generation, " +
-          "persona!persona_character_id_fkey (id, display_name, epithet, is_primary), " +
-          "character_sheet (disciplines, blood_cur, willpower_cur, willpower_perm, humanity)",
-      )
+      .select(Q.myCharacters)
       .order("created_at")
       .then(({ data, error: e }) => {
         if (e) {

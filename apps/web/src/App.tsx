@@ -3,10 +3,13 @@ import { generationLimits } from "@maskeraden/rules-engine";
 import type { Clan } from "@maskeraden/ui";
 import { AppShell, type ViewId } from "./shell/AppShell.tsx";
 import { callFn } from "./lib/api.ts";
-import { useAccount, usePlaces, useScene } from "./lib/game.ts";
+import { useAccount, useContacts, useHuntingGrounds, usePlaces, useScene, useSheet } from "./lib/game.ts";
 import { supabase } from "./lib/supabase.ts";
 import { useMyCharacters, useSession } from "./lib/session.ts";
+import { ContactsView } from "./views/ContactsView.tsx";
 import { CreatorView } from "./views/CreatorView.tsx";
+import { HuntPanel } from "./views/HuntPanel.tsx";
+import { SheetView } from "./views/SheetView.tsx";
 import { LoginView } from "./views/LoginView.tsx";
 import { OnboardingView } from "./views/OnboardingView.tsx";
 import { PlacesView, SceneView } from "./views/SceneView.tsx";
@@ -40,7 +43,31 @@ export function App() {
   const places = usePlaces(signedIn ? supabase : null);
 
   const active = characters?.find((c) => c.status === "active") ?? null;
-  const { scene, feed, windows, reload: reloadScene } = useScene(supabase, active?.id ?? null);
+  const {
+    scene,
+    feed,
+    windows,
+    news,
+    night,
+    reload: reloadScene,
+    reloadNews,
+  } = useScene(supabase, active?.id ?? null);
+  const [tick, setTick] = useState(0);
+  const grounds = useHuntingGrounds(supabase, view === "map" ? (active?.id ?? null) : null, tick);
+  const { sheet: fullSheet, ledger } = useSheet(
+    supabase,
+    view === "sheet" ? (active?.id ?? null) : null,
+    tick,
+  );
+  const { contacts, reload: reloadContacts } = useContacts(
+    supabase,
+    view === "contacts" ? (active?.id ?? null) : null,
+  );
+  const refresh = () => {
+    setTick((t) => t + 1);
+    reloadCharacters();
+    void reloadNews();
+  };
 
   if (session.status === "loading")
     return (
@@ -93,11 +120,47 @@ export function App() {
         characters={characters}
         error={error}
         inScene={scene ? scene.place.name : null}
+        news={news}
+        hoursLeft={night?.hours_left ?? null}
         onCreate={() => setCreating(true)}
         onGo={() => setView(scene ? "scenes" : "map")}
       />
     );
-  else if (view === "map") content = <PlacesView places={places} onEnter={enter} busy={entering} />;
+  else if (view === "map")
+    content = (
+      <>
+        <PlacesView places={places} onEnter={enter} busy={entering} />
+        {active && (
+          <HuntPanel
+            client={client}
+            characterId={active.id}
+            grounds={grounds}
+            blood={sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : null}
+            hoursLeft={night?.hours_left ?? null}
+            onDone={refresh}
+          />
+        )}
+      </>
+    );
+  else if (view === "sheet" && active && persona)
+    content = (
+      <SheetView
+        client={client}
+        characterId={active.id}
+        name={persona.display_name}
+        clan={active.true_clan}
+        generation={active.true_generation ?? 13}
+        maxTrait={generationLimits(active.true_generation ?? 13).maxTrait}
+        bloodMax={bloodMax ?? 10}
+        sheet={fullSheet}
+        ledger={ledger}
+        onChanged={refresh}
+      />
+    );
+  else if (view === "contacts" && active)
+    content = (
+      <ContactsView client={client} characterId={active.id} contacts={contacts} onChanged={reloadContacts} />
+    );
   else if (view === "scenes")
     content =
       scene && active ? (

@@ -9,3 +9,4 @@ export * from "./profile.ts";
 export * as disciplines from "./disciplines.ts";
 export * from "./catalog.ts";
 export * from "./creation.ts";
+export * from "./hunt.ts";

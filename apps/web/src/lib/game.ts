@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Q } from "./queries.ts";
 import type { Observation } from "./templates.ts";
 
 export interface Account {
@@ -15,7 +16,7 @@ export function useAccount(client: SupabaseClient | null, signedIn: boolean) {
     if (!client || !signedIn) return;
     client
       .from("account")
-      .select("id, signum, adult_confirmed_at, conduct_accepted_at")
+      .select(Q.account)
       .maybeSingle()
       .then(({ data, error }) => {
         if (error) console.error(error);
@@ -41,7 +42,7 @@ export function usePlaces(client: SupabaseClient | null) {
   useEffect(() => {
     client
       ?.from("place")
-      .select("id, slug, name, kind, is_elysium, mood, rules")
+      .select(Q.places)
       .order("name")
       .then(({ data }) => setPlaces((data ?? []) as Place[]));
   }, [client]);
@@ -78,7 +79,35 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
   const [scene, setScene] = useState<SceneInfo | null | undefined>(undefined);
   const [feed, setFeed] = useState<Observation[]>([]);
   const [windows, setWindows] = useState<ResponseWindow[]>([]);
+  /** Det senaste utanför scenen: jakt, natten, kapitlet, XP och notiser. */
+  const [news, setNews] = useState<Observation[]>([]);
+  const [night, setNight] = useState<{ hours_left: number } | null>(null);
   const seen = useRef(new Set<string>());
+
+  const loadNews = useCallback(async () => {
+    if (!client || !characterId) return;
+    const { data } = await client
+      .from("observation")
+      .select(Q.observation)
+      .eq("recipient_character_id", characterId)
+      .in("channel", ["feed", "notice"])
+      .order("id", { ascending: false })
+      .limit(10);
+    setNews((data ?? []) as Observation[]);
+    const { data: n } = await client
+      .from("character_night")
+      .select(Q.characterNight)
+      .eq("character_id", characterId)
+      .order("first_active_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const open = n && !(n.night as unknown as { closed_at: string | null } | null)?.closed_at;
+    setNight(open ? { hours_left: n.hours_left as number } : null);
+  }, [client, characterId]);
+
+  useEffect(() => {
+    void loadNews();
+  }, [loadNews]);
 
   const loadScene = useCallback(async () => {
     if (!client || !characterId) return;
@@ -88,7 +117,7 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
     if (s) {
       const { data: obs } = await client
         .from("observation")
-        .select("id, scene_id, template, params, channel, observed_at, shown_persona_ids")
+        .select(Q.observation)
         .eq("recipient_character_id", characterId)
         .eq("scene_id", s.scene_id)
         .order("id", { ascending: true })
@@ -100,7 +129,7 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
     }
     const { data: w } = await client
       .from("response_window")
-      .select("id, view, choices, default_choice, deadline")
+      .select(Q.responseWindow)
       .eq("character_id", characterId)
       .eq("status", "open")
       .order("deadline");
@@ -125,6 +154,10 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
           const o = payload as Observation;
           if (seen.current.has(o.id)) return;
           seen.current.add(o.id);
+          if (!o.scene_id) {
+            void loadNews();
+            return;
+          }
           // Scenbyten, nya deltagare och svarsfönster: läs om scenen. Annars: lägg till raden.
           if (o.template.startsWith("scene.") || o.params.window_id || o.template.startsWith("response."))
             void loadScene();
@@ -136,7 +169,96 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
       active = false;
       if (channel) void client.removeChannel(channel);
     };
-  }, [client, characterId, loadScene]);
+  }, [client, characterId, loadScene, loadNews]);
 
-  return { scene, feed, windows, reload: loadScene };
+  return { scene, feed, windows, news, night, reload: loadScene, reloadNews: loadNews };
+}
+
+export interface HuntingGround {
+  area_id: string;
+  name: string;
+  district: string;
+  description: string;
+  rights: "commons" | "domain" | "none" | "forbidden";
+  plenty: "gott" | "knappt" | "uttömt";
+  calm: "lugnt" | "frågor" | "utredning" | "kris";
+  failures_tonight: number;
+}
+
+export function useHuntingGrounds(
+  client: SupabaseClient | null,
+  characterId: string | null,
+  refresh: unknown,
+) {
+  const [grounds, setGrounds] = useState<HuntingGround[]>([]);
+  useEffect(() => {
+    if (!client || !characterId) return;
+    client
+      .rpc("hunting_grounds", { p_character: characterId })
+      .then(({ data }) => setGrounds((data ?? []) as HuntingGround[]));
+  }, [client, characterId, refresh]);
+  return grounds;
+}
+
+export interface Contact {
+  persona_id: string;
+  display_name: string | null;
+  epithet: string | null;
+  short_desc: string;
+  level: number;
+  name_known: boolean;
+  nickname: string | null;
+  note: string | null;
+  last_seen_at: string | null;
+}
+
+export function useContacts(client: SupabaseClient | null, characterId: string | null) {
+  const [contacts, setContacts] = useState<Contact[] | null>(null);
+  const reload = useCallback(() => {
+    if (!client || !characterId) return;
+    client
+      .rpc("my_contacts", { p_character_id: characterId })
+      .then(({ data }) => setContacts((data ?? []) as Contact[]));
+  }, [client, characterId]);
+  useEffect(reload, [reload]);
+  return { contacts, reload };
+}
+
+export interface FullSheet {
+  attributes: Record<string, number>;
+  abilities: Record<string, number>;
+  disciplines: Record<string, number>;
+  backgrounds: Record<string, number>;
+  virtues: Record<string, number>;
+  humanity: number;
+  willpower_perm: number;
+  willpower_cur: number;
+  blood_cur: number;
+  nature: string | null;
+  demeanor: string | null;
+  xp_unspent: number;
+}
+
+export function useSheet(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
+  const [sheet, setSheet] = useState<FullSheet | null>(null);
+  const [ledger, setLedger] = useState<{ type: string; amount: number; note: string; created_at: string }[]>(
+    [],
+  );
+  useEffect(() => {
+    if (!client || !characterId) return;
+    client
+      .from("character_sheet")
+      .select(Q.sheet)
+      .eq("character_id", characterId)
+      .maybeSingle()
+      .then(({ data }) => setSheet(data as FullSheet | null));
+    client
+      .from("xp_ledger")
+      .select(Q.xpLedger)
+      .eq("character_id", characterId)
+      .order("created_at", { ascending: false })
+      .limit(10)
+      .then(({ data }) => setLedger((data ?? []) as typeof ledger));
+  }, [client, characterId, refresh]);
+  return { sheet, ledger };
 }

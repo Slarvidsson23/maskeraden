@@ -47,6 +47,9 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
   SAME_ACCOUNT_IN_SCENE: ["DENIED", "En annan av dina rollpersoner är redan här."],
   INSUFFICIENT_WILLPOWER: ["DENIED", "Du har ingen Vilja kvar."],
   WINDOW_CLOSED: ["DENIED", "Tiden att svara har gått ut."],
+  NO_HOURS: ["DENIED", "Natten räcker inte till mer i natt."],
+  STALE: ["CONFLICT", "Rollbladet har ändrats. Ladda om och försök igen."],
+  INSUFFICIENT_XP: ["DENIED", "Du har inte tillräckligt med XP."],
 };
 
 export function dbError(error: { message?: string; code?: string } | null): Response {

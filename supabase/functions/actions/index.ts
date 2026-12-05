@@ -4,12 +4,18 @@
 //   POST /actions/preview   Förhandsvisa en Discipline mot en annan rollperson (pott, kostnad, risker)
 //   POST /actions           Utför handlingen. Kräver Idempotency-Key.
 //   POST /actions/respond   Målets svar på ett svarsfönster { windowId, choice }
+//   POST /actions/hunt      Jaga i ett område { areaId, method, desired, willpower }. Kräver Idempotency-Key.
 import {
   cryptoRng,
   DEFAULT_PROFILE,
   disciplines,
   ENGINE_VERSION,
+  generationLimits,
+  hunt,
+  HUNT_METHODS,
   isDenied,
+  type HuntMethodId,
+  type HuntRights,
 } from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
@@ -143,6 +149,13 @@ Deno.serve(async (req) => {
   if (!characterId) return problem("NOT_FOUND", "Rollpersonen finns inte.");
   const body = await readJson(req);
   if (!body) return problem("BAD_REQUEST", "Ogiltig JSON.");
+  if (path !== "/preview") {
+    // Första aktiviteten under natten kostar 1 blod.
+    const { error: e } = await serviceClient().rpc("touch_night", { p_character: characterId });
+    if (e) return dbError(e);
+  }
+
+  if (path === "/hunt") return await doHunt(req, characterId, body);
 
   if (path === "/preview" || path === "/") {
     const intent = parseIntent(body);
@@ -221,25 +234,21 @@ Deno.serve(async (req) => {
     if (!w || w.character_id !== characterId) return problem("NOT_FOUND", "Finns inte.");
     if (w.status !== "open" || new Date(w.deadline) < new Date())
       return problem("DENIED", "Tiden att svara har gått ut.", { reason: "WINDOW_CLOSED" });
-    const { data: eff } = await db
-      .schema("game_private")
-      .from("response_window_effect")
-      .select("pending_effect")
-      .eq("window_id", windowId)
-      .maybeSingle();
+    // game_private exponeras inte i PostgREST, så den väntande verkan läses via en serverfunktion.
+    const { data: pending } = await db.rpc("window_pending_effect", { p_window: windowId });
     const { data: sheet } = await db
       .from("character_sheet")
       .select("willpower_cur")
       .eq("character_id", characterId)
       .single();
-    if (!eff || !sheet) return problem("INTERNAL", "Något gick fel.");
+    if (!pending || !sheet) return problem("INTERNAL", "Något gick fel.");
     const resolution = disciplines.respond(
       {
         characterId,
         choices: w.choices,
         defaultChoice: w.default_choice,
         seconds: 0,
-        pendingEffect: eff.pending_effect,
+        pendingEffect: pending,
       },
       choice,
       { willpowerCur: sheet.willpower_cur } as Parameters<typeof disciplines.respond>[2],
@@ -256,3 +265,85 @@ Deno.serve(async (req) => {
 
   return problem("NOT_FOUND", "Okänd väg.");
 });
+
+const RIGHTS: Record<string, HuntRights> = {
+  commons: "commons",
+  elysium: "forbidden",
+  forbidden: "forbidden",
+};
+
+async function doHunt(req: Request, characterId: string, b: Record<string, unknown>): Promise<Response> {
+  const key = req.headers.get("Idempotency-Key");
+  if (!key || !UUID_RE.test(key)) return problem("IDEMPOTENCY_KEY_REQUIRED", "Idempotency-Key krävs.");
+  if (typeof b.areaId !== "string" || !UUID_RE.test(b.areaId))
+    return problem("BAD_REQUEST", "areaId saknas.");
+  const method = b.method as HuntMethodId;
+  if (!(method in HUNT_METHODS)) return problem("BAD_REQUEST", "Okänt sätt att jaga.");
+  const desired = Number(b.desired);
+  const db = serviceClient();
+  const [{ data: c }, { data: s }, { data: area }, { data: persona }] = await Promise.all([
+    db
+      .from("character")
+      .select("id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id")
+      .eq("id", characterId)
+      .single(),
+    db.from("character_sheet").select("*").eq("character_id", characterId).single(),
+    db
+      .from("area")
+      .select("id, status, hunt_difficulty, capacity_left, exposure, district:district_id (chronicle_id)")
+      .eq("id", b.areaId)
+      .maybeSingle(),
+    db.from("persona").select("id").eq("character_id", characterId).eq("is_primary", true).single(),
+  ]);
+  if (!c || !s || !persona) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+  const district = area?.district as unknown as { chronicle_id: string } | null;
+  if (!area || district?.chronicle_id !== c.chronicle_id) return problem("NOT_FOUND", "Området finns inte.");
+  if (c.kind !== "vampire") return problem("DENIED", "Bara vampyrer jagar blod.");
+  const { data: grounds } = await db.rpc("hunting_grounds", { p_character: characterId });
+  const ground = (grounds as { area_id: string; failures_tonight: number }[] | null)?.find(
+    (g) => g.area_id === area.id,
+  );
+  const sheet = toSheet(c as CharacterRow, s as SheetRow);
+  const generation = c.temp_generation ?? c.true_generation ?? 13;
+  const bloodMax = generationLimits(generation).maxBlood;
+  const bg = (s.backgrounds ?? {}) as Record<string, number>;
+  const out = hunt(
+    {
+      sheet,
+      clan: c.true_clan ?? "",
+      bloodMax,
+      selfControl: Number((s.virtues as Record<string, number>)?.self_control ?? 1),
+      area: {
+        huntDifficulty: area.hunt_difficulty,
+        capacityLeft: area.capacity_left,
+        exposure: area.exposure,
+      },
+      rights: RIGHTS[area.status] ?? "none",
+      method,
+      desired: Number.isInteger(desired) ? desired : 0,
+      failuresTonight: ground?.failures_tonight ?? 0,
+      willpower: b.willpower === true,
+      backgrounds: { fame: bg.fame ?? 0, domain: bg.domain ?? 0, herd: bg.herd ?? 0 },
+    },
+    cryptoRng(),
+  );
+  if (isDenied(out)) return problem("DENIED", out.reason, { reason: out.code });
+  const { data, error } = await db.rpc("record_hunt", {
+    p: {
+      idempotency_key: key,
+      character_id: characterId,
+      persona_id: persona.id,
+      area_id: area.id,
+      method,
+      desired,
+      willpower: b.willpower === true,
+      blood_max: bloodMax,
+      profile_version: DEFAULT_PROFILE.version,
+      engine_version: ENGINE_VERSION,
+      rng_ref: "webcrypto",
+      outcome: out,
+    },
+  });
+  if (error) return dbError(error);
+  return json(data);
+}

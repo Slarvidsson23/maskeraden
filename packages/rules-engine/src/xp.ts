@@ -70,7 +70,7 @@ export function purchase(p: PurchaseInput): Purchase | Denied {
   const isDiscipline = p.kind.endsWith("Discipline");
   if (p.current === 0 && (p.kind === "ability" || isDiscipline) && !p.hasLearningRecord)
     return deny("REQUIREMENT", "Du behöver en lärare eller ett tillfälle att lära dig det i spelet.");
-  if (p.kind === "otherDiscipline" && !p.hasTastedDiscipline)
+  if (p.kind === "otherDiscipline" && p.current === 0 && !p.hasTastedDiscipline)
     return deny("REQUIREMENT", "Du måste ha druckit blod från någon som behärskar den.");
   return { cost, from: p.current, to, xpAfter: p.xpUnspent - cost };
 }

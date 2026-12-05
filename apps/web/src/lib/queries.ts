@@ -1,0 +1,21 @@
+/**
+ * Alla läsfrågor som klienten skickar till PostgREST, på ett ställe.
+ * Röktestet (scripts/smoke) kör exakt samma frågor mot en riktig Supabase, så att ett fel som
+ * en tvetydig relation upptäcks i CI och inte först i webbläsaren.
+ */
+export const Q = {
+  account: "id, signum, adult_confirmed_at, conduct_accepted_at",
+  places: "id, slug, name, kind, is_elysium, mood, rules",
+  observation: "id, scene_id, template, params, channel, observed_at, shown_persona_ids",
+  characterNight: "hours_left, night:night_id (date, closed_at)",
+  responseWindow: "id, view, choices, default_choice, deadline",
+  // persona når character både direkt och via recognition och scene_participant: relationen måste namnges.
+  myCharacters:
+    "id, kind, status, true_clan, true_generation, " +
+    "persona!persona_character_id_fkey (id, display_name, epithet, is_primary), " +
+    "character_sheet (disciplines, blood_cur, willpower_cur, willpower_perm, humanity)",
+  sheet:
+    "attributes, abilities, disciplines, backgrounds, virtues, humanity, willpower_perm, willpower_cur, " +
+    "blood_cur, nature, demeanor, xp_unspent",
+  xpLedger: "type, amount, note, created_at",
+} as const;
