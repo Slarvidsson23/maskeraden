@@ -1,0 +1,104 @@
+/* Maskeraden – genererat från tokens.json av scripts/build-tokens.mjs. Redigera inte för hand. */
+:root,
+[data-theme="natt"] {
+  color-scheme: dark;
+  --ground: #0f0c0e;
+  --surface-1: #18141a;
+  --surface-2: #221c22;
+  --surface-3: #2d252d;
+  --line: #3a3039;
+  --line-strong: #5a4b57;
+  --ink: #efe6dc;
+  --ink-muted: #b8aca2;
+  --ink-faint: #8f837b;
+  --blood: #9e2235;
+  --blood-text: #e8687a;
+  --on-blood: #fff4ee;
+  --brass: #d4ae5a;
+  --on-brass: #1b140a;
+  --frost: #8fb6d8;
+  --amber: #e0a23e;
+  --sage: #8fb58a;
+  --moon: #d8d4c4;
+  --ooc-surface: #1a1e24;
+  --ooc-ink: #dfe5ec;
+  --ooc-muted: #a7b1bd;
+  --clan-brujah: #e07a4e;
+  --clan-toreador: #e08aa8;
+  --clan-ventrue: #8fa3e6;
+  --clan-nosferatu: #9fbf7f;
+  --clan-malkavian: #b89ae6;
+  --clan-tremere: #5fbdb4;
+  --clan-gangrel: #d4a45a;
+  --sect-anarch: #e0894a;
+  --sect-sabbat: #d06a7d;
+  --font-display: "Cormorant Garamond", "Cormorant", Garamond, Georgia, serif;
+  --font-prose: "Literata", "Source Serif 4", Georgia, serif;
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --font-symbols: "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-pill: 999px;
+  --radius-seal: 50%;
+  --shadow-float: 0 12px 32px rgba(0,0,0,0.55);
+  --shadow-urgent: 0 0 0 1px #9e2235, 0 0 18px rgba(158,34,53,0.45);
+}
+
+[data-theme="pergament"] {
+  color-scheme: light;
+  --ground: #f4eee4;
+  --surface-1: #fbf7f0;
+  --surface-2: #efe6d8;
+  --surface-3: #e5d9c6;
+  --line: #d3c5b0;
+  --line-strong: #a8977d;
+  --ink: #241c1a;
+  --ink-muted: #5e524b;
+  --ink-faint: #776a61;
+  --blood: #8e1b2b;
+  --blood-text: #8e1b2b;
+  --on-blood: #fff4ee;
+  --brass: #7a5a14;
+  --on-brass: #fbf7f0;
+  --frost: #2c5a80;
+  --amber: #8a5200;
+  --sage: #3f6b3a;
+  --moon: #6b6656;
+  --ooc-surface: #e9edf2;
+  --ooc-ink: #1e2730;
+  --ooc-muted: #4c5866;
+  --clan-brujah: #9a4322;
+  --clan-toreador: #9c3d63;
+  --clan-ventrue: #2f4a94;
+  --clan-nosferatu: #48632f;
+  --clan-malkavian: #6a4a9c;
+  --clan-tremere: #1f6b64;
+  --clan-gangrel: #80591a;
+  --sect-anarch: #8f4a14;
+  --sect-sabbat: #7a1f33;
+}
+
+.t-display-xl { font-family: var(--font-display); font-size: 56px; line-height: 60px; font-weight: 600; }
+.t-display-l { font-family: var(--font-display); font-size: 40px; line-height: 44px; font-weight: 600; }
+.t-title { font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 600; }
+.t-epithet { font-family: var(--font-display); font-size: 19px; line-height: 24px; font-weight: 500; font-style: italic; }
+.t-prose { font-family: var(--font-prose); font-size: 17px; line-height: 28px; font-weight: 400; }
+.t-prose-emote { font-family: var(--font-prose); font-size: 17px; line-height: 28px; font-weight: 400; font-style: italic; }
+.t-prose-small { font-family: var(--font-prose); font-size: 15px; line-height: 24px; font-weight: 400; }
+.t-ui-heading { font-family: var(--font-ui); font-size: 18px; line-height: 24px; font-weight: 600; }
+.t-ui-body { font-family: var(--font-ui); font-size: 15px; line-height: 22px; font-weight: 400; }
+.t-ui-label { font-family: var(--font-ui); font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: 0.02em; }
+.t-ui-caption { font-family: var(--font-ui); font-size: 12px; line-height: 16px; font-weight: 400; }
+.t-ui-overline { font-family: var(--font-ui); font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.t-mono { font-family: var(--font-mono); font-size: 15px; line-height: 20px; font-weight: 500; }
+.t-mono-small { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 400; }

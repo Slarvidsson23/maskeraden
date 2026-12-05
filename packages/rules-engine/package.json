@@ -1,0 +1,18 @@
+{
+  "name": "@maskeraden/rules-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "V20-regelmotorn för Maskeraden. Rena funktioner utan databas, nätverk eller klocka.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.2",
+    "vitest": "^3.0.5"
+  }
+}
