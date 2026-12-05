@@ -453,12 +453,12 @@ async function main() {
     aLetters.error ?? aLetters.data,
   );
   check(!JSON.stringify(aLetters.data).includes(B), "brevlådan innehåller inga rollperson-id");
-  const mira = aLetters.data?.[0]?.other_persona_id as string;
+  const miraId = aLetters.data?.[0]?.other_persona_id as string;
 
   const rumor = await fn(
     a,
     "city/rumors/tell",
-    { claim: "Det sägs att Sheriffen sover i hamnen.", source: "en hamnarbetare", toPersonaId: mira },
+    { claim: "Det sägs att Sheriffen sover i hamnen.", source: "en hamnarbetare", toPersonaId: miraId },
     { characterId: A },
   );
   check(rumor.status === 201, "A berättar ett rykte för Mira", rumor.data);
@@ -478,7 +478,7 @@ async function main() {
       startsAt: new Date(Date.now() + 3600_000).toISOString(),
       hours: 2,
       visibility: "invite",
-      invite: [mira],
+      invite: [miraId],
     },
     { characterId: A },
   );
