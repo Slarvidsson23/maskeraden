@@ -120,6 +120,8 @@ async function main() {
       heard.push((payload as { template: string }).template),
     );
   await new Promise<void>((resolve) => ch.subscribe((s) => s === "SUBSCRIBED" && resolve()));
+  // Kanalens behörighet prövas strax efter att den öppnats. Vänta en stund innan första meddelandet.
+  await new Promise((r) => setTimeout(r, 2000));
 
   const say = await fn(
     a,
@@ -149,7 +151,7 @@ async function main() {
     .eq("recipient_character_id", B)
     .eq("scene_id", scene);
   check(!feed.error && feed.data!.some((o) => o.template === "post.say"), "B ser repliken", feed.error);
-  await new Promise((r) => setTimeout(r, 3000));
+  for (let i = 0; i < 20 && !heard.includes("post.say"); i++) await new Promise((r) => setTimeout(r, 500));
   check(heard.includes("post.say"), "repliken kom i realtid", heard);
   await b.removeChannel(ch);
 
