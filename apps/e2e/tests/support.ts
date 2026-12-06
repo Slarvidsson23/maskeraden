@@ -109,11 +109,10 @@ export function nav(page: Page, label: string): Locator {
 
 export async function go(page: Page, label: string) {
   // På mobilen ligger de flesta vyerna under Mer.
-  if (!(await nav(page, label).isVisible())) {
-    await page
-      .getByRole("navigation", { name: "Huvudnavigation" })
-      .getByRole("button", { name: /^Mer/ })
-      .click();
+  const nav0 = page.getByRole("navigation", { name: "Huvudnavigation" });
+  await expect(nav0).toBeVisible();
+  if ((page.viewportSize()?.width ?? 1280) <= 720 && !(await nav(page, label).isVisible())) {
+    await nav0.getByRole("button", { name: /^Mer/ }).click();
   }
   await nav(page, label).click();
   // Knappen kan vara dold igen när Mer-menyn har stängts, men den är fortfarande markerad som aktuell sida.

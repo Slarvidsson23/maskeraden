@@ -251,6 +251,9 @@
   background: color-mix(in srgb, var(--tag) 12%, transparent);
   color: var(--tag);
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition:
     background-color 140ms ease,
     transform 140ms ease;
