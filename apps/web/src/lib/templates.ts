@@ -451,6 +451,32 @@ export function render(o: Observation): Line {
                 ? "Du syns. Någon har börjat räkna vad du äger."
                 : "Det pratas om dina rörelser.",
       };
+    case "salon.invited":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "host"))} har skrivit till dig: en inbjudan till ${s(p.title)}, natten den ${s(p.date)}. Svara under Hovet.`,
+      };
+    case "salon.held": {
+      const away = Array.isArray(p.away) ? (p.away as string[]) : [];
+      return {
+        kind: "notice",
+        text: `${s(p.title)} blev av. ${Number(p.came)} kom.${away.length ? ` Uteblev: ${away.join(", ")}.` : ""}`,
+      };
+    }
+    case "salon.dead": {
+      const away = Array.isArray(p.away) ? (p.away as string[]) : [];
+      return {
+        kind: "notice",
+        text: `${s(p.title)} dog. Nästan ingen kom.${away.length ? ` Uteblev: ${away.join(", ")}.` : ""} Harpyorna har noterat det.`,
+      };
+    }
+    case "salon.attended":
+      return {
+        kind: "notice",
+        text: p.held
+          ? `Du var på ${s(p.title)} hos ${label(o, "host")}. Det har setts.`
+          : `Du var en av få på ${s(p.title)}. Salongen dog omkring er.`,
+      };
     case "race.pledge_lost":
       return {
         kind: "notice",

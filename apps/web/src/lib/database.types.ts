@@ -3370,6 +3370,9 @@ isOneToOne: false
               "claim": string,"happened_at": string,"rumor_id": string,"source_claim": string,"teller": string,"told_by_me": boolean,"version_id": string
             }[]
                            },
+"my_salons":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_sanctions":
 { Args: Record<PropertyKey, never>; Returns: {
               "created_at": string,"kind": string,"reason": string,"until": string

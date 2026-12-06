@@ -6,9 +6,14 @@
 //   POST /court/decide   { caseId, decision, note }        Furste eller seneschal avgör ett ärende (presentation eller domän).
 //   POST /court/race/declare { slug }                       Ställ upp i ett lopp om ett ämbete
 //   POST /court/race/pledge  { slug, npc, candidate }       Köp en bifigurs stöd åt en kandidat ('npc' eller nyckeln)
+//   POST /court/salon/host   { place, date, kind, title }  Bjud till salong en kommande natt
+//   POST /court/salon/invite { salon, persona, text }       En handskriven inbjudan
+//   POST /court/salon/answer { salon, answer }              accepted | declined
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
+
+const isUuid = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
 
 const DECISIONS = ["recognized", "conditions", "denied"] as const;
 
@@ -118,6 +123,48 @@ Deno.serve(async (req) => {
     });
     if (error) return dbError(error);
     return json(data);
+  }
+  if (path === "/salon/host") {
+    const ok =
+      typeof b.place === "string" &&
+      /^[a-z0-9-]{2,60}$/.test(b.place) &&
+      typeof b.date === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(b.date) &&
+      typeof b.kind === "string" &&
+      typeof b.title === "string";
+    if (!ok) return problem("BAD_REQUEST", "Välj plats, natt, sort och titel.");
+    const { data, error } = await db.rpc("salon_host", {
+      p_character: characterId,
+      p_place: b.place,
+      p_date: b.date,
+      p_kind: b.kind,
+      p_title: b.title,
+    });
+    if (error) return dbError(error);
+    return json({ id: data });
+  }
+  if (path === "/salon/invite") {
+    if (!isUuid(b.salon) || !isUuid(b.persona) || typeof b.text !== "string")
+      return problem("BAD_REQUEST", "Välj gäst och skriv inbjudan.");
+    const { error } = await db.rpc("salon_invite", {
+      p_character: characterId,
+      p_salon: b.salon,
+      p_persona: b.persona,
+      p_text: b.text,
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  if (path === "/salon/answer") {
+    if (!isUuid(b.salon) || (b.answer !== "accepted" && b.answer !== "declined"))
+      return problem("BAD_REQUEST", "Tacka ja eller nej.");
+    const { error } = await db.rpc("salon_answer", {
+      p_character: characterId,
+      p_salon: b.salon,
+      p_answer: b.answer,
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
   }
   return problem("NOT_FOUND", "Okänd väg.");
 });
