@@ -6,6 +6,7 @@
 //   POST /economy/business/extraction { slug, level }   Uttagsnivå. Hårt och utsugning prövar samvetet.
 //   POST /economy/business/boast      { slug, text }    Säg i scenen att verksamheten är din
 //   POST /economy/business/tend       { slug, action }  Vårda, bygga ut eller släppa (tend|expand|release)
+//   POST /economy/business/hunt       { slug }          Jaga bland dina egna människor, en timme
 //   POST /economy/business/attack     { slug, kind, points }  Rör dig mot en verksamhet du misstänker någon bakom
 //   POST /economy/business/defend     { challenge, points }   Försvara en av dina mot den som rör sig
 import {
@@ -126,6 +127,12 @@ Deno.serve(async (req) => {
       if (error) return dbError(error);
       // Ett skryt syns: uppmärksamheten stiger med en.
       await db.rpc("empire_bump", { p_character: characterId, p_n: 1 });
+      return json(data);
+    }
+    case "/business/hunt": {
+      if (!isSlug(b.slug)) return problem("BAD_REQUEST", "Välj verksamhet.");
+      const { data, error } = await db.rpc("business_hunt", { p_character: characterId, p_slug: b.slug });
+      if (error) return dbError(error);
       return json(data);
     }
     case "/business/tend": {

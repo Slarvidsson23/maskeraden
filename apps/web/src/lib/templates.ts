@@ -50,6 +50,7 @@ const CHALLENGE_NAMES: Record<string, string> = {
   svaltning: "en svältning",
   smutskastning: "smutskastning",
   overbelastning: "en överbelastning",
+  forestandaren: "någon som köper föreståndaren",
 };
 const challengeName = (v: unknown) => CHALLENGE_NAMES[s(v)] ?? "något";
 const CHALLENGE_LOST: Record<string, string> = {
@@ -57,6 +58,7 @@ const CHALLENGE_LOST: Record<string, string> = {
   svaltning: "Den ger ingenting det här kapitlet.",
   smutskastning: "Det pratas mer om den, och den som gjorde det vet nu vem du är.",
   overbelastning: "Den har krympt, och människorna där är slitna.",
+  forestandaren: "Föreståndaren arbetar inte längre för dig, även om hon fortfarande tar emot dina pengar.",
 };
 
 export function render(o: Observation): Line {

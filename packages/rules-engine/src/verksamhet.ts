@@ -168,7 +168,13 @@ export const expandCost = (level: number) => (level + 1) * 800;
 /** Att bygga ut kräver en människa som fortfarande bryr sig. */
 export const EXPAND_MIN_LOYALTY = 3;
 
-export const CHALLENGE_KINDS = ["uppkop", "svaltning", "smutskastning", "overbelastning"] as const;
+export const CHALLENGE_KINDS = [
+  "uppkop",
+  "svaltning",
+  "smutskastning",
+  "overbelastning",
+  "forestandaren",
+] as const;
 export type ChallengeKind = (typeof CHALLENGE_KINDS)[number];
 export const isChallengeKind = (v: unknown): v is ChallengeKind =>
   typeof v === "string" && (CHALLENGE_KINDS as readonly string[]).includes(v);
@@ -188,6 +194,11 @@ export const CHALLENGES: Readonly<
     lost: "Synligheten +2, och angriparen får veta vem som äger.",
   },
   overbelastning: { label: "Överbelastning", currency: "intel", lost: "Nivån −1 och lojaliteten −2." },
+  forestandaren: {
+    label: "Ta föreståndaren",
+    currency: "capital",
+    lost: "Föreståndaren slutar bry sig om ägaren, och angriparen får veta vem det är.",
+  },
 };
 
 /** Varje styrkepoäng kostar 3 K eller 3 underrättelser. Högst 5 poäng åt gången. */
