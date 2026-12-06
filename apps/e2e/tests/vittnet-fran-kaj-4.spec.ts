@@ -249,6 +249,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
   const tipText = "Någon har lånat bandet från kamera fyra i museets arkiv.";
   await test.step("Bo lämnar ett tips utan avsändare, och sheriffen kallar Ada till förhör", async () => {
     await go(pBo, "Hov");
+    await tab(pBo, "Hovet").click();
     const tipBox = card(pBo, ".mk-card", "Ett tips till sheriffen");
     await tipBox.locator("textarea").fill(tipText);
     await expect(tipBox.getByLabel("Utan avsändare", { exact: true })).toBeChecked();
