@@ -14,8 +14,12 @@
  */
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
+  a11y,
   account,
   admin,
+  flakyRealtime,
+  fn,
+  type A11yIssue,
   answerNextDialog,
   card,
   go,
@@ -54,7 +58,13 @@ async function play(browser: Browser, pages: [string, Page][]) {
   const cleo = await account(`cleo-${run}@example.com`);
   const tor = await account(`tor-${run}@example.com`);
   await readyPlayer(bo, `bo_${run}`, "Bo Ek", "en man i sliten skinnjacka", "brujah");
-  await readyPlayer(siv, `siv_${run}`, "Siv Berg", "en kvinna med kortklippt grått hår", "ventrue");
+  const sivId = await readyPlayer(
+    siv,
+    `siv_${run}`,
+    "Siv Berg",
+    "en kvinna med kortklippt grått hår",
+    "ventrue",
+  );
   await readyPlayer(cleo, `cleo_${run}`, "Cleo Ström", "en ung kvinna med kamera", "toreador");
   await readyPlayer(tor, `tor_${run}`, "Tor Vinge", "en äldre man i kamelhårsrock", "ventrue");
   await admin.from("platform_role").insert({ account_id: tor.accountId, role: "storyteller" });
@@ -62,18 +72,22 @@ async function play(browser: Browser, pages: [string, Page][]) {
   const pAda = await openAs(browser, ada);
   const pBo = await openAs(browser, bo);
   const pSiv = await openAs(browser, siv);
-  const pCleo = await openAs(browser, cleo);
+  const cleoNet = flakyRealtime();
+  const pCleo = await openAs(browser, cleo, cleoNet.install);
+  const issues: A11yIssue[] = [];
   const pTor = await openAs(browser, tor);
   pages.push(["Ada", pAda], ["Bo", pBo], ["Siv", pSiv], ["Cleo", pCleo], ["Tor", pTor]);
 
   await test.step("Ada går med och skapar sin rollperson", async () => {
     await expect(pAda.getByRole("heading", { name: "Välkommen till Vinterhamn", exact: true })).toBeVisible();
+    await a11y(pAda, "Onboarding", issues);
     await pAda.getByRole("textbox", { name: /^Signum/ }).fill(`ada_${run}`);
     await pAda.getByLabel("Jag är 18 år eller äldre.", { exact: true }).check();
     await pAda.getByLabel(/Jag följer uppförandekoden/).check();
     await pAda.getByRole("button", { name: "Fortsätt", exact: true }).click();
 
     await expect(pAda.getByText("Rollskaparen")).toBeVisible();
+    await a11y(pAda, "Rollskaparen", issues);
     await pAda
       .getByRole("button", { name: /Nosferatu/ })
       .first()
@@ -87,6 +101,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     // Efter skapandet öppnas kartan.
     await expect(nav(pAda, "Karta")).toHaveAttribute("aria-current", "page");
     await expect(pAda.getByText("Ada Lund").first()).toBeVisible();
+    await a11y(pAda, "Karta och jakt", issues);
   });
 
   await test.step("Spelledningen startar scenariot, och kroken når Ada i inkorgen", async () => {
@@ -99,6 +114,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await reloadTo(pAda, "Inkorg");
     await expect(tab(pAda, "Meddelanden")).toHaveAttribute("aria-selected", "true");
     await expect(pAda.getByText(/Ett USB-minne i ett kuvert utan frimärke/)).toBeVisible();
+    await a11y(pAda, "Inkorg", issues);
   });
 
   await test.step("Ada jagar, svaret tappas, och jakten räknas ändå bara en gång", async () => {
@@ -148,6 +164,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(pAda.getByLabel("Scenen", { exact: true })).toContainText("Bo Ek");
     await expect(pAda.getByLabel("Scenen", { exact: true })).toContainText("Siv Berg");
     await expect(pCleo.getByLabel("Scenen", { exact: true })).toContainText("Ada Lund");
+    await a11y(pCleo, "Scenen", issues);
   });
 
   const secret = "Jag har filmen från kaj 4. Säg inget.";
@@ -166,6 +183,39 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(pCleo.getByLabel("Scenen", { exact: true })).toContainText(/viskar något till/);
     await expect(pCleo.getByLabel("Scenen", { exact: true })).not.toContainText(secret);
     await expect(pSiv.getByLabel("Scenen", { exact: true })).not.toContainText(secret);
+  });
+
+  await test.step("Cleos anslutning faller medan Siv talar. När hon är tillbaka kommer hon ikapp", async () => {
+    cleoNet.drop = true;
+    await pSiv.getByRole("tab", { name: "Säg", exact: true }).click();
+    await pSiv.getByLabel("Säg", { exact: true }).fill("Någon har tappat en kamera här.");
+    await pSiv.getByRole("button", { name: "Skicka", exact: true }).click();
+    await expect(pBo.getByLabel("Scenen", { exact: true })).toContainText("Någon har tappat en kamera här.");
+    await pCleo.waitForTimeout(1500);
+    await expect(pCleo.getByLabel("Scenen", { exact: true })).not.toContainText(
+      "Någon har tappat en kamera här.",
+    );
+    // Nätet är tillbaka.
+    cleoNet.drop = false;
+    await pCleo.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect(pCleo.getByLabel("Scenen", { exact: true })).toContainText(
+      "Någon har tappat en kamera här.",
+    );
+  });
+
+  await test.step("I en lång scen ser den som kommer tillbaka det senaste först och kan läsa bakåt", async () => {
+    const { data: where } = await siv.client.rpc("my_scene", { p_character: sivId });
+    const sceneId = (where as { scene_id: string }).scene_id;
+    for (let i = 1; i <= 105; i++)
+      await fn(siv, "scenes/post", { sceneId, mode: "say", body: `Rad ${i} i en lång natt.` }, sivId);
+
+    await reloadTo(pCleo, "Scener");
+    const log = pCleo.getByLabel("Scenen", { exact: true });
+    await expect(log).toContainText("Rad 105 i en lång natt.");
+    await expect(log).not.toContainText("Kallt vid vattnet i natt.");
+    await log.getByRole("button", { name: "Läs det som hände tidigare", exact: true }).click();
+    await expect(log).toContainText("Kallt vid vattnet i natt.");
+    await expect(log).toContainText("Rad 105 i en lång natt.");
   });
 
   const letter = "Kopian ligger i museets arkiv. Fråga efter bandet från kamera fyra.";
@@ -244,6 +294,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(card(pTor, "tr", "Sheriff")).toContainText("Siv Berg");
     await reloadTo(pSiv, "Hov");
     await expect(tab(pSiv, "Sheriff")).toBeVisible();
+    await a11y(pTor, "Personal: ämbeten", issues);
   });
 
   const tipText = "Någon har lånat bandet från kamera fyra i museets arkiv.";
@@ -262,6 +313,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(desk).toContainText(tipText);
     await expect(desk).toContainText("utan avsändare");
     await expect(desk).not.toContainText("Bo Ek");
+    await a11y(pSiv, "Sheriffen", issues);
 
     await pSiv.getByLabel("Vem", { exact: true }).selectOption({ label: "Ada Lund" });
     answerNextDialog(pSiv, "Filmen från kaj 4.");
@@ -274,6 +326,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     answerNextDialog(pAda, "Jag var på kajen, men jag sköt ingen.");
     await summons.getByRole("button", { name: "Inställ dig", exact: true }).click();
     await expect(pAda.getByText("Ditt svar är lämnat.")).toBeVisible();
+    await a11y(pAda, "Hovet", issues);
 
     await reloadTo(pSiv, "Hov");
     await tab(pSiv, "Sheriff").click();
@@ -358,5 +411,42 @@ async function play(browser: Browser, pages: [string, Page][]) {
 
     await reloadTo(pAda, "I natt");
     await expect(pAda.getByText(/Vittnet från kaj 4 är avgjort/)).toBeVisible();
+    await a11y(pAda, "I natt", issues);
+  });
+
+  await test.step("En rundtur genom resten av vyerna, för tillgänglighetens skull", async () => {
+    await reloadTo(pBo, "Hov");
+    for (const t of ["Hovet", "Ställning", "Tjänster", "Domäner"]) {
+      await tab(pBo, t).click();
+      await a11y(pBo, `Hov: ${t}`, issues);
+    }
+    for (const v of ["Tillhåll", "Kontakter", "Rollblad"]) {
+      await go(pBo, v);
+      await a11y(pBo, v, issues);
+    }
+    await go(pBo, "Inkorg");
+    for (const t of ["Brev", "Rykten", "Grupper", "Kalender", "Referat", "Utanför roll", "Sök"]) {
+      await tab(pBo, t).click();
+      await a11y(pBo, `Inkorg: ${t}`, issues);
+    }
+    await reloadTo(pTor, "Personal");
+    for (const t of [
+      "Bedömningskö",
+      "Scenarier",
+      "Bifigurer",
+      "Scener och insyn",
+      "Påbud",
+      "Områden",
+      "Moderering",
+    ]) {
+      await tab(pTor, t).click();
+      await a11y(pTor, `Personal: ${t}`, issues);
+    }
+  });
+
+  await test.step("Tillgänglighet enligt WCAG 2.2 AA (axe)", async () => {
+    for (const i of issues)
+      console.log(`${i.where}: ${i.id} (${i.impact}) ${i.help} → ${i.targets.join(" | ")}`);
+    expect(issues, "brister enligt axe").toEqual([]);
   });
 }

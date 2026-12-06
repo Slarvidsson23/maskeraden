@@ -313,6 +313,7 @@ export function CourtAccess(props: {
         <div className="t-ui-label">Ett tips till sheriffen</div>
         <textarea
           className="field"
+          aria-label="Tipset"
           rows={2}
           maxLength={2000}
           value={tip.body}
@@ -340,6 +341,7 @@ export function CourtAccess(props: {
         <div className="t-ui-label">Begär audiens hos fursten</div>
         <textarea
           className="field"
+          aria-label="Ditt ärende till fursten"
           rows={2}
           maxLength={2000}
           value={audience}
@@ -632,6 +634,7 @@ export function SettingsPanel(props: {
         </p>
         <textarea
           className="field"
+          aria-label="Officiell berättelse"
           rows={4}
           maxLength={4000}
           value={current.official}
@@ -643,6 +646,7 @@ export function SettingsPanel(props: {
         </p>
         <textarea
           className="field"
+          aria-label="Sann berättelse"
           rows={4}
           maxLength={8000}
           value={current.trueStory}

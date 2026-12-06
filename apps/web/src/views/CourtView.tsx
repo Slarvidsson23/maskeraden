@@ -127,6 +127,7 @@ export function CourtView(props: {
               </p>
               <textarea
                 className="field t-prose"
+                aria-label="Din presentation"
                 rows={4}
                 value={text}
                 maxLength={2000}

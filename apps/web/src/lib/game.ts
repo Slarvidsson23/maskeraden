@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Q } from "./queries.ts";
 import type { Observation } from "./templates.ts";
+import { rpc } from "./rpc.ts";
 
 export interface Account {
   id: string;
@@ -81,14 +82,23 @@ export interface ResponseWindow {
  * Rollpersonens scen: vad hon uppfattar, observationerna i scenen och öppna svarsfönster.
  * Nya observationer kommer i realtid på den privata kanalen char:<id>.
  */
+/** Så många rader i scenloggen hämtas åt gången. */
+export const SCENE_PAGE = 100;
+
 export function useScene(client: SupabaseClient | null, characterId: string | null) {
   const [scene, setScene] = useState<SceneInfo | null | undefined>(undefined);
   const [feed, setFeed] = useState<Observation[]>([]);
+  const [hasOlder, setHasOlder] = useState(false);
+  const sceneId = useRef<string | null>(null);
+  const feedRef = useRef<Observation[]>([]);
+  feedRef.current = feed;
   const [windows, setWindows] = useState<ResponseWindow[]>([]);
   /** Det senaste utanför scenen: jakt, natten, kapitlet, XP och notiser. */
   const [news, setNews] = useState<Observation[]>([]);
   const [night, setNight] = useState<{ hours_left: number } | null>(null);
   const seen = useRef(new Set<string>());
+  const connectedOnce = useRef(false);
+  const catchUpRef = useRef<() => Promise<void>>(async () => {});
 
   const loadNews = useCallback(async () => {
     if (!client || !characterId) return;
@@ -117,21 +127,26 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
 
   const loadScene = useCallback(async () => {
     if (!client || !characterId) return;
-    const { data } = await client.rpc("my_scene", { p_character: characterId });
+    const { data } = await rpc(client, "my_scene", { p_character: characterId });
     const s = (data as SceneInfo | null) ?? null;
     setScene(s);
+    sceneId.current = s?.scene_id ?? null;
     if (s) {
+      // Den senaste sidan först. Äldre rader hämtas när spelaren ber om dem.
       const { data: obs } = await client
         .from("observation")
         .select(Q.observation)
         .eq("recipient_character_id", characterId)
         .eq("scene_id", s.scene_id)
-        .order("id", { ascending: true })
-        .limit(300);
-      seen.current = new Set((obs ?? []).map((o) => o.id as string));
-      setFeed((obs ?? []) as Observation[]);
+        .order("id", { ascending: false })
+        .limit(SCENE_PAGE);
+      const rows = ((obs ?? []) as Observation[]).reverse();
+      seen.current = new Set(rows.map((o) => o.id));
+      setFeed(rows);
+      setHasOlder(rows.length === SCENE_PAGE);
     } else {
       setFeed([]);
+      setHasOlder(false);
     }
     const { data: w } = await client
       .from("response_window")
@@ -146,9 +161,72 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
     void loadScene();
   }, [loadScene]);
 
+  /** Äldre rader i scenen, en sida i taget. */
+  const loadOlder = useCallback(async () => {
+    const oldest = feedRef.current[0];
+    if (!client || !characterId || !sceneId.current || !oldest) return;
+    const { data } = await client
+      .from("observation")
+      .select(Q.observation)
+      .eq("recipient_character_id", characterId)
+      .eq("scene_id", sceneId.current)
+      .lt("id", oldest.id)
+      .order("id", { ascending: false })
+      .limit(SCENE_PAGE);
+    const rows = ((data ?? []) as Observation[]).reverse().filter((o) => !seen.current.has(o.id));
+    rows.forEach((o) => seen.current.add(o.id));
+    setFeed((f) => [...rows, ...f]);
+    setHasOlder((data ?? []).length === SCENE_PAGE);
+  }, [client, characterId]);
+
+  /**
+   * Efter ett avbrott: hämta det som kommit sedan den senaste raden spelaren har. Blir det mer än en sida
+   * läses scenen om från den senaste sidan, så att spelaren alltid ser det senaste.
+   */
+  const catchUp = useCallback(async () => {
+    if (!client || !characterId) return;
+    const newest = feedRef.current[feedRef.current.length - 1];
+    if (!sceneId.current || !newest) return void loadScene();
+    const { data } = await client
+      .from("observation")
+      .select(Q.observation)
+      .eq("recipient_character_id", characterId)
+      .eq("scene_id", sceneId.current)
+      .gt("id", newest.id)
+      .order("id", { ascending: true })
+      .limit(SCENE_PAGE);
+    if ((data ?? []).length === SCENE_PAGE) return void loadScene();
+    const rows = ((data ?? []) as Observation[]).filter((o) => !seen.current.has(o.id));
+    rows.forEach((o) => seen.current.add(o.id));
+    if (rows.length > 0) setFeed((f) => [...f, ...rows]);
+    // Scenen kan ha bytts eller fått nya deltagare medan spelaren var borta.
+    const { data: info } = await rpc(client, "my_scene", { p_character: characterId });
+    const s = (info as SceneInfo | null) ?? null;
+    if ((s?.scene_id ?? null) !== sceneId.current) return void loadScene();
+    setScene(s);
+    void loadNews();
+  }, [client, characterId, loadScene, loadNews]);
+
+  catchUpRef.current = catchUp;
+
+  // Webbläsaren kommer tillbaka: nätet åter, eller fliken syns igen.
+  useEffect(() => {
+    const onOnline = () => void catchUp();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void catchUp();
+    };
+    window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [catchUp]);
+
   useEffect(() => {
     if (!client || !characterId) return;
     let channel: ReturnType<SupabaseClient["channel"]> | null = null;
+    connectedOnce.current = false;
     let active = true;
     (async () => {
       const { data } = await client.auth.getSession();
@@ -175,7 +253,13 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
             void loadScene();
           else setFeed((f) => [...f, o]);
         })
-        .subscribe();
+        .subscribe((status) => {
+          // Första anslutningen behöver inget. Efter ett avbrott: hämta det som missats.
+          if (status === "SUBSCRIBED") {
+            if (connectedOnce.current) void catchUpRef.current();
+            connectedOnce.current = true;
+          }
+        });
     })();
     return () => {
       active = false;
@@ -183,7 +267,18 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
     };
   }, [client, characterId, loadScene, loadNews]);
 
-  return { scene, feed, windows, news, night, reload: loadScene, reloadNews: loadNews };
+  return {
+    scene,
+    feed,
+    hasOlder,
+    loadOlder,
+    catchUp,
+    windows,
+    news,
+    night,
+    reload: loadScene,
+    reloadNews: loadNews,
+  };
 }
 
 export interface HuntingGround {
@@ -205,9 +300,9 @@ export function useHuntingGrounds(
   const [grounds, setGrounds] = useState<HuntingGround[]>([]);
   useEffect(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("hunting_grounds", { p_character: characterId })
-      .then(({ data }) => setGrounds((data ?? []) as HuntingGround[]));
+    rpc(client, "hunting_grounds", { p_character: characterId }).then(({ data }) =>
+      setGrounds((data ?? []) as HuntingGround[]),
+    );
   }, [client, characterId, refresh]);
   return grounds;
 }
@@ -229,9 +324,9 @@ export function useContacts(client: SupabaseClient | null, characterId: string |
   const [contacts, setContacts] = useState<Contact[] | null>(null);
   const reload = useCallback(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("my_contacts", { p_character_id: characterId })
-      .then(({ data }) => setContacts((data ?? []) as Contact[]));
+    rpc(client, "my_contacts", { p_character_id: characterId }).then(({ data }) =>
+      setContacts((data ?? []) as Contact[]),
+    );
   }, [client, characterId]);
   useEffect(reload, [reload, refresh]);
   return { contacts, reload };
@@ -325,16 +420,16 @@ export function useCourt(client: SupabaseClient | null, characterId: string | nu
   const [inbox, setInbox] = useState<CourtCase[]>([]);
   useEffect(() => {
     if (!client || !characterId) return;
-    client.rpc("court_board").then(({ data }) => setBoard((data ?? []) as CourtSeat[]));
+    rpc(client, "court_board").then(({ data }) => setBoard((data ?? []) as CourtSeat[]));
     client
       .from("edict")
       .select(Q.edicts)
       .order("effective_from", { ascending: false })
       .then(({ data }) => setEdicts((data ?? []) as Edict[]));
-    client.rpc("my_court", { p_character: characterId }).then(({ data }) => setMine(data as MyCourt | null));
-    client
-      .rpc("court_inbox", { p_character: characterId })
-      .then(({ data }) => setInbox((data ?? []) as CourtCase[]));
+    rpc(client, "my_court", { p_character: characterId }).then(({ data }) => setMine(data as MyCourt | null));
+    rpc(client, "court_inbox", { p_character: characterId }).then(({ data }) =>
+      setInbox((data ?? []) as CourtCase[]),
+    );
   }, [client, characterId, refresh]);
   return { board, edicts, mine, inbox };
 }

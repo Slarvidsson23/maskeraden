@@ -52,6 +52,18 @@ jobs:
       - run: supabase db start
       - run: supabase test db
       - run: supabase db lint --level warning
+      - name: Databastyperna stämmer med migrationerna
+        run: |
+          supabase gen types typescript --local --schema public > /tmp/database.types.ts
+          f=apps/web/src/lib/database.types.ts
+          if [ ! -f "$f" ]; then
+            echo "$f saknas. Så här ska den se ut:"; echo "=====START====="; cat /tmp/database.types.ts; echo "=====SLUT====="
+            exit 1
+          fi
+          if ! diff -u "$f" /tmp/database.types.ts; then
+            echo "::error::Databastyperna är inaktuella. Kör pnpm db:types och checka in filen."
+            exit 1
+          fi
 
   smoke:
     name: Röktest mot en riktig Supabase

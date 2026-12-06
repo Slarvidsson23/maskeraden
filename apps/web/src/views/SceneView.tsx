@@ -346,6 +346,9 @@ export function SceneView(props: {
   characterId: string;
   scene: SceneInfo;
   feed: Observation[];
+  /** Det finns äldre rader i scenen än de som visas. */
+  hasOlder?: boolean;
+  onLoadOlder?: () => Promise<void>;
   windows: ResponseWindow[];
   disciplines: Record<string, number>;
   onChanged: () => void;
@@ -365,9 +368,12 @@ export function SceneView(props: {
   const others = scene.participants.filter((p) => !p.is_me);
   const me = scene.participants.find((p) => p.is_me);
 
+  // Rulla ned när något nytt kommer sist, men inte när äldre rader läggs till överst.
+  const lastId = props.feed[props.feed.length - 1]?.id;
   useEffect(() => {
     logEnd.current?.scrollIntoView?.({ block: "end" });
-  }, [props.feed.length]);
+  }, [lastId]);
+  const [loadingOlder, setLoadingOlder] = useState(false);
 
   async function send(e?: FormEvent, modeOverride?: "introduce") {
     e?.preventDefault();
@@ -486,25 +492,40 @@ export function SceneView(props: {
           <ResponseCard key={w.id} window={w} busy={busy} onAnswer={(c) => answer(w.id, c)} />
         ))}
         <div className="log" aria-live="polite" aria-label="Scenen">
+          {props.hasOlder && props.onLoadOlder && (
+            <button
+              className="btn btn-quiet"
+              disabled={loadingOlder}
+              onClick={async () => {
+                setLoadingOlder(true);
+                await props.onLoadOlder?.();
+                setLoadingOlder(false);
+              }}
+            >
+              {loadingOlder ? "Hämtar…" : "Läs det som hände tidigare"}
+            </button>
+          )}
           {props.feed.map((o) => (
             <FeedLine key={o.id} o={o} onReport={setReporting} />
           ))}
           <div ref={logEnd} />
         </div>
         <form className="scene-input" onSubmit={send}>
-          <div className="mk-row" role="tablist" style={{ gap: 4, marginBottom: 8 }}>
-            {(Object.keys(MODE_LABEL) as Mode[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="tab"
-                aria-selected={mode === m}
-                className={`mode${mode === m ? " on" : ""}`}
-                onClick={() => setMode(m)}
-              >
-                {MODE_LABEL[m]}
-              </button>
-            ))}
+          <div className="mk-row" style={{ gap: 4, marginBottom: 8 }}>
+            <div className="mk-row" role="tablist" aria-label="Sätt att tala" style={{ gap: 4 }}>
+              {(Object.keys(MODE_LABEL) as Mode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === m}
+                  className={`mode${mode === m ? " on" : ""}`}
+                  onClick={() => setMode(m)}
+                >
+                  {MODE_LABEL[m]}
+                </button>
+              ))}
+            </div>
             <span style={{ flex: 1 }} />
             <button
               type="button"

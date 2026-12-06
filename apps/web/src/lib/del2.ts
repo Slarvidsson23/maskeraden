@@ -1,6 +1,7 @@
 /** Läsningar för Pilot A, del 2: kartan, sheriffen, nyheter, olästa och inställningar. */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
+import { rpc } from "./rpc.ts";
 
 export interface MapArea {
   id: string;
@@ -25,9 +26,9 @@ export function useCityMap(client: SupabaseClient | null, characterId: string | 
   const [map, setMap] = useState<CityMapData | null>(null);
   useEffect(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("city_map", { p_character: characterId })
-      .then(({ data }) => setMap(data as CityMapData | null));
+    rpc(client, "city_map", { p_character: characterId }).then(({ data }) =>
+      setMap(data as CityMapData | null),
+    );
   }, [client, characterId, refresh]);
   return map;
 }
@@ -77,10 +78,10 @@ export function useSheriff(client: SupabaseClient | null, characterId: string | 
   useEffect(() => {
     if (!client || !characterId) return;
     const c = { p_character: characterId };
-    client.rpc("sheriff_desk", c).then(({ data }) => setDesk(data as SheriffDesk | null));
-    client.rpc("my_evidence", c).then(({ data }) => setEvidence((data ?? []) as Evidence[]));
-    client.rpc("wanted_list", c).then(({ data }) => setWanted((data ?? []) as Wanted[]));
-    client.rpc("my_summons", c).then(({ data }) => setSummons((data ?? []) as Summons[]));
+    rpc(client, "sheriff_desk", c).then(({ data }) => setDesk(data as SheriffDesk | null));
+    rpc(client, "my_evidence", c).then(({ data }) => setEvidence((data ?? []) as Evidence[]));
+    rpc(client, "wanted_list", c).then(({ data }) => setWanted((data ?? []) as Wanted[]));
+    rpc(client, "my_summons", c).then(({ data }) => setSummons((data ?? []) as Summons[]));
   }, [client, characterId, refresh]);
   return { desk, evidence, wanted, summons };
 }
@@ -97,9 +98,9 @@ export function useNews(client: SupabaseClient | null, characterId: string | nul
   const [news, setNews] = useState<NewsItem[]>([]);
   useEffect(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("news_feed", { p_character: characterId })
-      .then(({ data }) => setNews((data ?? []) as NewsItem[]));
+    rpc(client, "news_feed", { p_character: characterId }).then(({ data }) =>
+      setNews((data ?? []) as NewsItem[]),
+    );
   }, [client, characterId, refresh]);
   return news;
 }
@@ -108,9 +109,9 @@ export function useUnread(client: SupabaseClient | null, characterId: string | n
   const [unread, setUnread] = useState<Record<string, number>>({});
   useEffect(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("unread_counts", { p_character: characterId })
-      .then(({ data }) => setUnread((data ?? {}) as Record<string, number>));
+    rpc(client, "unread_counts", { p_character: characterId }).then(({ data }) =>
+      setUnread((data ?? {}) as Record<string, number>),
+    );
   }, [client, characterId, refresh]);
   return unread;
 }
@@ -127,9 +128,9 @@ export function useSettings(client: SupabaseClient | null, characterId: string |
   const [settings, setSettings] = useState<Settings | null>(null);
   useEffect(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("my_settings", { p_character: characterId })
-      .then(({ data }) => setSettings(data as Settings | null));
+    rpc(client, "my_settings", { p_character: characterId }).then(({ data }) =>
+      setSettings(data as Settings | null),
+    );
   }, [client, characterId, refresh]);
   return settings;
 }

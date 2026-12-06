@@ -4,6 +4,7 @@ import { callFn } from "../lib/api.ts";
 import type { Contact, Place } from "../lib/game.ts";
 import { useOoc, useThreadPosts, type RecentScene, type SearchHit, type Thread } from "../lib/pilot.ts";
 import { when } from "../lib/templates.ts";
+import { rpc } from "../lib/rpc.ts";
 
 const who = (c: Contact) => c.nickname ?? c.display_name ?? c.short_desc;
 
@@ -185,6 +186,7 @@ export function SummariesTab(props: { client: SupabaseClient; characterId: strin
       </select>
       <textarea
         className="field"
+        aria-label="Referatet"
         rows={6}
         maxLength={4000}
         value={body}
@@ -301,7 +303,7 @@ export function SearchTab(props: { client: SupabaseClient; characterId: string }
         className="mk-row"
         onSubmit={async (e) => {
           e.preventDefault();
-          const { data } = await props.client.rpc("search_mine", {
+          const { data } = await rpc(props.client, "search_mine", {
             p_character: props.characterId,
             p_query: q,
           });
@@ -405,6 +407,7 @@ export function MeetingForm(props: {
         <input
           className="field"
           type="datetime-local"
+          aria-label="När"
           value={f.startsAt}
           onChange={(e) => setF({ ...f, startsAt: e.target.value })}
         />
@@ -419,6 +422,7 @@ export function MeetingForm(props: {
         />
         <select
           className="field"
+          aria-label="Vilka som får komma"
           value={f.visibility}
           onChange={(e) => setF({ ...f, visibility: e.target.value as "invite" | "public" })}
         >

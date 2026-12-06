@@ -7,3 +7,4 @@ supabase/.temp
 packages/ui/src/tokens.gen.css
 playwright-report
 test-results
+apps/web/src/lib/database.types.ts

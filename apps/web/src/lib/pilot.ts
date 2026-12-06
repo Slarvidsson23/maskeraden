@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
 import type { Place } from "./game.ts";
 import { Q } from "./queries.ts";
+import { rpc } from "./rpc.ts";
 
 export interface PublicScenario {
   id: string;
@@ -111,10 +112,12 @@ export function useScenarios(client: SupabaseClient | null, characterId: string 
   const [clues, setClues] = useState<Clue[]>([]);
   useEffect(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("scenarios_public", { p_character: characterId })
-      .then(({ data }) => setScenarios((data ?? []) as PublicScenario[]));
-    client.rpc("my_clues", { p_character: characterId }).then(({ data }) => setClues((data ?? []) as Clue[]));
+    rpc(client, "scenarios_public", { p_character: characterId }).then(({ data }) =>
+      setScenarios((data ?? []) as PublicScenario[]),
+    );
+    rpc(client, "my_clues", { p_character: characterId }).then(({ data }) =>
+      setClues((data ?? []) as Clue[]),
+    );
   }, [client, characterId, refresh]);
   return { scenarios, clues };
 }
@@ -130,11 +133,11 @@ export function useStanding(client: SupabaseClient | null, characterId: string |
   useEffect(() => {
     if (!client || !characterId) return;
     const c = { p_character: characterId };
-    client.rpc("my_standing", c).then(({ data }) => setStanding(data as Standing | null));
-    client.rpc("my_boons", c).then(({ data }) => setBoons((data ?? []) as Boon[]));
-    client.rpc("harpy_ledger", c).then(({ data }) => setLedger(data as HarpyLedger | null));
-    client.rpc("clan_members", c).then(({ data }) => setClan((data ?? []) as ClanMember[]));
-    client.rpc("domain_register", c).then(({ data }) => setDomains((data ?? []) as DomainRow[]));
+    rpc(client, "my_standing", c).then(({ data }) => setStanding(data as Standing | null));
+    rpc(client, "my_boons", c).then(({ data }) => setBoons((data ?? []) as Boon[]));
+    rpc(client, "harpy_ledger", c).then(({ data }) => setLedger(data as HarpyLedger | null));
+    rpc(client, "clan_members", c).then(({ data }) => setClan((data ?? []) as ClanMember[]));
+    rpc(client, "domain_register", c).then(({ data }) => setDomains((data ?? []) as DomainRow[]));
     client
       .from("purse")
       .select(Q.purse)
@@ -189,12 +192,12 @@ export function useMessages(client: SupabaseClient | null, characterId: string |
   const [recent, setRecent] = useState<RecentScene[]>([]);
   useEffect(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("my_threads", { p_character: characterId })
-      .then(({ data }) => setThreads((data ?? []) as Thread[]));
-    client
-      .rpc("recent_scenes", { p_character: characterId })
-      .then(({ data }) => setRecent((data ?? []) as RecentScene[]));
+    rpc(client, "my_threads", { p_character: characterId }).then(({ data }) =>
+      setThreads((data ?? []) as Thread[]),
+    );
+    rpc(client, "recent_scenes", { p_character: characterId }).then(({ data }) =>
+      setRecent((data ?? []) as RecentScene[]),
+    );
   }, [client, characterId, refresh]);
   return { threads, recent };
 }
@@ -208,9 +211,9 @@ export function useThreadPosts(
   const [posts, setPosts] = useState<ThreadPost[]>([]);
   useEffect(() => {
     if (!threadId) return setPosts([]);
-    client
-      .rpc("thread_posts", { p_character: characterId, p_thread: threadId })
-      .then(({ data }) => setPosts((data ?? []) as ThreadPost[]));
+    rpc(client, "thread_posts", { p_character: characterId, p_thread: threadId }).then(({ data }) =>
+      setPosts((data ?? []) as ThreadPost[]),
+    );
   }, [client, characterId, threadId, refresh]);
   return posts;
 }
@@ -218,7 +221,7 @@ export function useThreadPosts(
 export function useOoc(client: SupabaseClient, channel: string, refresh: unknown) {
   const [posts, setPosts] = useState<OocPost[]>([]);
   useEffect(() => {
-    client.rpc("ooc_feed", { p_channel: channel }).then(({ data }) => setPosts((data ?? []) as OocPost[]));
+    rpc(client, "ooc_feed", { p_channel: channel }).then(({ data }) => setPosts((data ?? []) as OocPost[]));
   }, [client, channel, refresh]);
   return posts;
 }
@@ -232,9 +235,9 @@ export function useBoard(
   const [posts, setPosts] = useState<ThreadPost[]>([]);
   useEffect(() => {
     if (!placeId) return;
-    client
-      .rpc("board", { p_character: characterId, p_place: placeId })
-      .then(({ data }) => setPosts((data ?? []) as ThreadPost[]));
+    rpc(client, "board", { p_character: characterId, p_place: placeId }).then(({ data }) =>
+      setPosts((data ?? []) as ThreadPost[]),
+    );
   }, [client, characterId, placeId, refresh]);
   return posts;
 }
@@ -248,9 +251,9 @@ export function usePlaceHints(
   const [hints, setHints] = useState<string[]>([]);
   useEffect(() => {
     if (!placeId) return;
-    client
-      .rpc("place_hints", { p_character: characterId, p_place: placeId })
-      .then(({ data }) => setHints(((data ?? []) as { hint: string }[]).map((h) => h.hint)));
+    rpc(client, "place_hints", { p_character: characterId, p_place: placeId }).then(({ data }) =>
+      setHints(((data ?? []) as { hint: string }[]).map((h) => h.hint)),
+    );
   }, [client, characterId, placeId, refresh]);
   return hints;
 }
@@ -278,7 +281,7 @@ export function useKnowledge(client: SupabaseClient | null, characterId: string 
   const [links, setLinks] = useState<Link[]>([]);
   useEffect(() => {
     if (!client || !characterId) return;
-    client.rpc("my_knowledge", { p_character: characterId }).then(({ data }) => {
+    rpc(client, "my_knowledge", { p_character: characterId }).then(({ data }) => {
       const d = (data ?? {}) as { entries?: KnowledgeEntry[]; links?: Link[] };
       setEntries(d.entries ?? []);
       setLinks(d.links ?? []);
@@ -301,9 +304,9 @@ export function usePersonas(client: SupabaseClient | null, characterId: string |
   const [personas, setPersonas] = useState<MyPersona[]>([]);
   useEffect(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("my_personas", { p_character: characterId })
-      .then(({ data }) => setPersonas((data ?? []) as MyPersona[]));
+    rpc(client, "my_personas", { p_character: characterId }).then(({ data }) =>
+      setPersonas((data ?? []) as MyPersona[]),
+    );
   }, [client, characterId, refresh]);
   return personas;
 }
@@ -317,9 +320,9 @@ export function usePrivatePlaces(
   const [places, setPlaces] = useState<Place[]>([]);
   useEffect(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("my_private_places", { p_character: characterId })
-      .then(({ data }) => setPlaces(((data ?? []) as Place[]).map((p) => ({ ...p, kind: "temporary" }))));
+    rpc(client, "my_private_places", { p_character: characterId }).then(({ data }) =>
+      setPlaces(((data ?? []) as Place[]).map((p) => ({ ...p, kind: "temporary" }))),
+    );
   }, [client, characterId, refresh]);
   return places;
 }
@@ -335,7 +338,7 @@ export function useSanctions(client: SupabaseClient | null, signedIn: boolean) {
   const [sanctions, setSanctions] = useState<Sanction[]>([]);
   const reload = useCallback(() => {
     if (!client || !signedIn) return;
-    client.rpc("my_sanctions").then(({ data }) => setSanctions((data ?? []) as Sanction[]));
+    rpc(client, "my_sanctions").then(({ data }) => setSanctions((data ?? []) as Sanction[]));
   }, [client, signedIn]);
   useEffect(reload, [reload]);
   return sanctions;

@@ -4,6 +4,7 @@
  * Appen loggar in med e-postlänk. Provet skapar i stället konton med lösenord via Supabase Auth (som röktestet)
  * och lägger sessionen där appens Supabase-klient letar efter den, innan sidan laddas.
  */
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Browser, type Locator, type Page } from "@playwright/test";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { quickstart, type ClanId } from "../../../packages/rules-engine/src/index.ts";
@@ -76,8 +77,12 @@ export async function readyPlayer(a: Account, signum: string, name: string, shor
   return c.id;
 }
 
-/** En egen webbläsarkontext per spelare, redan inloggad. */
-export async function openAs(browser: Browser, a: Account): Promise<Page> {
+/** En egen webbläsarkontext per spelare, redan inloggad. `before` körs innan sidan laddas. */
+export async function openAs(
+  browser: Browser,
+  a: Account,
+  before?: (page: Page) => Promise<void>,
+): Promise<Page> {
   const context = await browser.newContext();
   await context.addInitScript(
     ([key, value]) => {
@@ -86,6 +91,7 @@ export async function openAs(browser: Browser, a: Account): Promise<Page> {
     [STORAGE_KEY, JSON.stringify(a.session)] as const,
   );
   const page = await context.newPage();
+  if (before) await before(page);
   await page.goto("/");
   return page;
 }
@@ -127,4 +133,47 @@ export function sectionWith(page: Page, heading: string): Locator {
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: heading }) })
     .last();
+}
+
+/**
+ * Realtime med en strömbrytare: när `drop` är på når inga meddelanden från servern webbläsaren, som om
+ * anslutningen hade fallit bort. Sidan märker inget förrän den själv försöker komma ikapp.
+ */
+export function flakyRealtime(): { drop: boolean; install: (page: Page) => Promise<void> } {
+  const state = {
+    drop: false,
+    install: async (page: Page) => {
+      await page.routeWebSocket(/\/realtime\/v1\/websocket/, (ws) => {
+        const server = ws.connectToServer();
+        ws.onMessage((m) => server.send(m));
+        server.onMessage((m) => {
+          if (!state.drop) ws.send(m);
+        });
+      });
+    },
+  };
+  return state;
+}
+
+export interface A11yIssue {
+  where: string;
+  id: string;
+  impact: string | null;
+  help: string;
+  targets: string[];
+}
+
+/** Tillgänglighet enligt WCAG 2.2 AA med axe. Brister samlas och redovisas i slutet av provet. */
+export async function a11y(page: Page, where: string, found: A11yIssue[]) {
+  const r = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  for (const v of r.violations)
+    found.push({
+      where,
+      id: v.id,
+      impact: v.impact ?? null,
+      help: v.help,
+      targets: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
+    });
 }

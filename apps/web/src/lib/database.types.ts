@@ -1,0 +1,2919 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "public": {
+          Tables: {
+            "account": {
+                  Row: {
+                    "adult_confirmed_at": string | null,"birthdate_verified": boolean,"chapters_played": number,"conduct_accepted_at": string | null,"created_at": string,"deleted_at": string | null,"id": string,"locale": string,"player_tier": string,"signum": string | null,"status": string,"timezone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "adult_confirmed_at"?: string | null,"birthdate_verified"?: boolean,"chapters_played"?: number,"conduct_accepted_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"id": string,"locale"?: string,"player_tier"?: string,"signum"?: string | null,"status"?: string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "adult_confirmed_at"?: string | null,"birthdate_verified"?: boolean,"chapters_played"?: number,"conduct_accepted_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"id"?: string,"locale"?: string,"player_tier"?: string,"signum"?: string | null,"status"?: string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"account_block": {
+                  Row: {
+                    "blocked_account_id": string,"blocker_account_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_account_id": string,"blocker_account_id": string,"created_at"?: string
+                  }
+                  Update: {
+                    "blocked_account_id"?: string,"blocker_account_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "account_block_blocked_account_id_fkey"
+      columns: ["blocked_account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "account_block_blocker_account_id_fkey"
+      columns: ["blocker_account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"action": {
+                  Row: {
+                    "actor_character_id": string,"actor_persona_id": string,"card_id": string,"card_version": string,"choices": NonNullable<Json>,"created_at": string,"engine_version": string,"id": string,"idempotency_key": string,"profile_version": string,"reserved": NonNullable<Json>,"resolved_at": string | null,"result_view": Json | null,"scene_id": string | null,"status": string,"targets": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_character_id": string,"actor_persona_id": string,"card_id": string,"card_version"?: string,"choices"?: NonNullable<Json>,"created_at"?: string,"engine_version": string,"id"?: string,"idempotency_key": string,"profile_version": string,"reserved"?: NonNullable<Json>,"resolved_at"?: string | null,"result_view"?: Json | null,"scene_id"?: string | null,"status"?: string,"targets"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "actor_character_id"?: string,"actor_persona_id"?: string,"card_id"?: string,"card_version"?: string,"choices"?: NonNullable<Json>,"created_at"?: string,"engine_version"?: string,"id"?: string,"idempotency_key"?: string,"profile_version"?: string,"reserved"?: NonNullable<Json>,"resolved_at"?: string | null,"result_view"?: Json | null,"scene_id"?: string | null,"status"?: string,"targets"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "action_actor_character_id_fkey"
+      columns: ["actor_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "action_actor_persona_id_fkey"
+      columns: ["actor_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "action_scene_id_fkey"
+      columns: ["scene_id"]
+isOneToOne: false
+      referencedRelation: "scene"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"appearance": {
+                  Row: {
+                    "active_from": string,"active_until": string | null,"character_id": string,"created_at": string,"description": string,"id": string,"kind": string,"strength": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active_from"?: string,"active_until"?: string | null,"character_id": string,"created_at"?: string,"description": string,"id"?: string,"kind"?: string,"strength"?: number
+                  }
+                  Update: {
+                    "active_from"?: string,"active_until"?: string | null,"character_id"?: string,"created_at"?: string,"description"?: string,"id"?: string,"kind"?: string,"strength"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "appearance_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"area": {
+                  Row: {
+                    "capacity_left": number,"control": number,"description": string,"district_id": string,"exposure": number,"holder_character_id": string | null,"holder_persona_id": string | null,"hunt_capacity": number,"hunt_difficulty": number,"id": string,"last_exposure_at": string | null,"map_x": number | null,"map_y": number | null,"name": string,"recognized_at": string | null,"slug": string,"status": string,"upkeep_missed": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capacity_left"?: number,"control"?: number,"description"?: string,"district_id": string,"exposure"?: number,"holder_character_id"?: string | null,"holder_persona_id"?: string | null,"hunt_capacity"?: number,"hunt_difficulty"?: number,"id"?: string,"last_exposure_at"?: string | null,"map_x"?: number | null,"map_y"?: number | null,"name": string,"recognized_at"?: string | null,"slug": string,"status"?: string,"upkeep_missed"?: number
+                  }
+                  Update: {
+                    "capacity_left"?: number,"control"?: number,"description"?: string,"district_id"?: string,"exposure"?: number,"holder_character_id"?: string | null,"holder_persona_id"?: string | null,"hunt_capacity"?: number,"hunt_difficulty"?: number,"id"?: string,"last_exposure_at"?: string | null,"map_x"?: number | null,"map_y"?: number | null,"name"?: string,"recognized_at"?: string | null,"slug"?: string,"status"?: string,"upkeep_missed"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "area_district_id_fkey"
+      columns: ["district_id"]
+isOneToOne: false
+      referencedRelation: "district"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "area_holder_character_id_fkey"
+      columns: ["holder_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "area_holder_persona_id_fkey"
+      columns: ["holder_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"asset": {
+                  Row: {
+                    "area_id": string,"id": string,"kind": string,"level": number,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area_id": string,"id"?: string,"kind": string,"level": number,"name": string
+                  }
+                  Update: {
+                    "area_id"?: string,"id"?: string,"kind"?: string,"level"?: number,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "asset_area_id_fkey"
+      columns: ["area_id"]
+isOneToOne: false
+      referencedRelation: "area"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log": {
+                  Row: {
+                    "account_id": string | null,"action": string,"created_at": string,"id": number,"reason": string,"target": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id"?: string | null,"action": string,"created_at"?: string,"id"?: never,"reason": string,"target"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "account_id"?: string | null,"action"?: string,"created_at"?: string,"id"?: never,"reason"?: string,"target"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"board_post": {
+                  Row: {
+                    "body": string,"character_id": string,"chronicle_id": string,"created_at": string,"id": string,"persona_id": string,"place_id": string,"removed_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"character_id": string,"chronicle_id": string,"created_at"?: string,"id"?: string,"persona_id": string,"place_id": string,"removed_at"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"character_id"?: string,"chronicle_id"?: string,"created_at"?: string,"id"?: string,"persona_id"?: string,"place_id"?: string,"removed_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "board_post_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "board_post_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "board_post_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "board_post_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"boon": {
+                  Row: {
+                    "chronicle_id": string,"created_at": string,"creditor_character_id": string,"creditor_persona_id": string,"deadline": string | null,"debtor_character_id": string,"debtor_persona_id": string,"history": NonNullable<Json>,"id": string,"level": string,"limits": string,"proposed_by": string,"request": string | null,"response": string | null,"secret": boolean,"status": string,"terms": string,"transferable": boolean,"trigger_text": string,"updated_at": string,"witness_character_id": string | null,"witness_persona_id": string | null,"witness_status": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"created_at"?: string,"creditor_character_id": string,"creditor_persona_id": string,"deadline"?: string | null,"debtor_character_id": string,"debtor_persona_id": string,"history"?: NonNullable<Json>,"id"?: string,"level": string,"limits"?: string,"proposed_by": string,"request"?: string | null,"response"?: string | null,"secret"?: boolean,"status"?: string,"terms": string,"transferable"?: boolean,"trigger_text"?: string,"updated_at"?: string,"witness_character_id"?: string | null,"witness_persona_id"?: string | null,"witness_status"?: string | null
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"created_at"?: string,"creditor_character_id"?: string,"creditor_persona_id"?: string,"deadline"?: string | null,"debtor_character_id"?: string,"debtor_persona_id"?: string,"history"?: NonNullable<Json>,"id"?: string,"level"?: string,"limits"?: string,"proposed_by"?: string,"request"?: string | null,"response"?: string | null,"secret"?: boolean,"status"?: string,"terms"?: string,"transferable"?: boolean,"trigger_text"?: string,"updated_at"?: string,"witness_character_id"?: string | null,"witness_persona_id"?: string | null,"witness_status"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "boon_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "boon_creditor_character_id_fkey"
+      columns: ["creditor_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "boon_creditor_persona_id_fkey"
+      columns: ["creditor_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "boon_debtor_character_id_fkey"
+      columns: ["debtor_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "boon_debtor_persona_id_fkey"
+      columns: ["debtor_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "boon_witness_character_id_fkey"
+      columns: ["witness_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "boon_witness_persona_id_fkey"
+      columns: ["witness_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"chapter": {
+                  Row: {
+                    "chronicle_id": string,"ends_at": string,"id": string,"kind": string,"number": number,"starts_at": string,"status": string,"title": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"ends_at": string,"id"?: string,"kind"?: string,"number": number,"starts_at": string,"status"?: string,"title"?: string | null
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"ends_at"?: string,"id"?: string,"kind"?: string,"number"?: number,"starts_at"?: string,"status"?: string,"title"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "chapter_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"character": {
+                  Row: {
+                    "account_id": string | null,"active_persona_id": string | null,"age_tier": string,"chronicle_id": string,"concept": string | null,"consequence_from": string | null,"consequence_level": number,"consequence_pending": number | null,"content_limits": NonNullable<Json>,"court_standing": string,"created_at": string,"domitor_character_id": string | null,"guest_until": string | null,"id": string,"is_npc": boolean,"kind": string,"status": string,"temp_generation": number | null,"temp_generation_until": string | null,"true_clan": string | null,"true_generation": number | null,"true_sect": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id"?: string | null,"active_persona_id"?: string | null,"age_tier"?: string,"chronicle_id": string,"concept"?: string | null,"consequence_from"?: string | null,"consequence_level"?: number,"consequence_pending"?: number | null,"content_limits"?: NonNullable<Json>,"court_standing"?: string,"created_at"?: string,"domitor_character_id"?: string | null,"guest_until"?: string | null,"id"?: string,"is_npc"?: boolean,"kind": string,"status"?: string,"temp_generation"?: number | null,"temp_generation_until"?: string | null,"true_clan"?: string | null,"true_generation"?: number | null,"true_sect"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "account_id"?: string | null,"active_persona_id"?: string | null,"age_tier"?: string,"chronicle_id"?: string,"concept"?: string | null,"consequence_from"?: string | null,"consequence_level"?: number,"consequence_pending"?: number | null,"content_limits"?: NonNullable<Json>,"court_standing"?: string,"created_at"?: string,"domitor_character_id"?: string | null,"guest_until"?: string | null,"id"?: string,"is_npc"?: boolean,"kind"?: string,"status"?: string,"temp_generation"?: number | null,"temp_generation_until"?: string | null,"true_clan"?: string | null,"true_generation"?: number | null,"true_sect"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "character_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "character_active_persona_id_fkey"
+      columns: ["active_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "character_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "character_domitor_character_id_fkey"
+      columns: ["domitor_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"character_flag": {
+                  Row: {
+                    "character_id": string,"key": string,"set_at": string,"value": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"key": string,"set_at"?: string,"value": boolean
+                  }
+                  Update: {
+                    "character_id"?: string,"key"?: string,"set_at"?: string,"value"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "character_flag_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"character_night": {
+                  Row: {
+                    "blood_paid": boolean,"character_id": string,"first_active_at": string,"hours_left": number,"hunt_failures": NonNullable<Json>,"night_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blood_paid"?: boolean,"character_id": string,"first_active_at"?: string,"hours_left"?: number,"hunt_failures"?: NonNullable<Json>,"night_id": string
+                  }
+                  Update: {
+                    "blood_paid"?: boolean,"character_id"?: string,"first_active_at"?: string,"hours_left"?: number,"hunt_failures"?: NonNullable<Json>,"night_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "character_night_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "character_night_night_id_fkey"
+      columns: ["night_id"]
+isOneToOne: false
+      referencedRelation: "night"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"character_sheet": {
+                  Row: {
+                    "abilities": NonNullable<Json>,"attributes": NonNullable<Json>,"backgrounds": NonNullable<Json>,"blood_cur": number,"character_id": string,"demeanor": string | null,"disciplines": NonNullable<Json>,"flaws": NonNullable<Json>,"health": NonNullable<Json>,"humanity": number,"merits": NonNullable<Json>,"nature": string | null,"profile_version": string,"specialties": NonNullable<Json>,"updated_at": string,"version": number,"virtues": NonNullable<Json>,"willpower_cur": number,"willpower_perm": number,"xp_unspent": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "abilities"?: NonNullable<Json>,"attributes"?: NonNullable<Json>,"backgrounds"?: NonNullable<Json>,"blood_cur"?: number,"character_id": string,"demeanor"?: string | null,"disciplines"?: NonNullable<Json>,"flaws"?: NonNullable<Json>,"health"?: NonNullable<Json>,"humanity"?: number,"merits"?: NonNullable<Json>,"nature"?: string | null,"profile_version"?: string,"specialties"?: NonNullable<Json>,"updated_at"?: string,"version"?: number,"virtues"?: NonNullable<Json>,"willpower_cur"?: number,"willpower_perm"?: number,"xp_unspent"?: number
+                  }
+                  Update: {
+                    "abilities"?: NonNullable<Json>,"attributes"?: NonNullable<Json>,"backgrounds"?: NonNullable<Json>,"blood_cur"?: number,"character_id"?: string,"demeanor"?: string | null,"disciplines"?: NonNullable<Json>,"flaws"?: NonNullable<Json>,"health"?: NonNullable<Json>,"humanity"?: number,"merits"?: NonNullable<Json>,"nature"?: string | null,"profile_version"?: string,"specialties"?: NonNullable<Json>,"updated_at"?: string,"version"?: number,"virtues"?: NonNullable<Json>,"willpower_cur"?: number,"willpower_perm"?: number,"xp_unspent"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "character_sheet_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: true
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"character_story": {
+                  Row: {
+                    "character_id": string,"official": string,"true_story": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"official"?: string,"true_story"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "character_id"?: string,"official"?: string,"true_story"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "character_story_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: true
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"chronicle": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"slug": string,"timezone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"slug": string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"slug"?: string,"timezone"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"clan_prestige": {
+                  Row: {
+                    "character_id": string,"updated_at": string,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"updated_at"?: string,"value"?: number
+                  }
+                  Update: {
+                    "character_id"?: string,"updated_at"?: string,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clan_prestige_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: true
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"court_case": {
+                  Row: {
+                    "chronicle_id": string,"claim": NonNullable<Json>,"created_at": string,"deadline": string | null,"decided_at": string | null,"decided_by_label": string | null,"decision": string | null,"id": string,"kind": string,"opened_by_character_id": string | null,"opened_by_label": string | null,"status": string,"subject_character_id": string,"subject_persona_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"claim"?: NonNullable<Json>,"created_at"?: string,"deadline"?: string | null,"decided_at"?: string | null,"decided_by_label"?: string | null,"decision"?: string | null,"id"?: string,"kind"?: string,"opened_by_character_id"?: string | null,"opened_by_label"?: string | null,"status"?: string,"subject_character_id": string,"subject_persona_id": string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"claim"?: NonNullable<Json>,"created_at"?: string,"deadline"?: string | null,"decided_at"?: string | null,"decided_by_label"?: string | null,"decision"?: string | null,"id"?: string,"kind"?: string,"opened_by_character_id"?: string | null,"opened_by_label"?: string | null,"status"?: string,"subject_character_id"?: string,"subject_persona_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "court_case_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "court_case_opened_by_character_id_fkey"
+      columns: ["opened_by_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "court_case_subject_character_id_fkey"
+      columns: ["subject_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "court_case_subject_persona_id_fkey"
+      columns: ["subject_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"delayed_consequence": {
+                  Row: {
+                    "area_slug": string | null,"blood_max": number,"character_id": string,"done_at": string | null,"effects": NonNullable<Json>,"id": string,"note": string,"run_at": string,"source": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area_slug"?: string | null,"blood_max"?: number,"character_id": string,"done_at"?: string | null,"effects": NonNullable<Json>,"id"?: string,"note"?: string,"run_at": string,"source"?: string,"title"?: string
+                  }
+                  Update: {
+                    "area_slug"?: string | null,"blood_max"?: number,"character_id"?: string,"done_at"?: string | null,"effects"?: NonNullable<Json>,"id"?: string,"note"?: string,"run_at"?: string,"source"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "delayed_consequence_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"district": {
+                  Row: {
+                    "chronicle_id": string,"description": string,"id": string,"name": string,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"description"?: string,"id"?: string,"name": string,"slug": string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"description"?: string,"id"?: string,"name"?: string,"slug"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "district_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"domain_event": {
+                  Row: {
+                    "actor": NonNullable<Json>,"aggregate_id": string,"aggregate_type": string,"caused_by_action_id": string | null,"chapter_id": string | null,"chronicle_id": string,"created_at": string,"id": number,"night_id": string | null,"payload": NonNullable<Json>,"type": string,"uuid": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor"?: NonNullable<Json>,"aggregate_id": string,"aggregate_type": string,"caused_by_action_id"?: string | null,"chapter_id"?: string | null,"chronicle_id": string,"created_at"?: string,"id"?: never,"night_id"?: string | null,"payload"?: NonNullable<Json>,"type": string,"uuid"?: string
+                  }
+                  Update: {
+                    "actor"?: NonNullable<Json>,"aggregate_id"?: string,"aggregate_type"?: string,"caused_by_action_id"?: string | null,"chapter_id"?: string | null,"chronicle_id"?: string,"created_at"?: string,"id"?: never,"night_id"?: string | null,"payload"?: NonNullable<Json>,"type"?: string,"uuid"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "domain_event_caused_by_action_id_fkey"
+      columns: ["caused_by_action_id"]
+isOneToOne: false
+      referencedRelation: "action"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "domain_event_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapter"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "domain_event_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "domain_event_night_id_fkey"
+      columns: ["night_id"]
+isOneToOne: false
+      referencedRelation: "night"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"economy_ledger": {
+                  Row: {
+                    "capital": number,"chapter_id": string | null,"character_id": string,"created_at": string,"id": string,"influence": number,"intel": number,"kind": string,"note": string,"sphere": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capital"?: number,"chapter_id"?: string | null,"character_id": string,"created_at"?: string,"id"?: string,"influence"?: number,"intel"?: number,"kind": string,"note"?: string,"sphere"?: string | null
+                  }
+                  Update: {
+                    "capital"?: number,"chapter_id"?: string | null,"character_id"?: string,"created_at"?: string,"id"?: string,"influence"?: number,"intel"?: number,"kind"?: string,"note"?: string,"sphere"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "economy_ledger_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapter"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "economy_ledger_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"economy_settlement": {
+                  Row: {
+                    "chapter_id": string,"settled_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chapter_id": string,"settled_at"?: string
+                  }
+                  Update: {
+                    "chapter_id"?: string,"settled_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "economy_settlement_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: true
+      referencedRelation: "chapter"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"edict": {
+                  Row: {
+                    "body": string,"chronicle_id": string,"created_at": string,"effective_from": string,"id": string,"issuer_label": string,"revoked_at": string | null,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"chronicle_id": string,"created_at"?: string,"effective_from"?: string,"id"?: string,"issuer_label": string,"revoked_at"?: string | null,"title": string
+                  }
+                  Update: {
+                    "body"?: string,"chronicle_id"?: string,"created_at"?: string,"effective_from"?: string,"id"?: string,"issuer_label"?: string,"revoked_at"?: string | null,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "edict_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event": {
+                  Row: {
+                    "cancelled_at": string | null,"chronicle_id": string,"created_at": string,"description": string,"ends_at": string,"host_character_id": string,"host_persona_id": string,"id": string,"kind": string,"place_id": string,"starts_at": string,"title": string,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelled_at"?: string | null,"chronicle_id": string,"created_at"?: string,"description"?: string,"ends_at": string,"host_character_id": string,"host_persona_id": string,"id"?: string,"kind"?: string,"place_id": string,"starts_at": string,"title": string,"visibility"?: string
+                  }
+                  Update: {
+                    "cancelled_at"?: string | null,"chronicle_id"?: string,"created_at"?: string,"description"?: string,"ends_at"?: string,"host_character_id"?: string,"host_persona_id"?: string,"id"?: string,"kind"?: string,"place_id"?: string,"starts_at"?: string,"title"?: string,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_host_character_id_fkey"
+      columns: ["host_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_host_persona_id_fkey"
+      columns: ["host_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_invite": {
+                  Row: {
+                    "character_id": string,"event_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"event_id": string
+                  }
+                  Update: {
+                    "character_id"?: string,"event_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_invite_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_invite_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "event"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_rsvp": {
+                  Row: {
+                    "character_id": string,"event_id": string,"note": string,"proposed_at": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"event_id": string,"note"?: string,"proposed_at"?: string | null,"status": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "character_id"?: string,"event_id"?: string,"note"?: string,"proposed_at"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_rsvp_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_rsvp_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "event"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"evidence": {
+                  Row: {
+                    "area_id": string | null,"chronicle_id": string,"created_at": string,"holder_character_id": string,"id": string,"points_to_persona_id": string | null,"source": string,"summary": string,"trace_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area_id"?: string | null,"chronicle_id": string,"created_at"?: string,"holder_character_id": string,"id"?: string,"points_to_persona_id"?: string | null,"source": string,"summary": string,"trace_id"?: string | null
+                  }
+                  Update: {
+                    "area_id"?: string | null,"chronicle_id"?: string,"created_at"?: string,"holder_character_id"?: string,"id"?: string,"points_to_persona_id"?: string | null,"source"?: string,"summary"?: string,"trace_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "evidence_area_id_fkey"
+      columns: ["area_id"]
+isOneToOne: false
+      referencedRelation: "area"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_holder_character_id_fkey"
+      columns: ["holder_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_points_to_persona_id_fkey"
+      columns: ["points_to_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"haven": {
+                  Row: {
+                    "area_id": string,"character_id": string,"created_at": string,"daylight": number,"discretion": number,"id": string,"name": string,"rooms": (string)[],"security": number,"storage": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area_id": string,"character_id": string,"created_at"?: string,"daylight"?: number,"discretion"?: number,"id"?: string,"name": string,"rooms"?: (string)[],"security"?: number,"storage"?: number
+                  }
+                  Update: {
+                    "area_id"?: string,"character_id"?: string,"created_at"?: string,"daylight"?: number,"discretion"?: number,"id"?: string,"name"?: string,"rooms"?: (string)[],"security"?: number,"storage"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "haven_area_id_fkey"
+      columns: ["area_id"]
+isOneToOne: false
+      referencedRelation: "area"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "haven_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hound": {
+                  Row: {
+                    "chronicle_id": string,"created_at": string,"district_id": string,"id": string,"sheriff_character_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"created_at"?: string,"district_id": string,"id"?: string,"sheriff_character_id": string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"created_at"?: string,"district_id"?: string,"id"?: string,"sheriff_character_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hound_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hound_district_id_fkey"
+      columns: ["district_id"]
+isOneToOne: false
+      referencedRelation: "district"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hound_sheriff_character_id_fkey"
+      columns: ["sheriff_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"knowledge_entry": {
+                  Row: {
+                    "certainty": string,"field": string,"id": string,"learned_at": string,"observer_character_id": string,"persona_id": string,"source": string,"value": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "certainty": string,"field": string,"id"?: string,"learned_at"?: string,"observer_character_id": string,"persona_id": string,"source": string,"value": string
+                  }
+                  Update: {
+                    "certainty"?: string,"field"?: string,"id"?: string,"learned_at"?: string,"observer_character_id"?: string,"persona_id"?: string,"source"?: string,"value"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_entry_observer_character_id_fkey"
+      columns: ["observer_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "knowledge_entry_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"letter": {
+                  Row: {
+                    "body": string,"chronicle_id": string,"deliver_at": string,"delivered_at": string | null,"from_character_id": string,"from_persona_id": string,"id": string,"sent_at": string,"to_character_id": string,"to_persona_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"chronicle_id": string,"deliver_at": string,"delivered_at"?: string | null,"from_character_id": string,"from_persona_id": string,"id"?: string,"sent_at"?: string,"to_character_id": string,"to_persona_id": string
+                  }
+                  Update: {
+                    "body"?: string,"chronicle_id"?: string,"deliver_at"?: string,"delivered_at"?: string | null,"from_character_id"?: string,"from_persona_id"?: string,"id"?: string,"sent_at"?: string,"to_character_id"?: string,"to_persona_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "letter_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "letter_from_character_id_fkey"
+      columns: ["from_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "letter_from_persona_id_fkey"
+      columns: ["from_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "letter_to_character_id_fkey"
+      columns: ["to_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "letter_to_persona_id_fkey"
+      columns: ["to_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lore_fragment": {
+                  Row: {
+                    "body": string,"character_id": string,"learned_at": string,"lore_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"character_id": string,"learned_at"?: string,"lore_id": string,"title": string
+                  }
+                  Update: {
+                    "body"?: string,"character_id"?: string,"learned_at"?: string,"lore_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lore_fragment_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mandate": {
+                  Row: {
+                    "holder_character_id": string,"holder_persona_id": string,"id": string,"office_id": string,"revoked_at": string | null,"valid_from": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "holder_character_id": string,"holder_persona_id": string,"id"?: string,"office_id": string,"revoked_at"?: string | null,"valid_from"?: string
+                  }
+                  Update: {
+                    "holder_character_id"?: string,"holder_persona_id"?: string,"id"?: string,"office_id"?: string,"revoked_at"?: string | null,"valid_from"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mandate_holder_character_id_fkey"
+      columns: ["holder_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mandate_holder_persona_id_fkey"
+      columns: ["holder_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "mandate_office_id_fkey"
+      columns: ["office_id"]
+isOneToOne: false
+      referencedRelation: "office"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"news_item": {
+                  Row: {
+                    "area_id": string | null,"body": string,"chronicle_id": string,"created_at": string,"headline": string,"id": string,"medium": string,"trace_id": string | null,"truth": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area_id"?: string | null,"body"?: string,"chronicle_id": string,"created_at"?: string,"headline": string,"id"?: string,"medium": string,"trace_id"?: string | null,"truth"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "area_id"?: string | null,"body"?: string,"chronicle_id"?: string,"created_at"?: string,"headline"?: string,"id"?: string,"medium"?: string,"trace_id"?: string | null,"truth"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "news_item_area_id_fkey"
+      columns: ["area_id"]
+isOneToOne: false
+      referencedRelation: "area"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "news_item_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"night": {
+                  Row: {
+                    "chapter_id": string,"chronicle_id": string,"closed_at": string | null,"date": string,"ends_at": string,"id": string,"starts_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chapter_id": string,"chronicle_id": string,"closed_at"?: string | null,"date": string,"ends_at": string,"id"?: string,"starts_at": string
+                  }
+                  Update: {
+                    "chapter_id"?: string,"chronicle_id"?: string,"closed_at"?: string | null,"date"?: string,"ends_at"?: string,"id"?: string,"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "night_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapter"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "night_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"observation": {
+                  Row: {
+                    "channel": string,"event_id": number,"id": string,"learned_at": string,"observed_at": string,"params": NonNullable<Json>,"read_at": string | null,"recipient_character_id": string,"scene_id": string | null,"shown_persona_ids": (string)[],"template": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "channel"?: string,"event_id": number,"id"?: string,"learned_at"?: string,"observed_at"?: string,"params"?: NonNullable<Json>,"read_at"?: string | null,"recipient_character_id": string,"scene_id"?: string | null,"shown_persona_ids"?: (string)[],"template": string
+                  }
+                  Update: {
+                    "channel"?: string,"event_id"?: number,"id"?: string,"learned_at"?: string,"observed_at"?: string,"params"?: NonNullable<Json>,"read_at"?: string | null,"recipient_character_id"?: string,"scene_id"?: string | null,"shown_persona_ids"?: (string)[],"template"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "observation_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "domain_event"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "observation_recipient_character_id_fkey"
+      columns: ["recipient_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "observation_scene_id_fkey"
+      columns: ["scene_id"]
+isOneToOne: false
+      referencedRelation: "scene"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"office": {
+                  Row: {
+                    "chronicle_id": string,"id": string,"kind": string,"name": string,"piece": string,"scope_clan": string | null,"sort": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"id"?: string,"kind": string,"name": string,"piece"?: string,"scope_clan"?: string | null,"sort"?: number
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"id"?: string,"kind"?: string,"name"?: string,"piece"?: string,"scope_clan"?: string | null,"sort"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "office_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ooc_post": {
+                  Row: {
+                    "account_id": string,"body": string,"channel": string,"created_at": string,"id": string,"removed_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"body": string,"channel": string,"created_at"?: string,"id"?: string,"removed_at"?: string | null
+                  }
+                  Update: {
+                    "account_id"?: string,"body"?: string,"channel"?: string,"created_at"?: string,"id"?: string,"removed_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ooc_post_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"persona": {
+                  Row: {
+                    "appearance_id": string | null,"character_id": string,"claimed_clan": string | null,"claimed_title": string | null,"created_at": string,"display_name": string,"epithet": string | null,"id": string,"is_primary": boolean,"portrait_path": string | null,"retired_at": string | null,"short_desc": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "appearance_id"?: string | null,"character_id": string,"claimed_clan"?: string | null,"claimed_title"?: string | null,"created_at"?: string,"display_name": string,"epithet"?: string | null,"id"?: string,"is_primary"?: boolean,"portrait_path"?: string | null,"retired_at"?: string | null,"short_desc"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "appearance_id"?: string | null,"character_id"?: string,"claimed_clan"?: string | null,"claimed_title"?: string | null,"created_at"?: string,"display_name"?: string,"epithet"?: string | null,"id"?: string,"is_primary"?: boolean,"portrait_path"?: string | null,"retired_at"?: string | null,"short_desc"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "persona_appearance_id_fkey"
+      columns: ["appearance_id"]
+isOneToOne: false
+      referencedRelation: "appearance"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "persona_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"persona_block": {
+                  Row: {
+                    "character_id": string,"created_at": string,"persona_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"created_at"?: string,"persona_id": string
+                  }
+                  Update: {
+                    "character_id"?: string,"created_at"?: string,"persona_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "persona_block_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "persona_block_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"persona_link": {
+                  Row: {
+                    "certainty": string,"created_at": string,"id": string,"observer_character_id": string,"persona_a": string,"persona_b": string,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "certainty"?: string,"created_at"?: string,"id"?: string,"observer_character_id": string,"persona_a": string,"persona_b": string,"source": string
+                  }
+                  Update: {
+                    "certainty"?: string,"created_at"?: string,"id"?: string,"observer_character_id"?: string,"persona_a"?: string,"persona_b"?: string,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "persona_link_observer_character_id_fkey"
+      columns: ["observer_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "persona_link_persona_a_fkey"
+      columns: ["persona_a"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "persona_link_persona_b_fkey"
+      columns: ["persona_b"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"place": {
+                  Row: {
+                    "area_id": string | null,"chronicle_id": string,"closes_at": string | null,"created_at": string,"host_character_id": string | null,"id": string,"is_elysium": boolean,"kind": string,"map_x": number | null,"map_y": number | null,"mood": string,"name": string,"rules": NonNullable<Json>,"slug": string,"visibility": string,"witness_sensitivity": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area_id"?: string | null,"chronicle_id": string,"closes_at"?: string | null,"created_at"?: string,"host_character_id"?: string | null,"id"?: string,"is_elysium"?: boolean,"kind": string,"map_x"?: number | null,"map_y"?: number | null,"mood"?: string,"name": string,"rules"?: NonNullable<Json>,"slug": string,"visibility"?: string,"witness_sensitivity"?: number
+                  }
+                  Update: {
+                    "area_id"?: string | null,"chronicle_id"?: string,"closes_at"?: string | null,"created_at"?: string,"host_character_id"?: string | null,"id"?: string,"is_elysium"?: boolean,"kind"?: string,"map_x"?: number | null,"map_y"?: number | null,"mood"?: string,"name"?: string,"rules"?: NonNullable<Json>,"slug"?: string,"visibility"?: string,"witness_sensitivity"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "place_area_id_fkey"
+      columns: ["area_id"]
+isOneToOne: false
+      referencedRelation: "area"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "place_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "place_host_character_id_fkey"
+      columns: ["host_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"platform_role": {
+                  Row: {
+                    "account_id": string,"created_at": string,"role": string,"scope": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"created_at"?: string,"role": string,"scope"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "account_id"?: string,"created_at"?: string,"role"?: string,"scope"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "platform_role_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"post": {
+                  Row: {
+                    "addressed_to": (string)[] | null,"author_character_id": string,"author_persona_id": string,"body": string,"created_at": string,"edited_at": string | null,"id": string,"mode": string,"scene_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "addressed_to"?: (string)[] | null,"author_character_id": string,"author_persona_id": string,"body": string,"created_at"?: string,"edited_at"?: string | null,"id"?: string,"mode": string,"scene_id": string
+                  }
+                  Update: {
+                    "addressed_to"?: (string)[] | null,"author_character_id"?: string,"author_persona_id"?: string,"body"?: string,"created_at"?: string,"edited_at"?: string | null,"id"?: string,"mode"?: string,"scene_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "post_author_character_id_fkey"
+      columns: ["author_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_author_persona_id_fkey"
+      columns: ["author_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "post_scene_id_fkey"
+      columns: ["scene_id"]
+isOneToOne: false
+      referencedRelation: "scene"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"purse": {
+                  Row: {
+                    "capital": number,"character_id": string,"home_sphere": string,"influence": NonNullable<Json>,"intel": number,"updated_at": string,"upkeep_warned": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capital"?: number,"character_id": string,"home_sphere"?: string,"influence"?: NonNullable<Json>,"intel"?: number,"updated_at"?: string,"upkeep_warned"?: boolean
+                  }
+                  Update: {
+                    "capital"?: number,"character_id"?: string,"home_sphere"?: string,"influence"?: NonNullable<Json>,"intel"?: number,"updated_at"?: string,"upkeep_warned"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "purse_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: true
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"recognition": {
+                  Row: {
+                    "face_known": boolean,"faded": boolean,"last_seen_at": string | null,"level": number,"name_known": boolean,"nickname": string | null,"nights_count": number,"note": string | null,"noted": boolean,"observer_character_id": string,"persona_id": string,"scenes_count": number,"updated_at": string,"voice_known": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "face_known"?: boolean,"faded"?: boolean,"last_seen_at"?: string | null,"level"?: number,"name_known"?: boolean,"nickname"?: string | null,"nights_count"?: number,"note"?: string | null,"noted"?: boolean,"observer_character_id": string,"persona_id": string,"scenes_count"?: number,"updated_at"?: string,"voice_known"?: boolean
+                  }
+                  Update: {
+                    "face_known"?: boolean,"faded"?: boolean,"last_seen_at"?: string | null,"level"?: number,"name_known"?: boolean,"nickname"?: string | null,"nights_count"?: number,"note"?: string | null,"noted"?: boolean,"observer_character_id"?: string,"persona_id"?: string,"scenes_count"?: number,"updated_at"?: string,"voice_known"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recognition_observer_character_id_fkey"
+      columns: ["observer_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recognition_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"report": {
+                  Row: {
+                    "created_at": string,"id": string,"note": string | null,"observation_id": string,"reason": string,"reporter_account_id": string,"resolved_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"note"?: string | null,"observation_id": string,"reason": string,"reporter_account_id": string,"resolved_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"note"?: string | null,"observation_id"?: string,"reason"?: string,"reporter_account_id"?: string,"resolved_at"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "report_observation_id_fkey"
+      columns: ["observation_id"]
+isOneToOne: false
+      referencedRelation: "observation"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "report_reporter_account_id_fkey"
+      columns: ["reporter_account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"response_window": {
+                  Row: {
+                    "action_id": string,"answered_at": string | null,"character_id": string,"choice": string | null,"choices": (string)[],"created_at": string,"deadline": string,"default_choice": string,"id": string,"status": string,"view": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action_id": string,"answered_at"?: string | null,"character_id": string,"choice"?: string | null,"choices": (string)[],"created_at"?: string,"deadline": string,"default_choice": string,"id"?: string,"status"?: string,"view": NonNullable<Json>
+                  }
+                  Update: {
+                    "action_id"?: string,"answered_at"?: string | null,"character_id"?: string,"choice"?: string | null,"choices"?: (string)[],"created_at"?: string,"deadline"?: string,"default_choice"?: string,"id"?: string,"status"?: string,"view"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "response_window_action_id_fkey"
+      columns: ["action_id"]
+isOneToOne: false
+      referencedRelation: "action"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "response_window_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"roll": {
+                  Row: {
+                    "action_id": string,"created_at": string,"dice": (number)[],"difficulty": number | null,"id": string,"pool": number,"result": NonNullable<Json>,"rng_ref": string,"roller_character_id": string,"specialty": boolean,"willpower": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action_id": string,"created_at"?: string,"dice": (number)[],"difficulty"?: number | null,"id"?: string,"pool": number,"result": NonNullable<Json>,"rng_ref": string,"roller_character_id": string,"specialty"?: boolean,"willpower"?: boolean
+                  }
+                  Update: {
+                    "action_id"?: string,"created_at"?: string,"dice"?: (number)[],"difficulty"?: number | null,"id"?: string,"pool"?: number,"result"?: NonNullable<Json>,"rng_ref"?: string,"roller_character_id"?: string,"specialty"?: boolean,"willpower"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "roll_action_id_fkey"
+      columns: ["action_id"]
+isOneToOne: false
+      referencedRelation: "action"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "roll_roller_character_id_fkey"
+      columns: ["roller_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"room": {
+                  Row: {
+                    "id": string,"name": string,"place_id": string,"visibility": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"name": string,"place_id": string,"visibility"?: string
+                  }
+                  Update: {
+                    "id"?: string,"name"?: string,"place_id"?: string,"visibility"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "room_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"routine": {
+                  Row: {
+                    "active": boolean,"character_id": string,"created_at": string,"id": string,"kind": string,"last_run_night": string | null,"params": NonNullable<Json>,"paused_reason": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"character_id": string,"created_at"?: string,"id"?: string,"kind": string,"last_run_night"?: string | null,"params"?: NonNullable<Json>,"paused_reason"?: string | null
+                  }
+                  Update: {
+                    "active"?: boolean,"character_id"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"last_run_night"?: string | null,"params"?: NonNullable<Json>,"paused_reason"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routine_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routine_last_run_night_fkey"
+      columns: ["last_run_night"]
+isOneToOne: false
+      referencedRelation: "night"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rumor": {
+                  Row: {
+                    "chronicle_id": string,"created_at": string,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"created_at"?: string,"id"?: string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"created_at"?: string,"id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rumor_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rumor_hearing": {
+                  Row: {
+                    "character_id": string,"heard_at": string,"version_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"heard_at"?: string,"version_id": string
+                  }
+                  Update: {
+                    "character_id"?: string,"heard_at"?: string,"version_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rumor_hearing_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rumor_hearing_version_id_fkey"
+      columns: ["version_id"]
+isOneToOne: false
+      referencedRelation: "rumor_version"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rumor_version": {
+                  Row: {
+                    "claim": string,"created_at": string,"id": string,"parent_id": string | null,"rumor_id": string,"source_claim": string,"teller_character_id": string | null,"teller_label": string | null,"teller_persona_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "claim": string,"created_at"?: string,"id"?: string,"parent_id"?: string | null,"rumor_id": string,"source_claim"?: string,"teller_character_id"?: string | null,"teller_label"?: string | null,"teller_persona_id"?: string | null
+                  }
+                  Update: {
+                    "claim"?: string,"created_at"?: string,"id"?: string,"parent_id"?: string | null,"rumor_id"?: string,"source_claim"?: string,"teller_character_id"?: string | null,"teller_label"?: string | null,"teller_persona_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rumor_version_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "rumor_version"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rumor_version_rumor_id_fkey"
+      columns: ["rumor_id"]
+isOneToOne: false
+      referencedRelation: "rumor"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rumor_version_teller_character_id_fkey"
+      columns: ["teller_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rumor_version_teller_persona_id_fkey"
+      columns: ["teller_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sanction": {
+                  Row: {
+                    "account_id": string,"created_at": string,"created_by": string,"id": string,"kind": string,"lifted_at": string | null,"lifted_by": string | null,"reason": string,"until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"created_at"?: string,"created_by": string,"id"?: string,"kind": string,"lifted_at"?: string | null,"lifted_by"?: string | null,"reason": string,"until"?: string | null
+                  }
+                  Update: {
+                    "account_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"kind"?: string,"lifted_at"?: string | null,"lifted_by"?: string | null,"reason"?: string,"until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sanction_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sanction_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sanction_lifted_by_fkey"
+      columns: ["lifted_by"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scenario": {
+                  Row: {
+                    "chapters_run": number,"chronicle_id": string,"created_at": string,"end_proposal": string | null,"ended_at": string | null,"id": string,"is_public": boolean,"kind": string,"max_chapters": number,"outcome_id": string | null,"phase": number,"premise": string,"public_summary": string,"question": string,"resolution_text": string | null,"slug": string,"started_at": string | null,"status": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chapters_run"?: number,"chronicle_id": string,"created_at"?: string,"end_proposal"?: string | null,"ended_at"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: string,"max_chapters"?: number,"outcome_id"?: string | null,"phase"?: number,"premise"?: string,"public_summary"?: string,"question"?: string,"resolution_text"?: string | null,"slug": string,"started_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "chapters_run"?: number,"chronicle_id"?: string,"created_at"?: string,"end_proposal"?: string | null,"ended_at"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: string,"max_chapters"?: number,"outcome_id"?: string | null,"phase"?: number,"premise"?: string,"public_summary"?: string,"question"?: string,"resolution_text"?: string | null,"slug"?: string,"started_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scenario_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scenario_agenda": {
+                  Row: {
+                    "actor_label": string,"after_nights": number | null,"done_at": string | null,"due_at": string | null,"effects": NonNullable<Json>,"id": string,"intent": string,"scenario_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_label": string,"after_nights"?: number | null,"done_at"?: string | null,"due_at"?: string | null,"effects"?: NonNullable<Json>,"id"?: string,"intent": string,"scenario_id": string,"status"?: string
+                  }
+                  Update: {
+                    "actor_label"?: string,"after_nights"?: number | null,"done_at"?: string | null,"due_at"?: string | null,"effects"?: NonNullable<Json>,"id"?: string,"intent"?: string,"scenario_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scenario_agenda_scenario_id_fkey"
+      columns: ["scenario_id"]
+isOneToOne: false
+      referencedRelation: "scenario"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scenario_clock": {
+                  Row: {
+                    "id": string,"is_public": boolean,"key": string,"label": string,"per_chapter": number,"scenario_id": string,"steps": number,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"is_public"?: boolean,"key": string,"label": string,"per_chapter"?: number,"scenario_id": string,"steps": number,"value"?: number
+                  }
+                  Update: {
+                    "id"?: string,"is_public"?: boolean,"key"?: string,"label"?: string,"per_chapter"?: number,"scenario_id"?: string,"steps"?: number,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scenario_clock_scenario_id_fkey"
+      columns: ["scenario_id"]
+isOneToOne: false
+      referencedRelation: "scenario"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scenario_clue": {
+                  Row: {
+                    "body": string,"hint": string,"id": string,"phase": number,"place_id": string,"requirement": NonNullable<Json>,"scenario_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"hint"?: string,"id"?: string,"phase"?: number,"place_id": string,"requirement"?: NonNullable<Json>,"scenario_id": string,"title": string
+                  }
+                  Update: {
+                    "body"?: string,"hint"?: string,"id"?: string,"phase"?: number,"place_id"?: string,"requirement"?: NonNullable<Json>,"scenario_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scenario_clue_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scenario_clue_scenario_id_fkey"
+      columns: ["scenario_id"]
+isOneToOne: false
+      referencedRelation: "scenario"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scenario_clue_found": {
+                  Row: {
+                    "character_id": string,"clue_id": string,"found_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"clue_id": string,"found_at"?: string
+                  }
+                  Update: {
+                    "character_id"?: string,"clue_id"?: string,"found_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scenario_clue_found_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scenario_clue_found_clue_id_fkey"
+      columns: ["clue_id"]
+isOneToOne: false
+      referencedRelation: "scenario_clue"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scenario_contribution": {
+                  Row: {
+                    "character_id": string,"created_at": string,"kind": string,"note": string,"scenario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"created_at"?: string,"kind": string,"note"?: string,"scenario_id": string
+                  }
+                  Update: {
+                    "character_id"?: string,"created_at"?: string,"kind"?: string,"note"?: string,"scenario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scenario_contribution_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scenario_contribution_scenario_id_fkey"
+      columns: ["scenario_id"]
+isOneToOne: false
+      referencedRelation: "scenario"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scenario_hook": {
+                  Row: {
+                    "body": string,"from_label": string,"id": string,"phase": number,"scenario_id": string,"sent_at": string | null,"target_kind": string,"target_value": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"from_label": string,"id"?: string,"phase"?: number,"scenario_id": string,"sent_at"?: string | null,"target_kind": string,"target_value"?: string
+                  }
+                  Update: {
+                    "body"?: string,"from_label"?: string,"id"?: string,"phase"?: number,"scenario_id"?: string,"sent_at"?: string | null,"target_kind"?: string,"target_value"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scenario_hook_scenario_id_fkey"
+      columns: ["scenario_id"]
+isOneToOne: false
+      referencedRelation: "scenario"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scenario_outcome": {
+                  Row: {
+                    "description": string,"effects": NonNullable<Json>,"id": string,"key": string,"scenario_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description"?: string,"effects"?: NonNullable<Json>,"id"?: string,"key": string,"scenario_id": string,"title": string
+                  }
+                  Update: {
+                    "description"?: string,"effects"?: NonNullable<Json>,"id"?: string,"key"?: string,"scenario_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scenario_outcome_scenario_id_fkey"
+      columns: ["scenario_id"]
+isOneToOne: false
+      referencedRelation: "scenario"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scenario_search": {
+                  Row: {
+                    "character_id": string,"clue_id": string,"night_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"clue_id": string,"night_id": string
+                  }
+                  Update: {
+                    "character_id"?: string,"clue_id"?: string,"night_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scenario_search_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scenario_search_clue_id_fkey"
+      columns: ["clue_id"]
+isOneToOne: false
+      referencedRelation: "scenario_clue"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scenario_search_night_id_fkey"
+      columns: ["night_id"]
+isOneToOne: false
+      referencedRelation: "night"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scene": {
+                  Row: {
+                    "chronicle_id": string,"closed_at": string | null,"created_at": string,"fiction_time": string | null,"host_persona_id": string | null,"id": string,"night_id": string | null,"pace": string,"place_id": string,"room_id": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"closed_at"?: string | null,"created_at"?: string,"fiction_time"?: string | null,"host_persona_id"?: string | null,"id"?: string,"night_id"?: string | null,"pace"?: string,"place_id": string,"room_id"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"closed_at"?: string | null,"created_at"?: string,"fiction_time"?: string | null,"host_persona_id"?: string | null,"id"?: string,"night_id"?: string | null,"pace"?: string,"place_id"?: string,"room_id"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scene_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scene_host_persona_id_fkey"
+      columns: ["host_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scene_night_id_fkey"
+      columns: ["night_id"]
+isOneToOne: false
+      referencedRelation: "night"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scene_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scene_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "room"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scene_invite": {
+                  Row: {
+                    "character_id": string,"expires_at": string,"from_persona_id": string,"place_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"expires_at": string,"from_persona_id": string,"place_id": string
+                  }
+                  Update: {
+                    "character_id"?: string,"expires_at"?: string,"from_persona_id"?: string,"place_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scene_invite_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scene_invite_from_persona_id_fkey"
+      columns: ["from_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scene_invite_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scene_participant": {
+                  Row: {
+                    "character_id": string,"hidden_level": number,"joined_at": string,"left_at": string | null,"persona_id": string,"scene_id": string,"seen_by": (string)[],"visible_to": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"hidden_level"?: number,"joined_at"?: string,"left_at"?: string | null,"persona_id": string,"scene_id": string,"seen_by"?: (string)[],"visible_to"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "character_id"?: string,"hidden_level"?: number,"joined_at"?: string,"left_at"?: string | null,"persona_id"?: string,"scene_id"?: string,"seen_by"?: (string)[],"visible_to"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scene_participant_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scene_participant_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scene_participant_scene_id_fkey"
+      columns: ["scene_id"]
+isOneToOne: false
+      referencedRelation: "scene"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scene_summary": {
+                  Row: {
+                    "body": string,"character_id": string,"created_at": string,"id": string,"persona_id": string,"scene_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"character_id": string,"created_at"?: string,"id"?: string,"persona_id": string,"scene_id": string
+                  }
+                  Update: {
+                    "body"?: string,"character_id"?: string,"created_at"?: string,"id"?: string,"persona_id"?: string,"scene_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scene_summary_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scene_summary_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scene_summary_scene_id_fkey"
+      columns: ["scene_id"]
+isOneToOne: false
+      referencedRelation: "scene"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"staff_resolution": {
+                  Row: {
+                    "kind": string,"note": string,"ref_id": string,"resolved_at": string,"resolved_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "kind": string,"note": string,"ref_id": string,"resolved_at"?: string,"resolved_by": string
+                  }
+                  Update: {
+                    "kind"?: string,"note"?: string,"ref_id"?: string,"resolved_at"?: string,"resolved_by"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"status_effect": {
+                  Row: {
+                    "caused_by_action_id": string | null,"character_id": string,"duration": string,"ends_at": string | null,"id": string,"kind": string,"params": NonNullable<Json>,"scene_id": string | null,"source_persona_id": string | null,"starts_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "caused_by_action_id"?: string | null,"character_id": string,"duration": string,"ends_at"?: string | null,"id"?: string,"kind": string,"params"?: NonNullable<Json>,"scene_id"?: string | null,"source_persona_id"?: string | null,"starts_at"?: string
+                  }
+                  Update: {
+                    "caused_by_action_id"?: string | null,"character_id"?: string,"duration"?: string,"ends_at"?: string | null,"id"?: string,"kind"?: string,"params"?: NonNullable<Json>,"scene_id"?: string | null,"source_persona_id"?: string | null,"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "status_effect_caused_by_action_id_fkey"
+      columns: ["caused_by_action_id"]
+isOneToOne: false
+      referencedRelation: "action"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "status_effect_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "status_effect_scene_id_fkey"
+      columns: ["scene_id"]
+isOneToOne: false
+      referencedRelation: "scene"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "status_effect_source_persona_id_fkey"
+      columns: ["source_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"status_marker": {
+                  Row: {
+                    "chronicle_id": string,"circle": string,"contest_reason": string | null,"created_at": string,"event_key": string,"event_text": string,"expires_at": string | null,"id": string,"issuer_character_id": string | null,"issuer_label": string,"label": string,"positive": boolean,"status": string,"subject_character_id": string,"subject_persona_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"circle"?: string,"contest_reason"?: string | null,"created_at"?: string,"event_key": string,"event_text": string,"expires_at"?: string | null,"id"?: string,"issuer_character_id"?: string | null,"issuer_label": string,"label": string,"positive": boolean,"status"?: string,"subject_character_id": string,"subject_persona_id": string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"circle"?: string,"contest_reason"?: string | null,"created_at"?: string,"event_key"?: string,"event_text"?: string,"expires_at"?: string | null,"id"?: string,"issuer_character_id"?: string | null,"issuer_label"?: string,"label"?: string,"positive"?: boolean,"status"?: string,"subject_character_id"?: string,"subject_persona_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "status_marker_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "status_marker_issuer_character_id_fkey"
+      columns: ["issuer_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "status_marker_subject_character_id_fkey"
+      columns: ["subject_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "status_marker_subject_persona_id_fkey"
+      columns: ["subject_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"story_run": {
+                  Row: {
+                    "chapter_id": string | null,"character_id": string,"ended_at": string | null,"id": string,"log": NonNullable<Json>,"node_id": string,"started_at": string,"status": string,"story_id": string,"story_version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chapter_id"?: string | null,"character_id": string,"ended_at"?: string | null,"id"?: string,"log"?: NonNullable<Json>,"node_id": string,"started_at"?: string,"status"?: string,"story_id": string,"story_version": number
+                  }
+                  Update: {
+                    "chapter_id"?: string | null,"character_id"?: string,"ended_at"?: string | null,"id"?: string,"log"?: NonNullable<Json>,"node_id"?: string,"started_at"?: string,"status"?: string,"story_id"?: string,"story_version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "story_run_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapter"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "story_run_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"thread": {
+                  Row: {
+                    "chronicle_id": string,"clan": string | null,"created_at": string,"id": string,"kind": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"clan"?: string | null,"created_at"?: string,"id"?: string,"kind": string,"name": string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"clan"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "thread_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"thread_member": {
+                  Row: {
+                    "character_id": string,"joined_at": string,"muted": boolean,"persona_id": string,"role": string,"thread_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"joined_at"?: string,"muted"?: boolean,"persona_id": string,"role"?: string,"thread_id": string
+                  }
+                  Update: {
+                    "character_id"?: string,"joined_at"?: string,"muted"?: boolean,"persona_id"?: string,"role"?: string,"thread_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "thread_member_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "thread_member_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "thread_member_thread_id_fkey"
+      columns: ["thread_id"]
+isOneToOne: false
+      referencedRelation: "thread"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"thread_post": {
+                  Row: {
+                    "body": string,"character_id": string,"created_at": string,"id": string,"persona_id": string,"removed_at": string | null,"thread_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"character_id": string,"created_at"?: string,"id"?: string,"persona_id": string,"removed_at"?: string | null,"thread_id": string
+                  }
+                  Update: {
+                    "body"?: string,"character_id"?: string,"created_at"?: string,"id"?: string,"persona_id"?: string,"removed_at"?: string | null,"thread_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "thread_post_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "thread_post_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "thread_post_thread_id_fkey"
+      columns: ["thread_id"]
+isOneToOne: false
+      referencedRelation: "thread"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tip": {
+                  Row: {
+                    "anonymous": boolean,"body": string,"chronicle_id": string,"created_at": string,"from_character_id": string | null,"from_persona_id": string | null,"handled_at": string | null,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anonymous"?: boolean,"body": string,"chronicle_id": string,"created_at"?: string,"from_character_id"?: string | null,"from_persona_id"?: string | null,"handled_at"?: string | null,"id"?: string
+                  }
+                  Update: {
+                    "anonymous"?: boolean,"body"?: string,"chronicle_id"?: string,"created_at"?: string,"from_character_id"?: string | null,"from_persona_id"?: string | null,"handled_at"?: string | null,"id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tip_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tip_from_character_id_fkey"
+      columns: ["from_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tip_from_persona_id_fkey"
+      columns: ["from_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"training_progress": {
+                  Row: {
+                    "ability": string,"character_id": string,"met_at": string | null,"progress": number,"target_level": number,"threshold": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ability": string,"character_id": string,"met_at"?: string | null,"progress"?: number,"target_level": number,"threshold": number
+                  }
+                  Update: {
+                    "ability"?: string,"character_id"?: string,"met_at"?: string | null,"progress"?: number,"target_level"?: number,"threshold"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_progress_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"wanted": {
+                  Row: {
+                    "chronicle_id": string,"created_at": string,"id": string,"issued_by_label": string,"level": number,"lifted_at": string | null,"persona_id": string,"reason": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"created_at"?: string,"id"?: string,"issued_by_label": string,"level": number,"lifted_at"?: string | null,"persona_id": string,"reason": string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"created_at"?: string,"id"?: string,"issued_by_label"?: string,"level"?: number,"lifted_at"?: string | null,"persona_id"?: string,"reason"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "wanted_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "wanted_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"xp_ledger": {
+                  Row: {
+                    "amount": number,"chapter_id": string | null,"character_id": string,"created_at": string,"id": string,"note": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"chapter_id"?: string | null,"character_id": string,"created_at"?: string,"id"?: string,"note"?: string,"type": string
+                  }
+                  Update: {
+                    "amount"?: number,"chapter_id"?: string | null,"character_id"?: string,"created_at"?: string,"id"?: string,"note"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "xp_ledger_chapter_id_fkey"
+      columns: ["chapter_id"]
+isOneToOne: false
+      referencedRelation: "chapter"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "xp_ledger_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "account_blocked":
+{ Args: { "p_account": string }; Returns: string
+                           },
+"accuse":
+{ Args: { "p_evidence": string,"p_sheriff": string,"p_text": string }; Returns: string
+                           },
+"active_participants":
+{ Args: { "p_scene": string }; Returns: {
+              "character_id": string,"persona_id": string
+            }[]
+                           },
+"active_persona":
+{ Args: { "p_character": string }; Returns: string
+                           },
+"add_haven_room":
+{ Args: { "p_character": string,"p_room": string }; Returns: (string)[]
+                           },
+"add_knowledge":
+{ Args: { "p_certainty": string,"p_field": string,"p_observer": string,"p_persona": string,"p_source": string,"p_value": string }; Returns: undefined
+                           },
+"advance_time":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"advance_time_all":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"answer_response_window":
+{ Args: { "p_character": string,"p_resolution": Json,"p_window": string }; Returns: undefined
+                           },
+"answer_summons":
+{ Args: { "p_case": string,"p_character": string,"p_text": string }; Returns: undefined
+                           },
+"answer_thread":
+{ Args: { "p_action": string,"p_character": string,"p_thread": string }; Returns: undefined
+                           },
+"apply_markers":
+{ Args: { "p_circle": string,"p_subject": string }; Returns: number
+                           },
+"apply_story_effects":
+{ Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
+                           },
+"apply_world_effects":
+{ Args: { "p_effects": Json,"p_label": string,"p_scenario": string }; Returns: Json
+                           },
+"appoint_office":
+{ Args: { "p_character": string,"p_office": string }; Returns: string
+                           },
+"asset_yield":
+{ Args: { "p_kind": string }; Returns: {
+              "capital": number,"influence": number,"intel": number,"sphere": string
+            }[]
+                           },
+"block_persona":
+{ Args: { "p_block": boolean,"p_character": string,"p_persona": string }; Returns: undefined
+                           },
+"board":
+{ Args: { "p_character": string,"p_place": string }; Returns: {
+              "author": string,"body": string,"created_at": string,"id": string,"mine": boolean
+            }[]
+                           },
+"boon_act":
+{ Args: { "p_action": string,"p_boon": string,"p_character": string,"p_from": string,"p_negative_marker": boolean,"p_text": string,"p_to": string,"p_transfer_persona": string }; Returns: Json
+                           },
+"buy_trait":
+{ Args: { "p_character": string,"p_cost": number,"p_from": number,"p_group": string,"p_key": string,"p_to": number }; Returns: Json
+                           },
+"calendar":
+{ Args: { "p_character": string }; Returns: {
+              "answers": Json,"description": string,"ends_at": string,"going": number,"host": string,"id": string,"is_host": boolean,"kind": string,"maybe": number,"my_status": string,"place": string,"place_id": string,"starts_at": string,"title": string,"visibility": string
+            }[]
+                           },
+"call_council":
+{ Args: { "p_character": string,"p_place": string,"p_starts": string,"p_topic": string }; Returns: string
+                           },
+"can_enter_place":
+{ Args: { "p_character": string,"p_place": string }; Returns: boolean
+                           },
+"can_listen":
+{ Args: { "p_topic": string }; Returns: boolean
+                           },
+"can_read_thread":
+{ Args: { "p_character": string,"p_thread": string }; Returns: boolean
+                           },
+"chapter_contributions":
+{ Args: { "p_character": string,"p_from": string,"p_to": string }; Returns: {
+              "at": string,"kind": string,"ref": string
+            }[]
+                           },
+"city_map":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"claim_night_work":
+{ Args: { "p_character"?: string,"p_limit"?: number }; Returns: {
+              "character_id": string,"hours": number,"night_id": string
+            }[]
+                           },
+"clan_members":
+{ Args: { "p_character": string }; Returns: {
+              "label": string,"persona_id": string,"prestige": number
+            }[]
+                           },
+"close_meetings":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"complete_onboarding":
+{ Args: { "p_account": string,"p_signum": string }; Returns: undefined
+                           },
+"configure_night_worker":
+{ Args: { "p_url": string }; Returns: string
+                           },
+"confirm_link":
+{ Args: { "p_a": string,"p_b": string,"p_observer": string,"p_source": string }; Returns: undefined
+                           },
+"contest_status_marker":
+{ Args: { "p_harpy": string,"p_marker": string,"p_reason": string }; Returns: undefined
+                           },
+"court_board":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "holder_epithet": string,"holder_name": string,"holder_persona_id": string,"kind": string,"name": string,"office_id": string,"piece": string,"scope_clan": string
+            }[]
+                           },
+"court_inbox":
+{ Args: { "p_character": string }; Returns: {
+              "case_id": string,"claim": Json,"created_at": string,"kind": string,"name": string,"opened_by": string,"persona_id": string,"short_desc": string
+            }[]
+                           },
+"create_alias":
+{ Args: { "p_character": string,"p_description": string,"p_kind": string,"p_name": string,"p_short_desc": string,"p_strength": number }; Returns: string
+                           },
+"create_character":
+{ Args: { "p_account": string,"p_chronicle": string,"p_data": Json }; Returns: string
+                           },
+"create_coterie":
+{ Args: { "p_character": string,"p_name": string }; Returns: string
+                           },
+"create_event":
+{ Args: { "p_character": string,"p_description": string,"p_ends": string,"p_invite": (string)[],"p_place": string,"p_starts": string,"p_title": string,"p_visibility": string }; Returns: string
+                           },
+"create_haven":
+{ Args: { "p_area": string,"p_character": string,"p_name": string }; Returns: string
+                           },
+"create_meeting":
+{ Args: { "p_character": string,"p_description": string,"p_hours": number,"p_invite": (string)[],"p_mood": string,"p_new_place": string,"p_place": string,"p_starts": string,"p_title": string,"p_visibility": string }; Returns: Json
+                           },
+"create_side_room":
+{ Args: { "p_character": string,"p_name": string,"p_personas": (string)[],"p_scene": string }; Returns: string
+                           },
+"current_chapter":
+{ Args: { "p_chronicle": string }; Returns: string
+                           },
+"current_night":
+{ Args: { "p_chronicle": string }; Returns: string
+                           },
+"decide_case":
+{ Args: { "p_by_label": string,"p_case": string,"p_decision": string,"p_note": string }; Returns: undefined
+                           },
+"decide_domain":
+{ Args: { "p_by_label": string,"p_case": string,"p_decision": string,"p_note": string }; Returns: undefined
+                           },
+"decide_hearing":
+{ Args: { "p_by_label": string,"p_case": string,"p_decision": string,"p_note": string }; Returns: undefined
+                           },
+"decide_marker_contest":
+{ Args: { "p_marker": string,"p_uphold": boolean }; Returns: undefined
+                           },
+"decide_merit":
+{ Args: { "p_approved": boolean,"p_character": string,"p_id": string }; Returns: undefined
+                           },
+"decide_presentation":
+{ Args: { "p_by_label": string,"p_case": string,"p_decision": string,"p_note": string }; Returns: undefined
+                           },
+"delete_routine":
+{ Args: { "p_character": string,"p_routine": string }; Returns: undefined
+                           },
+"deliver_letters":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"deliver_scenario_hooks":
+{ Args: { "p_phase": number,"p_scenario": string }; Returns: number
+                           },
+"discipline_level":
+{ Args: { "p_character": string,"p_discipline": string }; Returns: number
+                           },
+"domain_register":
+{ Args: { "p_character": string }; Returns: {
+              "area": string,"area_id": string,"assets": Json,"district": string,"holder": string,"mine": boolean,"status": string
+            }[]
+                           },
+"emit":
+{ Args: { "p_channel"?: string,"p_event": number,"p_params": Json,"p_recipient": string,"p_scene": string,"p_shown"?: (string)[],"p_template": string }; Returns: string
+                           },
+"enqueue_night_work":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"expire_boon_invocations":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"expire_response_windows":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"expire_summons":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"finish_night_work":
+{ Args: { "p_character": string,"p_lines": Json,"p_night": string,"p_pause": Json }; Returns: boolean
+                           },
+"finish_routines":
+{ Args: { "p_character": string,"p_lines": Json,"p_night": string,"p_pause": Json }; Returns: undefined
+                           },
+"game_date":
+{ Args: { "p_at"?: string }; Returns: string
+                           },
+"generate_news":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"give_capital":
+{ Args: { "p_amount": number,"p_character": string,"p_note": string,"p_to_persona": string }; Returns: undefined
+                           },
+"give_status_marker":
+{ Args: { "p_circle": string,"p_event_key": string,"p_event_text": string,"p_issuer": string,"p_issuer_label": string,"p_label": string,"p_positive": boolean,"p_subject_persona": string }; Returns: string
+                           },
+"harpy_ledger":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"hear_rumor":
+{ Args: { "p_character": string,"p_claim": string,"p_source": string,"p_teller_label": string }; Returns: string
+                           },
+"hide_in_scene":
+{ Args: { "p_character": string,"p_scene": string }; Returns: undefined
+                           },
+"holds_office":
+{ Args: { "p_character": string,"p_kinds": (string)[] }; Returns: boolean
+                           },
+"hunt_replay":
+{ Args: { "p_character": string,"p_key": string }; Returns: Json
+                           },
+"hunt_rights":
+{ Args: { "p_area": string,"p_character": string }; Returns: string
+                           },
+"hunting_grounds":
+{ Args: { "p_character": string }; Returns: {
+              "area_id": string,"calm": string,"description": string,"district": string,"failures_tonight": number,"name": string,"plenty": string,"rights": string
+            }[]
+                           },
+"improve_haven":
+{ Args: { "p_character": string,"p_field": string,"p_haven": string,"p_hours": number,"p_roll": Json,"p_success": boolean }; Returns: Json
+                           },
+"in_scene":
+{ Args: { "p_character_id": string,"p_scene_id": string }; Returns: boolean
+                           },
+"invite_to_scene":
+{ Args: { "p_character": string,"p_persona": string,"p_scene": string }; Returns: undefined
+                           },
+"invite_to_thread":
+{ Args: { "p_character": string,"p_persona": string,"p_thread": string }; Returns: undefined
+                           },
+"is_blocked":
+{ Args: { "p_persona": string,"p_recipient": string }; Returns: boolean
+                           },
+"is_staff":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"issue_wanted":
+{ Args: { "p_level": number,"p_persona": string,"p_reason": string,"p_sheriff": string }; Returns: string
+                           },
+"join_scene":
+{ Args: { "p_character": string,"p_hidden"?: boolean,"p_place": string }; Returns: string
+                           },
+"kick_night_worker":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"labels_for":
+{ Args: { "p_observer": string,"p_personas": (string)[] }; Returns: Json
+                           },
+"learning_met":
+{ Args: { "p_ability": string,"p_character": string,"p_target": number }; Returns: boolean
+                           },
+"leave_scene":
+{ Args: { "p_character": string,"p_scene": string }; Returns: undefined
+                           },
+"lift_wanted":
+{ Args: { "p_sheriff": string,"p_wanted": string }; Returns: undefined
+                           },
+"mark_read":
+{ Args: { "p_channels": (string)[],"p_character": string }; Returns: number
+                           },
+"my_boons":
+{ Args: { "p_character": string }; Returns: {
+              "deadline": string,"id": string,"level": string,"limits": string,"my_role": string,"other_label": string,"other_persona_id": string,"proposed_by": string,"request": string,"response": string,"secret": boolean,"status": string,"terms": string,"transferable": boolean,"trigger_text": string,"updated_at": string,"witness_label": string,"witness_status": string
+            }[]
+                           },
+"my_clues":
+{ Args: { "p_character": string }; Returns: {
+              "body": string,"found_at": string,"place": string,"scenario": string,"title": string
+            }[]
+                           },
+"my_contacts":
+{ Args: { "p_character_id": string }; Returns: {
+              "display_name": string,"epithet": string,"last_seen_at": string,"level": number,"name_known": boolean,"nickname": string,"note": string,"persona_id": string,"short_desc": string
+            }[]
+                           },
+"my_court":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_evidence":
+{ Args: { "p_character": string }; Returns: {
+              "created_at": string,"id": string,"points_to": string,"source": string,"summary": string
+            }[]
+                           },
+"my_flags":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_knowledge":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_letters":
+{ Args: { "p_character": string }; Returns: {
+              "body": string,"delivered_at": string,"direction": string,"id": string,"other_label": string,"other_persona_id": string,"sent_at": string
+            }[]
+                           },
+"my_personas":
+{ Args: { "p_character": string }; Returns: {
+              "active": boolean,"display_name": string,"id": string,"is_primary": boolean,"kind": string,"short_desc": string,"strength": number
+            }[]
+                           },
+"my_private_places":
+{ Args: { "p_character": string }; Returns: {
+              "closes_at": string,"id": string,"is_elysium": boolean,"kind": string,"mood": string,"name": string,"rules": Json,"slug": string
+            }[]
+                           },
+"my_rumors":
+{ Args: { "p_character": string }; Returns: {
+              "claim": string,"happened_at": string,"rumor_id": string,"source_claim": string,"teller": string,"told_by_me": boolean,"version_id": string
+            }[]
+                           },
+"my_sanctions":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"kind": string,"reason": string,"until": string
+            }[]
+                           },
+"my_scene":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_settings":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_standing":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_summons":
+{ Args: { "p_character": string }; Returns: {
+              "by_label": string,"case_id": string,"deadline": string,"reason": string
+            }[]
+                           },
+"my_threads":
+{ Args: { "p_character": string }; Returns: {
+              "id": string,"invited_by": string,"kind": string,"last_post_at": string,"muted": boolean,"name": string,"role": string
+            }[]
+                           },
+"new_event":
+{ Args: { "p_action"?: string,"p_actor": Json,"p_aggregate_id": string,"p_aggregate_type": string,"p_chronicle": string,"p_payload": Json,"p_type": string }; Returns: number
+                           },
+"news_feed":
+{ Args: { "p_character": string }; Returns: {
+              "area": string,"body": string,"created_at": string,"headline": string,"medium": string
+            }[]
+                           },
+"note_knowledge":
+{ Args: { "p_certainty": string,"p_character": string,"p_field": string,"p_persona": string,"p_value": string }; Returns: undefined
+                           },
+"ooc_feed":
+{ Args: { "p_channel": string }; Returns: {
+              "body": string,"created_at": string,"id": string,"mine": boolean,"signum": string
+            }[]
+                           },
+"owns_character":
+{ Args: { "p_character_id": string }; Returns: boolean
+                           },
+"pending_detections":
+{ Args: { "p_scene": string }; Returns: {
+              "hidden_character_id": string,"observer_character_id": string
+            }[]
+                           },
+"pending_recognitions":
+{ Args: { "p_scene": string }; Returns: {
+              "bearer_character_id": string,"cover": string,"level": number,"linked_persona_id": string,"observer_character_id": string,"persona_id": string,"same_face": boolean,"strength": number
+            }[]
+                           },
+"pending_trace_checks":
+{ Args: { "p_character": string }; Returns: {
+              "area_id": string,"hound": boolean,"severity": number,"trace_id": string
+            }[]
+                           },
+"perceives":
+{ Args: { "p_observer": string,"p_scene": string,"p_target": string }; Returns: boolean
+                           },
+"persona_label":
+{ Args: { "p_observer": string,"p_persona": string }; Returns: string
+                           },
+"persona_official":
+{ Args: { "p_character": string,"p_persona": string }; Returns: string
+                           },
+"persona_standing":
+{ Args: { "p_character": string,"p_persona": string }; Returns: Json
+                           },
+"place_hints":
+{ Args: { "p_character": string,"p_place": string }; Returns: {
+              "hint": string
+            }[]
+                           },
+"place_hound":
+{ Args: { "p_district": string,"p_remove": boolean,"p_sheriff": string }; Returns: number
+                           },
+"place_register":
+{ Args: { "p_place": string,"p_sheriff": string }; Returns: {
+              "label": string,"last_seen": string
+            }[]
+                           },
+"post_board":
+{ Args: { "p_body": string,"p_character": string,"p_place": string }; Returns: string
+                           },
+"post_in_scene":
+{ Args: { "p_body": string,"p_character": string,"p_mode": string,"p_scene": string,"p_to_persona"?: string }; Returns: string
+                           },
+"post_ooc":
+{ Args: { "p_account": string,"p_body": string,"p_channel": string }; Returns: string
+                           },
+"post_thread":
+{ Args: { "p_body": string,"p_character": string,"p_thread": string }; Returns: string
+                           },
+"propose_boon":
+{ Args: { "p_character": string,"p_level": string,"p_limits": string,"p_my_role": string,"p_other_persona": string,"p_secret": boolean,"p_terms": string,"p_transferable": boolean,"p_trigger": string,"p_witness_persona": string }; Returns: string
+                           },
+"publish_edict":
+{ Args: { "p_body": string,"p_chronicle": string,"p_label": string,"p_title": string }; Returns: string
+                           },
+"purse_add":
+{ Args: { "p_capital": number,"p_chapter": string,"p_character": string,"p_influence": number,"p_intel": number,"p_kind": string,"p_note": string,"p_sphere": string }; Returns: undefined
+                           },
+"raise_recognition":
+{ Args: { "p_face": boolean,"p_level": number,"p_name": boolean,"p_observer": string,"p_persona": string }; Returns: undefined
+                           },
+"recent_scenes":
+{ Args: { "p_character": string }; Returns: {
+              "left_at": string,"place": string,"scene_id": string
+            }[]
+                           },
+"record_clue_search":
+{ Args: { "p_character": string,"p_results": Json }; Returns: Json
+                           },
+"record_detection":
+{ Args: { "p_hidden": string,"p_observer": string,"p_roll": Json,"p_scene": string,"p_success": boolean }; Returns: undefined
+                           },
+"record_discipline_use":
+{ Args: { "p": Json }; Returns: Json
+                           },
+"record_hunt":
+{ Args: { "p": Json }; Returns: Json
+                           },
+"record_investigation":
+{ Args: { "p_area": string,"p_found": number,"p_identify": boolean,"p_sheriff": string }; Returns: Json
+                           },
+"record_recognition":
+{ Args: { "p_linked": string,"p_observer": string,"p_persona": string,"p_recognized": boolean,"p_scene": string,"p_through_mask": boolean }; Returns: undefined
+                           },
+"record_trace_check":
+{ Args: { "p_character": string,"p_found": boolean,"p_hound": boolean,"p_trace": string }; Returns: undefined
+                           },
+"record_training":
+{ Args: { "p_ability": string,"p_character": string,"p_gained": number,"p_hours": number,"p_roll": Json,"p_target": number,"p_threshold": number,"p_via_routine": boolean }; Returns: Json
+                           },
+"remove_board_post":
+{ Args: { "p_character": string,"p_post": string }; Returns: undefined
+                           },
+"request_audience":
+{ Args: { "p_character": string,"p_text": string }; Returns: string
+                           },
+"request_domain":
+{ Args: { "p_area": string,"p_character": string,"p_text": string }; Returns: string
+                           },
+"request_presentation":
+{ Args: { "p_character": string,"p_claim": Json }; Returns: string
+                           },
+"resume_routine":
+{ Args: { "p_character": string,"p_routine": string }; Returns: undefined
+                           },
+"reveal_in_scene":
+{ Args: { "p_character": string,"p_scene": string }; Returns: undefined
+                           },
+"routine_business":
+{ Args: { "p_capital": number,"p_character": string,"p_line": Json,"p_night": string,"p_pause": string,"p_routine": string }; Returns: boolean
+                           },
+"routine_step_done":
+{ Args: { "p_character": string,"p_line": Json,"p_night": string,"p_pause": string,"p_routine": string }; Returns: boolean
+                           },
+"routine_step_get":
+{ Args: { "p_character": string,"p_night": string,"p_routine": string }; Returns: Json
+                           },
+"routine_training":
+{ Args: { "p_ability": string,"p_character": string,"p_gained": number,"p_line": Json,"p_night": string,"p_pause": string,"p_roll": Json,"p_routine": string,"p_target": number,"p_threshold": number }; Returns: boolean
+                           },
+"rsvp_event":
+{ Args: { "p_character": string,"p_event": string,"p_status": string }; Returns: undefined
+                           },
+"rsvp_event_full":
+{ Args: { "p_character": string,"p_event": string,"p_note": string,"p_proposed": string,"p_status": string }; Returns: undefined
+                           },
+"run_delayed_consequences":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"run_scenario_agendas":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"save_routine":
+{ Args: { "p_character": string,"p_kind": string,"p_params": Json }; Returns: string
+                           },
+"scenario_chapter_tick":
+{ Args: { "p_chronicle": string }; Returns: undefined
+                           },
+"scenario_resolve":
+{ Args: { "p_label": string,"p_outcome": string,"p_scenario": string,"p_text": string }; Returns: Json
+                           },
+"scenario_set_phase":
+{ Args: { "p_phase": number,"p_scenario": string }; Returns: number
+                           },
+"scenario_set_status":
+{ Args: { "p_scenario": string,"p_status": string }; Returns: undefined
+                           },
+"scenarios_public":
+{ Args: { "p_character": string }; Returns: {
+              "clocks": Json,"id": string,"question": string,"status": string,"summary": string,"title": string
+            }[]
+                           },
+"scene_traces":
+{ Args: { "p_area": string,"p_sheriff": string }; Returns: {
+              "created_at": string,"trace_id": string
+            }[]
+                           },
+"search_mine":
+{ Args: { "p_character": string,"p_query": string }; Returns: {
+              "at": string,"kind": string,"snippet": string,"title": string
+            }[]
+                           },
+"seekable_clues":
+{ Args: { "p_character": string,"p_place": string }; Returns: {
+              "clue_id": string,"requirement": Json,"scenario_id": string,"searched_tonight": boolean
+            }[]
+                           },
+"send_letter":
+{ Args: { "p_body": string,"p_character": string,"p_delay": string,"p_to_persona": string }; Returns: string
+                           },
+"send_tip":
+{ Args: { "p_anonymous": boolean,"p_body": string,"p_character": string }; Returns: string
+                           },
+"set_character_story":
+{ Args: { "p_character": string,"p_official": string,"p_true": string }; Returns: undefined
+                           },
+"set_clan_prestige":
+{ Args: { "p_delta": number,"p_primogen": string,"p_subject_persona": string }; Returns: number
+                           },
+"set_consequence_level":
+{ Args: { "p_character": string,"p_level": number }; Returns: Json
+                           },
+"set_home_sphere":
+{ Args: { "p_character": string,"p_sphere": string }; Returns: undefined
+                           },
+"settle_economy":
+{ Args: { "p_chapter": string,"p_chronicle": string }; Returns: number
+                           },
+"sheriff_desk":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"sheriff_of":
+{ Args: { "p_chronicle": string }; Returns: string
+                           },
+"spend_hours":
+{ Args: { "p_character": string,"p_hours": number }; Returns: undefined
+                           },
+"staff_action_outcomes":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "action_id": string,"hidden_inputs": Json,"internal_reason": string,"outcome": Json
+            }[]
+                           },
+"staff_queue":
+{ Args: { "p_chronicle": string }; Returns: Json
+                           },
+"start_story":
+{ Args: { "p_character": string,"p_cooldown": string,"p_entry": string,"p_hours": number,"p_story": string,"p_version": number }; Returns: string
+                           },
+"story_step":
+{ Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_next": string,"p_roll": Json,"p_run": string,"p_text": string,"p_title": string }; Returns: Json
+                           },
+"summon":
+{ Args: { "p_by": string,"p_persona": string,"p_reason": string }; Returns: string
+                           },
+"switch_persona":
+{ Args: { "p_character": string,"p_persona": string }; Returns: string
+                           },
+"tell_rumor":
+{ Args: { "p_character": string,"p_claim": string,"p_parent": string,"p_scene": string,"p_source": string,"p_to_persona": string }; Returns: string
+                           },
+"thread_posts":
+{ Args: { "p_character": string,"p_thread": string }; Returns: {
+              "author": string,"body": string,"created_at": string,"id": string,"mine": boolean
+            }[]
+                           },
+"touch_night":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"unread_counts":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"uuid_v7":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"vacate_office":
+{ Args: { "p_office": string }; Returns: undefined
+                           },
+"wanted_list":
+{ Args: { "p_character": string }; Returns: {
+              "created_at": string,"id": string,"issued_by": string,"label": string,"level": number,"reason": string
+            }[]
+                           },
+"window_pending_effect":
+{ Args: { "p_window": string }; Returns: Json
+                           },
+"witness_boon":
+{ Args: { "p_accept": boolean,"p_boon": string,"p_harpy": string }; Returns: undefined
+                           },
+"write_summary":
+{ Args: { "p_body": string,"p_character": string,"p_scene": string }; Returns: string
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "public": {
+          Enums: {
+            
+          }
+        }
+} as const

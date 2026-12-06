@@ -8,6 +8,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@maskeraden/rules-engine": "workspace:*",
     "@playwright/test": "1.63.0",
     "@supabase/supabase-js": "^2.120.0",
