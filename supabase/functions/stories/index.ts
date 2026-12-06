@@ -12,6 +12,7 @@ import {
   cryptoRng,
   EMPTY_WORLD,
   generationLimits,
+  innerVoice,
   isDenied,
   personalize,
   resultNotes,
@@ -146,6 +147,8 @@ Deno.serve(async (req) => {
       hours: story.hours,
       revision: Number(run.revision ?? 0),
       lastText: log.length ? log[log.length - 1]!.text : null,
+      // En inre röst tar ordet. Samma steg ger samma röst, också efter en omladdning.
+      voice: innerVoice(ctx, `${run.id}:${run.node_id}`),
       ...view,
     };
   };
@@ -194,6 +197,13 @@ Deno.serve(async (req) => {
   if (path === "/current") return json({ current: currentView() });
 
   if (path === "/journal") {
+    // Förvandlingen: löften från första natten som rollen har brutit, med det hon sa och det hon gjorde.
+    const { data: broken } = await db
+      .from("vow")
+      .select("key, broken_at, broken_line")
+      .eq("character_id", characterId)
+      .not("broken_at", "is", null)
+      .order("broken_at");
     const seen = (runs ?? [])
       .filter((r) => r.status !== "active" && ((r.log ?? []) as unknown[]).length > 0)
       .slice(0, 30);
@@ -206,6 +216,10 @@ Deno.serve(async (req) => {
         lines: ((r.log ?? []) as { text: string | null }[])
           .map((l) => l.text)
           .filter((t): t is string => !!t),
+      })),
+      transformations: (broken ?? []).map((v) => ({
+        at: v.broken_at as string,
+        line: v.broken_line as string,
       })),
     });
   }

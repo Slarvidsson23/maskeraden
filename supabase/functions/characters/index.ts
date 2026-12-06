@@ -8,6 +8,7 @@
 //   POST /characters/story     { official, trueStory }  Officiell och sann berättelse
 //   POST /characters/consequence { level }          Konsekvensnivå 1–3. En sänkning gäller från nästa kapitel
 //   POST /characters/ambition  { ambition, tieName, tieRelation }  Det rollen vill, och människan hon inte vill förlora
+//   POST /characters/vows      { vows }  Det rollen aldrig skulle göra, högst tre. Ges en gång
 //   POST /characters/heal      { levels }  Läk slag- och dödlig skada med blod, en nivå per blodpoäng
 //   POST /characters/block     { personaId, block }  Blockera kontot bakom en persona (alla dess personas)
 //   POST /characters/evidence/give { evidenceId, personaId }  Lämna ett bevis till någon man vet namnet på
@@ -20,6 +21,7 @@ import {
   AMBITIONS,
   CLANS,
   TIE_RELATIONS,
+  VOWS,
   cryptoRng,
   disguise,
   mask,
@@ -61,6 +63,7 @@ Deno.serve(async (req) => {
       "/consequence",
       "/heal",
       "/ambition",
+      "/vows",
       "/block",
       "/evidence/give",
       "/facts/share",
@@ -246,6 +249,14 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       p_tie_name: name || null,
       p_tie_relation: name ? b.tieRelation : null,
     });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  if (path === "/vows") {
+    const vows = Array.isArray(b.vows) ? b.vows : [];
+    if (vows.length > 3 || !vows.every((v) => typeof v === "string" && v in VOWS))
+      return problem("BAD_REQUEST", "Välj högst tre löften.");
+    const { error } = await db.rpc("choose_vows", { p_character: characterId, p_keys: vows });
     if (error) return dbError(error);
     return json({ ok: true });
   }

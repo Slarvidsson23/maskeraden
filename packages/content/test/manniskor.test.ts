@@ -79,3 +79,13 @@ describe("människorna på platserna", () => {
     expect(r?.text).not.toContain("luktade gammalt");
   });
 });
+
+describe("bifigurernas inre", () => {
+  it("varje bifigur har vilja, behov, lögn och sår", () => {
+    for (const p of PEOPLE) {
+      expect(p.inner, p.slug).toBeDefined();
+      for (const k of ["want", "need", "lie", "ghost"] as const)
+        expect(p.inner![k].length, `${p.slug}.${k}`).toBeGreaterThan(10);
+    }
+  });
+});

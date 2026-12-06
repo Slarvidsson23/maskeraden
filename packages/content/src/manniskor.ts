@@ -33,6 +33,12 @@ export const NADJA: NpcProfile = {
     { text: "Misstänksam mot hovets folk", duration: "kronisk" },
     { text: "Trött efter en lång vecka", duration: "tillfällig" },
   ],
+  inner: {
+    want: "Att Sista Skiftet får vara i fred.",
+    need: "Att någon ser henne, inte bara baren.",
+    lie: "Om jag inte frågar kan ingen kräva något av mig.",
+    ghost: "Hon frågade en gång. Brännmärket är svaret hon fick.",
+  },
   relations: [
     { npc: "ruth", text: "Respekt och gammal ilska." },
     { npc: "alva-hed", text: "Tar emot hennes visitkort men läser dem inte." },
@@ -119,6 +125,12 @@ export const LEA_NORDIN: NpcProfile = {
     { text: "Rädd för att missa något", duration: "kronisk" },
     { text: "Uppspelt över ett nytt spår", duration: "tillfällig" },
   ],
+  inner: {
+    want: "Skriva artikeln som ingen annan vågar.",
+    need: "Att dottern ska vara stolt över henne.",
+    lie: "En bra historia är värd vad den kostar.",
+    ghost: "En källa hon skyddade dåligt flyttade från staden. Hon vet inte vart.",
+  },
   relations: [
     { npc: "annika-salo", text: "Har försökt intervjua henne två gånger." },
     { npc: "nadja", text: "Tror att Nadja är en vanlig krögare med ovanliga vänner." },
@@ -179,6 +191,12 @@ export const ANNIKA_SALO: NpcProfile = {
     { text: "Rädd för att förlora jobbet", duration: "kronisk" },
     { text: "Arg på Viktor i natt", duration: "tillfällig" },
   ],
+  inner: {
+    want: "Ett dagskift och en vanlig vardag med Viktor.",
+    need: "Att våga säga att hon är rädd.",
+    lie: "Det jag inte vet om kan inte skada oss.",
+    ghost: "Hennes far tog ansvar för något han inte gjort, och förlorade allt.",
+  },
   relations: [
     { npc: "viktor", text: "Sambo. Hon skyddar honom och är arg på honom." },
     { npc: "bo-vik", text: "Hans chef. Hon litar inte på honom." },
@@ -250,6 +268,12 @@ export const BO_VIK: NpcProfile = {
     { text: "Pratsam", duration: "kronisk" },
     { text: "Nervös över kortet", duration: "tillfällig" },
   ],
+  inner: {
+    want: "Få tillbaka passerkortet innan någon frågar.",
+    need: "Att erkänna skulden innan den äter upp honom.",
+    lie: "En hand till och jag vinner tillbaka allt.",
+    ghost: "Han vann en gång, stort. Det har han betalat för sedan dess.",
+  },
   relations: [
     { npc: "annika-salo", text: "Tycker att hon är stel." },
     { npc: "marit-berg", text: "Skyldig henne pengar från fackkassan." },
@@ -316,6 +340,12 @@ export const TOVE_SVARTE: NpcProfile = {
     { text: "Kall", duration: "kronisk" },
     { text: "Uppmärksam på de nya i natt", duration: "tillfällig" },
   ],
+  inner: {
+    want: "Att freden håller under hennes vakt.",
+    need: "Att någon står vid hennes sida när den inte gör det.",
+    lie: "Regler skyddar bättre än människor.",
+    ghost: "Natten armen bröts höll ingen regel, och ingen hjälpte henne.",
+  },
   relations: [
     { npc: "agnes-wrede", text: "Lojal mot ämbetet, inte mot personen." },
     { npc: "alva-hed", text: "Tycker att hon pratar för mycket." },
@@ -381,6 +411,12 @@ export const ALVA_HED: NpcProfile = {
     { text: "Generös när det lönar sig", duration: "kronisk" },
     { text: "Rastlös inför nästa hovkväll", duration: "tillfällig" },
   ],
+  inner: {
+    want: "Bli hovets härold.",
+    need: "Att någon minns hur hon såg ut.",
+    lie: "Den som är skyldig mig kan inte lämna mig.",
+    ghost: "Hennes sire lämnade henne i Vinterhamn med en skuld och utan ett adjö.",
+  },
   relations: [
     { npc: "nadja", text: "Lämnar visitkort hos henne. Nadja läser dem aldrig." },
     { npc: "tove-svarte", text: "Tycker att Tove saknar fantasi." },

@@ -17,6 +17,8 @@ import {
   type ConscienceResult,
   type Tie,
   type TieState,
+  transformationLine,
+  VOWS,
 } from "./manniskan.ts";
 
 export type TraitRef = `${"attributes" | "abilities" | "disciplines" | "virtues"}.${string}`;
@@ -105,6 +107,8 @@ export type Effect =
   | { type: "tie"; state: TieState; note: string }
   /** En insikt: rollen valde det mänskliga när det kostade. Två insikter gör Humanity möjlig att köpa med XP. */
   | { type: "insight"; key: string; title: string; text: string }
+  /** Ett löfte från första natten bryts. `line` står i dagboken: det hon sa, och det hon gjorde. */
+  | { type: "vow"; vow: string; line: string }
   /** En nyhet i stadens nyhetsflöde. Mediet ger alltid en vardaglig förklaring. */
   | { type: "news"; medium: string; headline: string; body: string }
   /** En fördröjd följd: effekterna verkställs efter ett antal nätter. */
@@ -191,7 +195,12 @@ export interface Choice {
    * Valet är en synd med en nivå i syndahierarkin (10–1). Når nivån rollens Humanity visas en förvarning, och
    * samvetet prövas när valet görs.
    */
-  sin?: { level: number; act: string };
+  sin?: {
+    level: number;
+    act: string;
+    /** Löftet från första natten som valet bryter, till exempel "sovande". Ger förvandlingen i dagboken. */
+    breaks?: string;
+  };
   requires?: readonly Condition[];
   /** Visa valet nedtonat när kraven inte är uppfyllda. Annars döljs det. */
   showWhenUnavailable?: boolean;
@@ -510,6 +519,13 @@ export function choose(
         reason: c.sin.act,
       });
   }
+  // Förvandlingen: ett löfte bryts vad Humanity än är. Det är ofta just då det inte märks.
+  if (c.sin?.breaks)
+    effects.push({
+      type: "vow",
+      vow: c.sin.breaks,
+      line: transformationLine(c.sin.breaks, c.sin.act, ctx.tie?.name ?? null),
+    });
   return {
     roll: r,
     conscience,
@@ -601,6 +617,8 @@ export function validateStory(story: Story): string[] {
     for (const c of node.choices)
       if (c.sin && (c.sin.level < 1 || c.sin.level > 10 || !c.sin.act.trim()))
         problems.push(`Valet ${node.id}/${c.id} har en synd utan nivå 1–10 eller beskrivning.`);
+      else if (c.sin?.breaks && !(c.sin.breaks in VOWS))
+        problems.push(`Valet ${node.id}/${c.id} bryter ett löfte som inte finns: ${c.sin.breaks}.`);
   for (const node of Object.values(story.nodes))
     for (const c of node.choices) {
       // Ett nedtonat val får inte avslöja dolda lägen: klockor, ämbeten eller vem bifiguren litar på.
@@ -713,6 +731,9 @@ export function effectNotes(
       case "insight":
         add(`Insikt: ${e.title}.`);
         break;
+      case "vow":
+        add(e.line);
+        break;
       case "later":
         add("Det här får följder längre fram.");
         break;
@@ -773,6 +794,8 @@ export function resultNotes(
     if (a.type === "knowledge" && a.result === "known") continue;
     if (a.type === "scenario_start" && a.result === "unchanged") continue;
     if (a.type === "boon" && a.result === "unchanged") continue;
+    // Ett löfte som inte gavs, eller redan är brutet, nämns inte.
+    if (a.type === "vow" && a.result === "unchanged") continue;
     effects.push(a);
   }
   return [...effectNotes(effects, names), ...notes];
