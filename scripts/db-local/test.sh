@@ -20,7 +20,9 @@ for f in supabase/migrations/*.sql; do
   "${PSQL[@]}" -d "$DB" -f "$f"
 done
 "${PSQL[@]}" -d "$DB" -f supabase/seed.sql
-echo "seed: ok"
+# Startdatan körs vid varje driftsättning och måste gå att köra igen.
+"${PSQL[@]}" -d "$DB" -f supabase/seed.sql
+echo "seed: ok (två gånger)"
 
 fail=0
 for t in supabase/tests/database/*.test.sql; do

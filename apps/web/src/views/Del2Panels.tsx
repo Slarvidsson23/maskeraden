@@ -1,3 +1,4 @@
+import { layoutMap } from "../lib/kartlayout.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import { callFn } from "../lib/api.ts";
@@ -44,8 +45,14 @@ export function CityMap(props: {
   busy: boolean;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
-  if (!props.map) return null;
-  const areas = props.map.areas.filter((a) => a.x != null && a.y != null);
+  if (!props.map) return <p className="muted">Hämtar kartan…</p>;
+  const layout = layoutMap(props.map, props.places);
+  const areas = props.map.areas
+    .filter((a) => layout.areas.has(a.id))
+    .map((a) => ({ ...a, x: layout.areas.get(a.id)!.x, y: layout.areas.get(a.id)!.y }));
+  const shownPlaces = props.places
+    .filter((p) => layout.places.has(p.id))
+    .map((p) => ({ ...p, map_x: layout.places.get(p.id)!.x, map_y: layout.places.get(p.id)!.y }));
   const area = props.map.areas.find((a) => a.id === selected) ?? null;
   const ground = props.grounds.find((g) => g.area_id === selected);
   const W = 800;
@@ -125,29 +132,27 @@ export function CityMap(props: {
             </text>
           </g>
         ))}
-        {props.places
-          .filter((p) => p.map_x != null && p.map_y != null)
-          .map((p) => (
-            <g key={p.id} onClick={() => !props.busy && props.onEnter(p.id)} style={{ cursor: "pointer" }}>
-              <rect
-                x={sx(p.map_x!) - 6}
-                y={sy(p.map_y!) - 6}
-                width={12}
-                height={12}
-                fill="var(--ink)"
-                transform={`rotate(45 ${sx(p.map_x!)} ${sy(p.map_y!)})`}
-              />
-              <text
-                x={sx(p.map_x!) + 12}
-                y={sy(p.map_y!) + 4}
-                fill="var(--ink)"
-                fontFamily="var(--font-prose)"
-                fontSize={13}
-              >
-                {p.name}
-              </text>
-            </g>
-          ))}
+        {shownPlaces.map((p) => (
+          <g key={p.id} onClick={() => !props.busy && props.onEnter(p.id)} style={{ cursor: "pointer" }}>
+            <rect
+              x={sx(p.map_x!) - 6}
+              y={sy(p.map_y!) - 6}
+              width={12}
+              height={12}
+              fill="var(--ink)"
+              transform={`rotate(45 ${sx(p.map_x!)} ${sy(p.map_y!)})`}
+            />
+            <text
+              x={sx(p.map_x!) + 12}
+              y={sy(p.map_y!) + 4}
+              fill="var(--ink)"
+              fontFamily="var(--font-prose)"
+              fontSize={13}
+            >
+              {p.name}
+            </text>
+          </g>
+        ))}
       </svg>
       {area && (
         <div className="mk-card" style={{ maxWidth: 560 }}>

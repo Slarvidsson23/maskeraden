@@ -44,7 +44,10 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
   INVALID: ["BAD_REQUEST", "Ogiltig begäran."],
   ONBOARDING_REQUIRED: ["DENIED", "Välj signum och bekräfta uppförandekoden först."],
   CHARACTER_LIMIT: ["DENIED", "Du har redan två vampyrer."],
-  SAME_ACCOUNT_IN_SCENE: ["DENIED", "En annan av dina rollpersoner är redan här."],
+  SAME_ACCOUNT_IN_SCENE: [
+    "DENIED",
+    "En annan av dina rollpersoner är redan här. Två av dina egna kan inte mötas i samma scen, eftersom ingen annan spelar den ena. Låt henne lämna platsen först.",
+  ],
   INSUFFICIENT_WILLPOWER: ["DENIED", "Du har ingen Vilja kvar."],
   WINDOW_CLOSED: ["DENIED", "Tiden att svara har gått ut."],
   NO_HOURS: ["DENIED", "Natten räcker inte till mer i natt."],

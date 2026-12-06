@@ -50,6 +50,9 @@ jobs:
         with:
           version: 3.5.0
       - run: supabase db start
+      # Startdatan körs vid varje driftsättning, så den måste gå att köra igen utan fel.
+      - name: Startdatan går att köra en gång till
+        run: supabase db query -f supabase/seed.sql
       - run: supabase test db
       - run: supabase db lint --level warning
       - name: Databastyperna stämmer med migrationerna

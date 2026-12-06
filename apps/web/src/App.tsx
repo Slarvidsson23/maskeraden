@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { generationLimits } from "@maskeraden/rules-engine";
 import type { Clan } from "@maskeraden/ui";
 import { AppShell, type ViewId } from "./shell/AppShell.tsx";
+import { Toast, type ToastMessage } from "./shell/Toast.tsx";
 import { callFn } from "./lib/api.ts";
 import {
   useAccount,
@@ -73,6 +74,8 @@ export function App() {
   const [view, setView] = useState<ViewId>(() => fromHash(window.location.hash).view ?? "tonight");
   const [creating, setCreating] = useState(false);
   const [entering, setEntering] = useState(false);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
   const [courtTab, setCourtTab] = useState<"court" | "standing" | "boons" | "domains" | "sheriff">("court");
   const publicPlaces = usePlaces(signedIn ? supabase : null);
 
@@ -222,7 +225,7 @@ export function App() {
     if (r.ok) {
       await reloadScene();
       setView("scenes");
-    }
+    } else setToast({ key: Date.now(), text: r.error.detail, tone: "denied" });
   }
 
   let content;
@@ -492,6 +495,7 @@ export function App() {
               void reloadScene();
               reloadCharacters();
             }}
+            onLeft={() => setView("map")}
           />
           <ObservePanel
             client={client}
@@ -511,9 +515,9 @@ export function App() {
         </>
       ) : (
         <section>
-          <p className="t-prose">Du är inte på någon plats just nu.</p>
+          <p className="t-prose">Du är inte på någon plats just nu. Platserna finns på kartan.</p>
           <button className="btn" onClick={() => setView("map")}>
-            Välj en plats
+            Till kartan
           </button>
         </section>
       );
@@ -550,6 +554,7 @@ export function App() {
       staff={staffRoles.length > 0}
     >
       {content}
+      <Toast message={toast} onClose={closeToast} />
     </AppShell>
   );
 }
