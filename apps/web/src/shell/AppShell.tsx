@@ -91,7 +91,6 @@ export function AppShell(props: {
             type="button"
             className={`who who-link${view === "sheet" ? " on" : ""}`}
             onClick={() => onNavigate("sheet")}
-            aria-label={`${character.name}: öppna rollbladet`}
             title="Öppna rollbladet"
           >
             <ClanMark clan={character.clan} />
@@ -102,6 +101,7 @@ export function AppShell(props: {
                   ● {character.blood.current}/{character.blood.max} blod
                 </div>
               )}
+              <span className="visually-hidden">, öppna rollbladet</span>
             </div>
           </button>
         ) : (
