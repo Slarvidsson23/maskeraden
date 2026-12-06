@@ -251,6 +251,11 @@ export interface Story {
   /** Kort lockrad i listan. */
   teaser: string;
   type: "street" | "job" | "personal" | "lore";
+  /**
+   * Hur scenen läses. Hovet är formellt, med vittnen och vem som har ordet nära handlingen. Den privata scenen ger
+   * replikerna utrymme. Gatan är kort och rak. Utan register: privat för personliga berättelser, annars gatan.
+   */
+  register?: "court" | "private" | "street";
   /** Området där storyn utspelar sig, som slug. */
   area: string;
   /** Teman för innehållsgränser. */

@@ -146,6 +146,7 @@ Deno.serve(async (req) => {
       area: story.area,
       hours: story.hours,
       revision: Number(run.revision ?? 0),
+      register: story.register ?? (story.type === "personal" ? "private" : "street"),
       lastText: log.length ? log[log.length - 1]!.text : null,
       // En inre röst tar ordet. Samma steg ger samma röst, också efter en omladdning.
       voice: innerVoice(ctx, `${run.id}:${run.node_id}`),

@@ -598,8 +598,14 @@ export function NewsFeed(props: { news: NewsItem[] }) {
           <article key={i} className="mk-card newspaper">
             <div className="newspaper-masthead">
               <span>{n.medium}</span>
-              <span>{when(n.created_at)}</span>
+              <span>
+                {n.area ? `${n.area} · ` : ""}
+                {when(n.created_at)}
+              </span>
             </div>
+            {Date.now() - new Date(n.created_at).getTime() < 24 * 3600 * 1000 && (
+              <span className="newspaper-new">Nytt i natt</span>
+            )}
             <div className="newspaper-headline">{n.headline}</div>
             <p className="t-prose-small newspaper-body">{n.body}</p>
           </article>

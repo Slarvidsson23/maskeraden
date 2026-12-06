@@ -28,6 +28,8 @@ test("Kvällen vid färjan: en förändring, ett erbjudande och Sedan sist", asy
   const pages: [string, Page][] = [];
   try {
     await admin.from("scenario").update({ status: "active" }).eq("id", scenario.data!.id);
+    // Kopian finns en gång i staden. Provet körs flera gånger, så den läggs tillbaka i skåpet först.
+    await admin.from("evidence").delete().eq("story_key", "kaj4.viktors-kopia");
     await admin
       .from("scenario_clock")
       .update({ value: 0 })
