@@ -78,7 +78,7 @@ function Choices(props: {
             checked={props.useBlood}
             onChange={(e) => props.setUseBlood(e.target.checked)}
           />
-          <span className="t-ui-body">Använd blod (Celerity och läkning)</span>
+          <span className="t-ui-body">Använd blod: Potence och Celerity den här turen, och läkning</span>
         </label>
       </div>
     </>

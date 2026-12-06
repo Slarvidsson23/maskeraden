@@ -3,20 +3,23 @@
  * initiativ, anfall, försvar, skada och absorption, med sårstraff och de fysiska disciplinernas
  * aktiveringar. Ren: tärningarna kommer från en injicerad Rng.
  *
- * Förenklingar i den här första versionen, som alla står i specifikationens startvärden:
+ * Fysiska Disciplines enligt specifikationens tabell (avsnittet Fysiska Disciplines):
+ * - Celerity: +1 tärning per punkt på Smidighetsslag (anfall, undanmanöver) och på initiativet. För 1 blod
+ *   blir punkterna i stället lika många extra handlingar med full pott, i slutet av turen. Den blodpoängen
+ *   räknas inte mot blod per tur.
+ * - Potence: +1 tärning per punkt på Styrkeslag, även skadan i närstrid. För 1 blod blir tärningarna
+ *   automatiska framgångar under turen.
+ * - Fortitude: +1 tärning per punkt på absorption, även mot aggraverad skada. Ingen aktivering.
+ *
+ * Förenklingar, som alla står i specifikationens startvärden:
  * - Bara närstrid och slagsmål. Avståndsvapen, grepp och manövrer som fotsvep kommer senare.
- * - Var och en väljer en taktik i förväg i stället för att deklarera varje tur.
- * - Celerity: varje blodpoäng som spenderas ger en extra handling med full pott, upp till Celerity
- *   och generationens blod per tur. Celerity som inte används ger tärningar på initiativet. Den som är
- *   sårad läker hellre än skyndar, och hälften av blodet sparas till läkning.
- * - Potence ger automatiska framgångar på skadan. Fortitude ger absorptionstärningar, även mot
- *   aggraverad skada.
- * - Vampyrer läker en nivå slag- eller dödlig skada per blodpoäng i slutet av turen, inom
- *   blodet per tur som inte gick till Celerity.
+ * - `useBlood` aktiverar Celerity och Potence för turen och läker sår med blodet som är kvar inom blod
+ *   per tur. Den sista blodpoängen spenderas aldrig.
  * - Slagskada mot vampyrer halveras efter absorption, avrundat nedåt.
  */
 import { evaluate } from "./dice.ts";
 import { generationLimits } from "./generation.ts";
+import { soakPool } from "./physical.ts";
 import type { Rng } from "./rng.ts";
 import type { Discipline, Sheet } from "./sheet.ts";
 
@@ -101,8 +104,6 @@ export interface FightResult {
 }
 
 const damageOf = (s: State) => s.agg + s.lethal + s.bashing;
-/** Blodet som sparas till läkning: hälften av det man hade när striden började. */
-const reserve = (s: State) => Math.ceil(s.startBlood / 2);
 const isVampire = (f: Fighter) => f.sheet.kind === "vampire";
 const disc = (f: Fighter, d: Discipline) => (isVampire(f) ? (f.sheet.disciplines[d] ?? 0) : 0);
 const ab = (f: Fighter, a: string) => f.sheet.abilities[a] ?? 0;
@@ -125,20 +126,27 @@ function rollDice(n: number, difficulty: number, rng: Rng, auto = 0) {
   return evaluate(dice, { pool: dice.length, difficulty, autoSuccesses: auto });
 }
 
-function attackPool(f: Fighter): number {
-  const skill = f.weapon.bonus === 0 && f.weapon.type === "bashing" ? ab(f, "brawl") : ab(f, "melee");
-  return f.sheet.attributes.dexterity + skill;
+/** Turens aktiveringar: Celerity som handlingar i stället för tärningar, Potence som säkra framgångar. */
+interface Plan {
+  extra: number;
+  potence: boolean;
+  budget: number;
 }
 
-function dodgePool(f: Fighter): number {
-  return f.sheet.attributes.dexterity + ab(f, "athletics");
+/** Celerity-tärningar på Smidighetsslag den här turen: inga om punkterna blev extra handlingar. */
+const dexBonus = (f: Fighter, p: Plan) => (p.extra > 0 ? 0 : disc(f, "celerity"));
+
+function attackPool(f: Fighter, p: Plan): number {
+  const skill = f.weapon.bonus === 0 && f.weapon.type === "bashing" ? ab(f, "brawl") : ab(f, "melee");
+  return f.sheet.attributes.dexterity + dexBonus(f, p) + skill;
+}
+
+function dodgePool(f: Fighter, p: Plan): number {
+  return f.sheet.attributes.dexterity + dexBonus(f, p) + ab(f, "athletics");
 }
 
 function soakPoolFor(f: Fighter, type: DamageType): number {
-  const fort = disc(f, "fortitude");
-  if (type === "aggravated") return fort;
-  if (type === "lethal" && !isVampire(f)) return fort;
-  return f.sheet.attributes.stamina + fort;
+  return soakPool(f.sheet, type);
 }
 
 function takeDamage(s: State, levels: number, type: DamageType) {
@@ -203,17 +211,24 @@ export function fightTurn(
   const log: FightEvent[] = [];
   const out = (s: State) => isOut(s, limit);
   try {
-    // Deklaration: hur mycket blod som går till Celerity, och hur mycket som sparas för läkning.
-    const plan = new Map<State, { extra: number; budget: number }>();
+    // Deklaration: blod till Celerity (utanför blod per tur), Potence och läkning (inom blod per tur).
+    const plan = new Map<State, Plan>();
     for (const s of [A, B]) {
       const perTurn = isVampire(s.f) ? generationLimits(s.f.sheet.generation ?? 13).bloodPerTurn : 0;
-      const cel = disc(s.f, "celerity");
-      // Den som är sårad läker hellre än skyndar. Den som har ont om blod sparar det.
-      const wantsHeal = isVampire(s.f) && s.bashing + s.lethal > 0 && damageOf(s) >= 3;
-      const extra =
-        s.f.useBlood && !wantsHeal && s.blood > reserve(s) ? Math.min(cel, perTurn, s.blood - reserve(s)) : 0;
-      s.blood -= extra;
-      plan.set(s, { extra, budget: perTurn - extra });
+      const p: Plan = { extra: 0, potence: false, budget: perTurn };
+      if (s.f.useBlood && isVampire(s.f)) {
+        const cel = disc(s.f, "celerity");
+        if (cel > 0 && s.blood > 1) {
+          s.blood -= 1;
+          p.extra = cel;
+        }
+        if (disc(s.f, "potence") > 0 && s.blood > 1 && p.budget > 0) {
+          s.blood -= 1;
+          p.budget -= 1;
+          p.potence = true;
+        }
+      }
+      plan.set(s, p);
     }
     // Initiativ: Smidighet + Slagfärdighet + 1d10 − sårstraff, plus Celerity som inte blev handlingar.
     const init = (s: State) =>
@@ -221,7 +236,7 @@ export function fightTurn(
       s.f.sheet.attributes.wits +
       rng.d10() -
       woundPenalty(damageOf(s)) +
-      (disc(s.f, "celerity") - plan.get(s)!.extra);
+      dexBonus(s.f, plan.get(s)!);
     const ia = init(A);
     const ib = init(B);
     const order: [State, State][] =
@@ -248,17 +263,19 @@ export function fightTurn(
         return;
       }
       const careful = s.f.tactic === "forsiktig" && !extraAction;
+      const ps = plan.get(s)!;
+      const pt = plan.get(t)!;
       const pen = woundPenalty(damageOf(s));
-      let pool = attackPool(s.f) - pen;
-      if (careful) pool = Math.floor(Math.min(pool, dodgePool(s.f) - pen) / 2);
+      let pool = attackPool(s.f, ps) - pen;
+      if (careful) pool = Math.floor(Math.min(pool, dodgePool(s.f, ps) - pen) / 2);
       const hit = rollDice(pool, 6, rng);
       // Försvar: fullt försvar ger hela potten, den försiktiga sin halva.
       let defense = 0;
       const tFull = defending(t, s, false);
       const tCareful = t.f.tactic === "forsiktig";
       if (tFull || tCareful) {
-        const tp = dodgePool(t.f) - woundPenalty(damageOf(t));
-        const d = rollDice(tFull ? tp : Math.floor(Math.min(attackPool(t.f), tp) / 2), 6, rng);
+        const tp = dodgePool(t.f, pt) - woundPenalty(damageOf(t));
+        const d = rollDice(tFull ? tp : Math.floor(Math.min(attackPool(t.f, pt), tp) / 2), 6, rng);
         defense = d.result === "success" ? d.total : 0;
       }
       const net = (hit.result === "success" ? hit.total : 0) - defense;
@@ -273,8 +290,10 @@ export function fightTurn(
         });
         return;
       }
-      const dmgPool = s.f.sheet.attributes.strength + s.f.weapon.bonus + net - 1;
-      const dmg = rollDice(dmgPool, 6, rng, disc(s.f, "potence"));
+      // Potence: tärningar på skadan, eller säkra framgångar den tur den är aktiverad med blod.
+      const pot = disc(s.f, "potence");
+      const dmgPool = s.f.sheet.attributes.strength + (ps.potence ? 0 : pot) + s.f.weapon.bonus + net - 1;
+      const dmg = rollDice(dmgPool, 6, rng, ps.potence ? pot : 0);
       // Skadeslag kan inte botcha.
       const raw = dmg.result === "botch" ? 0 : dmg.total;
       const soak = rollDice(soakPoolFor(t.f, s.f.weapon.type), 6, rng);
@@ -302,6 +321,10 @@ export function fightTurn(
       for (let i = 0; i < n; i++) strike(s, t, true);
       if (n > 0 && !out(s))
         log.push({ turn, text: `${s.f.name} rör sig snabbare än ögat hinner med (${n} extra).` });
+    }
+    for (const [s] of order) {
+      if (plan.get(s)!.potence && !out(s))
+        log.push({ turn, text: `${s.f.name} låter blodet ge slagen tyngd.` });
     }
     // Läkning med blodet som är kvar den här turen.
     for (const s of [A, B]) {

@@ -170,7 +170,7 @@ export const DISCIPLINE_HELP: Record<Discipline, DisciplineHelp> = {
     ],
   },
   celerity: {
-    text: "Övernaturlig snabbhet.",
+    text: "Övernaturlig snabbhet. En extra tärning per punkt på Smidighet. I strid kan du betala 1 blod för en tur: då blir punkterna lika många extra handlingar i stället.",
     levels: [
       { name: "Snabbhet 1", text: "En extra tärning på Smidighet.", live: true },
       { name: "Snabbhet 2", text: "Två extra tärningar på Smidighet.", live: true },
@@ -200,7 +200,7 @@ export const DISCIPLINE_HELP: Record<Discipline, DisciplineHelp> = {
     ],
   },
   fortitude: {
-    text: "Övernaturlig seghet.",
+    text: "Övernaturlig seghet. En extra tärning per punkt för att stå emot skada, även aggraverad. Kostar inget blod.",
     levels: [
       {
         name: "Seghet 1",
@@ -228,7 +228,7 @@ export const DISCIPLINE_HELP: Record<Discipline, DisciplineHelp> = {
     ],
   },
   potence: {
-    text: "Övernaturlig styrka.",
+    text: "Övernaturlig styrka. En extra tärning per punkt på Styrka, även skadan i närstrid. I strid kan du betala 1 blod för en tur: då blir tärningarna säkra framgångar.",
     levels: [
       { name: "Kraft 1", text: "En extra tärning på Styrka.", live: true },
       { name: "Kraft 2", text: "Två extra tärningar på Styrka.", live: true },

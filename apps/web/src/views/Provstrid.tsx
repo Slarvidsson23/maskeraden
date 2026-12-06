@@ -65,8 +65,9 @@ export function Provstrid(props: {
       <p className="t-prose-small muted" style={{ maxWidth: 620 }}>
         Pröva kroppen mot en motståndare, till första blodet. Ingenting sparas och ingen tid går åt. Striden
         räknas som en riktig strid: Smidighet och Slagsmål eller Närstrid för att träffa, Styrka för skadan,
-        Uthållighet för att ta emot den. Potence ger säkra framgångar på skadan, Celerity extra handlingar mot
-        blod och Fortitude skydd, även mot kniven.
+        Uthållighet för att ta emot den. Potence ger tärningar på skadan och, för en blodpoäng per tur, säkra
+        framgångar. Celerity ger tärningar på Smidighet och, för en blodpoäng per tur, lika många extra
+        handlingar. Fortitude ger skydd utan blod, även mot kniven.
       </p>
       <div className="mk-row" style={{ gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
         <label className="mk-col" style={{ gap: 4 }}>
