@@ -46,7 +46,12 @@ export const SINCE: Record<string, Category> = {
 
 /** Vilken kategori en notis hör till, efter mallens namn. */
 export function sinceCategory(template: string): keyof typeof SINCE {
-  if (template.startsWith("offer.") || template === "evidence.received" || template === "knowledge.shared")
+  if (
+    template.startsWith("offer.") ||
+    template.startsWith("request.") ||
+    template === "evidence.received" ||
+    template === "knowledge.shared"
+  )
     return "answer";
   if (template === "letter.received" || template.endsWith("invited") || template === "boon.proposed")
     return "wants";
@@ -72,7 +77,12 @@ export function sinceCategory(template: string): keyof typeof SINCE {
 
 /** Var en notis leder, om den leder någonstans. */
 export function sinceTarget(template: string): { view: string; tab?: string; label: string } | null {
-  if (template.startsWith("offer.") || template === "evidence.received" || template === "knowledge.shared")
+  if (
+    template.startsWith("offer.") ||
+    template.startsWith("request.") ||
+    template === "evidence.received" ||
+    template === "knowledge.shared"
+  )
     return { view: "contacts", label: "Öppna i Kontakter" };
   if (template === "letter.received") return { view: "inbox", tab: "letters", label: "Läs brevet" };
   if (template.startsWith("rumor.")) return { view: "inbox", tab: "rumors", label: "Läs ryktet" };

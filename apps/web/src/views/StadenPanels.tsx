@@ -8,6 +8,7 @@ import type { Fact, HeldEvidence, KnownNpc, Opening } from "../lib/staden.ts";
 import { nextThreadStep, type StoryListItem, type StoryView } from "../lib/city.ts";
 import type { AttentionItem } from "../lib/attention.ts";
 import { when } from "../lib/templates.ts";
+import { RequestsPanel } from "./Begaranden.tsx";
 import { OfferForm, OffersPanel } from "./Erbjudanden.tsx";
 
 /** Högst tre öppningar åt gången, de med kortast frist först. */
@@ -182,6 +183,14 @@ export function CityKnowledgePanel(props: {
         client={props.client}
         characterId={props.characterId}
         tick={offerTick}
+        contacts={props.contacts}
+        onChanged={props.onChanged}
+      />
+      <RequestsPanel
+        client={props.client}
+        characterId={props.characterId}
+        contacts={props.contacts}
+        facts={props.facts}
         onChanged={props.onChanged}
       />
       <section aria-labelledby="evidence-heading">
@@ -425,6 +434,8 @@ const OPEN_LABEL: Record<string, string> = {
   window: "Gå till scenen",
   event: "Öppna inbjudan",
   offer: "Öppna erbjudandet",
+  request: "Öppna begäran",
+  salon: "Öppna inbjudan",
 };
 
 /** Vägledningen är på som förval. Valet sparas per rollperson i webbläsaren. */

@@ -453,6 +453,35 @@ export function render(o: Observation): Line {
                 ? "Du syns. Någon har börjat räkna vad du äger."
                 : "Det pratas om dina rörelser.",
       };
+    case "request.received":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} ${p.kind === "vouch" ? "ber dig gå i god för hen" : "ber dig vittna"}. Svara under Kontakter.`,
+      };
+    case "request.answered": {
+      const a = s(p.answer);
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} ${a === "accepted" ? "har sagt ja" : a === "declined" ? "har sagt nej" : a === "countered" ? "har ställt ett eget villkor" : "har dragit tillbaka sin begäran"}.`,
+      };
+    }
+    case "request.expired":
+      return { kind: "notice", text: `${cap(label(o, "to"))} svarade aldrig. Begäran gick ut.` };
+    case "request.vouch_called":
+      return {
+        kind: "notice",
+        text: `Du gick i god för ${label(o, "who")}, och hen höll inte. Harpyorna har noterat det, också om dig.`,
+      };
+    case "offer.betrayed":
+      return {
+        kind: "notice",
+        text: `Det du lämnade hos ${label(o, "keeper")} finns inte där längre. Du hade skrivit: ”${s(p.terms)}”`,
+      };
+    case "offer.given":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} har gett dig något som någon annan lämnade i förvar.`,
+      };
     case "story.promise_kept":
       return { kind: "notice", text: `${s(p.text)} Du höll det.` };
     case "hunt.clue":
