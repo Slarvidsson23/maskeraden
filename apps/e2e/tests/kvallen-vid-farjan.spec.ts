@@ -85,15 +85,13 @@ async function play(browser: Browser, pages: [string, Page][]) {
     .eq("character_id", jonId)
     .eq("is_primary", true)
     .single();
-  await admin
-    .from("recognition")
-    .insert({
-      observer_character_id: heddaId,
-      persona_id: jonPersona.data!.id,
-      level: 2,
-      face_known: true,
-      name_known: true,
-    });
+  await admin.from("recognition").insert({
+    observer_character_id: heddaId,
+    persona_id: jonPersona.data!.id,
+    level: 2,
+    face_known: true,
+    name_known: true,
+  });
 
   const pHedda = await openAs(browser, hedda);
   pages.push(["Hedda", pHedda]);
@@ -122,7 +120,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await go(pHedda, "Kontakter");
     const evidence = card(pHedda, ".mk-card", "Viktors kopia av filmen");
     await evidence.getByText("Be någon förvara det").click();
-    await evidence.getByLabel("Vem").selectOption({ label: "Jon Ahl" });
+    await evidence.getByLabel("Vem", { exact: true }).selectOption({ label: "Jon Ahl" });
     await evidence.getByLabel("Vad du lovar i gengäld").fill("Jag står för skulden om hovet frågar.");
     await evidence.getByRole("button", { name: "Läs igenom innan du skickar" }).click();
     await expect(evidence).toContainText("Bara Jon Ahl ser det här");

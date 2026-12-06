@@ -1,6 +1,7 @@
 /**
  * Sedan sist: det som har hänt sedan spelaren senast sa "uppfattat". Tre frågor i den ordningen: vad satte jag själv
- * i rörelse, vem har svarat eller vill något av mig, och vad säger staden. Stadens version får skilja sig från min.
+ * i rörelse, vem har svarat eller vill något av mig, och vad säger staden. Stadens version får skilja sig från min,
+ * och står i tidningen längre ner; här står bara att den finns. Ersätter den äldre listan över nattens notiser.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
@@ -49,16 +50,14 @@ const OTHERS = [
 ];
 
 const KEY = (c: string) => `mk.sedan-sist.${c}`;
-const DAY = 24 * 3600 * 1000;
 
-function readSeen(characterId: string): string {
+/** När spelaren senast sa "uppfattat". Har hon aldrig gjort det visas de senaste, hur gamla de än är. */
+function readSeen(characterId: string): string | null {
   try {
-    const v = localStorage.getItem(KEY(characterId));
-    if (v) return v;
+    return localStorage.getItem(KEY(characterId));
   } catch {
-    /* utan lagring: det senaste dygnet */
+    return null;
   }
-  return new Date(Date.now() - DAY).toISOString();
 }
 
 export function SedanSist(props: {
@@ -69,24 +68,28 @@ export function SedanSist(props: {
   onOpenContacts: () => void;
   onOpenInbox: () => void;
 }) {
-  const [seen, setSeen] = useState(() => readSeen(props.characterId));
+  const [seen, setSeen] = useState<string | null>(() => readSeen(props.characterId));
   const [obs, setObs] = useState<Observation[] | null>(null);
   useEffect(() => {
-    void props.client
+    let q = props.client
       .from("observation")
       .select(Q.observation)
-      .eq("recipient_character_id", props.characterId)
-      .in("channel", ["feed", "notice", "inbox"])
-      .gt("observed_at", seen)
+      .eq("recipient_character_id", props.characterId);
+    if (seen) q = q.gt("observed_at", seen);
+    void q
+      .or("channel.in.(feed,notice),template.in.(offer.received,offer.answered)")
       .order("id", { ascending: false })
-      .limit(40)
+      .limit(10)
       .then(({ data }) => setObs((data ?? []) as Observation[]));
   }, [props.client, props.characterId, seen, props.tick]);
   if (!obs) return null;
-  const mine = obs.filter((o) => MINE.includes(o.template)).slice(0, 5);
-  const others = obs.filter((o) => OTHERS.includes(o.template)).slice(0, 5);
-  const city = props.paper.filter((n) => n.created_at > seen).slice(0, 3);
-  if (mine.length + others.length + city.length === 0) return null;
+  // De tio senaste, i tre högar. Det som inte hör till någon av dem står sist.
+  const mine = obs.filter((o) => MINE.includes(o.template));
+  const others = obs.filter((o) => OTHERS.includes(o.template));
+  const rest = obs.filter((o) => !MINE.includes(o.template) && !OTHERS.includes(o.template));
+  // Tidningen står kvar på sin plats längre ner. Här står bara att staden har en egen version.
+  const city = seen ? props.paper.filter((n) => n.created_at > seen).length : 0;
+  if (obs.length + city === 0) return null;
   const done = () => {
     const now = new Date().toISOString();
     try {
@@ -144,20 +147,20 @@ export function SedanSist(props: {
           </div>
         </div>
       )}
-      {city.length > 0 && (
+      {rest.length > 0 && (
         <div>
           <h3 className="t-ui-label" style={{ margin: 0 }}>
-            Stadens version
+            Också i natt
           </h3>
-          <ul className="sedan-sist-list">
-            {city.map((n) => (
-              <li key={n.created_at + n.headline} className="t-prose-small">
-                <span className="t-ui-caption muted">{n.medium}: </span>
-                <span className="t-ui-body">{n.headline}</span> {n.body}
-              </li>
-            ))}
-          </ul>
+          <ul className="sedan-sist-list">{rest.map(line)}</ul>
         </div>
+      )}
+      {city > 0 && (
+        <p className="t-ui-caption" style={{ margin: 0 }}>
+          <span className="t-ui-label">Stadens version: </span>
+          tidningen har skrivit {city === 1 ? "en ny text" : `${city} nya texter`} sedan sist. Den står under
+          I tidningen, och den behöver inte stämma med det du vet.
+        </p>
       )}
     </section>
   );
