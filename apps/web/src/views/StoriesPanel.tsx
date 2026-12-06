@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
-import { Tag } from "@maskeraden/ui";
+import { Icon, Tag } from "@maskeraden/ui";
 import { STORY } from "../lib/taggar.ts";
 import type { JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
 import { when } from "../lib/templates.ts";
@@ -191,7 +191,17 @@ export function StoriesPanel(props: {
         </ul>
       )}
       {c ? (
-        <article className="mk-card story-card" style={{ marginTop: 12 }} aria-labelledby="story-title">
+        <article
+          className={`mk-card story-card register-${c.register ?? "street"}`}
+          style={{ marginTop: 12 }}
+          aria-labelledby="story-title"
+        >
+          {c.register === "court" && (
+            <div className="register-court-head" aria-hidden="true">
+              <Icon name="crown" />
+              Inför hovet
+            </div>
+          )}
           <div className="t-ui-caption muted">
             {props.stories?.find((x) => x.id === c.storyId)?.area ?? c.area} · {c.hours}{" "}
             {c.hours === 1 ? "timme" : "timmar"} betald när du började

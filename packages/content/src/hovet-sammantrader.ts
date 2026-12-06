@@ -18,6 +18,7 @@ export const HOVET_SAMMANTRADER: Story = {
   title: "Hovet sammanträder",
   teaser: "Hovet samlas i trapphallen. Sheriffen ska tala om kaj 4, och alla vill höra vad hon inte säger.",
   type: "lore",
+  register: "court",
   area: "gamla-stan",
   themes: [],
   hours: 1,

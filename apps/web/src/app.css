@@ -1615,3 +1615,61 @@ button.mk-card:hover,
 .story-present {
   margin: 6px 0 2px;
 }
+
+/*
+ * Registren: platser läses på olika sätt. Hovet är formellt och offentligt: dubbel mässingsram, versaler och
+ * vem som är närvarande nära handlingen. Den privata scenen ger replikerna luft och håller valen nära texten.
+ * Gatan är kort och rak. Samma knappar och taggar överallt, så att interaktionen är densamma.
+ */
+.register-court {
+  border: 3px double var(--brass);
+  background:
+    linear-gradient(color-mix(in srgb, var(--brass) 5%, transparent), transparent 120px), var(--surface-1);
+}
+.register-court-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12px var(--font-ui);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--brass);
+  border-bottom: 1px solid color-mix(in srgb, var(--brass) 40%, transparent);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+.register-court .t-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+.register-court .story-present {
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--brass) 30%, transparent);
+  border-radius: var(--radius-sm);
+}
+.register-court .story-choice {
+  border-left-color: var(--brass);
+}
+.register-private {
+  max-width: 62ch;
+  background: color-mix(in srgb, var(--moon) 4%, var(--surface-1));
+}
+.register-private .t-prose {
+  font-size: 19px;
+  line-height: 1.75;
+}
+.register-private ul[aria-label="Dina val"] {
+  margin-top: 4px;
+}
+.register-street .t-prose {
+  max-width: 60ch;
+}
+
+.newspaper-new {
+  display: inline-block;
+  font: 600 11px var(--font-ui);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 2px;
+}

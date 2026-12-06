@@ -24,5 +24,9 @@ export default defineConfig({
     screenshot: "only-on-failure",
     video: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // Kvällen vid färjan spelas också på en mobil, med Mer-menyn och smal skärm.
+    { name: "mobil", use: { ...devices["Pixel 7"] }, testMatch: /kvallen-vid-farjan/ },
+  ],
 });

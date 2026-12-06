@@ -57,6 +57,7 @@ export const LAGARNA_I_TRAPPHALLEN: Story = {
   teaser:
     "Seneschalen läser traditionerna för dem som är nya vid hovet. Han gör det varje natt, för den som lyssnar.",
   type: "lore",
+  register: "court",
   area: "gamla-stan",
   themes: [],
   hours: 1,

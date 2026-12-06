@@ -108,8 +108,22 @@ export function nav(page: Page, label: string): Locator {
 }
 
 export async function go(page: Page, label: string) {
+  // På mobilen ligger de flesta vyerna under Mer.
+  if (!(await nav(page, label).isVisible())) {
+    await page
+      .getByRole("navigation", { name: "Huvudnavigation" })
+      .getByRole("button", { name: /^Mer/ })
+      .click();
+  }
   await nav(page, label).click();
-  await expect(nav(page, label)).toHaveAttribute("aria-current", "page");
+  // Knappen kan vara dold igen när Mer-menyn har stängts, men den är fortfarande markerad som aktuell sida.
+  await expect(
+    page
+      .getByRole("navigation", { name: "Huvudnavigation" })
+      .locator('[aria-current="page"]')
+      .filter({ hasText: new RegExp(`^(OOC\\s*)?${label}`) })
+      .first(),
+  ).toBeAttached();
 }
 
 /** Ladda om sidan, så att allt läses på nytt från servern, och gå till en vy. */
