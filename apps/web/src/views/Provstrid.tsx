@@ -127,7 +127,7 @@ export function Provstrid(props: {
               .map(([n, a]) => `${n === first ? "du" : "motståndaren"}: ${a.worst.toLowerCase()}`)
               .join(" · ")}
           </div>
-          <ol className="t-prose-small fight-log">
+          <ol className="t-prose-small fight-log" tabIndex={0} aria-label="Stridens förlopp">
             {result.log.map((e, i) => (
               <li key={i} className={e.text.startsWith("Tur ") ? "fight-turn" : undefined}>
                 {e.text}
