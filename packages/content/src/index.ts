@@ -7,3 +7,4 @@ export * from "./efter-hamnens-hund.ts";
 export * from "./manniskor.ts";
 export * from "./samtal.ts";
 export * from "./manniskan.ts";
+export * from "./verksamheter.ts";

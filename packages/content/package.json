@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Spelets innehåll: stories, lore och texter. Valideras mot regelmotorn.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./verksamheter": "./src/verksamheter.ts"
   },
   "scripts": {
     "test": "vitest run",

@@ -44,6 +44,7 @@ import { StaffView } from "./views/StaffView.tsx";
 import { CreatorView } from "./views/CreatorView.tsx";
 import { HuntPanel } from "./views/HuntPanel.tsx";
 import { HavenView } from "./views/HavenView.tsx";
+import { RorelserView } from "./views/RorelserView.tsx";
 import { InboxView, type InboxTab } from "./views/InboxView.tsx";
 import { StoriesPanel } from "./views/StoriesPanel.tsx";
 import { SheetView } from "./views/SheetView.tsx";
@@ -531,6 +532,8 @@ export function App() {
       </>
     );
   else if (view === "staff" && staffRoles.length > 0) content = <StaffView client={client} places={places} />;
+  else if (view === "businesses" && active)
+    content = <RorelserView key={active.id} client={client} characterId={active.id} />;
   else if (view === "contacts" && active)
     content = (
       <>

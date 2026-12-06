@@ -257,6 +257,76 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"business": {
+                  Row: {
+                    "acquired_at": string | null,"area_id": string,"blood": number,"chronicle_id": string,"clans": (string)[],"extraction": string,"extraction_chapters": number,"id": string,"keeper_loyalty": number,"kind": string,"level": number,"name": string,"owner_character_id": string | null,"owner_persona_id": string | null,"rumored_level": number,"slug": string,"visibility": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "acquired_at"?: string | null,"area_id": string,"blood"?: number,"chronicle_id": string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"id"?: string,"keeper_loyalty"?: number,"kind": string,"level": number,"name": string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug": string,"visibility"?: number
+                  }
+                  Update: {
+                    "acquired_at"?: string | null,"area_id"?: string,"blood"?: number,"chronicle_id"?: string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"id"?: string,"keeper_loyalty"?: number,"kind"?: string,"level"?: number,"name"?: string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug"?: string,"visibility"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_area_id_fkey"
+      columns: ["area_id"]
+isOneToOne: false
+      referencedRelation: "area"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_owner_character_id_fkey"
+      columns: ["owner_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_owner_persona_id_fkey"
+      columns: ["owner_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"business_knowledge": {
+                  Row: {
+                    "business_id": string,"character_id": string,"learned_at": string,"level": number,"persona_id": string | null,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"character_id": string,"learned_at"?: string,"level": number,"persona_id"?: string | null,"source"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"character_id"?: string,"learned_at"?: string,"level"?: number,"persona_id"?: string | null,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_knowledge_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "business"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_knowledge_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_knowledge_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"chapter": {
                   Row: {
                     "chronicle_id": string,"ends_at": string,"id": string,"kind": string,"number": number,"starts_at": string,"status": string,"title": string | null
@@ -2661,6 +2731,24 @@ isOneToOne: false
 "boon_act":
 { Args: { "p_action": string,"p_boon": string,"p_character": string,"p_from": string,"p_negative_marker": boolean,"p_text": string,"p_to": string,"p_transfer_persona": string }; Returns: Json
                            },
+"business_acquire":
+{ Args: { "p_character": string,"p_slug": string }; Returns: Json
+                           },
+"business_boast":
+{ Args: { "p_body": string,"p_character": string,"p_slug": string }; Returns: Json
+                           },
+"business_learn":
+{ Args: { "p_business": string,"p_character": string,"p_level": number,"p_persona": string,"p_source": string }; Returns: undefined
+                           },
+"business_list":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"business_rumors":
+{ Args: { "p_chronicle": string }; Returns: number
+                           },
+"business_set_extraction":
+{ Args: { "p_character": string,"p_level": string,"p_slug": string }; Returns: string
+                           },
 "buy_trait":
 { Args: { "p_character": string,"p_cost": number,"p_from": number,"p_group": string,"p_key": string,"p_to": number }; Returns: Json
                            },
@@ -3271,6 +3359,9 @@ isOneToOne: false
                            },
 "set_home_sphere":
 { Args: { "p_character": string,"p_sphere": string }; Returns: undefined
+                           },
+"settle_businesses":
+{ Args: { "p_chapter": string }; Returns: number
                            },
 "settle_economy":
 { Args: { "p_chapter": string,"p_chronicle": string }; Returns: number
