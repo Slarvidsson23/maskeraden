@@ -1,0 +1,447 @@
+import { BUSINESSES, businessBySlug, type Business } from "@maskeraden/content/verksamheter";
+import {
+  ASSETS,
+  businessPrice,
+  businessYield,
+  EXTRACTION,
+  EXTRACTION_LEVELS,
+  KNOWLEDGE,
+  type ExtractionLevel,
+} from "@maskeraden/rules-engine";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { useCallback, useEffect, useState } from "react";
+import { callFn } from "../lib/api.ts";
+import { rpc } from "../lib/rpc.ts";
+
+/** En rad ur business_list: det rollen själv vet. Ägaren syns bara för ägaren. */
+interface Row {
+  slug: string;
+  name: string;
+  area: string;
+  level: number;
+  mine: boolean;
+  extraction?: ExtractionLevel;
+  visibility?: number;
+  loyalty?: number;
+  extraction_chapters?: number;
+  persona?: string;
+  clan_fit?: boolean;
+  knowledge?: 1 | 2 | 3 | null;
+  suspect?: string | null;
+  source?: string | null;
+}
+
+const AREA_NAMES: Record<string, string> = {
+  kajerna: "Kajerna",
+  farjelaget: "Färjeläget",
+  soderport: "Söderport",
+  centralstationen: "Centralstationen",
+  "gamla-stan": "Gamla stan",
+};
+const AREA_ORDER = Object.keys(AREA_NAMES);
+
+const VISIBILITY = [
+  "Ingen pratar.",
+  "Någon har märkt något.",
+  "Folk undrar.",
+  "Det pratas. Nästa natt blir det ett rykte.",
+  "Det pratas mycket.",
+  "Ditt namn nämns.",
+];
+const LOYALTY = [
+  "Har slutat bry sig.",
+  "Tvekar.",
+  "Gör sitt jobb.",
+  "Lojal.",
+  "Ställer upp.",
+  "Går genom eld för dig.",
+];
+
+const k = (cents: number) => (cents / 100).toLocaleString("sv-SE", { maximumFractionDigits: 1 });
+const SPHERE_NAMES: Record<string, string> = {
+  politik: "politik",
+  rattsvasende: "rättsväsende",
+  media: "media",
+  finans: "finans",
+  industri: "industri",
+  halsa: "hälsa",
+  akademi: "akademi",
+  gatan: "gatan",
+};
+
+function yieldLine(b: Business, extraction: ExtractionLevel, clanFit: boolean, loyalty: number) {
+  const y = businessYield(b.kind, b.level, extraction, clanFit, loyalty);
+  const parts = [
+    y.capital ? `${k(y.capital)} K kapital` : null,
+    y.influence && y.sphere ? `${k(y.influence)} inflytande i ${SPHERE_NAMES[y.sphere] ?? y.sphere}` : null,
+    y.intel ? `${k(y.intel)} underrättelser` : null,
+    b.blood ? `${b.blood} blodpåsar` : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(", ") : "Inget som går att räkna. Värdet är resursen.";
+}
+
+/** Det staden ser av en verksamhet: utseende, historia och människan som driver den. */
+function Catalog(props: { b: Business }) {
+  const { b } = props;
+  return (
+    <>
+      <p className="t-prose-small" style={{ margin: 0 }}>
+        {b.look} {b.history}
+      </p>
+      <p className="t-ui-caption muted" style={{ margin: 0 }}>
+        <span className="t-ui-body">{b.keeper.name}.</span> {b.keeper.text} Staden tror att{" "}
+        {b.facade.toLowerCase()} äger den.
+      </p>
+    </>
+  );
+}
+
+function MyBusiness(props: { client: SupabaseClient; characterId: string; row: Row; onChanged: () => void }) {
+  const { row } = props;
+  const b = businessBySlug(row.slug);
+  const [level, setLevel] = useState<ExtractionLevel>(row.extraction ?? "normalt");
+  const [boast, setBoast] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => setLevel(row.extraction ?? "normalt"), [row.extraction]);
+  if (!b) return null;
+
+  const saveExtraction = async () => {
+    setBusy(true);
+    setError(null);
+    setNote(null);
+    const r = await callFn<{ conscience: "held" | "lost" | "broken" | null }>(
+      props.client,
+      "economy/business/extraction",
+      { slug: row.slug, level },
+      { characterId: props.characterId },
+    );
+    setBusy(false);
+    if (!r.ok) return setError(r.error.detail);
+    const c = r.data.conscience;
+    setNote(
+      c === "held"
+        ? "Ditt samvete höll. Du vet vad du gör mot dem, och du är fortfarande du."
+        : c === "lost"
+          ? "Något i dig ger efter. Det blev lättare än det borde ha varit. Mänskligheten sjunker."
+          : c === "broken"
+            ? "Du kände ingenting alls. Mänskligheten sjunker, och samvetet med den."
+            : "Uttaget är ändrat. Det märks vid kapitelskiftet.",
+    );
+    props.onChanged();
+  };
+
+  const sayIt = async () => {
+    setBusy(true);
+    setError(null);
+    setNote(null);
+    const r = await callFn<{ knew: number; heard: number }>(
+      props.client,
+      "economy/business/boast",
+      { slug: row.slug, text: boast.trim() },
+      { characterId: props.characterId },
+    );
+    setBusy(false);
+    if (!r.ok) return setError(r.error.detail);
+    setBoast("");
+    const n = r.data.knew + r.data.heard;
+    setNote(
+      n === 0
+        ? "Du sa det, men ingen annan var där för att höra det."
+        : `Nu vet ${n === 1 ? "en till" : `${n} till`} att ${b.name} är din. Det pratas mer om den.`,
+    );
+    props.onChanged();
+  };
+
+  const sin = EXTRACTION[level].sin;
+  return (
+    <article className="mk-card mk-col" style={{ gap: 8 }} aria-labelledby={`b-${row.slug}`}>
+      <div className="overline">
+        {AREA_NAMES[row.area] ?? row.area} · {ASSETS[b.kind].name} · nivå {row.level}
+        {row.clan_fit ? " · passar din klan" : ""}
+      </div>
+      <h3 id={`b-${row.slug}`} className="t-title" style={{ fontSize: 20, margin: 0 }}>
+        {row.name}
+      </h3>
+      <Catalog b={b} />
+      <dl className="mk-col" style={{ gap: 2, margin: 0 }}>
+        <div className="t-ui-caption">
+          <dt style={{ display: "inline" }} className="t-ui-label">
+            Resurs:{" "}
+          </dt>
+          <dd style={{ display: "inline", margin: 0 }}>
+            {b.resource.name}. {b.resource.text}
+          </dd>
+        </div>
+        <div className="t-ui-caption">
+          <dt style={{ display: "inline" }} className="t-ui-label">
+            Synlighet:{" "}
+          </dt>
+          <dd style={{ display: "inline", margin: 0 }}>{VISIBILITY[row.visibility ?? 0]}</dd>
+        </div>
+        <div className="t-ui-caption">
+          <dt style={{ display: "inline" }} className="t-ui-label">
+            {b.keeper.name}:{" "}
+          </dt>
+          <dd style={{ display: "inline", margin: 0 }}>{LOYALTY[row.loyalty ?? 3]}</dd>
+        </div>
+        <div className="t-ui-caption">
+          <dt style={{ display: "inline" }} className="t-ui-label">
+            Det mänskliga:{" "}
+          </dt>
+          <dd style={{ display: "inline", margin: 0 }}>{b.question}</dd>
+        </div>
+      </dl>
+
+      <fieldset className="mk-col" style={{ border: 0, padding: 0, gap: 4 }}>
+        <legend className="t-ui-label">Hur hårt du tar ut</legend>
+        {EXTRACTION_LEVELS.map((id) => (
+          <label key={id} className="mk-row" style={{ gap: 6, alignItems: "baseline" }}>
+            <input
+              type="radio"
+              name={`uttag-${row.slug}`}
+              checked={level === id}
+              onChange={() => setLevel(id)}
+            />
+            <span>
+              <span className="t-ui-body">{EXTRACTION[id].label}.</span>{" "}
+              <span className="t-ui-caption muted">{EXTRACTION[id].text}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <p className="t-ui-caption" style={{ margin: 0 }}>
+        Varje kapitel: {yieldLine(b, level, !!row.clan_fit, row.loyalty ?? 3)}.
+        {row.extraction === "utsugning" && (row.extraction_chapters ?? 0) >= 1
+          ? " Ett kapitel till av utsugning, och något går sönder."
+          : ""}
+      </p>
+      {sin && level !== row.extraction && (
+        <p className="t-ui-caption" role="note" style={{ margin: 0, color: "var(--blood-text)" }}>
+          {sin.act}. Det här kan kosta dig mänsklighet.
+        </p>
+      )}
+      <div>
+        <button
+          className="btn btn-primary"
+          disabled={busy || level === row.extraction}
+          onClick={() => void saveExtraction()}
+        >
+          Ändra uttaget
+        </button>
+      </div>
+
+      <label className="mk-col" style={{ gap: 4, marginTop: 6 }}>
+        <span className="t-ui-label">Skryt i scenen du är i</span>
+        <span className="t-ui-caption muted">
+          De som ser dig får veta att {row.name} är din. Den som är intresserad kan utmana dig om den.
+        </span>
+        <input
+          className="field"
+          value={boast}
+          maxLength={600}
+          placeholder={`${row.name} är min. Den har varit det länge.`}
+          onChange={(e) => setBoast(e.target.value)}
+        />
+      </label>
+      <div>
+        <button
+          className="btn btn-quiet"
+          disabled={busy || boast.trim().length < 3}
+          onClick={() => void sayIt()}
+        >
+          Säg det
+        </button>
+      </div>
+      {note && (
+        <p className="t-ui-caption" role="status" style={{ margin: 0 }}>
+          {note}
+        </p>
+      )}
+      {error && (
+        <p className="t-ui-caption" role="alert" style={{ margin: 0 }}>
+          {error}
+        </p>
+      )}
+    </article>
+  );
+}
+
+function CityBusiness(props: {
+  client: SupabaseClient;
+  characterId: string;
+  row: Row;
+  onChanged: () => void;
+}) {
+  const { row } = props;
+  const b = businessBySlug(row.slug);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  if (!b) return null;
+  const buy = async () => {
+    setBusy(true);
+    setMsg(null);
+    const r = await callFn<{ result: "acquired" | "taken" | "mine" }>(
+      props.client,
+      "economy/business/buy",
+      { slug: row.slug },
+      { characterId: props.characterId },
+    );
+    setBusy(false);
+    if (!r.ok) return setMsg(r.error.detail);
+    setMsg(
+      r.data.result === "taken"
+        ? `Någon har redan handen över ${b.name}. Vem går inte att se härifrån, men nu vet du att den har en ägare.`
+        : `${b.name} är din. Ingen behöver veta det.`,
+    );
+    props.onChanged();
+  };
+  return (
+    <li className="mk-col" style={{ gap: 4, padding: "8px 0", borderTop: "1px solid var(--line)" }}>
+      <button
+        className="btn btn-quiet t-ui-body"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        style={{ textAlign: "left" }}
+      >
+        {row.name}
+        <span className="t-ui-caption muted">
+          {" "}
+          · {ASSETS[b.kind].name} · nivå {row.level}
+          {row.knowledge
+            ? ` · ${KNOWLEDGE[row.knowledge].toLowerCase()}: ${row.suspect ?? "någon står bakom"}`
+            : ""}
+        </span>
+      </button>
+      {open && (
+        <div className="mk-col" style={{ gap: 6 }}>
+          <Catalog b={b} />
+          <p className="t-ui-caption muted" style={{ margin: 0 }}>
+            Ger varje kapitel: {yieldLine(b, "normalt", false, 3)}. Resurs: {b.resource.name.toLowerCase()}.
+          </p>
+          {row.knowledge ? (
+            <p className="t-ui-caption" style={{ margin: 0 }}>
+              {row.knowledge === 1
+                ? "Du anar att någon står bakom den."
+                : `${row.knowledge === 3 ? "Du vet" : "Du misstänker"} att ${row.suspect ?? "någon"} står bakom den.`}{" "}
+              {row.source ? `(${row.source}.)` : ""}
+            </p>
+          ) : (
+            <div>
+              <button className="btn" disabled={busy} onClick={() => void buy()}>
+                Köp in dig ({k(businessPrice(row.level))} K)
+              </button>
+            </div>
+          )}
+          {msg && (
+            <p className="t-ui-caption" role="status" style={{ margin: 0 }}>
+              {msg}
+            </p>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/**
+ * Rörelser: verksamheterna du äger i hemlighet, det du vet om andras och resten av staden. Ägarskap är aldrig
+ * synligt för andra; de vet bara det de har hört eller sett.
+ */
+export function RorelserView(props: { client: SupabaseClient; characterId: string }) {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const load = useCallback(async () => {
+    const { data } = await rpc(props.client, "business_list", { p_character: props.characterId });
+    setRows((data as Row[] | null) ?? []);
+  }, [props.client, props.characterId]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (!rows) return <p className="muted">Hämtar …</p>;
+  const mine = rows.filter((r) => r.mine);
+  const known = rows.filter((r) => !r.mine && r.knowledge);
+  const inCatalog = new Set(BUSINESSES.map((b) => b.slug));
+  const others = rows.filter((r) => !r.mine && inCatalog.has(r.slug));
+  return (
+    <div className="mk-col" style={{ gap: 16 }}>
+      <header className="mk-col" style={{ gap: 6 }}>
+        <h1 className="t-title" style={{ margin: 0 }}>
+          Rörelser
+        </h1>
+        <p className="t-prose-small muted" style={{ margin: 0, maxWidth: 640 }}>
+          Människornas verksamheter, och den hand du har över några av dem. Ingen vet vad du äger om du inte
+          berättar det, och det du tar ut märks hos människorna som arbetar där. Avkastningen kommer vid
+          kapitelskiftet. Fursten tar inget tionde av det han inte vet om.
+        </p>
+      </header>
+
+      <section className="mk-col" style={{ gap: 10 }} aria-labelledby="mina-rorelser">
+        <h2 id="mina-rorelser" className="t-ui-label">
+          Dina
+        </h2>
+        {mine.length === 0 ? (
+          <p className="t-ui-caption muted">
+            Du äger ingenting ännu. Staden är full av rörelser som ingen har tagit.
+          </p>
+        ) : (
+          mine.map((r) => (
+            <MyBusiness
+              key={r.slug}
+              client={props.client}
+              characterId={props.characterId}
+              row={r}
+              onChanged={load}
+            />
+          ))
+        )}
+      </section>
+
+      {known.length > 0 && (
+        <section className="mk-col" style={{ gap: 6 }} aria-labelledby="andras-rorelser">
+          <h2 id="andras-rorelser" className="t-ui-label">
+            Det du vet om andras
+          </h2>
+          <ul className="mk-col" style={{ gap: 4, listStyle: "none", padding: 0, margin: 0 }}>
+            {known.map((r) => (
+              <li key={r.slug} className="t-ui-caption">
+                <span className="t-ui-body">{r.name}.</span> {KNOWLEDGE[r.knowledge!]}:{" "}
+                {r.suspect ?? "någon står bakom den"}.
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="mk-col" style={{ gap: 6 }} aria-labelledby="stadens-rorelser">
+        <h2 id="stadens-rorelser" className="t-ui-label">
+          Staden
+        </h2>
+        {AREA_ORDER.map((area) => {
+          const list = others.filter((r) => r.area === area);
+          if (list.length === 0) return null;
+          return (
+            <div key={area} className="mk-col" style={{ gap: 2 }}>
+              <h3 className="t-ui-body" style={{ margin: "8px 0 0" }}>
+                {AREA_NAMES[area]}
+              </h3>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                {list.map((r) => (
+                  <CityBusiness
+                    key={r.slug}
+                    client={props.client}
+                    characterId={props.characterId}
+                    row={r}
+                    onChanged={load}
+                  />
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </section>
+    </div>
+  );
+}

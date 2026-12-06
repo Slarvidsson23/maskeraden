@@ -59,6 +59,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@maskeraden/content':
+        specifier: workspace:*
+        version: link:../../packages/content
       '@maskeraden/rules-engine':
         specifier: workspace:*
         version: link:../../packages/rules-engine

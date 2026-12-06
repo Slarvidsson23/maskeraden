@@ -1081,6 +1081,54 @@ async function main() {
   check(!myVows.error && myVows.data?.length === 2, "Mira ser sina löften", myVows.error ?? myVows.data);
   const othersVows = await a.from("vow").select("key").eq("character_id", B);
   check(!othersVows.error && othersVows.data?.length === 0, "ingen annan ser dem", othersVows.data);
+  // Verksamheterna: ägarskapet är hemligt. Den som försöker köpa vet sedan bara att någon står bakom.
+  await admin.from("purse").update({ capital: 2000 }).eq("character_id", B);
+  const bought = await fn<{ result: string }>(
+    b,
+    "economy/business/buy",
+    { slug: "hittegodset" },
+    { characterId: B },
+  );
+  check(
+    bought.status === 200 && bought.data.result === "acquired",
+    "Mira köper in sig i Hittegodset",
+    bought.data,
+  );
+  const tooLate = await fn<{ result: string }>(
+    a,
+    "economy/business/buy",
+    { slug: "hittegodset" },
+    { characterId: A },
+  );
+  check(
+    tooLate.status === 200 && tooLate.data.result === "taken",
+    "Henrik får veta att någon äger den",
+    tooLate.data,
+  );
+  const henrikList = await a.rpc("business_list", { p_character: A });
+  const seen = (henrikList.data as { slug: string; knowledge?: number }[] | null)?.find(
+    (x) => x.slug === "hittegodset",
+  );
+  check(
+    seen?.knowledge === 1 && !JSON.stringify(seen).includes("Mira") && !("visibility" in (seen ?? {})),
+    "Henrik anar, men ser inget namn och inget läge",
+    seen,
+  );
+  const gentle = await fn(
+    b,
+    "economy/business/extraction",
+    { slug: "hittegodset", level: "varsamt" },
+    { characterId: B },
+  );
+  check(gentle.status === 200, "Mira tar ut varsamt", gentle.data);
+  const miraList = await b.rpc("business_list", { p_character: B });
+  check(
+    (miraList.data as { slug: string; mine: boolean; extraction?: string }[] | null)?.some(
+      (x) => x.slug === "hittegodset" && x.mine && x.extraction === "varsamt",
+    ) === true,
+    "Mira ser sin rörelse och sitt uttag",
+    miraList.error ?? miraList.data,
+  );
   const personal = await fn<{ stories: { id: string; teaser: string }[] }>(
     b,
     "stories/list",

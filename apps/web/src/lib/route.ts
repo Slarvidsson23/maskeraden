@@ -11,6 +11,7 @@ const VIEW: Record<ViewId, string> = {
   scenes: "scener",
   inbox: "inkorg",
   haven: "tillhall",
+  businesses: "rorelser",
   court: "hov",
   contacts: "kontakter",
   sheet: "rollblad",

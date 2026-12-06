@@ -2,12 +2,23 @@
 //   POST /economy/domain   { areaId, text }            Sök hovets erkännande för ett ledigt område
 //   POST /economy/sphere   { sphere }                  Vilken sfär Influence-inkomsten går till
 //   POST /economy/give     { personaId, amount, note }  Ge kapital till en persona du känner
-import { SPHERES } from "../../../packages/rules-engine/src/index.ts";
+//   POST /economy/business/buy        { slug }          Köp in dig i en verksamhet som ingen äger
+//   POST /economy/business/extraction { slug, level }   Uttagsnivå. Hårt och utsugning prövar samvetet.
+//   POST /economy/business/boast      { slug, text }    Säg i scenen att verksamheten är din
+import {
+  conscienceCheck,
+  cryptoRng,
+  EXTRACTION,
+  isExtraction,
+  sinReaches,
+  SPHERES,
+} from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 
 const isId = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
+const isSlug = (v: unknown): v is string => typeof v === "string" && /^[a-z0-9-]{2,60}$/.test(v);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -52,6 +63,63 @@ Deno.serve(async (req) => {
       });
       if (error) return dbError(error);
       return json({ ok: true });
+    }
+    case "/business/buy": {
+      if (!isSlug(b.slug)) return problem("BAD_REQUEST", "Välj en verksamhet.");
+      const { data, error } = await db.rpc("business_acquire", { p_character: characterId, p_slug: b.slug });
+      if (error) return dbError(error);
+      return json(data);
+    }
+    case "/business/extraction": {
+      if (!isSlug(b.slug) || !isExtraction(b.level))
+        return problem("BAD_REQUEST", "Välj verksamhet och nivå.");
+      const { data: old, error } = await db.rpc("business_set_extraction", {
+        p_character: characterId,
+        p_slug: b.slug,
+        p_level: b.level,
+      });
+      if (error) return dbError(error);
+      // Att välja att pressa människorna är synden. Den prövas när beslutet fattas, inte varje kapitel.
+      const sin = EXTRACTION[b.level].sin;
+      if (!sin || old === b.level) return json({ conscience: null });
+      const { data: sheet } = await db
+        .from("character_sheet")
+        .select("humanity, virtues, blood_max")
+        .eq("character_id", characterId)
+        .single();
+      if (!sheet || !sinReaches(sin.level, sheet.humanity)) return json({ conscience: null });
+      const virtues = (sheet.virtues ?? {}) as Record<string, number>;
+      const check = conscienceCheck(virtues.conscience ?? 1, cryptoRng());
+      if (check.result !== "held") {
+        const { error: e2 } = await db.rpc("apply_story_effects", {
+          p_character: characterId,
+          p_effects: [
+            {
+              type: "humanity",
+              amount: -1,
+              ...(check.result === "broken" ? { conscience: -1 } : {}),
+              reason: sin.act,
+            },
+          ],
+          p_area_slug: null,
+          p_blood_max: sheet.blood_max,
+          p_title: sin.act,
+          p_source: "business",
+        });
+        if (e2) return dbError(e2);
+      }
+      return json({ conscience: check.result });
+    }
+    case "/business/boast": {
+      const words = typeof b.text === "string" ? b.text.trim().slice(0, 600) : "";
+      if (!isSlug(b.slug) || words.length < 3) return problem("BAD_REQUEST", "Säg något.");
+      const { data, error } = await db.rpc("business_boast", {
+        p_character: characterId,
+        p_slug: b.slug,
+        p_body: words,
+      });
+      if (error) return dbError(error);
+      return json(data);
     }
   }
   return problem("NOT_FOUND", "Okänd väg.");

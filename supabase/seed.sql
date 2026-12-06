@@ -450,3 +450,43 @@ select n.id, p.id, v.f, v.t
   join public.npc n on n.slug = v.npc and n.chronicle_id = '01938000-0000-7000-8000-000000000001'
   join public.place p on p.slug = v.place and p.chronicle_id = n.chronicle_id
 on conflict do nothing;
+
+-- Verksamheterna (packages/content/src/verksamheter.ts). Ingen ägs från början. Bara nya läggs till; ägare och läge
+-- rörs aldrig av en ny körning.
+insert into public.business (chronicle_id, slug, area_id, kind, level, name, clans, blood)
+select '01938000-0000-7000-8000-000000000001', v.slug, a.id, v.kind, v.level, v.name, v.clans::text[], v.blood
+  from (values
+    ('kafe-sundet', 'kajerna', 'nightlife', 2, 'Kafé Sundet', '{brujah,nosferatu}', 0),
+    ('nattskiftet-kaj-4', 'kajerna', 'harbour', 2, 'Nattskiftet på kaj 4', '{brujah}', 0),
+    ('rederiet-norrstrom', 'farjelaget', 'harbour', 3, 'Rederiet Norrström', '{ventrue}', 0),
+    ('kylhuset', 'kajerna', 'industry', 2, 'Kylhuset', '{nosferatu}', 0),
+    ('varvet', 'kajerna', 'industry', 2, 'Varvet', '{brujah,gangrel}', 0),
+    ('natt-akuten', 'farjelaget', 'hospital', 2, 'Natt-akuten', '{tremere,nosferatu}', 2),
+    ('sjomanskyrkan', 'farjelaget', 'residential', 1, 'Sjömanskyrkan', '{gangrel,malkavian}', 0),
+    ('fiskauktionen', 'kajerna', 'mall', 2, 'Fiskauktionen', '{ventrue}', 0),
+    ('sista-skiftet', 'soderport', 'nightlife', 2, 'Sista Skiftet', '{brujah,toreador}', 0),
+    ('roda-kvarn', 'soderport', 'nightlife', 1, 'Biograf Röda Kvarn', '{toreador,malkavian}', 0),
+    ('pantbanken-lyckan', 'soderport', 'mall', 1, 'Pantbanken Lyckan', '{ventrue,nosferatu}', 0),
+    ('tatueraren', 'soderport', 'nightlife', 1, 'Tatueraren på Ankargränd', '{brujah,gangrel}', 0),
+    ('linje-9', 'soderport', 'residential', 1, 'Nattbussarna, linje 9', '{gangrel}', 0),
+    ('hotell-ankaret', 'soderport', 'nightlife', 1, 'Hotell Ankaret', '{toreador,nosferatu}', 0),
+    ('spelklubben-ess', 'soderport', 'crime', 2, 'Spelklubben Ess', '{brujah,ventrue}', 0),
+    ('vantsalen', 'centralstationen', 'mall', 1, 'Väntsalen', '{nosferatu,malkavian}', 0),
+    ('hittegodset', 'centralstationen', 'residential', 1, 'Hittegodset', '{nosferatu,malkavian}', 0),
+    ('taxivaxeln', 'centralstationen', 'industry', 1, 'Taxiväxeln Central', '{nosferatu}', 0),
+    ('natverket', 'centralstationen', 'crime', 2, 'Nätverket bakom bussterminalen', '{brujah,nosferatu}', 0),
+    ('pressbyran', 'centralstationen', 'media', 1, 'Pressbyrån i tunneln', '{toreador,malkavian}', 0),
+    ('folkbokforingen', 'centralstationen', 'city_hall', 1, 'Folkbokföringens nattarkiv', '{nosferatu,tremere}', 0),
+    ('vinterhamns-tidning', 'gamla-stan', 'media', 2, 'Vinterhamns Tidning', '{toreador,ventrue}', 0),
+    ('banken-stortorget', 'gamla-stan', 'bank', 3, 'Banken på Stortorget', '{ventrue}', 0),
+    ('auktionshuset-wrede', 'gamla-stan', 'mall', 2, 'Auktionshuset Wrede', '{toreador,ventrue}', 0),
+    ('stadsarkivet', 'gamla-stan', 'university', 2, 'Stadsarkivet', '{tremere,malkavian}', 0),
+    ('advokatbyran', 'gamla-stan', 'police', 1, 'Advokatbyrån Lind & Ek', '{ventrue,tremere}', 0),
+    ('restaurang-stjarnan', 'gamla-stan', 'city_hall', 1, 'Restaurang Stjärnan', '{toreador,ventrue}', 0),
+    ('galleri-sankt-per', 'gamla-stan', 'media', 1, 'Galleri Sankt Per', '{toreador}', 0),
+    ('polisens-nattreception', 'gamla-stan', 'police', 1, 'Polisens nattreception', '{ventrue,brujah}', 0),
+    ('stadshusets-nattvaning', 'gamla-stan', 'city_hall', 1, 'Stadshusets nattvåning', '{ventrue}', 0)
+  ) v(slug, area, kind, level, name, clans, blood)
+  join public.area a on a.slug = v.area
+  join public.district d on d.id = a.district_id and d.chronicle_id = '01938000-0000-7000-8000-000000000001'
+on conflict (chronicle_id, slug) do nothing;

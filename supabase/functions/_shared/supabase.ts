@@ -62,6 +62,7 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
   NOT_RECOGNIZED: ["DENIED", "Bara erkända invånare kan söka domän."],
   DOMAIN_LIMIT: ["DENIED", "Du kan inte ha fler domäner med din ställning."],
   INSUFFICIENT_CAPITAL: ["DENIED", "Du har inte så mycket kapital."],
+  BUSINESS_LIMIT: ["DENIED", "Du hinner inte hålla fler rörelser. Resources avgör hur många."],
   ALIAS_LIMIT: ["DENIED", "Du kan ha högst tre alias."],
   IN_SCENE: ["DENIED", "Lämna platsen först. Man byter inte ansikte inför andra."],
   THREAD_LIMIT: ["DENIED", "Du kan leda högst tre kotterier."],

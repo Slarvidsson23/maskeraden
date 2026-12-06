@@ -371,6 +371,18 @@ export function render(o: Observation): Line {
         kind: "notice",
         text: `Du svarade inte i tid. Skulden till ${label(o, "other")} är nu en fråga för hovet.`,
       };
+    case "business.rumor":
+      return {
+        kind: "notice",
+        text: p.named
+          ? `Ditt namn nämns i samband med ${s(p.name)}. Någon har pratat.`
+          : `Folk på ${s(p.name)} har börjat prata om att någon står bakom. Ännu nämns inget namn.`,
+      };
+    case "business.broke":
+      return {
+        kind: "notice",
+        text: `${s(p.name)} har krympt. Människorna där orkar inte mer, och några har slutat.`,
+      };
     case "economy.upkeep_warning":
       return {
         kind: "notice",

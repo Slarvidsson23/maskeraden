@@ -2661,6 +2661,24 @@ isOneToOne: false
 "boon_act":
 { Args: { "p_action": string,"p_boon": string,"p_character": string,"p_from": string,"p_negative_marker": boolean,"p_text": string,"p_to": string,"p_transfer_persona": string }; Returns: Json
                            },
+"business_acquire":
+{ Args: { "p_character": string,"p_slug": string }; Returns: Json
+                           },
+"business_boast":
+{ Args: { "p_body": string,"p_character": string,"p_slug": string }; Returns: Json
+                           },
+"business_learn":
+{ Args: { "p_business": string,"p_character": string,"p_level": number,"p_persona": string,"p_source": string }; Returns: undefined
+                           },
+"business_list":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"business_rumors":
+{ Args: { "p_chronicle": string }; Returns: number
+                           },
+"business_set_extraction":
+{ Args: { "p_character": string,"p_level": string,"p_slug": string }; Returns: string
+                           },
 "buy_trait":
 { Args: { "p_character": string,"p_cost": number,"p_from": number,"p_group": string,"p_key": string,"p_to": number }; Returns: Json
                            },

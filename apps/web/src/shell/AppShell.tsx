@@ -2,7 +2,7 @@ import { ClanMark, Icon, type Clan, type IconName } from "@maskeraden/ui";
 import { useEffect, useState, type ReactNode } from "react";
 
 export type ViewId =
-  "tonight" | "map" | "scenes" | "inbox" | "haven" | "court" | "contacts" | "sheet" | "staff";
+  "tonight" | "map" | "scenes" | "inbox" | "haven" | "businesses" | "court" | "contacts" | "sheet" | "staff";
 
 const PRIMARY: readonly ViewId[] = ["tonight", "scenes", "inbox"];
 
@@ -14,6 +14,7 @@ const NAV: { id: ViewId; label: string; icon: IconName | "court"; group: string 
   { id: "contacts", label: "Kontakter", icon: "eye", group: "Staden" },
   { id: "court", label: "Hov", icon: "court", group: "Staden" },
   { id: "haven", label: "Tillhåll", icon: "haven", group: "Du" },
+  { id: "businesses", label: "Rörelser", icon: "capital", group: "Du" },
   { id: "sheet", label: "Rollblad", icon: "lore", group: "Du" },
 ];
 const HOURS = 6;
