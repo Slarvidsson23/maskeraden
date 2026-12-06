@@ -17,12 +17,14 @@
 //   POST /staff/areas                                     Områden med exakta värden
 //   POST /staff/areas/update { areaId, exposure?, capacityLeft? }
 //   Scenarier, ämbeten, status, tjänsteskulder och sanktioner: se pilot.ts.
+//   Förhandsgranskning av stories för olika sorters roller: se preview.ts.
 import { quickstart, validateCreation, type ClanId } from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { runDetections } from "../_shared/perception.ts";
 import { audit, requireStaff } from "../_shared/staff.ts";
 import { dbError, serviceClient } from "../_shared/supabase.ts";
 import { pilotRoutes } from "./pilot.ts";
+import { previewRoutes } from "./preview.ts";
 
 const isId = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
 
@@ -366,5 +368,7 @@ Deno.serve(async (req) => {
   }
   const pilot = await pilotRoutes(path, b, db, staff, chronicleId);
   if (pilot) return pilot;
+  const preview = previewRoutes(path, b);
+  if (preview) return preview;
   return problem("NOT_FOUND", "Okänd väg.");
 });

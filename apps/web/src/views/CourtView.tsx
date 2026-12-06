@@ -112,8 +112,12 @@ export function CourtView(props: {
                   : ""}
               </p>
               {props.mine?.case?.decision && (
-                <p className="t-prose-small muted">
-                  ”{props.mine.case.decision}” – {props.mine.case.decided_by}
+                <p className="t-prose-small protocol">
+                  <span className="protocol-mark" aria-hidden="true">
+                    ♔
+                  </span>
+                  <span className="t-ui-caption muted">Ur hovets protokoll: </span>”{props.mine.case.decision}
+                  ” – {props.mine.case.decided_by}
                 </p>
               )}
             </div>

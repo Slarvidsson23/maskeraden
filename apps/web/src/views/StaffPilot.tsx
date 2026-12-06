@@ -889,3 +889,214 @@ export function TestTab({ call }: { call: Call }) {
     </section>
   );
 }
+
+/* ---------- Berättelser ---------- */
+
+interface StoryRow {
+  id: string;
+  title: string;
+  area: string;
+  hours: number;
+  thread: { title: string; step: number } | null;
+  scenario: string | null;
+  requires: string[];
+  nodes: string[];
+  problems: string[];
+}
+
+interface Preview {
+  profile: string;
+  available: boolean;
+  view: {
+    text: string;
+    choices: {
+      id: string;
+      label: string;
+      available: boolean;
+      chance: string | null;
+      roll: boolean;
+      locked: string | null;
+    }[];
+  } | null;
+  variants: { when: string[]; text: string }[];
+  choices: {
+    id: string;
+    label: string;
+    requires: string[];
+    themes: string[];
+    roll: string | null;
+    outcomes: { kind: string; next: string; text: string | null; effects: string[] }[];
+  }[];
+  profiles: { id: string; label: string }[];
+}
+
+/** Så ser ett läge ut för olika sorters roller. Påhittade profiler; ingen riktig rollperson läses. */
+export function StoriesTab({ call }: { call: Call }) {
+  const [list, setList] = useState<StoryRow[]>([]);
+  const [story, setStory] = useState<StoryRow | null>(null);
+  const [node, setNode] = useState("");
+  const [profile, setProfile] = useState("ny");
+  const [flags, setFlags] = useState("");
+  const [knowledge, setKnowledge] = useState("");
+  const [preview, setPreview] = useState<Preview | null>(null);
+  useEffect(() => void call<StoryRow[]>("stories").then((d) => setList(d ?? [])), [call]);
+  useEffect(() => {
+    if (!story) return;
+    void call<Preview>("stories/preview", {
+      storyId: story.id,
+      nodeId: node,
+      profile,
+      flags,
+      knowledge,
+    }).then((d) => setPreview(d));
+  }, [call, story, node, profile, flags, knowledge]);
+
+  if (!story)
+    return (
+      <table className="staff-table">
+        <thead>
+          <tr>
+            <th>Story</th>
+            <th>Tråd</th>
+            <th>Krav</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((s) => (
+            <tr key={s.id}>
+              <td>
+                {s.title}
+                {s.problems.length > 0 && <span className="chip chip-blood"> {s.problems.length} fel</span>}
+              </td>
+              <td>{s.thread ? `${s.thread.title}, del ${s.thread.step}` : (s.scenario ?? "")}</td>
+              <td className="t-ui-caption">{s.requires.join(", ")}</td>
+              <td>
+                <button
+                  className="btn btn-quiet"
+                  onClick={() => {
+                    setStory(s);
+                    setNode(s.nodes[0] ?? "");
+                  }}
+                >
+                  Förhandsgranska
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+
+  return (
+    <div className="mk-col" style={{ gap: 12, maxWidth: 820 }}>
+      <button className="btn btn-quiet" onClick={() => setStory(null)}>
+        ← Alla stories
+      </button>
+      <h2 className="t-ui-heading" style={{ margin: 0 }}>
+        {story.title}
+      </h2>
+      <div className="mk-row" style={{ flexWrap: "wrap", gap: 8 }}>
+        <select className="field" aria-label="Läge" value={node} onChange={(e) => setNode(e.target.value)}>
+          {story.nodes.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+        <select
+          className="field"
+          aria-label="Profil"
+          value={profile}
+          onChange={(e) => setProfile(e.target.value)}
+        >
+          {(preview?.profiles ?? [{ id: "ny", label: "Ny Brujah utan Disciplines" }]).map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+        <input
+          className="field"
+          aria-label="Flaggor"
+          placeholder="Flaggor, till exempel fn.1, fn.drack"
+          value={flags}
+          onChange={(e) => setFlags(e.target.value)}
+        />
+        <input
+          className="field"
+          aria-label="Kunskap"
+          placeholder="Kunskap, till exempel kaj4.viktors-vittnesmal"
+          value={knowledge}
+          onChange={(e) => setKnowledge(e.target.value)}
+        />
+      </div>
+      {story.problems.length > 0 && (
+        <ul className="t-blood">
+          {story.problems.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
+      {preview && (
+        <>
+          <section className="mk-card mk-col" aria-label="Så ser spelaren det">
+            <div className="t-ui-caption muted">
+              {preview.profile} · {preview.available ? "erbjuds" : "erbjuds inte med de här villkoren"}
+            </div>
+            <p className="t-prose">{preview.view?.text}</p>
+            <ul className="t-prose-small">
+              {preview.view?.choices.map((c) => (
+                <li key={c.id}>
+                  {c.label}{" "}
+                  <span className="t-ui-caption muted">
+                    {c.available
+                      ? c.roll
+                        ? `· slag, ${c.chance} chanser`
+                        : "· inget slag"
+                      : `· låst: ${c.locked}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          {preview.variants.length > 0 && (
+            <section className="mk-card mk-col" aria-label="Andra versioner av läget">
+              <div className="t-ui-label">Andra versioner av läget</div>
+              {preview.variants.map((v, i) => (
+                <p key={i} className="t-prose-small">
+                  <span className="t-ui-caption muted">När {v.when.join(" och ")}: </span>
+                  {v.text}
+                </p>
+              ))}
+            </section>
+          )}
+          <section className="mk-card mk-col" aria-label="Alla val och utfall">
+            <div className="t-ui-label">Alla val och utfall</div>
+            {preview.choices.map((c) => (
+              <div key={c.id} className="t-prose-small">
+                <b>{c.label}</b>
+                <span className="t-ui-caption muted">
+                  {c.requires.length > 0 && ` · kräver ${c.requires.join(", ")}`}
+                  {c.themes.length > 0 && ` · teman ${c.themes.join(", ")}`}
+                  {c.roll && ` · ${c.roll}`}
+                </span>
+                <ul>
+                  {c.outcomes.map((o) => (
+                    <li key={o.kind}>
+                      {o.kind} → {o.next}
+                      {o.text && `: ${o.text}`}
+                      {o.effects.length > 0 && (
+                        <span className="t-ui-caption muted"> [{o.effects.join(", ")}]</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

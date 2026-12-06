@@ -1,6 +1,6 @@
 /** Berättelser i staden: öppningar i I natt, och det rollen vet, har och har mött i Kontakter. */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { Contact } from "../lib/game.ts";
 import type { Fact, HeldEvidence, KnownNpc, Opening } from "../lib/staden.ts";
@@ -86,28 +86,46 @@ export function OpeningsPanel(props: {
 const who = (c: Contact) => c.nickname ?? c.display_name ?? c.short_desc;
 
 /** Ett val av mottagare bland dem rollen vet namnet på, och en knapp. */
-function GiveTo(props: { label: string; known: Contact[]; onGive: (personaId: string) => void }) {
+function GiveTo(props: {
+  label: string;
+  known: Contact[];
+  /** Vad som händer om spelaren lämnar över: kopieras uppgiften eller byter originalet ägare? */
+  consequence: (to: string) => string;
+  onGive: (personaId: string) => void;
+}) {
   const [to, setTo] = useState("");
+  const id = useId();
   if (props.known.length === 0) return null;
+  const name = props.known.find((c) => c.persona_id === to);
   return (
-    <span className="mk-row" style={{ gap: 6 }}>
-      <select
-        className="field"
-        aria-label={`${props.label}: till vem`}
-        value={to}
-        onChange={(e) => setTo(e.target.value)}
-      >
-        <option value="">Till …</option>
-        {props.known.map((c) => (
-          <option key={c.persona_id} value={c.persona_id}>
-            {who(c)}
-          </option>
-        ))}
-      </select>
-      <button className="btn btn-quiet" disabled={!to} onClick={() => props.onGive(to)}>
-        {props.label}
-      </button>
-    </span>
+    <div className="mk-col" style={{ gap: 4 }}>
+      <span className="mk-row" style={{ gap: 6 }}>
+        <select
+          className="field"
+          aria-label={`${props.label}: till vem`}
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+        >
+          <option value="">Till …</option>
+          {props.known.map((c) => (
+            <option key={c.persona_id} value={c.persona_id}>
+              {who(c)}
+            </option>
+          ))}
+        </select>
+        <button
+          className="btn btn-quiet"
+          disabled={!to}
+          aria-describedby={id}
+          onClick={() => props.onGive(to)}
+        >
+          {props.label}
+        </button>
+      </span>
+      <span id={id} className="t-ui-caption muted">
+        {name ? props.consequence(who(name)) : ""}
+      </span>
+    </div>
   );
 }
 
@@ -147,7 +165,10 @@ export function CityKnowledgePanel(props: {
             <div className="t-ui-caption">{n.word}</div>
             <ul className="t-prose-small" style={{ margin: "4px 0 0" }}>
               {n.history.slice(-3).map((h) => (
-                <li key={h.at}>{h.note}</li>
+                <li key={h.at}>
+                  <span className="t-ui-caption muted">{when(h.at)}: </span>
+                  {h.note}
+                </li>
               ))}
             </ul>
           </article>
@@ -168,9 +189,16 @@ export function CityKnowledgePanel(props: {
             </div>
             <GiveTo
               label="Lämna beviset"
+              consequence={(to) =>
+                `Du lämnar originalet till ${to}. Det försvinner ur dina bevis. Lägger någon fram det vid hovet får du ett kvitto.`
+              }
               known={known}
               onGive={(personaId) =>
-                void call("characters/evidence/give", { evidenceId: e.id, personaId }, "Beviset är lämnat.")
+                void call(
+                  "characters/evidence/give",
+                  { evidenceId: e.id, personaId },
+                  "Beviset är lämnat. Originalet finns nu hos mottagaren.",
+                )
               }
             />
           </article>
@@ -190,6 +218,9 @@ export function CityKnowledgePanel(props: {
             <div className="t-ui-caption muted">{f.source}</div>
             <GiveTo
               label="Berätta"
+              consequence={(to) =>
+                `Du behåller det du vet. ${to} får veta det med lägre säkerhet, och att det kom från dig.`
+              }
               known={known}
               onGive={(personaId) =>
                 void call("characters/facts/share", { factId: f.id, personaId }, "Du har berättat det.")
@@ -217,8 +248,25 @@ export function WaitingPanel(props: {
 }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [guided, setGuided] = useState(() => readGuided(props.characterId));
   const next = nextThreadStep(props.stories);
   if (!props.current && !next) return null;
+  // Vägledningen kan stängas av. Det som redan pågår visas ändå.
+  if (!props.current && next && next.status !== "paused" && !guided)
+    return (
+      <p className="t-ui-caption muted" style={{ marginTop: 24 }}>
+        Du utforskar på egen hand.{" "}
+        <button
+          className="btn btn-quiet"
+          onClick={() => {
+            writeGuided(props.characterId, true);
+            setGuided(true);
+          }}
+        >
+          Visa vägledningen igen
+        </button>
+      </p>
+    );
   return (
     <section aria-labelledby="waiting-heading" style={{ marginTop: 32, maxWidth: 640 }}>
       <h2 id="waiting-heading" className="overline" style={{ margin: 0 }}>
@@ -285,6 +333,18 @@ export function WaitingPanel(props: {
                   {next.status === "paused" ? "Fortsätt där du slutade" : "Gå dit"}
                 </button>
               )}
+              {next.status !== "paused" && (
+                <button
+                  className="btn btn-quiet"
+                  style={{ marginLeft: 8 }}
+                  onClick={() => {
+                    writeGuided(props.characterId, false);
+                    setGuided(false);
+                  }}
+                >
+                  Utforska på egen hand
+                </button>
+              )}
             </>
           )
         )}
@@ -342,3 +402,20 @@ const OPEN_LABEL: Record<string, string> = {
   window: "Gå till scenen",
   event: "Öppna inbjudan",
 };
+
+/** Vägledningen är på som förval. Valet sparas per rollperson i webbläsaren. */
+function readGuided(characterId: string): boolean {
+  try {
+    return window.localStorage.getItem(`mk.guided.${characterId}`) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+function writeGuided(characterId: string, on: boolean) {
+  try {
+    window.localStorage.setItem(`mk.guided.${characterId}`, on ? "on" : "off");
+  } catch {
+    // Utan lagring gäller valet bara tills sidan laddas om.
+  }
+}
