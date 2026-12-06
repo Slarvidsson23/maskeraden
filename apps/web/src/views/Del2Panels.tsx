@@ -74,86 +74,87 @@ export function CityMap(props: {
     };
   });
   return (
-    <section style={{ marginBottom: 32 }}>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label="Karta över Vinterhamn"
-        style={{ width: "100%", maxWidth: 900 }}
-      >
-        <rect x={0} y={0} width={W} height={H} fill="var(--surface-1)" rx={8} />
-        {districts.map(
-          (d) =>
-            d && (
-              <g key={d.id}>
-                <rect
-                  x={d.x}
-                  y={d.y}
-                  width={d.w}
-                  height={d.h}
-                  rx={24}
-                  fill="none"
-                  stroke="var(--line-strong)"
-                  strokeDasharray="4 6"
-                />
-                <text
-                  x={d.x + 16}
-                  y={d.y + 24}
-                  fill="var(--ink-muted)"
-                  fontFamily="var(--font-ui)"
-                  fontSize={13}
-                  letterSpacing={2}
-                >
-                  {d.name.toUpperCase()}
-                </text>
-              </g>
-            ),
-        )}
-        {areas.map((a) => (
-          <g key={a.id} onClick={() => setSelected(a.id)} style={{ cursor: "pointer" }}>
-            <circle
-              cx={sx(a.x!)}
-              cy={sy(a.y!)}
-              r={selected === a.id ? 34 : 28}
-              fill={STATUS_FILL[a.status] ?? "var(--surface-2)"}
-              fillOpacity={0.35}
-              stroke={a.mine ? "var(--brass)" : "var(--line)"}
-              strokeWidth={a.mine ? 3 : 1}
-            />
-            <text
-              x={sx(a.x!)}
-              y={sy(a.y!) + 46}
-              textAnchor="middle"
-              fill="var(--ink)"
-              fontFamily="var(--font-ui)"
-              fontSize={14}
-            >
-              {a.name}
-            </text>
-          </g>
-        ))}
-        {shownPlaces.map((p) => (
-          <g key={p.id} onClick={() => !props.busy && props.onEnter(p.id)} style={{ cursor: "pointer" }}>
-            <rect
-              x={sx(p.map_x!) - 6}
-              y={sy(p.map_y!) - 6}
-              width={12}
-              height={12}
-              fill="var(--ink)"
-              transform={`rotate(45 ${sx(p.map_x!)} ${sy(p.map_y!)})`}
-            />
-            <text
-              x={sx(p.map_x!) + 12}
-              y={sy(p.map_y!) + 4}
-              fill="var(--ink)"
-              fontFamily="var(--font-prose)"
-              fontSize={13}
-            >
-              {p.name}
-            </text>
-          </g>
-        ))}
-      </svg>
+    <section style={{ marginBottom: 16 }}>
+      <div className="map-frame">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label="Karta över Vinterhamn"
+          style={{ width: "100%" }}
+        >
+          {districts.map(
+            (d) =>
+              d && (
+                <g key={d.id}>
+                  <rect
+                    x={d.x}
+                    y={d.y}
+                    width={d.w}
+                    height={d.h}
+                    rx={24}
+                    fill="none"
+                    stroke="var(--line-strong)"
+                    strokeDasharray="4 6"
+                  />
+                  <text
+                    x={d.x + 16}
+                    y={d.y + 28}
+                    fill="var(--ink-muted)"
+                    fontFamily="var(--font-ui)"
+                    fontSize={17}
+                    letterSpacing={3}
+                  >
+                    {d.name.toUpperCase()}
+                  </text>
+                </g>
+              ),
+          )}
+          {areas.map((a) => (
+            <g key={a.id} onClick={() => setSelected(a.id)} style={{ cursor: "pointer" }}>
+              <circle
+                cx={sx(a.x!)}
+                cy={sy(a.y!)}
+                r={selected === a.id ? 46 : 38}
+                fill={STATUS_FILL[a.status] ?? "var(--surface-2)"}
+                fillOpacity={0.35}
+                stroke={a.mine ? "var(--brass)" : "var(--line)"}
+                strokeWidth={a.mine ? 3 : 1}
+              />
+              <text
+                x={sx(a.x!)}
+                y={sy(a.y!) + 64}
+                textAnchor="middle"
+                fill="var(--ink)"
+                fontFamily="var(--font-ui)"
+                fontSize={20}
+              >
+                {a.name}
+              </text>
+            </g>
+          ))}
+          {shownPlaces.map((p) => (
+            <g key={p.id} onClick={() => !props.busy && props.onEnter(p.id)} style={{ cursor: "pointer" }}>
+              <rect
+                x={sx(p.map_x!) - 8}
+                y={sy(p.map_y!) - 8}
+                width={16}
+                height={16}
+                fill="var(--ink)"
+                transform={`rotate(45 ${sx(p.map_x!)} ${sy(p.map_y!)})`}
+              />
+              <text
+                x={sx(p.map_x!) + 16}
+                y={sy(p.map_y!) + 6}
+                fill="var(--ink)"
+                fontFamily="var(--font-prose)"
+                fontSize={19}
+              >
+                {p.name}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
       {area && (
         <div className="mk-card" style={{ maxWidth: 560 }}>
           <div className="t-title" style={{ fontSize: 22 }}>

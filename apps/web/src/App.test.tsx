@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { nightProgress } from "./App.tsx";
 import { AppShell } from "./shell/AppShell.tsx";
@@ -16,7 +16,7 @@ describe("nattlinjen", () => {
 describe("AppShell", () => {
   it("visar rollpersonen och markerar aktiv vy", () => {
     const onNavigate = vi.fn();
-    render(
+    const { container } = render(
       <AppShell
         character={{ name: "Mira Lind", clan: "toreador" }}
         view="tonight"
@@ -29,8 +29,11 @@ describe("AppShell", () => {
     );
     expect(screen.getByText("Mira Lind")).toBeInTheDocument();
     expect(screen.getByLabelText("Toreador")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /I natt/ })).toHaveAttribute("aria-current", "page");
-    fireEvent.click(screen.getByRole("button", { name: /Karta/ }));
+    // Datorns meny: alla val i grupper. (Mobilens rad finns också i DOM men döljs med CSS.)
+    const desktop = within(container.querySelector(".nav-desktop") as HTMLElement);
+    expect(desktop.getByRole("button", { name: /I natt/ })).toHaveAttribute("aria-current", "page");
+    expect(desktop.getByRole("group", { name: "Natten" })).toBeInTheDocument();
+    fireEvent.click(desktop.getByRole("button", { name: /Karta/ }));
     expect(onNavigate).toHaveBeenCalledWith("map");
     expect(screen.getByRole("meter", { name: "Natten" })).toHaveAttribute("aria-valuenow", "60");
   });

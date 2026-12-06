@@ -29,6 +29,10 @@ export function TonightView(props: {
   attention?: React.ReactNode;
   /** Det som väntar på spelaren: en påbörjad story eller nästa steg i hennes tråd. */
   waiting?: React.ReactNode;
+  /** Det som står på spel, med varför (NextMoves). */
+  nextMoves?: React.ReactNode;
+  /** Erbjudandet att låta lotsen visa vägen, för den som är ny. */
+  lotsInvite?: React.ReactNode;
   /** Finns ett nästa drag? Då är det huvudknappen, och "Gå ut i natten" blir ett alternativ. */
   hasNextMove?: boolean;
   blood?: { current: number; max: number } | null;
@@ -61,23 +65,42 @@ export function TonightView(props: {
       {active && (
         <>
           {(props.hoursLeft != null || props.blood) && (
-            <p className="t-ui-body" style={{ marginTop: 8 }}>
+            <div className="night-strip" aria-label="Nattens läge">
               {props.blood && (
-                <span className="t-mono">
-                  Blod {props.blood.current} av {props.blood.max}
-                </span>
+                <div className="night-stat">
+                  <span className="overline">Blod</span>
+                  <span className="vials vials-small" aria-hidden="true">
+                    {Array.from({ length: props.blood.max }, (_, i) => (
+                      <i key={i} className={i < props.blood!.current ? "f" : ""} />
+                    ))}
+                  </span>
+                  <span className="t-mono">
+                    Blod {props.blood.current} av {props.blood.max}
+                  </span>
+                </div>
               )}
-              {props.hoursLeft != null && props.hoursLeft > 0 && (
-                <span className="t-amber">
-                  {props.blood ? " · " : ""}
-                  {props.hoursLeft} av {HOURS_PER_NIGHT} timmar kvar i natt · nya timmar kl. 06.00
-                </span>
+              {props.hoursLeft != null && (
+                <div className="night-stat">
+                  <span className="overline">Timmar</span>
+                  <span className="hour-pips" aria-hidden="true">
+                    {Array.from({ length: HOURS_PER_NIGHT }, (_, i) => (
+                      <i key={i} className={i < (props.hoursLeft ?? 0) ? "f" : ""} />
+                    ))}
+                  </span>
+                  <span className="t-amber t-ui-body">
+                    {props.hoursLeft > 0
+                      ? `${props.hoursLeft} av ${HOURS_PER_NIGHT} timmar kvar i natt · nya timmar kl. 06.00`
+                      : `Natten är förbrukad · nya timmar ${untilNextNightText()}`}
+                  </span>
+                </div>
               )}
-            </p>
+            </div>
           )}
+          {props.lotsInvite}
           {props.attention}
           {props.hoursLeft === 0 && <NightSpent onNavigate={props.onNavigate} />}
           {props.waiting}
+          {props.nextMoves}
           <p className="t-prose muted" style={{ maxWidth: 560, marginTop: 24 }}>
             {props.inScene
               ? `Du är på ${props.inScene}.`
@@ -89,57 +112,54 @@ export function TonightView(props: {
             {props.inScene ? `Tillbaka till ${props.inScene}` : "Gå ut i natten"}
           </button>
           {props.openings}
-          {props.news && props.news.length > 0 && (
-            <>
-              <div className="overline" style={{ marginTop: 32 }}>
-                Sedan sist
-              </div>
-              <div className="mk-col" style={{ maxWidth: 640, marginTop: 8 }}>
-                {props.news.slice(0, 7).map((o) => (
-                  <div
-                    key={o.id}
-                    className={`mk-card t-prose-small${o.channel === "notice" ? " notice-card" : ""}`}
-                  >
-                    {render(o).text}
+          <div className="tonight-columns">
+            <div className="tonight-col">
+              {props.news && props.news.length > 0 && (
+                <>
+                  <div className="overline" style={{ marginTop: 32 }}>
+                    Sedan sist
                   </div>
-                ))}
-              </div>
-            </>
-          )}
-          <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
-          <NewsFeed news={props.paper ?? []} />
-          {props.events && props.events.length > 0 && (
-            <>
-              <div className="overline" style={{ marginTop: 32 }}>
-                I kalendern
-              </div>
-              <div className="mk-col" style={{ maxWidth: 640, marginTop: 8 }}>
-                {props.events.slice(0, 3).map((e) => (
-                  <button
-                    key={e.id}
-                    className="mk-card pick"
-                    style={{ textAlign: "left" }}
-                    onClick={props.onCalendar}
-                  >
-                    <div className="t-ui-label">{e.title}</div>
-                    <div className="t-ui-caption muted">
-                      {when(e.starts_at)} · {e.place}
-                      {e.my_status === "yes" && " · du kommer"}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-          <div className="overline" style={{ marginTop: 32 }}>
-            Första listan
+                  <div className="mk-col" style={{ marginTop: 8 }}>
+                    {props.news.slice(0, 7).map((o) => (
+                      <div
+                        key={o.id}
+                        className={`mk-card t-prose-small${o.channel === "notice" ? " notice-card" : ""}`}
+                      >
+                        {render(o).text}
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+              <NewsFeed news={props.paper ?? []} />
+            </div>
+            <div className="tonight-col">
+              <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
+              {props.events && props.events.length > 0 && (
+                <>
+                  <div className="overline" style={{ marginTop: 32 }}>
+                    I kalendern
+                  </div>
+                  <div className="mk-col" style={{ marginTop: 8 }}>
+                    {props.events.slice(0, 3).map((e) => (
+                      <button
+                        key={e.id}
+                        className="mk-card pick"
+                        style={{ textAlign: "left" }}
+                        onClick={props.onCalendar}
+                      >
+                        <div className="t-ui-label">{e.title}</div>
+                        <div className="t-ui-caption muted">
+                          {when(e.starts_at)} · {e.place}
+                          {e.my_status === "yes" && " · du kommer"}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
-          <ul className="t-prose-small" style={{ maxWidth: 560 }}>
-            <li>Jaga på en allmänning: Söderport eller Centralstationen. Du hittar dem under Karta.</li>
-            <li>Skaffa ett tillhåll innan gryningen. Det gör du under Tillhåll.</li>
-            <li>Gå till Stadsmuseet och presentera dig vid hovet.</li>
-            <li>Lär dig några namn. De du möter hamnar i kontaktboken, och dem kan du skriva brev till.</li>
-          </ul>
         </>
       )}
       {characters && characters.length > 0 && !active && (
