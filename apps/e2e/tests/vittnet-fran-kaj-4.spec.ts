@@ -105,6 +105,19 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(pAda.getByText("Ada Lund").first()).toBeVisible();
     await expect(sectionWith(pAda, "Väntar på dig")).toContainText("Nadja på Sista Skiftet");
     await a11y(pAda, "I natt för en ny rollperson", issues);
+
+    // Lotsen visar vägen: rundturen byter vy och pekar ut det den talar om.
+    await pAda.getByRole("button", { name: "Visa mig runt", exact: true }).click();
+    const lots = pAda.getByRole("dialog", { name: "Det här är du" });
+    await expect(lots).toBeVisible();
+    await a11y(pAda, "Lotsen", issues);
+    for (let i = 0; i < 3; i++) await pAda.getByRole("button", { name: "Nästa", exact: true }).click();
+    await expect(nav(pAda, "Karta")).toHaveAttribute("aria-current", "page");
+    await expect(pAda.getByRole("dialog", { name: "Staden" })).toBeVisible();
+    await a11y(pAda, "Lotsen på kartan", issues);
+    await pAda.getByRole("button", { name: "Stäng lotsen", exact: true }).click();
+    await expect(pAda.getByRole("button", { name: "Visa mig runt", exact: true })).toHaveCount(0);
+    await go(pAda, "I natt");
     await go(pAda, "Karta");
     await a11y(pAda, "Karta och jakt", issues);
   });
