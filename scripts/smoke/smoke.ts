@@ -955,14 +955,14 @@ async function main() {
     "ingen strid i Elysium",
     inElysium.data,
   );
-  const kaj = places.data!.find((p) => p.slug === "kaj-4")!;
-  const atKaj = await fn<{ sceneId: string }>(a, "scenes/join", { placeId: kaj.id }, { characterId: A });
+  const quay = places.data!.find((p) => p.slug === "kaj-4")!;
+  const atQuay = await fn<{ sceneId: string }>(a, "scenes/join", { placeId: kaj.id }, { characterId: A });
   await fn(b, "scenes/join", { placeId: kaj.id }, { characterId: B });
   const attack = await fn<{ conflictId: string }>(
     a,
     "scenes/conflict",
     {
-      sceneId: atKaj.data.sceneId,
+      sceneId: atQuay.data.sceneId,
       personaId: miraId,
       goal: "retirera",
       weapon: "kniv",

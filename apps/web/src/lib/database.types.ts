@@ -363,14 +363,14 @@ isOneToOne: false
                   ]
                 },"character_sheet": {
                   Row: {
-                    "abilities": NonNullable<Json>,"attributes": NonNullable<Json>,"backgrounds": NonNullable<Json>,"blood_cur": number,"character_id": string,"demeanor": string | null,"disciplines": NonNullable<Json>,"flaws": NonNullable<Json>,"health": NonNullable<Json>,"humanity": number,"merits": NonNullable<Json>,"nature": string | null,"profile_version": string,"specialties": NonNullable<Json>,"updated_at": string,"version": number,"virtues": NonNullable<Json>,"willpower_cur": number,"willpower_perm": number,"xp_unspent": number
+                    "abilities": NonNullable<Json>,"attributes": NonNullable<Json>,"backgrounds": NonNullable<Json>,"blood_cur": number,"character_id": string,"demeanor": string | null,"disciplines": NonNullable<Json>,"flaws": NonNullable<Json>,"health": NonNullable<Json>,"health_agg": number,"health_bashing": number,"health_lethal": number,"humanity": number,"merits": NonNullable<Json>,"nature": string | null,"profile_version": string,"specialties": NonNullable<Json>,"updated_at": string,"version": number,"virtues": NonNullable<Json>,"willpower_cur": number,"willpower_perm": number,"xp_unspent": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "abilities"?: NonNullable<Json>,"attributes"?: NonNullable<Json>,"backgrounds"?: NonNullable<Json>,"blood_cur"?: number,"character_id": string,"demeanor"?: string | null,"disciplines"?: NonNullable<Json>,"flaws"?: NonNullable<Json>,"health"?: NonNullable<Json>,"humanity"?: number,"merits"?: NonNullable<Json>,"nature"?: string | null,"profile_version"?: string,"specialties"?: NonNullable<Json>,"updated_at"?: string,"version"?: number,"virtues"?: NonNullable<Json>,"willpower_cur"?: number,"willpower_perm"?: number,"xp_unspent"?: number
+                    "abilities"?: NonNullable<Json>,"attributes"?: NonNullable<Json>,"backgrounds"?: NonNullable<Json>,"blood_cur"?: number,"character_id": string,"demeanor"?: string | null,"disciplines"?: NonNullable<Json>,"flaws"?: NonNullable<Json>,"health"?: NonNullable<Json>,"health_agg"?: number,"health_bashing"?: number,"health_lethal"?: number,"humanity"?: number,"merits"?: NonNullable<Json>,"nature"?: string | null,"profile_version"?: string,"specialties"?: NonNullable<Json>,"updated_at"?: string,"version"?: number,"virtues"?: NonNullable<Json>,"willpower_cur"?: number,"willpower_perm"?: number,"xp_unspent"?: number
                   }
                   Update: {
-                    "abilities"?: NonNullable<Json>,"attributes"?: NonNullable<Json>,"backgrounds"?: NonNullable<Json>,"blood_cur"?: number,"character_id"?: string,"demeanor"?: string | null,"disciplines"?: NonNullable<Json>,"flaws"?: NonNullable<Json>,"health"?: NonNullable<Json>,"humanity"?: number,"merits"?: NonNullable<Json>,"nature"?: string | null,"profile_version"?: string,"specialties"?: NonNullable<Json>,"updated_at"?: string,"version"?: number,"virtues"?: NonNullable<Json>,"willpower_cur"?: number,"willpower_perm"?: number,"xp_unspent"?: number
+                    "abilities"?: NonNullable<Json>,"attributes"?: NonNullable<Json>,"backgrounds"?: NonNullable<Json>,"blood_cur"?: number,"character_id"?: string,"demeanor"?: string | null,"disciplines"?: NonNullable<Json>,"flaws"?: NonNullable<Json>,"health"?: NonNullable<Json>,"health_agg"?: number,"health_bashing"?: number,"health_lethal"?: number,"humanity"?: number,"merits"?: NonNullable<Json>,"nature"?: string | null,"profile_version"?: string,"specialties"?: NonNullable<Json>,"updated_at"?: string,"version"?: number,"virtues"?: NonNullable<Json>,"willpower_cur"?: number,"willpower_perm"?: number,"xp_unspent"?: number
                   }
                   Relationships: [
                     {
@@ -432,6 +432,76 @@ isOneToOne: true
       columns: ["character_id"]
 isOneToOne: true
       referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"conflict": {
+                  Row: {
+                    "a_character_id": string,"a_persona_id": string,"a_state": NonNullable<Json>,"a_weapon": string,"b_character_id": string,"b_persona_id": string,"b_state": NonNullable<Json>,"b_weapon": string,"chronicle_id": string,"created_at": string,"ended_at": string | null,"goal": string,"id": string,"reason": string | null,"scene_id": string,"status": string,"stop_limit": number,"turn": number,"window_ends_at": string,"winner": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "a_character_id": string,"a_persona_id": string,"a_state": NonNullable<Json>,"a_weapon"?: string,"b_character_id": string,"b_persona_id": string,"b_state": NonNullable<Json>,"b_weapon"?: string,"chronicle_id": string,"created_at"?: string,"ended_at"?: string | null,"goal": string,"id"?: string,"reason"?: string | null,"scene_id": string,"status"?: string,"stop_limit": number,"turn"?: number,"window_ends_at": string,"winner"?: string | null
+                  }
+                  Update: {
+                    "a_character_id"?: string,"a_persona_id"?: string,"a_state"?: NonNullable<Json>,"a_weapon"?: string,"b_character_id"?: string,"b_persona_id"?: string,"b_state"?: NonNullable<Json>,"b_weapon"?: string,"chronicle_id"?: string,"created_at"?: string,"ended_at"?: string | null,"goal"?: string,"id"?: string,"reason"?: string | null,"scene_id"?: string,"status"?: string,"stop_limit"?: number,"turn"?: number,"window_ends_at"?: string,"winner"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conflict_a_character_id_fkey"
+      columns: ["a_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conflict_a_persona_id_fkey"
+      columns: ["a_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conflict_b_character_id_fkey"
+      columns: ["b_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conflict_b_persona_id_fkey"
+      columns: ["b_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conflict_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "conflict_scene_id_fkey"
+      columns: ["scene_id"]
+isOneToOne: false
+      referencedRelation: "scene"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"conflict_declaration": {
+                  Row: {
+                    "conflict_id": string,"created_at": string,"declaration": NonNullable<Json>,"side": string,"turn": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "conflict_id": string,"created_at"?: string,"declaration": NonNullable<Json>,"side": string,"turn": number
+                  }
+                  Update: {
+                    "conflict_id"?: string,"created_at"?: string,"declaration"?: NonNullable<Json>,"side"?: string,"turn"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conflict_declaration_conflict_id_fkey"
+      columns: ["conflict_id"]
+isOneToOne: false
+      referencedRelation: "conflict"
       referencedColumns: ["id"]
     }
                   ]
@@ -2479,7 +2549,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "account_blocked":
+            "abandon_conflict":
+{ Args: { "p_character": string }; Returns: undefined
+                           },
+"account_blocked":
 { Args: { "p_account": string }; Returns: string
                            },
 "accuse":
@@ -2604,6 +2677,9 @@ isOneToOne: false
 "confirm_link":
 { Args: { "p_a": string,"p_b": string,"p_observer": string,"p_source": string }; Returns: undefined
                            },
+"conflict_write_sheet":
+{ Args: { "p_character": string,"p_state": Json }; Returns: undefined
+                           },
 "contest_status_marker":
 { Args: { "p_harpy": string,"p_marker": string,"p_reason": string }; Returns: undefined
                            },
@@ -2669,6 +2745,9 @@ isOneToOne: false
                            },
 "decide_presentation":
 { Args: { "p_by_label": string,"p_case": string,"p_decision": string,"p_note": string }; Returns: undefined
+                           },
+"declare_in_conflict":
+{ Args: { "p_character": string,"p_conflict": string,"p_declaration": Json,"p_turn": number }; Returns: Json
                            },
 "decline_opening":
 { Args: { "p_character": string,"p_opening": string }; Returns: undefined
@@ -2737,6 +2816,9 @@ isOneToOne: false
                            },
 "harpy_ledger":
 { Args: { "p_character": string }; Returns: Json
+                           },
+"heal_wounds":
+{ Args: { "p_character": string,"p_levels": number }; Returns: Json
                            },
 "hear_rumor":
 { Args: { "p_character": string,"p_claim": string,"p_source": string,"p_teller_label": string }; Returns: string
@@ -2929,6 +3011,9 @@ isOneToOne: false
               "body": string,"created_at": string,"id": string,"mine": boolean,"signum": string
             }[]
                            },
+"open_conflict_of":
+{ Args: { "p_character": string }; Returns: string
+                           },
 "owns_character":
 { Args: { "p_character_id": string }; Returns: boolean
                            },
@@ -3045,6 +3130,9 @@ isOneToOne: false
                            },
 "request_presentation":
 { Args: { "p_character": string,"p_claim": Json }; Returns: string
+                           },
+"resolve_conflict_turn":
+{ Args: { "p_a_state": Json,"p_a_weapon": string,"p_b_state": Json,"p_b_weapon": string,"p_conflict": string,"p_lines": Json,"p_reason": string,"p_turn": number,"p_winner": string }; Returns: undefined
                            },
 "resume_routine":
 { Args: { "p_character": string,"p_routine": string }; Returns: undefined
@@ -3166,6 +3254,9 @@ isOneToOne: false
                            },
 "staff_test_next_night":
 { Args: { "p_account": string }; Returns: Json
+                           },
+"start_conflict":
+{ Args: { "p_a_state": Json,"p_b_state": Json,"p_character": string,"p_declaration": Json,"p_goal": string,"p_limit": number,"p_scene": string,"p_target_persona": string,"p_weapon": string }; Returns: string
                            },
 "start_story":
 { Args: { "p_character": string,"p_cooldown": string,"p_entry": string,"p_hours": number,"p_story": string,"p_version": number }; Returns: string
