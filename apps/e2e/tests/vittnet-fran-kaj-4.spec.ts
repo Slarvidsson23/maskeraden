@@ -246,6 +246,41 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(pCleo.getByText(letter)).toHaveCount(0);
   });
 
+  await test.step("Ada följer kaj 4 på egen hand: kvittot i garderoben och nattköket", async () => {
+    await go(pAda, "Karta");
+    const stories = sectionWith(pAda, "I staden i natt");
+    await card(pAda, ".mk-card", "Garderobskvittot")
+      .getByRole("button", { name: "Gå dit", exact: true })
+      .click();
+    await stories.getByRole("button", { name: "Ta kvittot.", exact: true }).click();
+    await stories.getByRole("button", { name: "Ring och fråga hur han mår.", exact: true }).click();
+    await expect(stories.getByRole("status")).toContainText("Viktor svarar");
+    await card(pAda, ".mk-card", "Två koppar kvar")
+      .getByRole("button", { name: "Gå dit", exact: true })
+      .click();
+    await stories.getByRole("button", { name: "Erbjud hjälp i eget namn.", exact: true }).click();
+    await expect(stories.getByRole("status")).toContainText("Tre skift");
+  });
+
+  await test.step("Bo svarar Disa. Ada får veta att någon svarade, men inte vem", async () => {
+    await reloadTo(pBo, "I natt");
+    const need = card(pBo, "article", "Mat till ett inställt skift");
+    await expect(need).toContainText("Disa i nattköket");
+    answerNextDialog(pBo, "Jag ordnar soppa till skiftet.");
+    await need.getByRole("button", { name: "Svara", exact: true }).click();
+    await expect(pBo.getByText("Ditt svar är skickat.")).toBeVisible();
+
+    await reloadTo(pAda, "I natt");
+    await expect(pAda.getByText(/Någon har svarat Disa/)).toBeVisible();
+    await expect(pAda.getByText(/Bo Ek.*Disa|Disa.*Bo Ek/)).toHaveCount(0);
+
+    await go(pBo, "Kontakter");
+    const met = sectionWith(pBo, "Människor du har mött");
+    await expect(met).toContainText("Disa West");
+    await expect(met).toContainText("vänligt inställd");
+    await a11y(pBo, "Kontakter med bifigurer", issues);
+  });
+
   await test.step("Ada blir skyldig Bo en tjänst, och Bo åberopar den", async () => {
     await go(pAda, "Hov");
     await tab(pAda, "Tjänster").click();
@@ -344,6 +379,34 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(pCleo.getByText(/Filmen från kaj 4\./)).toHaveCount(0);
   });
 
+  await test.step("Ada lämnar kvittot till sheriffen, som lägger fram det vid hovet", async () => {
+    await reloadTo(pAda, "Kontakter");
+    const ev = card(pAda, "article", "Garderobskvittot");
+    await ev.getByLabel("Lämna beviset: till vem", { exact: true }).selectOption({ label: "Siv Berg" });
+    await ev.getByRole("button", { name: "Lämna beviset", exact: true }).click();
+    await expect(pAda.getByText("Beviset är lämnat.")).toBeVisible();
+
+    await reloadTo(pSiv, "Hov");
+    await tab(pSiv, "Sheriff").click();
+    const archive = sectionWith(pSiv, "Bevisarkivet");
+    await expect(archive).toContainText("Garderobskvittot");
+    await expect(archive).toContainText("pekar på");
+    answerNextDialog(pSiv, "Seneschalen betalade vittnet för hans tystnad.");
+    await archive.getByRole("button", { name: "Lägg fram", exact: true }).click();
+
+    await reloadTo(pTor, "Personal");
+    await tab(pTor, "Bedömningskö").click();
+    const accusation = card(pTor, ".staff-item", "Carl Holm");
+    await expect(accusation).toContainText("Seneschalen betalade vittnet");
+    await accusation.getByRole("button", { name: "Erkänn", exact: true }).click();
+    await expect(card(pTor, ".staff-item", "Carl Holm")).toHaveCount(0);
+
+    await reloadTo(pAda, "I natt");
+    await expect(
+      pAda.getByText(/Beviset du hittade, ”Garderobskvittot”, lades fram vid hovet/),
+    ).toBeVisible();
+  });
+
   await test.step("Hovet erkänner Bo och ger honom Kajerna som domän. Jakträtten följer med", async () => {
     await reloadTo(pBo, "Hov");
     const present = card(pBo, ".mk-float", "Presentera dig vid hovet");
@@ -420,7 +483,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
       await tab(pBo, t).click();
       await a11y(pBo, `Hov: ${t}`, issues);
     }
-    for (const v of ["Tillhåll", "Kontakter", "Rollblad"]) {
+    for (const v of ["Tillhåll", "Rollblad"]) {
       await go(pBo, v);
       await a11y(pBo, v, issues);
     }

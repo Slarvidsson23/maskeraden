@@ -18,7 +18,48 @@ export type Condition =
   | { type: "not_hungry" }
   | { type: "blood"; min: number }
   | { type: "flag"; key: string; value?: boolean }
-  | { type: "clan"; clans: readonly string[] };
+  | { type: "clan"; clans: readonly string[] }
+  /* Villkor som läser staden. Servern räknar fram läget; motorn ser bara det rollen har rätt att påverkas av. */
+  /** Rollen vet något (en kunskapspost med den nyckeln). */
+  | { type: "knows"; key: string; value?: boolean }
+  /** Rollen har ett bevis med den nyckeln. */
+  | { type: "holds"; key: string; value?: boolean }
+  /** Bifigurens inställning till rollen, och eventuellt ett minne. */
+  | { type: "npc"; npc: string; min?: number; max?: number; mark?: string }
+  /** Någon vars namn rollen vet har bifigurens förtroende (inställning 2 eller mer). */
+  | { type: "npc_vouched"; npc: string }
+  /** Ett scenarios läge: status och klockor. */
+  | {
+      type: "scenario";
+      scenario: string;
+      status?: readonly string[];
+      clock?: { key: string; min?: number; max?: number };
+    }
+  /** Ett områdes status och Exponering. */
+  | { type: "area"; area: string; status?: readonly string[]; exposureMin?: number; exposureMax?: number }
+  /** Vem som har ett ämbete: ledigt, en bifigur, en spelare eller rollen själv. */
+  | { type: "office"; office: string; holder: readonly ("vacant" | "npc" | "player" | "me")[] };
+
+/** Stadens läge så som servern ger det till storymotorn för en viss roll. */
+export interface StoryWorld {
+  knowledge: readonly string[];
+  evidence: readonly string[];
+  npc: Readonly<Record<string, { attitude: number; marks: readonly string[] }>>;
+  vouched: readonly string[];
+  scenarios: Readonly<Record<string, { status: string; clocks: Readonly<Record<string, number>> }>>;
+  areas: Readonly<Record<string, { status: string; exposure: number }>>;
+  offices: Readonly<Record<string, "vacant" | "npc" | "player" | "me">>;
+}
+
+export const EMPTY_WORLD: StoryWorld = {
+  knowledge: [],
+  evidence: [],
+  npc: {},
+  vouched: [],
+  scenarios: {},
+  areas: {},
+  offices: {},
+};
 
 export type Effect =
   | { type: "blood"; amount: number }
@@ -32,7 +73,47 @@ export type Effect =
   /** En nyhet i stadens nyhetsflöde. Mediet ger alltid en vardaglig förklaring. */
   | { type: "news"; medium: string; headline: string; body: string }
   /** En fördröjd följd: effekterna verkställs efter ett antal nätter. */
-  | { type: "later"; nights: number; effects: readonly Effect[]; note: string };
+  | { type: "later"; nights: number; effects: readonly Effect[]; note: string }
+  /* Effekter som når ut i staden. Se effektkatalogen (EFFECTS) för vem som ser dem och hur de bokförs. */
+  /** Något rollen nu vet. Kan berättas vidare, med lägre säkerhet. */
+  | {
+      type: "knowledge";
+      key: string;
+      title: string;
+      text: string;
+      certainty?: "säker" | "trolig" | "hörsägen";
+    }
+  /**
+   * Ett bevis. Finns bara en gång i staden: den som kommer efter får i stället kunskapen `copy`.
+   * `pointsTo` är en bifigurs nyckel och gör beviset möjligt att lägga fram vid hovet.
+   */
+  | {
+      type: "evidence";
+      key: string;
+      title: string;
+      text: string;
+      pointsTo?: string;
+      copy: { title: string; text: string };
+    }
+  /** Bifigurens minne av rollen: ändrad inställning (−3 till 3), ett minne och en rad i historiken. */
+  | { type: "npc"; npc: string; delta?: number; mark?: string; note: string }
+  /** Ett bidrag till ett scenario. Räknas för XP vid berättelseavslut. */
+  | { type: "contribution"; scenario: string; note: string }
+  /** Flytta en klocka i ett scenario, högst ett steg åt gången. */
+  | { type: "clock"; scenario: string; key: string; by: -1 | 1 }
+  /** En öppning till andra spelare: någon behöver något. Den som satte igång den får ett kvitto när någon svarar. */
+  | {
+      type: "opening";
+      key: string;
+      from: string;
+      npc?: string;
+      title: string;
+      text: string;
+      audience: "everyone" | "fledglings" | "knows_npc";
+      nights: number;
+      scenario?: string;
+      thanks: string;
+    };
 
 export interface Outcome {
   next: string | "END";
@@ -54,6 +135,8 @@ export interface Choice {
 export interface StoryNode {
   id: string;
   text: string;
+  /** Samma ögonblick för den som vet mer: den första varianten vars villkor uppfylls ersätter texten. */
+  variants?: readonly { when: readonly Condition[]; text: string }[];
   choices: readonly Choice[];
 }
 
@@ -73,6 +156,10 @@ export interface Story {
   cooldown: "chapter" | "once";
   entry: string;
   nodes: Readonly<Record<string, StoryNode>>;
+  /** Storyn hör till ett scenario och visas bara medan det pågår. */
+  scenario?: string;
+  /** Villkor för att storyn alls ska erbjudas. */
+  requires?: readonly Condition[];
 }
 
 export interface StoryContext {
@@ -81,6 +168,8 @@ export interface StoryContext {
   selfControl: number;
   virtues?: Readonly<Record<string, number>>;
   flags: Readonly<Record<string, boolean>>;
+  /** Stadens läge för rollen. Saknas det räknas allt som okänt. */
+  world?: StoryWorld;
 }
 
 function traitValue(ctx: StoryContext, ref: TraitRef): number {
@@ -110,7 +199,59 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       return (ctx.flags[c.key] ?? false) === (c.value ?? true);
     case "clan":
       return c.clans.includes(ctx.clan);
+    case "knows":
+      return world(ctx).knowledge.includes(c.key) === (c.value ?? true);
+    case "holds":
+      return world(ctx).evidence.includes(c.key) === (c.value ?? true);
+    case "npc": {
+      const m = world(ctx).npc[c.npc];
+      const attitude = m?.attitude ?? 0;
+      if (c.min !== undefined && attitude < c.min) return false;
+      if (c.max !== undefined && attitude > c.max) return false;
+      if (c.mark !== undefined && !(m?.marks ?? []).includes(c.mark)) return false;
+      return true;
+    }
+    case "npc_vouched":
+      return world(ctx).vouched.includes(c.npc);
+    case "scenario": {
+      const sc = world(ctx).scenarios[c.scenario];
+      if (!sc) return false;
+      if (c.status && !c.status.includes(sc.status)) return false;
+      if (c.clock) {
+        const v = sc.clocks[c.clock.key] ?? 0;
+        if (c.clock.min !== undefined && v < c.clock.min) return false;
+        if (c.clock.max !== undefined && v > c.clock.max) return false;
+      }
+      return true;
+    }
+    case "area": {
+      const a = world(ctx).areas[c.area];
+      if (!a) return false;
+      if (c.status && !c.status.includes(a.status)) return false;
+      if (c.exposureMin !== undefined && a.exposure < c.exposureMin) return false;
+      if (c.exposureMax !== undefined && a.exposure > c.exposureMax) return false;
+      return true;
+    }
+    case "office":
+      return c.holder.includes(world(ctx).offices[c.office] ?? "vacant");
   }
+}
+
+const world = (ctx: StoryContext): StoryWorld => ctx.world ?? EMPTY_WORLD;
+
+/** Erbjuds storyn rollen just nu? Ett scenario måste pågå, och storyns villkor måste vara uppfyllda. */
+export function storyAvailable(story: Story, ctx: StoryContext): boolean {
+  if (
+    story.scenario &&
+    !meets(ctx, { type: "scenario", scenario: story.scenario, status: ["active", "resolution"] })
+  )
+    return false;
+  return (story.requires ?? []).every((r) => meets(ctx, r));
+}
+
+/** Nodens text för just den här rollen: den första varianten vars villkor uppfylls, annars grundtexten. */
+export function nodeText(node: StoryNode, ctx: StoryContext): string {
+  return node.variants?.find((v) => v.when.every((w) => meets(ctx, w)))?.text ?? node.text;
 }
 
 export type ChanceWord = "goda" | "jämna" | "dåliga";
@@ -157,7 +298,7 @@ export function viewNode(
       chance: c.roll ? chanceWord(poolOf(ctx, c.roll.pool), c.roll.difficulty) : null,
     });
   }
-  return { text: node.text, choices };
+  return { text: nodeText(node, ctx), choices };
 }
 
 export interface StepResult {
@@ -265,5 +406,42 @@ export function validateStory(story: Story): string[] {
             (e.nights < 1 || e.nights > 28 || e.effects.some((x) => x.type === "later"))
           )
             problems.push(`Valet ${node.id}/${c.id} har en fördröjd följd som inte går att schemalägga.`);
+  for (const node of Object.values(story.nodes))
+    for (const c of node.choices) {
+      // Ett nedtonat val får inte avslöja dolda lägen: klockor, ämbeten eller vem bifiguren litar på.
+      if (c.showWhenUnavailable && (c.requires ?? []).some(hidden))
+        problems.push(`Valet ${node.id}/${c.id} visas nedtonat men beror på ett dolt läge.`);
+      for (const o of Object.values(c.outcomes))
+        for (const e of o?.effects ?? []) {
+          const why = effectProblem(e);
+          if (why) problems.push(`Valet ${node.id}/${c.id}: ${why}`);
+        }
+    }
   return problems;
+}
+
+const hidden = (c: Condition) =>
+  (c.type === "scenario" && c.clock !== undefined) || c.type === "office" || c.type === "npc_vouched";
+
+/** Kontroll av en enskild effekt mot effektkatalogens gränser. */
+export function effectProblem(e: Effect): string | null {
+  switch (e.type) {
+    case "npc":
+      if ((e.delta ?? 0) < -2 || (e.delta ?? 0) > 2)
+        return "en bifigurs inställning ändras högst två steg åt gången.";
+      if (!e.note.trim()) return "ett minne hos en bifigur behöver en rad i historiken.";
+      return null;
+    case "opening": {
+      const p: string[] = [];
+      if (e.nights < 1 || e.nights > 14) p.push("en öppning gäller mellan en och fjorton nätter.");
+      if (e.audience === "knows_npc" && !e.npc)
+        p.push("en öppning till dem som känner bifiguren behöver bifigurens nyckel.");
+      return p.length ? p.join(" ") : null;
+    }
+    case "evidence":
+      if (!e.copy.text.trim()) return "ett bevis behöver en text för den som kommer efter.";
+      return null;
+    default:
+      return null;
+  }
 }

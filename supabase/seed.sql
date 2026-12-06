@@ -246,3 +246,18 @@ update public.area set map_x = v.x, map_y = v.y
 update public.place set map_x = v.x, map_y = v.y
   from (values ('stadsmuseet', 33, 30), ('sista-skiftet', 20, 66), ('kaj-4', 75, 36)) v(slug, x, y)
  where public.place.slug = v.slug and public.place.chronicle_id = '01938000-0000-7000-8000-000000000001';
+
+-- Bifigurer som stories och öppningar refererar till (Vinterhamnstrilogin, anpassad). Vampyrer med persona kopplas
+-- till den, så att ett bevis kan peka på dem vid hovet.
+insert into public.npc (chronicle_id, slug, name, short_desc, kind, persona_id) values
+  ('01938000-0000-7000-8000-000000000001', 'agnes-wrede', 'Agnes Wrede', 'furstinnan', 'vampire', '01938000-0000-7000-8000-000000000311'),
+  ('01938000-0000-7000-8000-000000000001', 'carl-holm', 'Carl Holm', 'seneschalen', 'vampire', '01938000-0000-7000-8000-000000000312'),
+  ('01938000-0000-7000-8000-000000000001', 'ruth', 'Ruth', 'sheriffen', 'vampire', '01938000-0000-7000-8000-000000000313'),
+  ('01938000-0000-7000-8000-000000000001', 'nadja', 'Nadja Ryd', 'hon som driver Sista Skiftet', 'vampire', null),
+  ('01938000-0000-7000-8000-000000000001', 'viktor', 'Viktor Ed', 'nattarbetare vid reservporten', 'human', null),
+  ('01938000-0000-7000-8000-000000000001', 'disa', 'Disa West', 'kocken i nattköket', 'human', null),
+  ('01938000-0000-7000-8000-000000000001', 'marit-berg', 'Marit Berg', 'facklig kassör', 'human', null),
+  ('01938000-0000-7000-8000-000000000001', 'annika-salo', 'Annika Salo', 'hamninspektör', 'human', null),
+  ('01938000-0000-7000-8000-000000000001', 'lea-nordin', 'Lea Nordin', 'lokalreporter', 'human', null),
+  ('01938000-0000-7000-8000-000000000001', 'bo-vik', 'Bo Vik', 'nattchef vid reservporten', 'human', null)
+on conflict (chronicle_id, slug) do nothing;

@@ -2434,6 +2434,11 @@ isOneToOne: false
 "kick_night_worker":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"known_facts":
+{ Args: { "p_character": string }; Returns: {
+              "body": string,"certainty": string,"created_at": string,"id": string,"source": string,"title": string
+            }[]
+                           },
 "labels_for":
 { Args: { "p_observer": string,"p_personas": (string)[] }; Returns: Json
                            },
@@ -2469,7 +2474,7 @@ isOneToOne: false
                            },
 "my_evidence":
 { Args: { "p_character": string }; Returns: {
-              "created_at": string,"id": string,"points_to": string,"source": string,"summary": string
+              "body": string,"created_at": string,"id": string,"points_to": string,"source": string,"summary": string
             }[]
                            },
 "my_flags":
@@ -2481,6 +2486,16 @@ isOneToOne: false
 "my_letters":
 { Args: { "p_character": string }; Returns: {
               "body": string,"delivered_at": string,"direction": string,"id": string,"other_label": string,"other_persona_id": string,"sent_at": string
+            }[]
+                           },
+"my_npcs":
+{ Args: { "p_character": string }; Returns: {
+              "attitude": number,"history": Json,"name": string,"short_desc": string,"updated_at": string,"word": string
+            }[]
+                           },
+"my_openings":
+{ Args: { "p_character": string }; Returns: {
+              "body": string,"cost_hours": number,"deadline": string,"from_label": string,"id": string,"place": string,"title": string
             }[]
                            },
 "my_personas":

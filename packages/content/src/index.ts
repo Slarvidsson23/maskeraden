@@ -1,2 +1,4 @@
 export * from "./stories.ts";
 export * from "./stories2.ts";
+export * from "./trilogi.ts";
+export * from "./npcs.ts";

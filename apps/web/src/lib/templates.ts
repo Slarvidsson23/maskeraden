@@ -203,6 +203,14 @@ export function render(o: Observation): Line {
       const lines = Array.isArray(p.lines) ? (p.lines as { text?: string }[]) : [];
       return { kind: "notice", text: ["Medan du sov:", ...lines.map((l) => s(l.text))].join(" ") };
     }
+    case "receipt":
+      return { kind: "notice", text: s(p.text) };
+    case "opening.new":
+      return { kind: "notice", text: `${s(p.from)}: ${s(p.title)}. Se I natt.` };
+    case "evidence.received":
+      return { kind: "notice", text: `${cap(label(o, "from"))} har lämnat något till dig: ”${s(p.title)}”.` };
+    case "knowledge.shared":
+      return { kind: "notice", text: `${cap(label(o, "from"))} berättade något för dig: ${s(p.title)}.` };
     case "letter.received":
       return { kind: "notice", text: `Ett brev från ${label(o, "from")} har kommit.` };
     case "rumor.heard":

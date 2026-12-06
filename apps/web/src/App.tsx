@@ -30,6 +30,8 @@ import { CityMap, CourtAccess, ObservePanel, SettingsPanel, SheriffTab } from ".
 import { BoonsTab, DomainsTab, StandingTab } from "./views/StandingView.tsx";
 import { useMyCharacters, useSession } from "./lib/session.ts";
 import { ContactsView } from "./views/ContactsView.tsx";
+import { CityKnowledgePanel, OpeningsPanel } from "./views/StadenPanels.tsx";
+import { useCityKnowledge, useOpenings } from "./lib/staden.ts";
 import { CourtView } from "./views/CourtView.tsx";
 import { StaffView } from "./views/StaffView.tsx";
 import { CreatorView } from "./views/CreatorView.tsx";
@@ -121,6 +123,12 @@ export function App() {
     pilotTick + viewSeq,
   );
   const sheriff = useSheriff(supabase, view === "court" ? (active?.id ?? null) : null, pilotTick);
+  const openings = useOpenings(
+    supabase,
+    view === "tonight" ? (active?.id ?? null) : null,
+    pilotTick + viewSeq,
+  );
+  const city = useCityKnowledge(supabase, view === "contacts" ? (active?.id ?? null) : null, pilotTick);
   const paper = useNews(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick);
   const settings = useSettings(supabase, view === "sheet" ? (active?.id ?? null) : null, pilotTick);
   const unread = useUnread(supabase, active?.id ?? null, `${pilotTick}-${view}-${paper.length}`);
@@ -204,6 +212,11 @@ export function App() {
         clues={scenarios.clues}
         sanctions={sanctions}
         paper={paper}
+        openings={
+          active && (
+            <OpeningsPanel client={client} characterId={active.id} openings={openings} onChanged={refresh} />
+          )
+        }
         onCreate={() => setCreating(true)}
         onGo={() => setView(scene ? "scenes" : "map")}
       />
@@ -383,17 +396,28 @@ export function App() {
   else if (view === "staff" && staffRoles.length > 0) content = <StaffView client={client} places={places} />;
   else if (view === "contacts" && active)
     content = (
-      <ContactsView
-        client={client}
-        characterId={active.id}
-        contacts={contacts}
-        entries={knowledge.entries}
-        links={knowledge.links}
-        onChanged={() => {
-          reloadContacts();
-          setPilotTick((t) => t + 1);
-        }}
-      />
+      <>
+        <ContactsView
+          client={client}
+          characterId={active.id}
+          contacts={contacts}
+          entries={knowledge.entries}
+          links={knowledge.links}
+          onChanged={() => {
+            reloadContacts();
+            setPilotTick((t) => t + 1);
+          }}
+        />
+        <CityKnowledgePanel
+          client={client}
+          characterId={active.id}
+          facts={city.facts}
+          evidence={city.evidence}
+          npcs={city.npcs}
+          contacts={contacts ?? []}
+          onChanged={refresh}
+        />
+      </>
     );
   else if (view === "scenes")
     content =
