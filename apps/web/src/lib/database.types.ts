@@ -891,6 +891,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"evidence_offer": {
+                  Row: {
+                    "chronicle_id": string,"counter_text": string | null,"created_at": string,"decided_at": string | null,"evidence_id": string,"expiry_noticed": boolean,"from_character_id": string,"from_persona_id": string,"id": string,"respond_by": string,"status": string,"terms": string,"to_character_id": string,"to_persona_id": string,"offer_state": string | null
+                  }
+                  ComputedFields: "offer_state"
+                  Insert: {
+                    "chronicle_id": string,"counter_text"?: string | null,"created_at"?: string,"decided_at"?: string | null,"evidence_id": string,"expiry_noticed"?: boolean,"from_character_id": string,"from_persona_id": string,"id"?: string,"respond_by": string,"status"?: string,"terms": string,"to_character_id": string,"to_persona_id": string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"counter_text"?: string | null,"created_at"?: string,"decided_at"?: string | null,"evidence_id"?: string,"expiry_noticed"?: boolean,"from_character_id"?: string,"from_persona_id"?: string,"id"?: string,"respond_by"?: string,"status"?: string,"terms"?: string,"to_character_id"?: string,"to_persona_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "evidence_offer_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_offer_evidence_id_fkey"
+      columns: ["evidence_id"]
+isOneToOne: false
+      referencedRelation: "evidence"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_offer_from_character_id_fkey"
+      columns: ["from_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_offer_from_persona_id_fkey"
+      columns: ["from_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_offer_to_character_id_fkey"
+      columns: ["to_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_offer_to_persona_id_fkey"
+      columns: ["to_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"haven": {
                   Row: {
                     "area_id": string,"character_id": string,"created_at": string,"daylight": number,"discretion": number,"id": string,"name": string,"rooms": (string)[],"security": number,"storage": number
@@ -2688,6 +2738,9 @@ isOneToOne: false
 "advance_time_all":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"answer_offer":
+{ Args: { "p_answer": string,"p_character": string,"p_offer": string,"p_text": string }; Returns: string
+                           },
 "answer_opening":
 { Args: { "p_character": string,"p_opening": string,"p_text": string }; Returns: undefined
                            },
@@ -3074,6 +3127,9 @@ isOneToOne: false
               "attitude": number,"history": Json,"name": string,"short_desc": string,"updated_at": string,"word": string
             }[]
                            },
+"my_offers":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_openings":
 { Args: { "p_character": string }; Returns: {
               "body": string,"cost_hours": number,"deadline": string,"from_label": string,"id": string,"place": string,"title": string
@@ -3139,6 +3195,15 @@ isOneToOne: false
                            },
 "npc_memories":
 { Args: { "p_chronicle": string }; Returns: Json
+                           },
+"offer_evidence":
+{ Args: { "p_character": string,"p_evidence": string,"p_hours": number,"p_persona": string,"p_terms": string }; Returns: string
+                           },
+"offer_fallback":
+{ Args: { "p_character": string,"p_offer": string }; Returns: undefined
+                           },
+"offer_state":
+{ Args: { "o": Omit<Database["public"]['Tables']["evidence_offer"]['Row'], Database["public"]['Tables']["evidence_offer"]['ComputedFields']> }; Returns: string
                            },
 "ooc_feed":
 { Args: { "p_channel": string }; Returns: {

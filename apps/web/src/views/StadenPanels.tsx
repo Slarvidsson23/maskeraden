@@ -7,6 +7,7 @@ import type { Fact, HeldEvidence, KnownNpc, Opening } from "../lib/staden.ts";
 import { nextThreadStep, type StoryListItem, type StoryView } from "../lib/city.ts";
 import type { AttentionItem } from "../lib/attention.ts";
 import { when } from "../lib/templates.ts";
+import { OfferForm, OffersPanel } from "./Erbjudanden.tsx";
 
 /** Högst tre öppningar åt gången, de med kortast frist först. */
 export const OPENINGS_SHOWN = 3;
@@ -139,6 +140,7 @@ export function CityKnowledgePanel(props: {
   onChanged: () => void;
 }) {
   const [msg, setMsg] = useState<string | null>(null);
+  const [offerTick, setOfferTick] = useState(0);
   const known = props.contacts.filter((c) => c.name_known);
   const call = async (path: string, body: unknown, ok: string) => {
     const r = await callFn(props.client, path, body, { characterId: props.characterId });
@@ -174,6 +176,12 @@ export function CityKnowledgePanel(props: {
           </article>
         ))}
       </section>
+      <OffersPanel
+        client={props.client}
+        characterId={props.characterId}
+        tick={offerTick}
+        onChanged={props.onChanged}
+      />
       <section aria-labelledby="evidence-heading">
         <h2 id="evidence-heading" className="t-ui-heading">
           Bevis du har
@@ -200,6 +208,16 @@ export function CityKnowledgePanel(props: {
                   "Beviset är lämnat. Originalet finns nu hos mottagaren.",
                 )
               }
+            />
+            <OfferForm
+              client={props.client}
+              characterId={props.characterId}
+              evidenceId={e.id}
+              known={known}
+              onDone={(m) => {
+                setMsg(m);
+                setOfferTick((t) => t + 1);
+              }}
             />
           </article>
         ))}
@@ -401,6 +419,7 @@ const OPEN_LABEL: Record<string, string> = {
   boon_witness: "Öppna tjänsten",
   window: "Gå till scenen",
   event: "Öppna inbjudan",
+  offer: "Öppna erbjudandet",
 };
 
 /** Vägledningen är på som förval. Valet sparas per rollperson i webbläsaren. */

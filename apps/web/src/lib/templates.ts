@@ -225,6 +225,31 @@ export function render(o: Observation): Line {
       return { kind: "notice", text: `${s(p.from)}: ${s(p.title)}. Se I natt.` };
     case "evidence.received":
       return { kind: "notice", text: `${cap(label(o, "from"))} har lämnat något till dig: ”${s(p.title)}”.` };
+    case "offer.received":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} ber dig förvara något. Villkoren står under Kontakter.`,
+      };
+    case "offer.answered":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} har svarat på ert erbjudande${
+          p.answer === "accepted"
+            ? ": ja"
+            : p.answer === "declined"
+              ? ": nej"
+              : p.answer === "countered"
+                ? " med ett motkrav"
+                : p.answer === "withdrawn"
+                  ? ". Det är tillbakadraget"
+                  : ""
+        }.`,
+      };
+    case "offer.expired":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "to"))} svarade aldrig. Erbjudandet har gått ut, och du har fortfarande det du ville lämna.`,
+      };
     case "knowledge.shared":
       return { kind: "notice", text: `${cap(label(o, "from"))} berättade något för dig: ${s(p.title)}.` };
     case "letter.received":
