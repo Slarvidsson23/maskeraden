@@ -1,9 +1,11 @@
 import { ABILITY_GROUPS, HUNT_METHODS, TRAIT_LABEL, type HuntMethodId } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { Haven, Lore, Routine, Training } from "../lib/city.ts";
 import type { HuntingGround } from "../lib/game.ts";
+import { untilNextNightText } from "../lib/natten.ts";
+import { Toast, type ToastMessage } from "../shell/Toast.tsx";
 
 const FIELDS: {
   id: "security" | "discretion" | "daylight" | "storage";
@@ -35,8 +37,10 @@ export function HavenView(props: {
   hoursLeft: number | null;
   onChanged: () => void;
 }) {
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<ToastMessage | null>(null);
   const [busy, setBusy] = useState(false);
+  const closeMsg = useCallback(() => setMsg(null), []);
+  const say = (text: string, tone?: ToastMessage["tone"]) => setMsg({ key: Date.now(), text, tone });
   const areaName = props.grounds.find((g) => g.area_id === props.haven?.area_id)?.name;
   const call = async (path: string, body: unknown, ok?: (d: Record<string, unknown>) => string) => {
     setBusy(true);
@@ -45,9 +49,9 @@ export function HavenView(props: {
     });
     setBusy(false);
     if (r.ok) {
-      setMsg(ok ? ok(r.data) : null);
+      if (ok) say(ok(r.data));
       props.onChanged();
-    } else setMsg(r.error.detail);
+    } else say(r.error.detail, "denied");
   };
 
   return (
@@ -63,14 +67,12 @@ export function HavenView(props: {
           <span className="chip chip-amber">{props.hoursLeft} timmar kvar i natt</span>
         )}
       </div>
-      {msg && (
-        <p className="t-prose-small" role="status">
-          {msg}
-        </p>
-      )}
+      <Toast message={msg} onClose={closeMsg} />
 
       {props.haven === undefined && <p className="muted">Hämtar…</p>}
-      {props.haven === null && <CreateHaven grounds={props.grounds} busy={busy} call={call} />}
+      {props.haven === null && (
+        <CreateHaven grounds={props.grounds} hoursLeft={props.hoursLeft} busy={busy} call={call} />
+      )}
       {props.haven && (
         <div className="mk-col" style={{ gap: 12 }}>
           <p className="t-prose-small muted">
@@ -130,7 +132,7 @@ export function HavenView(props: {
         </div>
       )}
 
-      <Train training={props.training} busy={busy} call={call} />
+      <Train training={props.training} hoursLeft={props.hoursLeft} busy={busy} call={call} />
       <Routines routines={props.routines} grounds={props.grounds} busy={busy} call={call} />
 
       {props.lore.length > 0 && (
@@ -154,47 +156,74 @@ export function HavenView(props: {
 
 type Call = (path: string, body: unknown, ok?: (d: Record<string, unknown>) => string) => Promise<void>;
 
-function CreateHaven(props: { grounds: HuntingGround[]; busy: boolean; call: Call }) {
+function CreateHaven(props: {
+  grounds: HuntingGround[];
+  hoursLeft: number | null;
+  busy: boolean;
+  call: Call;
+}) {
   const [areaId, setAreaId] = useState("");
   const [title, setTitle] = useState("");
+  // Elysium och förbjudna områden går inte att sova i. hunting_grounds visar båda som "forbidden".
   const areas = props.grounds.filter((g) => g.rights !== "forbidden");
+  const noHours = props.hoursLeft !== null && props.hoursLeft < 1;
+  const missing = noHours
+    ? `Natten räcker inte till mer. Nya timmar ${untilNextNightText()}.`
+    : !areaId
+      ? "Välj ett område ovan."
+      : title.trim().length < 2
+        ? "Ge platsen ett namn, minst två tecken."
+        : null;
   return (
-    <div className="mk-card mk-col" style={{ maxWidth: 520 }}>
+    <div className="mk-card mk-col" style={{ maxWidth: 720, gap: 12 }}>
       <p className="t-prose">
         Du har ingenstans att sova. Välj ett område och ge platsen ett namn som bara du ser. Det tar en timme.
       </p>
-      <select
-        className="field"
-        value={areaId}
-        onChange={(e) => setAreaId(e.target.value)}
-        aria-label="Område"
-      >
-        <option value="">Var i staden …</option>
-        {areas.map((g) => (
-          <option key={g.area_id} value={g.area_id}>
-            {g.name}
-          </option>
-        ))}
-      </select>
-      <input
-        className="field"
-        placeholder="Till exempel: källaren under antikvariatet"
-        maxLength={60}
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-      <button
-        className="btn"
-        disabled={props.busy || !areaId || title.trim().length < 2}
-        onClick={() => props.call("city/haven/create", { areaId, name: title }, () => "Du har ett tillhåll.")}
-      >
-        Gör det till ditt
-      </button>
+      {areas.length === 0 ? (
+        <p className="muted">Hämtar områdena…</p>
+      ) : (
+        <div className="choice-grid" role="group" aria-label="Område">
+          {areas.map((g) => (
+            <button
+              key={g.area_id}
+              type="button"
+              className="choice-card"
+              aria-pressed={areaId === g.area_id}
+              onClick={() => setAreaId(g.area_id)}
+            >
+              <div className="t-ui-label">{g.name}</div>
+              <div className="t-ui-caption muted">{g.district}</div>
+            </button>
+          ))}
+        </div>
+      )}
+      <label className="mk-col" style={{ gap: 4 }}>
+        <span className="t-ui-label">Vad är det för ställe?</span>
+        <input
+          className="field"
+          placeholder="Till exempel: källaren under antikvariatet"
+          maxLength={60}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+      </label>
+      <div className="mk-row" style={{ gap: 12, flexWrap: "wrap" }}>
+        <button
+          className="btn"
+          disabled={props.busy || missing !== null}
+          onClick={() =>
+            props.call("city/haven/create", { areaId, name: title }, () => "Du har ett tillhåll.")
+          }
+        >
+          Gör det till ditt (1 timme)
+        </button>
+        {missing && <span className="t-ui-caption muted">{missing}</span>}
+      </div>
     </div>
   );
 }
 
-function Train(props: { training: Training[]; busy: boolean; call: Call }) {
+function Train(props: { training: Training[]; hoursLeft: number | null; busy: boolean; call: Call }) {
   const [ability, setAbility] = useState("");
   return (
     <>
@@ -232,22 +261,31 @@ function Train(props: { training: Training[]; busy: boolean; call: Call }) {
         </select>
         <button
           className="btn"
-          disabled={props.busy || !ability}
-          onClick={() =>
-            props.call("city/train", { ability }, (d) =>
-              d.met
-                ? `Du kan nu köpa nästa punkt i ${name(ability)} för XP.`
-                : Number(d.gained) > 0
-                  ? `Du kom ${String(d.gained)} steg närmare.`
-                  : "Passet gav ingenting i natt.",
-            )
-          }
+          disabled={props.busy || !ability || (props.hoursLeft !== null && props.hoursLeft < 2)}
+          onClick={() => props.call("city/train", { ability }, (d) => trainingText(name(ability), d))}
         >
           Öva i två timmar
         </button>
       </div>
+      {props.hoursLeft !== null && props.hoursLeft < 2 && (
+        <p className="t-ui-caption muted">Ett pass tar två timmar och natten räcker inte till det.</p>
+      )}
     </>
   );
+}
+
+/** Vad ett övningspass gav, i ord. Slaget, hur långt du har kommit och vad som återstår. */
+export function trainingText(label: string, d: Record<string, unknown>): string {
+  const roll = d.roll as { dice?: number[]; result?: { successes?: number } } | undefined;
+  const dice = roll?.dice?.length ? `Tärningarna: ${roll.dice.join(", ")}. ` : "";
+  const progress = Number(d.progress ?? 0);
+  const threshold = Number(d.threshold ?? 0);
+  if (d.met)
+    return `${dice}Du har övat färdigt i ${label}. Nästa punkt kan köpas för erfarenhet i rollbladet.`;
+  const left = threshold > progress ? ` ${threshold - progress} kvar.` : "";
+  if (Number(d.gained) > 0)
+    return `${dice}Passet gav ${String(d.gained)} steg i ${label}. Du är på ${progress} av ${threshold}.${left}`;
+  return `${dice}Passet gav ingenting i natt. ${label}: ${progress} av ${threshold}.${left}`;
 }
 
 function Routines(props: { routines: Routine[]; grounds: HuntingGround[]; busy: boolean; call: Call }) {

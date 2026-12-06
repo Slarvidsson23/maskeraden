@@ -10,6 +10,7 @@ Läs README.md först. Spelets regler, design och arkitektur finns i dokumenten 
 - **Testfallen T1–T47** i regelmotorspecifikationen ska finnas som tester. Hänvisa till numret i testnamnet.
 - **Designsystemet** är källan för färger och typsnitt. Ändra `packages/ui/src/tokens.json` bara när designsystemet har ändrats, och kör `pnpm tokens`.
 - **Svenska** i allt spelaren ser, i designsystemets ton.
+- **Startdatan** (`supabase/seed.sql`) körs vid varje driftsättning och måste gå att köra igen: `on conflict do nothing` eller rena uppdateringar, aldrig något som återställer spelets läge.
 - Inga hemligheter i repot. Bara `.env.example` checkas in.
 
 ## Innan du är klar

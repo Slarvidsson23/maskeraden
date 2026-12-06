@@ -47,6 +47,13 @@ jobs:
       - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
       - if: inputs.what != 'funktioner'
         run: supabase db push --remote --include-seed --yes
+      # Supabase kör inte om en ändrad startdata, den uppdaterar bara kontrollsumman. Startdatan skrivs så att
+      # den går att köra hur många gånger som helst (on conflict do nothing och rena uppdateringar), så den
+      # körs här varje gång. Annars når nya platser, bifigurer, säsonger och vändpunkter aldrig produktion.
+      - if: inputs.what != 'funktioner'
+        run: |
+          scripts/seed-som-en-sats.sh /tmp/seed.sql
+          supabase db query --remote --yes -f /tmp/seed.sql
       - if: inputs.what != 'migrationer'
         run: supabase functions deploy --use-api --yes
       # Nattens arbetare: databasens cron väcker functions/night när rutiner och spårupptäckt väntar.

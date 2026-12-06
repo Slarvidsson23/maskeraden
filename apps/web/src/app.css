@@ -701,3 +701,111 @@ textarea.field {
   font-size: 20px;
   opacity: 0.8;
 }
+
+/* Svaret på det du just gjorde, längst ner i fönstret. */
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  transform: translateX(-50%);
+  z-index: 50;
+  width: min(560px, calc(100vw - 2 * var(--space-4)));
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+  background: var(--surface-3);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--brass);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  padding: var(--space-3) var(--space-4);
+  animation: toast-in 180ms ease-out;
+}
+.toast-denied {
+  border-left-color: var(--blood);
+}
+.toast-close {
+  padding: 0 var(--space-2);
+  line-height: 1;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* Val som ser ut som kort: ett område, en plats. */
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-2);
+}
+.choice-card {
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  cursor: pointer;
+}
+.choice-card:hover {
+  border-color: var(--line-strong);
+}
+.choice-card[aria-pressed="true"] {
+  border-color: var(--brass);
+  box-shadow: inset 0 0 0 1px var(--brass);
+}
+
+/* I scenen: utfallet av en förmåga och personerna i rummet. */
+.outcome {
+  margin: var(--space-2) 0;
+  border-left: 3px solid var(--line-strong);
+  animation: toast-in 180ms ease-out;
+}
+.outcome-took {
+  border-left-color: var(--brass);
+}
+.outcome-failed {
+  border-left-color: var(--blood);
+}
+.person-name {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline dotted var(--line-strong);
+  text-underline-offset: 3px;
+}
+.people li {
+  flex-wrap: wrap;
+}
+.person-menu {
+  flex-basis: 100%;
+  gap: 2px;
+  padding: var(--space-1) 0 var(--space-2) var(--space-6);
+}
+.person-menu .btn {
+  justify-content: flex-start;
+}
+@media (prefers-reduced-motion: reduce) {
+  .outcome {
+    animation: none;
+  }
+}

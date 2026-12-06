@@ -7,6 +7,14 @@ import { CHOICE_LABEL, POWER_LABEL, render, type Observation } from "../lib/temp
 
 type Mode = "say" | "emote" | "whisper" | "rumor";
 const MODE_LABEL: Record<Mode, string> = { say: "Säg", emote: "Gestalta", whisper: "Viska", rumor: "Rykte" };
+/** Vad varje sätt att tala gör. Visas när du håller muspekaren över fliken och under fältet. */
+export const MODE_HELP: Record<Mode, string> = {
+  say: "Det din rollperson säger högt. Alla som uppfattar dig hör det. Välj någon för att rikta orden till hen.",
+  emote:
+    "Det din rollperson gör, skrivet som en scenanvisning: ”tänder en cigarett och ser bort mot dörren”. Alla som ser dig ser det.",
+  whisper: "Bara den du viskar till hör orden. Andra i rummet kan se att du viskar, men inte vad.",
+  rumor: "Något du för vidare som hörsägen. Det står inte i scenens logg men kan spridas i staden.",
+};
 
 /** Platser att gå till. Kartan kommer senare; tills dess en lista. */
 export function PlacesView(props: {
@@ -138,7 +146,7 @@ export function DisciplineCard(props: {
   target: SceneParticipant;
   disciplines: Record<string, number>;
   onClose: () => void;
-  onDone: () => void;
+  onDone: (result: ActionResult) => void;
 }) {
   const usable = POWERS.filter((p) => (props.disciplines[p.discipline] ?? 0) >= p.level);
   const [powerId, setPowerId] = useState(usable[0]?.id ?? "");
@@ -192,7 +200,7 @@ export function DisciplineCard(props: {
       idempotencyKey: key.current,
     });
     setBusy(false);
-    if (r.ok) props.onDone();
+    if (r.ok) props.onDone(r.data as ActionResult);
     else setError(r.error.detail);
   }
 
@@ -200,6 +208,13 @@ export function DisciplineCard(props: {
     return (
       <div className="mk-float action-card">
         <p>Du har ingen förmåga som går att använda på {props.target.label} än.</p>
+        <p className="t-ui-caption muted">
+          Det som går att använda på någon i en scen just nu:{" "}
+          {POWERS.map(
+            (p) => `${POWER_LABEL[p.id]} (${DISC_NAME[p.discipline] ?? p.discipline} ${p.level})`,
+          ).join(", ")}
+          . Du kan alltid tala till hen, viska eller gestalta.
+        </p>
         <button className="btn btn-quiet" onClick={props.onClose}>
           Stäng
         </button>
@@ -292,6 +307,84 @@ export function DisciplineCard(props: {
   );
 }
 
+const DISC_NAME: Record<string, string> = { auspex: "Auspex", dominate: "Dominate", presence: "Presence" };
+
+export interface ActionResult {
+  action_id: string;
+  result?: { power: string; took: boolean; roll?: { dice?: number[]; result?: string } };
+}
+
+/** Vad som just hände när du använde en förmåga, och vad du kan göra härnäst. */
+function Outcome(props: {
+  outcome: { result: ActionResult; target: SceneParticipant };
+  feed: Observation[];
+  onSay: () => void;
+  onWhisper: () => void;
+  onAgain: () => void;
+  onClose: () => void;
+}) {
+  const { result, target } = props.outcome;
+  const line = props.feed.find((o) => o.params.action_id === result.action_id);
+  const took = result.result?.took;
+  const dice = result.result?.roll?.dice;
+  return (
+    <div className={`mk-card outcome ${took ? "outcome-took" : "outcome-failed"}`} role="status">
+      <div className="mk-row" style={{ justifyContent: "space-between" }}>
+        <span className="overline">
+          {POWER_LABEL[result.result?.power ?? ""] ?? "Förmåga"} · {took ? "det tog" : "det tog inte"}
+        </span>
+        <button className="btn btn-quiet" onClick={props.onClose} aria-label="Stäng">
+          ×
+        </button>
+      </div>
+      <p className="t-prose" style={{ margin: "6px 0" }}>
+        {line ? render(line).text : "Scenen svarar …"}
+      </p>
+      {dice && dice.length > 0 && (
+        <div className="t-mono t-ui-caption muted">Tärningar: {dice.join(" · ")}</div>
+      )}
+      <div className="mk-row" style={{ gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+        <span className="t-ui-caption muted">Härnäst:</span>
+        <button className="btn btn-quiet" onClick={props.onSay}>
+          Säg något till {target.label}
+        </button>
+        <button className="btn btn-quiet" onClick={props.onWhisper}>
+          Viska
+        </button>
+        <button className="btn btn-quiet" onClick={props.onAgain}>
+          Använd en förmåga till
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Det du kan göra mot en person i rummet. */
+function PersonMenu(props: {
+  person: SceneParticipant;
+  onSay: () => void;
+  onWhisper: () => void;
+  onPower: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="mk-col person-menu" role="menu" aria-label={`Vad gör du med ${props.person.label}?`}>
+      <button role="menuitem" className="btn btn-quiet" onClick={props.onSay}>
+        Tala till hen
+      </button>
+      <button role="menuitem" className="btn btn-quiet" onClick={props.onWhisper}>
+        Viska till hen
+      </button>
+      <button role="menuitem" className="btn btn-quiet" onClick={props.onPower}>
+        Använd en förmåga
+      </button>
+      <button role="menuitem" className="btn btn-quiet muted" onClick={props.onClose}>
+        Inget
+      </button>
+    </div>
+  );
+}
+
 function FeedLine({ o, onReport }: { o: Observation; onReport?: (o: Observation) => void }) {
   const l = render(o);
   const report = onReport && (l.kind === "say" || l.kind === "emote" || l.kind === "whisper") && (
@@ -352,6 +445,8 @@ export function SceneView(props: {
   windows: ResponseWindow[];
   disciplines: Record<string, number>;
   onChanged: () => void;
+  /** Rollen har lämnat platsen. Appen går tillbaka till kartan. */
+  onLeft?: () => void;
 }) {
   const { scene, client, characterId } = props;
   const [mode, setMode] = useState<Mode>("say");
@@ -363,6 +458,15 @@ export function SceneView(props: {
   const [reporting, setReporting] = useState<Observation | null>(null);
   const [reason, setReason] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [outcome, setOutcome] = useState<{ result: ActionResult; target: SceneParticipant } | null>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const speakTo = (p: SceneParticipant, m: "say" | "whisper") => {
+    setMode(m);
+    setTo(p.persona_id);
+    setMenuFor(null);
+    input.current?.focus();
+  };
   const canHide = (props.disciplines.obfuscate ?? 0) >= 1;
   const logEnd = useRef<HTMLDivElement>(null);
   const others = scene.participants.filter((p) => !p.is_me);
@@ -434,8 +538,13 @@ export function SceneView(props: {
   }
 
   async function leave() {
-    await callFn(client, "scenes/leave", { sceneId: scene.scene_id }, { characterId });
+    const r = await callFn(client, "scenes/leave", { sceneId: scene.scene_id }, { characterId });
+    if (!r.ok) {
+      setError(r.error.detail);
+      return;
+    }
     props.onChanged();
+    props.onLeft?.();
   }
 
   return (
@@ -491,6 +600,16 @@ export function SceneView(props: {
         {props.windows.map((w) => (
           <ResponseCard key={w.id} window={w} busy={busy} onAnswer={(c) => answer(w.id, c)} />
         ))}
+        {outcome && (
+          <Outcome
+            outcome={outcome}
+            feed={props.feed}
+            onSay={() => speakTo(outcome.target, "say")}
+            onWhisper={() => speakTo(outcome.target, "whisper")}
+            onAgain={() => setTarget(outcome.target)}
+            onClose={() => setOutcome(null)}
+          />
+        )}
         <div className="log" aria-live="polite" aria-label="Scenen">
           {props.hasOlder && props.onLoadOlder && (
             <button
@@ -520,6 +639,7 @@ export function SceneView(props: {
                   role="tab"
                   aria-selected={mode === m}
                   className={`mode${mode === m ? " on" : ""}`}
+                  title={MODE_HELP[m]}
                   onClick={() => setMode(m)}
                 >
                   {MODE_LABEL[m]}
@@ -557,6 +677,7 @@ export function SceneView(props: {
           )}
           <div className="mk-row" style={{ alignItems: "stretch" }}>
             <textarea
+              ref={input}
               className={`field grow ${mode === "emote" ? "t-prose-emote" : "t-prose"}`}
               rows={2}
               value={text}
@@ -577,6 +698,9 @@ export function SceneView(props: {
               Skicka
             </button>
           </div>
+          <p className="t-ui-caption muted" style={{ margin: "6px 0 0" }}>
+            {MODE_HELP[mode]}
+          </p>
           {error && (
             <p role="alert" className="t-blood" style={{ margin: "6px 0 0" }}>
               {error}
@@ -595,7 +719,12 @@ export function SceneView(props: {
           {others.map((p) => (
             <li key={p.persona_id}>
               <RecognitionEye level={Math.min(5, Math.max(0, p.level)) as 0 | 1 | 2 | 3 | 4 | 5} />
-              <span className="grow">
+              <button
+                className="grow person-name"
+                aria-expanded={menuFor === p.persona_id}
+                onClick={() => setMenuFor(menuFor === p.persona_id ? null : p.persona_id)}
+                title="Tala, viska eller använd en förmåga"
+              >
                 {cap(p.label)}
                 {p.seen_through && (
                   <span className="t-frost t-ui-caption" title="Dold för andra. Du ser igenom.">
@@ -603,17 +732,35 @@ export function SceneView(props: {
                     · i skuggan
                   </span>
                 )}
-              </span>
+              </button>
               <button
                 className="btn btn-quiet"
                 onClick={() => setTarget(p)}
                 aria-label={`Använd förmåga på ${p.label}`}
+                title="Använd en förmåga"
               >
                 ◆
               </button>
+              {menuFor === p.persona_id && (
+                <PersonMenu
+                  person={p}
+                  onSay={() => speakTo(p, "say")}
+                  onWhisper={() => speakTo(p, "whisper")}
+                  onPower={() => {
+                    setMenuFor(null);
+                    setTarget(p);
+                  }}
+                  onClose={() => setMenuFor(null)}
+                />
+              )}
             </li>
           ))}
           {others.length === 0 && <li className="muted t-prose-small">Ingen annan är här just nu.</li>}
+          {others.length > 0 && (
+            <li className="t-ui-caption muted">
+              Klicka på någon för att tala, viska eller använda en förmåga.
+            </li>
+          )}
         </ul>
         <hr className="mk-rule" />
         {(canHide || scene.hidden) && (
@@ -632,7 +779,8 @@ export function SceneView(props: {
             target={target}
             disciplines={props.disciplines}
             onClose={() => setTarget(null)}
-            onDone={() => {
+            onDone={(result) => {
+              setOutcome({ result, target });
               setTarget(null);
               props.onChanged();
             }}
