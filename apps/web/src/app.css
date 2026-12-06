@@ -809,3 +809,60 @@ textarea.field {
     animation: none;
   }
 }
+
+/* Ett begrepp med en förklaring vid muspekaren, vid fokus och vid tryck. */
+.term {
+  position: relative;
+  text-decoration: underline dotted var(--line-strong);
+  text-underline-offset: 3px;
+  cursor: help;
+  outline-offset: 2px;
+}
+.term-tip {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  width: max-content;
+  max-width: min(320px, 80vw);
+  background: var(--surface-3);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  padding: var(--space-2) var(--space-3);
+  font: 400 13px/19px var(--font-ui);
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: normal;
+  text-align: left;
+}
+.term:hover .term-tip,
+.term:focus .term-tip,
+.term:focus-within .term-tip {
+  display: block;
+}
+.term-line {
+  display: block;
+  margin-top: var(--space-1);
+  white-space: pre-line;
+}
+.term-game {
+  color: var(--ink-muted);
+}
+.term-v20 {
+  color: var(--ink-faint);
+}
+.who-link {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  cursor: pointer;
+}
+.who-link:hover,
+.who-link.on {
+  background: var(--surface-2);
+}

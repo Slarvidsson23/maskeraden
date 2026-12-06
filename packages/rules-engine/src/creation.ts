@@ -144,10 +144,10 @@ export function validateCreation(
     for (const a of keys) {
       const v = int(draft.attributes[a]);
       if (a === "appearance" && clan?.appearanceZero) {
-        if (v !== 0) issue(`attributes.${a}`, "Nosferatu har alltid Appearance 0.");
+        if (v !== 0) issue(`attributes.${a}`, "Nosferatu har alltid Utseende 0.");
         continue;
       }
-      if (v < 1) issue(`attributes.${a}`, "Varje Attribute är minst 1.");
+      if (v < 1) issue(`attributes.${a}`, "Varje grundegenskap är minst 1.");
       if (v > maxTrait) issue(`attributes.${a}`, `Högst ${maxTrait}.`);
       attrUsed[g] += Math.max(0, v - 1);
     }
@@ -177,7 +177,7 @@ export function validateCreation(
     const n = int(v);
     if (n === 0) continue;
     if (clan && !clan.disciplines.includes(d as Discipline))
-      issue(`disciplines.${d}`, "Bara klanens Disciplines vid start.");
+      issue(`disciplines.${d}`, "Bara klanens discipliner vid start.");
     if (n > 3) issue(`disciplines.${d}`, "Högst 3 i en Discipline vid start.");
     discUsed += n;
   }
@@ -206,11 +206,11 @@ export function validateCreation(
   const humanityBase = int(draft.virtues.conscience) + int(draft.virtues.self_control);
   const humanity = draft.humanity ?? humanityBase;
   if (humanity < humanityBase)
-    issue("humanity", "Humanity kan inte vara lägre än Conscience + Self-Control.");
+    issue("humanity", "Mänsklighet kan inte vara lägre än Samvete + Självbehärskning.");
   if (humanity > 10) issue("humanity", "Högst 10.");
   const willBase = int(draft.virtues.courage);
   const willpower = draft.willpower ?? willBase;
-  if (willpower < willBase) issue("willpower", "Vilja kan inte vara lägre än Courage.");
+  if (willpower < willBase) issue("willpower", "Vilja kan inte vara lägre än Mod.");
   if (willpower > 10) issue("willpower", "Högst 10.");
 
   for (const [k, s] of Object.entries(draft.specialties ?? {})) {
@@ -239,11 +239,11 @@ export function validateCreation(
   if (spent > available) issue("freebies", `Det kostar ${spent} freebies. Du har ${available}.`);
 
   /* Oanvända punkter i grundfördelningen */
-  if (attr.unspent > 0) issue("attributes", `${attr.unspent} punkter kvar att fördela på Attributes.`);
-  if (ab.unspent > 0) issue("abilities", `${ab.unspent} punkter kvar att fördela på Abilities.`);
-  if (discUsed < 3) issue("disciplines", `${3 - discUsed} punkter kvar att fördela på Disciplines.`);
-  if (bgUsed < 5) issue("backgrounds", `${5 - bgUsed} punkter kvar att fördela på Backgrounds.`);
-  if (virtUsed < 7) issue("virtues", `${7 - virtUsed} punkter kvar att fördela på Virtues.`);
+  if (attr.unspent > 0) issue("attributes", `${attr.unspent} punkter kvar att fördela på grundegenskaper.`);
+  if (ab.unspent > 0) issue("abilities", `${ab.unspent} punkter kvar att fördela på förmågor.`);
+  if (discUsed < 3) issue("disciplines", `${3 - discUsed} punkter kvar att fördela på discipliner.`);
+  if (bgUsed < 5) issue("backgrounds", `${5 - bgUsed} punkter kvar att fördela på bakgrunder.`);
+  if (virtUsed < 7) issue("virtues", `${7 - virtUsed} punkter kvar att fördela på dygder.`);
 
   const groupReport = <G extends string>(b: Record<G, number>, used: Record<G, number>) =>
     Object.fromEntries(Object.keys(b).map((g) => [g, { budget: b[g as G], used: used[g as G] }])) as Record<

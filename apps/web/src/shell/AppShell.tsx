@@ -86,23 +86,29 @@ export function AppShell(props: {
   return (
     <div className="shell">
       <nav className={`rail${more ? " more-open" : ""}`} aria-label="Huvudnavigation">
-        <div className="who">
-          {character ? (
-            <>
-              <ClanMark clan={character.clan} />
-              <div>
-                <div className="who-name">{character.name}</div>
-                {character.blood && (
-                  <div className="t-mono-small t-blood">
-                    ● {character.blood.current}/{character.blood.max} blod
-                  </div>
-                )}
-              </div>
-            </>
-          ) : (
+        {character ? (
+          <button
+            type="button"
+            className={`who who-link${view === "sheet" ? " on" : ""}`}
+            onClick={() => onNavigate("sheet")}
+            title="Öppna rollbladet"
+          >
+            <ClanMark clan={character.clan} />
+            <div>
+              <div className="who-name">{character.name}</div>
+              {character.blood && (
+                <div className="t-mono-small t-blood">
+                  ● {character.blood.current}/{character.blood.max} blod
+                </div>
+              )}
+              <span className="visually-hidden">, öppna rollbladet</span>
+            </div>
+          </button>
+        ) : (
+          <div className="who">
             <div className="muted t-ui-body">Ingen rollperson vald</div>
-          )}
-        </div>
+          </div>
+        )}
         <div
           className="night"
           role="meter"

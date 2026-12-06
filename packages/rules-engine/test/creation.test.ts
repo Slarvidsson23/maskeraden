@@ -96,7 +96,7 @@ describe("validering vid skapande", () => {
     d.disciplines = { dominate: 1 };
     expect(validateCreation(d).issues).toContainEqual({
       field: "disciplines",
-      message: "2 punkter kvar att fördela på Disciplines.",
+      message: "2 punkter kvar att fördela på discipliner.",
     });
   });
 

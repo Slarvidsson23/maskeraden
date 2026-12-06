@@ -23,3 +23,4 @@ export * from "./investigation.ts";
 export * from "./senses.ts";
 export * from "./business.ts";
 export * from "./effects.ts";
+export * from "./forklaringar.ts";

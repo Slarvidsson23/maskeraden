@@ -1,10 +1,15 @@
 import {
   ABILITY_GROUPS,
+  ARCHETYPE_LABEL,
   ARCHETYPES,
   ATTRIBUTE_GROUPS,
   BACKGROUNDS,
   CLANS,
   CONCEPTS,
+  DISCIPLINE_HELP,
+  disciplineLevelText,
+  HUMANITY_HELP,
+  humanityWord,
   MAX_FLAW_POINTS,
   MERITS,
   playableClans,
@@ -12,23 +17,33 @@ import {
   TRAIT_LABEL,
   validateCreation,
   VIRTUES,
+  WILLPOWER_HELP,
+  willpowerWord,
   type ClanId,
   type CreationDraft,
   type CreationReport,
 } from "@maskeraden/rules-engine";
 import { ClanMark, type Clan } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { callFn } from "../lib/api.ts";
+import { Term } from "../shell/Term.tsx";
 
-const STEPS = ["Koncept och klan", "Attributes", "Abilities", "Fördelar", "Persona", "Granskning"] as const;
+const STEPS = [
+  "Koncept och klan",
+  "Grundegenskaper",
+  "Förmågor",
+  "Fördelar",
+  "Persona",
+  "Granskning",
+] as const;
 const GROUP_LABEL: Record<string, string> = {
-  physical: "Physical",
-  social: "Social",
-  mental: "Mental",
-  talents: "Talents",
-  skills: "Skills",
-  knowledges: "Knowledges",
+  physical: "Fysiska",
+  social: "Sociala",
+  mental: "Mentala",
+  talents: "Talanger",
+  skills: "Färdigheter",
+  knowledges: "Kunskaper",
 };
 const CONTENT_THEMES: [string, string][] = [
   ["compulsion", "Tvång och sinneskontroll"],
@@ -45,11 +60,24 @@ export function Dots(props: {
   max: number;
   onChange: (v: number) => void;
   disabled?: boolean;
+  /** Egenskapens nyckel. Ger förklaringen vid muspekaren. */
+  k?: string;
+  /** Förklaringen, om den inte kommer från nyckeln. */
+  help?: ReactNode;
+  extra?: ReactNode;
 }) {
   const { value, min, max, onChange, label } = props;
   return (
     <div className="dots-row">
-      <span className="dots-label">{label}</span>
+      <span className="dots-label">
+        {props.k || props.help ? (
+          <Term k={props.k} text={props.help} extra={props.extra}>
+            {label}
+          </Term>
+        ) : (
+          label
+        )}
+      </span>
       <span className="dots" role="group" aria-label={`${label}: ${value}`}>
         {Array.from({ length: 5 }, (_, i) => i + 1).map((n) => (
           <button
@@ -76,7 +104,7 @@ function Budget({ used, budget, label }: { used: number; budget: number; label: 
   return (
     <span className={`chip ${over ? "chip-amber" : used === budget ? "chip-brass" : ""}`}>
       {label} {used}/{budget}
-      {over ? " · freebies" : ""}
+      {over ? " · fria poäng" : ""}
     </span>
   );
 }
@@ -147,10 +175,10 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
         <span
           className={`chip ${report.freebies.spent > report.freebies.available ? "chip-blood" : "chip-brass"}`}
         >
-          Freebies {report.freebies.spent}/{report.freebies.available}
+          Fria poäng {report.freebies.spent}/{report.freebies.available}
         </span>
         <span className="chip">Generation {report.derived.generation}</span>
-        <span className="chip">Humanity {report.derived.humanity}</span>
+        <span className="chip">Mänsklighet {report.derived.humanity}</span>
         <span className="chip">Vilja {report.derived.willpower}</span>
         <span className="chip chip-blood">
           Blod {report.derived.bloodStart}/{report.derived.bloodMax}
@@ -222,6 +250,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
                 <Dots
                   key={a}
                   label={TRAIT_LABEL[a]!}
+                  k={a}
                   value={draft.attributes[a]}
                   min={a === "appearance" && clan.appearanceZero ? 0 : 1}
                   max={a === "appearance" && clan.appearanceZero ? 0 : maxTrait}
@@ -233,7 +262,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
           ))}
           <p className="t-ui-caption muted span-all">
             7, 5 och 3 punkter fördelas på grupperna, utöver 1 i varje. Den bästa ordningen väljs åt dig. Fler
-            punkter kostar 5 freebies styck.
+            punkter kostar 5 fria poäng styck. Håll muspekaren över ett namn för att se vad det betyder.
           </p>
         </section>
       )}
@@ -252,6 +281,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
                 <Dots
                   key={a}
                   label={TRAIT_LABEL[a]!}
+                  k={a}
                   value={draft.abilities[a] ?? 0}
                   min={0}
                   max={maxTrait}
@@ -266,7 +296,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
             </div>
           ))}
           <p className="t-ui-caption muted span-all">
-            13, 9 och 5 punkter. Högst 3 i en Ability innan freebies. Varje extra punkt kostar 2 freebies.
+            13, 9 och 5 punkter. Högst 3 i en förmåga innan fria poäng. Varje extra punkt kostar 2 fria poäng.
           </p>
         </section>
       )}
@@ -276,30 +306,38 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
           <div className="mk-card">
             <div className="mk-row" style={{ justifyContent: "space-between" }}>
               <h2 className="t-ui-heading" style={{ margin: 0 }}>
-                Disciplines
+                Discipliner
               </h2>
               <Budget label="" used={report.disciplines.used} budget={3} />
             </div>
             {clan.disciplines.map((d) => (
-              <Dots
-                key={d}
-                label={TRAIT_LABEL[d]!}
-                value={draft.disciplines[d] ?? 0}
-                min={0}
-                max={3}
-                onChange={(v) =>
-                  set((x) => {
-                    if (v === 0) delete x.disciplines[d];
-                    else x.disciplines[d] = v;
-                  })
-                }
-              />
+              <div key={d}>
+                <Dots
+                  label={TRAIT_LABEL[d]!}
+                  help={DISCIPLINE_HELP[d].text}
+                  extra={disciplineLevelText(d, 5)}
+                  value={draft.disciplines[d] ?? 0}
+                  min={0}
+                  max={3}
+                  onChange={(v) =>
+                    set((x) => {
+                      if (v === 0) delete x.disciplines[d];
+                      else x.disciplines[d] = v;
+                    })
+                  }
+                />
+                <p className="t-ui-caption muted" style={{ margin: "0 0 8px", whiteSpace: "pre-line" }}>
+                  {(draft.disciplines[d] ?? 0) > 0
+                    ? disciplineLevelText(d, draft.disciplines[d] ?? 0)
+                    : `${DISCIPLINE_HELP[d].text} Nivå 1 ger ${DISCIPLINE_HELP[d].levels[0].name.toLowerCase()}.`}
+                </p>
+              </div>
             ))}
           </div>
           <div className="mk-card">
             <div className="mk-row" style={{ justifyContent: "space-between" }}>
               <h2 className="t-ui-heading" style={{ margin: 0 }}>
-                Backgrounds
+                Bakgrunder
               </h2>
               <Budget label="" used={report.backgrounds.used} budget={5} />
             </div>
@@ -307,6 +345,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
               <Dots
                 key={b}
                 label={TRAIT_LABEL[b]!}
+                k={b}
                 value={draft.backgrounds[b] ?? 0}
                 min={0}
                 max={b === "generation" ? 2 : 5}
@@ -322,7 +361,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
           <div className="mk-card">
             <div className="mk-row" style={{ justifyContent: "space-between" }}>
               <h2 className="t-ui-heading" style={{ margin: 0 }}>
-                Virtues
+                Dygder
               </h2>
               <Budget label="" used={report.virtues.used} budget={7} />
             </div>
@@ -330,6 +369,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
               <Dots
                 key={v}
                 label={TRAIT_LABEL[v]!}
+                k={v}
                 value={draft.virtues[v]}
                 min={1}
                 max={5}
@@ -345,15 +385,25 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
             <hr className="mk-rule" />
             {(
               [
-                ["humanity", "Humanity", draft.virtues.conscience + draft.virtues.self_control, 2],
+                ["humanity", "Mänsklighet", draft.virtues.conscience + draft.virtues.self_control, 2],
                 ["willpower", "Vilja", draft.virtues.courage, 1],
               ] as const
             ).map(([k, l, base, cost]) => (
               <div key={k} className="dots-row">
                 <span className="dots-label">
-                  {l}{" "}
+                  <Term
+                    title={l}
+                    text={k === "humanity" ? HUMANITY_HELP : WILLPOWER_HELP}
+                    extra={
+                      k === "humanity"
+                        ? `${report.derived.humanity}: ${humanityWord(report.derived.humanity).word}. Startvärdet är Samvete + Självbehärskning.`
+                        : `${report.derived.willpower}: ${willpowerWord(report.derived.willpower)} Startvärdet är Mod.`
+                    }
+                  >
+                    {l}
+                  </Term>{" "}
                   <span className="muted t-ui-caption">
-                    ({cost} freebies per punkt över {base})
+                    ({cost} fria poäng per punkt över {base})
                   </span>
                 </span>
                 <span className="mk-row" style={{ gap: 4 }}>
@@ -382,16 +432,16 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
           </div>
           <div className="mk-card span-all">
             <h2 className="t-ui-heading" style={{ margin: 0 }}>
-              Merits och Flaws
+              Meriter och brister
             </h2>
             <p className="t-prose-small muted">
-              Merits kostar freebies. Flaws ger fler, högst {MAX_FLAW_POINTS}. De flesta bedöms av
+              Meriter kostar fria poäng. Brister ger fler, högst {MAX_FLAW_POINTS}. De flesta bedöms av
               spelledningen innan de gäller fullt ut; du får besked i inkorgen.
             </p>
             <div className="group-grid">
               {(["merit", "flaw"] as const).map((kind) => (
                 <fieldset key={kind} className="mk-col" style={{ border: 0, padding: 0, gap: 4 }}>
-                  <legend className="t-ui-label">{kind === "merit" ? "Merits" : "Flaws"}</legend>
+                  <legend className="t-ui-label">{kind === "merit" ? "Meriter" : "Brister"}</legend>
                   {MERITS.filter((x) => x.kind === kind && !x.excludedClans?.includes(draft.clan)).map(
                     (x) => {
                       const list = kind === "merit" ? (draft.merits ?? []) : (draft.flaws ?? []);
@@ -460,7 +510,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
             {(["nature", "demeanor"] as const).map((k) => (
               <label key={k} className="mk-col" style={{ minWidth: 240 }}>
                 <span className="t-ui-label">
-                  {k === "nature" ? "Nature (vem du är)" : "Demeanor (vem du visar)"}
+                  {k === "nature" ? "Natur (vem du är)" : "Fasad (vem du visar)"}
                 </span>
                 <select
                   className="field"
@@ -469,7 +519,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
                 >
                   {Object.keys(ARCHETYPES).map((a) => (
                     <option key={a} value={a}>
-                      {a}
+                      {ARCHETYPE_LABEL[a] ?? a}
                     </option>
                   ))}
                 </select>
@@ -510,7 +560,8 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
               </div>
             </div>
             <p className="t-ui-body">
-              {clan.name} · {draft.nature} / {draft.demeanor} · Generation {report.derived.generation}
+              {clan.name} · {ARCHETYPE_LABEL[draft.nature] ?? draft.nature} /{" "}
+              {ARCHETYPE_LABEL[draft.demeanor] ?? draft.demeanor} · Generation {report.derived.generation}
             </p>
           </div>
           {report.issues.length > 0 || !personaReady ? (
