@@ -951,13 +951,13 @@ async function main() {
     { characterId: A },
   );
   check(
-    inElysium.status === 403 && inElysium.data.reason === "ELYSIUM",
+    inElysium.status === 422 && inElysium.data.reason === "ELYSIUM",
     "ingen strid i Elysium",
     inElysium.data,
   );
   const quay = places.data!.find((p) => p.slug === "kaj-4")!;
-  const atQuay = await fn<{ sceneId: string }>(a, "scenes/join", { placeId: kaj.id }, { characterId: A });
-  await fn(b, "scenes/join", { placeId: kaj.id }, { characterId: B });
+  const atQuay = await fn<{ sceneId: string }>(a, "scenes/join", { placeId: quay.id }, { characterId: A });
+  await fn(b, "scenes/join", { placeId: quay.id }, { characterId: B });
   const attack = await fn<{ conflictId: string }>(
     a,
     "scenes/conflict",
