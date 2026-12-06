@@ -1967,14 +1967,14 @@ isOneToOne: false
                   ]
                 },"scenario_agenda": {
                   Row: {
-                    "actor_label": string,"after_nights": number | null,"done_at": string | null,"due_at": string | null,"effects": NonNullable<Json>,"id": string,"intent": string,"scenario_id": string,"status": string
+                    "actor_label": string,"after_nights": number | null,"done_at": string | null,"due_at": string | null,"effects": NonNullable<Json>,"id": string,"intent": string,"move_key": string | null,"npc_slug": string | null,"quiet_nights": number | null,"scenario_id": string,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_label": string,"after_nights"?: number | null,"done_at"?: string | null,"due_at"?: string | null,"effects"?: NonNullable<Json>,"id"?: string,"intent": string,"scenario_id": string,"status"?: string
+                    "actor_label": string,"after_nights"?: number | null,"done_at"?: string | null,"due_at"?: string | null,"effects"?: NonNullable<Json>,"id"?: string,"intent": string,"move_key"?: string | null,"npc_slug"?: string | null,"quiet_nights"?: number | null,"scenario_id": string,"status"?: string
                   }
                   Update: {
-                    "actor_label"?: string,"after_nights"?: number | null,"done_at"?: string | null,"due_at"?: string | null,"effects"?: NonNullable<Json>,"id"?: string,"intent"?: string,"scenario_id"?: string,"status"?: string
+                    "actor_label"?: string,"after_nights"?: number | null,"done_at"?: string | null,"due_at"?: string | null,"effects"?: NonNullable<Json>,"id"?: string,"intent"?: string,"move_key"?: string | null,"npc_slug"?: string | null,"quiet_nights"?: number | null,"scenario_id"?: string,"status"?: string
                   }
                   Relationships: [
                     {
