@@ -1758,3 +1758,24 @@ button.mk-card:hover,
 .kvitto-lista li + li {
   margin-top: 2px;
 }
+
+/* ---------- Vem om vem ---------- */
+.table-wrap {
+  overflow-x: auto;
+}
+.bond-table {
+  border-collapse: collapse;
+  width: 100%;
+  font: 400 14px/20px var(--font-ui);
+}
+.bond-table th,
+.bond-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.bond-table th {
+  font-weight: 600;
+  color: var(--ink-muted);
+}

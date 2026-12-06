@@ -36,6 +36,15 @@ import {
   type CreationDraft,
   type TraitKind,
 } from "../../../packages/rules-engine/src/index.ts";
+import {
+  BONDS,
+  CLAN_LORE,
+  FACTIONS,
+  NPCS,
+  bondLevel,
+  clanStep,
+  factionLevel,
+} from "../../../packages/content/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 import { dbError, requireOwnCharacter, requireUser, serviceClient } from "../_shared/supabase.ts";
@@ -75,6 +84,8 @@ Deno.serve(async (req) => {
       "/facts/share",
       "/openings/answer",
       "/openings/decline",
+      "/factions",
+      "/clans",
     ].includes(subpath(req, "characters"))
   )
     return await personas(req, subpath(req, "characters"), b);
@@ -267,6 +278,8 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     if (error) return dbError(error);
     return json({ ok: true });
   }
+  if (path === "/factions") return json(await factionsOf(db, characterId));
+  if (path === "/clans") return json(await clansOf(db, characterId));
   if (path === "/vows") {
     const vows = Array.isArray(b.vows) ? b.vows : [];
     if (vows.length > 3 || !vows.every((v) => typeof v === "string" && v in VOWS))
@@ -436,4 +449,90 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
   // Hur väl förklädnaden sitter vet spelaren bara ungefär.
   const quality = cover === "none" ? null : strength === 0 ? "tunn" : strength <= 2 ? "god" : "mycket god";
   return json({ personaId: data, roll: rollView, quality }, 201);
+}
+
+type Db = ReturnType<typeof serviceClient>;
+
+/** Det rollen vet: bifigurerna hon har mött och hennes kunskapsposter med säkerhet. */
+async function knownOf(db: Db, characterId: string) {
+  const [{ data: memories }, { data: items }] = await Promise.all([
+    db.from("npc_memory").select("npc:npc_id (slug)").eq("character_id", characterId),
+    db.from("knowledge_item").select("key, certainty").eq("character_id", characterId),
+  ]);
+  const met = new Set(
+    (memories ?? [])
+      .map((m) => (m as unknown as { npc: { slug: string } | null }).npc?.slug)
+      .filter((x): x is string => !!x),
+  );
+  const known = new Map((items ?? []).map((i) => [i.key as string, i.certainty as string]));
+  return { met, known };
+}
+
+const npcName = (slug: string) => NPCS.find((n) => n.slug === slug)?.name ?? slug;
+
+/**
+ * Grupperingarna och banden, så långt rollen har sett. Sanningen skickas bara när rollen vet den; misstanken bara
+ * när hon har skäl att misstänka. Medlemmar hon inte har mött nämns aldrig.
+ */
+async function factionsOf(db: Db, characterId: string) {
+  const { met, known } = await knownOf(db, characterId);
+  const factions = FACTIONS.flatMap((f) => {
+    const level = factionLevel(f, met, known);
+    if (level === 0) return [];
+    return [
+      {
+        slug: f.slug,
+        name: f.name,
+        kind: f.kind,
+        level,
+        said: f.said,
+        members: f.members.filter((m) => met.has(m)).map(npcName),
+        meets: level >= 2 ? f.meets : null,
+        suspicion: level >= 2 ? f.suspicion : null,
+        truth: level >= 3 ? f.truth : null,
+      },
+    ];
+  });
+  const bonds = BONDS.flatMap((b) => {
+    const level = bondLevel(b, met, known);
+    if (level === 0) return [];
+    return [{ from: npcName(b.from), to: npcName(b.to), said: b.said, truth: level >= 2 ? b.truth : null }];
+  });
+  return { factions, bonds };
+}
+
+/** Klanerna, steg för steg. Bara stegen rollen har nått skickas. */
+async function clansOf(db: Db, characterId: string) {
+  const [{ data: ch }, { data: entries }, { data: items }] = await Promise.all([
+    db.from("character").select("true_clan").eq("id", characterId).single(),
+    db
+      .from("knowledge_entry")
+      .select("persona_id, value")
+      .eq("observer_character_id", characterId)
+      .eq("field", "klan"),
+    db.from("knowledge_item").select("key").eq("character_id", characterId).like("key", "klan.%"),
+  ]);
+  const own = (ch?.true_clan as string | null) ?? null;
+  const keys = new Set((items ?? []).map((i) => i.key as string));
+  return {
+    clans: CLAN_LORE.flatMap((c) => {
+      const noted = new Set(
+        (entries ?? [])
+          .filter((e) => String(e.value).toLowerCase().includes(c.name.toLowerCase()))
+          .map((e) => e.persona_id as string),
+      ).size;
+      const step = clanStep(c, own, noted, keys.has(`klan.${c.slug}`));
+      if (step === 0) return [];
+      return [
+        {
+          slug: c.slug,
+          name: c.name,
+          epithet: c.epithet,
+          own: c.slug === own,
+          step,
+          steps: c.steps.slice(0, step),
+        },
+      ];
+    }),
+  };
 }
