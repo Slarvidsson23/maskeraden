@@ -15,7 +15,7 @@ const NAV: { id: ViewId; label: string; icon: IconName | "court"; group: string 
   { id: "court", label: "Hov", icon: "court", group: "Staden" },
   { id: "haven", label: "Tillhåll", icon: "haven", group: "Du" },
   { id: "businesses", label: "Rörelser", icon: "business", group: "Du" },
-  { id: "sheet", label: "Rollblad", icon: "lore", group: "Du" },
+  { id: "sheet", label: "Rollformulär", icon: "lore", group: "Du" },
 ];
 const HOURS = 6;
 const GROUPS = ["Natten", "Staden", "Du"] as const;
@@ -100,7 +100,7 @@ export function AppShell(props: {
             data-lots="rollperson"
             className={`who who-link${view === "sheet" ? " on" : ""}`}
             onClick={() => onNavigate("sheet")}
-            title="Öppna rollbladet"
+            title="Öppna rollformuläret"
           >
             <ClanMark clan={character.clan} />
             <div>
@@ -110,7 +110,7 @@ export function AppShell(props: {
                   ● {character.blood.current}/{character.blood.max} blod
                 </div>
               )}
-              <span className="visually-hidden">, öppna rollbladet</span>
+              <span className="visually-hidden">, öppna rollformuläret</span>
             </div>
           </button>
         ) : (

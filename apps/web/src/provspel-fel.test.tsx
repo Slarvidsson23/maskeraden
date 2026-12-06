@@ -61,6 +61,6 @@ describe("övning", () => {
     expect(t).toContain("5 kvar");
   });
   it("säger när övningen är klar och var nästa punkt köps", () => {
-    expect(trainingText("Ockultism", { met: true, progress: 8, threshold: 8 })).toContain("rollbladet");
+    expect(trainingText("Ockultism", { met: true, progress: 8, threshold: 8 })).toContain("rollformuläret");
   });
 });

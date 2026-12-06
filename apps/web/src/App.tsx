@@ -369,6 +369,12 @@ export function App() {
               map={cityMap}
               places={places}
               grounds={grounds}
+              stories={stories.stories}
+              onStory={(id) =>
+                document
+                  .getElementById(`story-${id}`)
+                  ?.scrollIntoView({ behavior: "smooth", block: "center" })
+              }
               onEnter={(id) => void enter(id)}
               busy={entering}
             />
@@ -502,8 +508,19 @@ export function App() {
               onChanged={refresh}
               onGo={(to) => {
                 if (to.startsWith("tab:")) setCourtTab(to.slice(4) as typeof courtTab);
-                else if (to.startsWith("view:")) setView(to.slice(5) as ViewId);
-                else if (to.startsWith("inbox:")) {
+                else if (to.startsWith("view:")) {
+                  // view:map#story-x: gå till vyn och sedan till ett ställe i den.
+                  const [v, anchor] = to.slice(5).split("#");
+                  setView(v as ViewId);
+                  if (anchor)
+                    window.setTimeout(
+                      () =>
+                        document
+                          .getElementById(anchor)
+                          ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+                      300,
+                    );
+                } else if (to.startsWith("inbox:")) {
                   setInboxTab(to.slice(6) as InboxTab);
                   setView("inbox");
                 } else {

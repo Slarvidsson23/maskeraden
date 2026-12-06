@@ -346,6 +346,7 @@ export function StoriesPanel(props: {
             {shown.map((s) => (
               <div
                 key={s.id}
+                id={`story-${s.id}`}
                 className={`mk-card mk-col lift edge accent-${STORY[s.categories?.[0] ?? ""]?.tone ?? "muted"}`}
               >
                 <div className="tags">
