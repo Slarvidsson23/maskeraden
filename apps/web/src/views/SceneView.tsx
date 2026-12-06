@@ -32,7 +32,11 @@ export function PlacesView(props: {
       </h1>
       <div className="card-grid">
         {props.places.map((p) => (
-          <div key={p.id} className={`mk-card place${p.is_elysium ? " elysium" : ""}`}>
+          <div
+            key={p.id}
+            data-lots={`plats-${p.slug}`}
+            className={`mk-card place${p.is_elysium ? " elysium" : ""}`}
+          >
             <div className="overline">{p.is_elysium ? "Elysium" : p.kind === "club" ? "Klubb" : "Plats"}</div>
             <div className="t-display-l" style={{ fontSize: 26, lineHeight: "30px" }}>
               {p.name}
@@ -766,7 +770,7 @@ export function SceneView(props: {
           ))}
           <div ref={logEnd} />
         </div>
-        <form className="scene-input" onSubmit={send}>
+        <form className="scene-input" onSubmit={send} data-lots="skrivfalt">
           {to && others.find((p) => p.persona_id === to) ? (
             <Approaches
               client={client}
@@ -870,7 +874,7 @@ export function SceneView(props: {
       </section>
       <aside className="scene-side">
         <div className="overline">Du uppfattar</div>
-        <ul className="people">
+        <ul className="people" data-lots="personer">
           {me && (
             <li>
               <span className="muted">Du: {me.label}</span>

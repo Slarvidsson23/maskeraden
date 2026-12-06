@@ -39,7 +39,7 @@ function Pips({ value, max = 5, label }: { value: number; max?: number; label: s
 export function Meters(props: { sheet: FullSheet; bloodMax: number }) {
   const { sheet, bloodMax } = props;
   return (
-    <div className="meters">
+    <div className="meters" data-lots="matare">
       <div className="mk-card">
         <div className="meter-lab">
           <Term k="blood" title="Blod" text={BLOOD_HELP}>

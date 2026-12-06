@@ -175,7 +175,7 @@ function CreateHaven(props: {
         ? "Ge platsen ett namn, minst två tecken."
         : null;
   return (
-    <div className="mk-card mk-col" style={{ maxWidth: 720, gap: 12 }}>
+    <div className="mk-card mk-col" style={{ maxWidth: 720, gap: 12 }} data-lots="tillhall">
       <p className="t-prose">
         Du har ingenstans att sova. Välj ett område och ge platsen ett namn som bara du ser. Det tar en timme.
       </p>

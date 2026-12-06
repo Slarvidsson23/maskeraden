@@ -934,3 +934,430 @@ textarea.field {
     transition: none;
   }
 }
+
+/* =====================================================================
+   Ansiktslyftet, december 2026. Bara designsystemets färger och typsnitt.
+   ===================================================================== */
+
+/* Natten som bakgrund: en svag dager uppifrån, mörkare mot kanterna. */
+.shell {
+  background:
+    radial-gradient(
+      1200px 600px at 60% -10%,
+      color-mix(in srgb, var(--surface-3) 55%, transparent),
+      transparent 70%
+    ),
+    var(--ground);
+}
+.main {
+  max-width: 1180px;
+}
+
+/* Sidomenyn: varumärke, nattens timmar och tre grupper. */
+.rail {
+  background: color-mix(in srgb, var(--surface-1) 70%, transparent);
+  backdrop-filter: blur(6px);
+}
+.brand {
+  font: 600 13px/16px var(--font-display);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: var(--space-2) 10px 0;
+}
+.night {
+  height: auto;
+  background: none;
+  margin: 2px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.night b {
+  position: static;
+  display: block;
+  height: 3px;
+  background: var(--amber);
+}
+.night-pips {
+  display: flex;
+  gap: 4px;
+}
+.night-pips i,
+.hour-pips i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  transition: background 400ms ease;
+}
+.night-pips i.f,
+.hour-pips i.f {
+  background: var(--amber);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--amber) 45%, transparent);
+}
+.night-label {
+  font: 500 11px/14px var(--font-ui);
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+.nav-desktop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+.nav-mobile {
+  display: none;
+}
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--space-2);
+}
+.nav-group-label {
+  font: 600 10px/14px var(--font-ui);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 6px 10px 2px;
+}
+.nav {
+  position: relative;
+  transition:
+    background 120ms ease,
+    color 120ms ease;
+}
+.nav.on::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--blood);
+}
+.who-link {
+  transition: border-color 120ms ease;
+}
+.who-link:hover {
+  border-color: var(--blood-text);
+}
+
+/* Rubriker och kort får mer luft och en tydligare hierarki. */
+.t-display-l {
+  letter-spacing: 0.005em;
+}
+section > .overline:first-child,
+h2.overline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+h2.overline::after,
+.overline.rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), transparent);
+}
+.mk-card {
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+button.mk-card:hover,
+.mk-card.pick:hover,
+.mk-card.place:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* I natt: nattens läge överst, sedan det som står på spel. */
+.night-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+  align-items: flex-start;
+  margin: var(--space-3) 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface-1) 80%, transparent);
+  max-width: 760px;
+}
+.night-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+}
+.hour-pips {
+  display: flex;
+  gap: 5px;
+  width: 180px;
+}
+.vials-small i {
+  width: 9px;
+  height: 16px;
+}
+.vials i {
+  transition: background 500ms ease;
+}
+.next-moves {
+  margin-top: var(--space-6);
+  max-width: 760px;
+}
+.next-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.next-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brass);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+.next-stake {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.next-why summary {
+  cursor: pointer;
+  font: 500 12px/18px var(--font-ui);
+  color: var(--ink-muted);
+  text-decoration: underline dotted var(--line-strong);
+  text-underline-offset: 3px;
+  list-style: none;
+}
+.next-why summary::-webkit-details-marker {
+  display: none;
+}
+.next-why[open] summary {
+  color: var(--ink);
+}
+.next-why > span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-muted);
+}
+.next-act {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.tonight-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+.tonight-col {
+  min-width: 0;
+}
+.lots-invite {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 760px;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--brass);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--brass) 7%, transparent);
+}
+
+/* Lotsen. */
+.lots {
+  position: fixed;
+  z-index: 60;
+  width: min(360px, calc(100vw - 24px));
+  background: var(--surface-3);
+  border: 1px solid var(--brass);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  padding: var(--space-3) var(--space-4) var(--space-3);
+  animation: toast-in 200ms ease-out;
+}
+.lots-corner {
+  right: var(--space-6);
+  bottom: var(--space-6);
+}
+.lots-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lots-close {
+  padding: 0 var(--space-2);
+}
+.lots-title {
+  font: 600 22px/26px var(--font-display);
+  margin: 4px 0 6px;
+}
+.lots-text {
+  margin: 0 0 var(--space-3);
+}
+.lots-dots {
+  display: flex;
+  gap: 5px;
+  margin-bottom: var(--space-3);
+}
+.lots-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.lots-dots i.done {
+  background: var(--ink-faint);
+}
+.lots-dots i.on {
+  background: var(--brass);
+}
+.lots-buttons {
+  gap: var(--space-2);
+}
+.lots-mark {
+  outline: 2px solid var(--brass) !important;
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--brass) 14%, transparent);
+  animation: lots-pulse 1.8s ease-in-out infinite;
+}
+@keyframes lots-pulse {
+  50% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--brass) 6%, transparent);
+  }
+}
+
+/* Kartan: kartan och platserna sida vid sida. */
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+.map-layout .card-grid {
+  grid-template-columns: 1fr;
+}
+.map-frame {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      500px 300px at 30% 30%,
+      color-mix(in srgb, var(--surface-3) 60%, transparent),
+      transparent 70%
+    ),
+    var(--surface-1);
+}
+.map-frame svg {
+  display: block;
+}
+.mk-card.place {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--space-3);
+  align-items: center;
+}
+.mk-card.place > * {
+  grid-column: 1;
+}
+.mk-card.place > .mk-row:last-child {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Berättelserna som en lista, inte som höga kort. */
+#berattelsen .card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+}
+
+/* Scenen: verktygen under scenen i ett rutnät i stället för en lång stapel. */
+.scene-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  align-items: start;
+}
+.scene-tools > * {
+  margin: 0 !important;
+}
+.log {
+  min-height: 220px;
+}
+.people li {
+  padding: 6px 4px;
+  border-radius: var(--radius-sm);
+}
+.people li:hover {
+  background: var(--surface-2);
+}
+
+@media (max-width: 1000px) {
+  .tonight-columns,
+  .map-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .nav-desktop,
+  .brand,
+  .nav-group-label {
+    display: none;
+  }
+  .nav-mobile {
+    display: contents;
+  }
+  .lots-corner {
+    left: 12px;
+    right: 12px;
+    bottom: 84px;
+    width: auto;
+  }
+  .next-item {
+    grid-template-columns: 1fr;
+  }
+  .next-act {
+    justify-content: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lots,
+  .lots-mark,
+  .mk-card,
+  .nav,
+  .vials i,
+  .night-pips i,
+  .hour-pips i {
+    animation: none !important;
+    transition: none !important;
+  }
+  button.mk-card:hover,
+  .mk-card.pick:hover,
+  .mk-card.place:hover {
+    transform: none;
+  }
+}

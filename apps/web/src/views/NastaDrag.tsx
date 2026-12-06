@@ -1,0 +1,120 @@
+import type { StoryListItem } from "../lib/city.ts";
+import type { ViewId } from "../shell/AppShell.tsx";
+import type { TourId } from "../shell/Lotsen.tsx";
+
+/** Ett förslag på vad som är värt spelarens tid just nu, och varför. */
+export interface Move {
+  key: string;
+  /** Det som står på spel, som rollen själv skulle säga det. */
+  stake: string;
+  /** Varför det föreslås: vad spelet vet om rollens läge. */
+  why: string;
+  action: string;
+  cost?: string;
+  view: ViewId;
+  tour?: TourId;
+}
+
+/**
+ * Det som står på spel för rollen i natt, viktigast först. Bara det rollen själv vet om föreslås, och
+ * aldrig mer än tre saker.
+ */
+export function nextMoves(s: {
+  blood: { current: number; max: number } | null;
+  hasHaven: boolean | undefined;
+  courtStanding?: string;
+  xp: number;
+  hoursLeft: number | null;
+  conversations: StoryListItem[];
+}): Move[] {
+  const out: Move[] = [];
+  const hours = s.hoursLeft ?? 6;
+  if (s.blood && s.blood.current * 2 < s.blood.max && hours >= 1)
+    out.push({
+      key: "blod",
+      stake: "Blodet räcker inte natten ut.",
+      why: `Du har ${s.blood.current} av ${s.blood.max}. Under hälften blir hungern svårare att hålla undan, och varje förmåga kostar blod.`,
+      action: "Jaga",
+      cost: "1 timme",
+      view: "map",
+      tour: "jakt",
+    });
+  if (s.hasHaven === false && hours >= 1)
+    out.push({
+      key: "tillhall",
+      stake: "Du har ingenstans att sova.",
+      why: "Gryningen kommer varje natt. Utan tillhåll sover du där du står, och någon kan hitta dig.",
+      action: "Skaffa ett tillhåll",
+      cost: "1 timme",
+      view: "haven",
+      tour: "tillhall",
+    });
+  if (s.courtStanding === "newcomer" || s.courtStanding === "guest")
+    out.push({
+      key: "hovet",
+      stake: "Hovet vet inte vem du är.",
+      why:
+        s.courtStanding === "guest"
+          ? "Du är gäst vid hovet, och gästrätten tar slut. Den som inte presenterar sig blir någon annans berättelse."
+          : "Den som inte presenterar sig blir någon annans berättelse. Hovet håller till på Stadsmuseet.",
+      action: "Gå till Stadsmuseet",
+      cost: "Kostar ingen tid",
+      view: "map",
+      tour: "hovet",
+    });
+  const talk = s.conversations.find((c) => c.conversation && c.status === "open");
+  if (talk && hours >= talk.hours)
+    out.push({
+      key: `samtal-${talk.id}`,
+      stake: talk.teaser,
+      why: `Du har inte talat med ${talk.conversation!.npc} än i det här kapitlet. Ett samtal ger råd, kunskap och förtroende, och hen minns vad du sa.`,
+      action: `Sök upp ${talk.conversation!.npc}`,
+      cost: `${talk.hours} ${talk.hours === 1 ? "timme" : "timmar"}`,
+      view: "map",
+    });
+  if (s.xp > 0)
+    out.push({
+      key: "xp",
+      stake: `Du har ${s.xp} erfarenhetspoäng att spendera.`,
+      why: "Erfarenhet höjer det du redan kan. En förmåga du saknar helt behöver övas först.",
+      action: "Öppna rollbladet",
+      view: "sheet",
+      tour: "rollblad",
+    });
+  return out.slice(0, 3);
+}
+
+export function NextMoves(props: { moves: Move[]; onGo: (v: ViewId) => void; onShow: (t: TourId) => void }) {
+  if (props.moves.length === 0) return null;
+  return (
+    <section className="next-moves" data-lots="nasta-drag" aria-labelledby="next-moves-heading">
+      <h2 id="next-moves-heading" className="overline">
+        Det som står på spel
+      </h2>
+      <ul className="next-list">
+        {props.moves.map((m) => (
+          <li key={m.key} className="next-item">
+            <div className="next-stake">
+              <span className="t-prose">{m.stake}</span>
+              <details className="next-why">
+                <summary>Varför föreslås det här?</summary>
+                <span className="t-prose-small">{m.why}</span>
+              </details>
+            </div>
+            <div className="next-act">
+              <button className="btn" onClick={() => props.onGo(m.view)}>
+                {m.action}
+              </button>
+              {m.tour && (
+                <button className="btn btn-quiet" onClick={() => props.onShow(m.tour!)}>
+                  Visa mig
+                </button>
+              )}
+              {m.cost && <span className="t-ui-caption muted">{m.cost}</span>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

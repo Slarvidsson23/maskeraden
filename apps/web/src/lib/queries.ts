@@ -11,9 +11,9 @@ export const Q = {
   responseWindow: "id, view, choices, default_choice, deadline",
   // persona når character både direkt och via recognition och scene_participant: relationen måste namnges.
   myCharacters:
-    "id, kind, status, true_clan, true_generation, " +
+    "id, kind, status, true_clan, true_generation, court_standing, " +
     "persona!persona_character_id_fkey (id, display_name, epithet, is_primary), " +
-    "character_sheet (disciplines, blood_cur, willpower_cur, willpower_perm, humanity)",
+    "character_sheet (disciplines, blood_cur, willpower_cur, willpower_perm, humanity, xp_unspent)",
   sheet:
     "attributes, abilities, disciplines, backgrounds, virtues, humanity, willpower_perm, willpower_cur, " +
     "blood_cur, nature, demeanor, xp_unspent",

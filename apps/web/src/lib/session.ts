@@ -31,6 +31,8 @@ export interface MyCharacter {
   status: string;
   true_clan: string | null;
   true_generation: number | null;
+  /** Hovets syn på rollen: ny, gäst, erkänd eller nekad. */
+  court_standing?: "newcomer" | "guest" | "recognized" | "denied";
   persona: { id: string; display_name: string; epithet: string | null; is_primary: boolean }[];
   character_sheet: {
     disciplines: Record<string, number>;
@@ -38,6 +40,7 @@ export interface MyCharacter {
     willpower_cur: number;
     willpower_perm: number;
     humanity: number;
+    xp_unspent?: number;
   } | null;
 }
 

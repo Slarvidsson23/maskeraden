@@ -6,16 +6,18 @@ export type ViewId =
 
 const PRIMARY: readonly ViewId[] = ["tonight", "scenes", "inbox"];
 
-const NAV: { id: ViewId; label: string; icon: IconName | "court" }[] = [
-  { id: "tonight", label: "I natt", icon: "moon" },
-  { id: "map", label: "Karta", icon: "place" },
-  { id: "scenes", label: "Scener", icon: "scene" },
-  { id: "inbox", label: "Inkorg", icon: "letter" },
-  { id: "haven", label: "Tillhåll", icon: "haven" },
-  { id: "court", label: "Hov", icon: "court" },
-  { id: "contacts", label: "Kontakter", icon: "eye" },
-  { id: "sheet", label: "Rollblad", icon: "lore" },
+const NAV: { id: ViewId; label: string; icon: IconName | "court"; group: string }[] = [
+  { id: "tonight", label: "I natt", icon: "moon", group: "Natten" },
+  { id: "map", label: "Karta", icon: "place", group: "Natten" },
+  { id: "scenes", label: "Scener", icon: "scene", group: "Natten" },
+  { id: "inbox", label: "Inkorg", icon: "letter", group: "Staden" },
+  { id: "contacts", label: "Kontakter", icon: "eye", group: "Staden" },
+  { id: "court", label: "Hov", icon: "court", group: "Staden" },
+  { id: "haven", label: "Tillhåll", icon: "haven", group: "Du" },
+  { id: "sheet", label: "Rollblad", icon: "lore", group: "Du" },
 ];
+const HOURS = 6;
+const GROUPS = ["Natten", "Staden", "Du"] as const;
 
 export interface ShellCharacter {
   name: string;
@@ -34,6 +36,10 @@ export function AppShell(props: {
   onSignOut: () => void;
   /** Andel av natten som gått, 0–1. */
   nightProgress: number;
+  /** Nattens timmar som är kvar. Visas som sex markeringar under rollpersonen. */
+  hoursLeft?: number | null;
+  /** Öppna lotsen. */
+  onLots?: () => void;
   aside?: ReactNode;
   /** Räknare, bara för det som kräver svar av spelaren. */
   badges?: Partial<Record<ViewId, number>>;
@@ -63,6 +69,7 @@ export function AppShell(props: {
   const navButton = (n: (typeof NAV)[number]) => (
     <button
       key={n.id}
+      data-lots={`nav-${n.id}`}
       className={`nav${view === n.id ? " on" : ""}`}
       aria-current={view === n.id ? "page" : undefined}
       onClick={() => go(n.id)}
@@ -89,6 +96,7 @@ export function AppShell(props: {
         {character ? (
           <button
             type="button"
+            data-lots="rollperson"
             className={`who who-link${view === "sheet" ? " on" : ""}`}
             onClick={() => onNavigate("sheet")}
             title="Öppna rollbladet"
@@ -109,33 +117,43 @@ export function AppShell(props: {
             <div className="muted t-ui-body">Ingen rollperson vald</div>
           </div>
         )}
+        <div className="brand" aria-hidden="true">
+          Vinterhamn
+        </div>
         <div
           className="night"
+          data-lots="natten"
           role="meter"
-          aria-label="Natten"
+          aria-label={props.hoursLeft != null ? `Natten: ${props.hoursLeft} av ${HOURS} timmar` : "Natten"}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(props.nightProgress * 100)}
         >
-          <b style={{ width: `${Math.round(props.nightProgress * 100)}%` }} />
-        </div>
-        {NAV.filter((n) => PRIMARY.includes(n.id)).map(navButton)}
-        <button
-          className={`nav more-toggle${more ? " on" : ""}`}
-          aria-expanded={more}
-          aria-controls="more-menu"
-          onClick={() => setMore((m) => !m)}
-        >
-          <Icon name="lore" />
-          Mer
-          {secondaryBadge > 0 && (
-            <span className="pill" aria-label={`${secondaryBadge} väntar på svar`}>
-              {secondaryBadge}
-            </span>
+          {props.hoursLeft != null ? (
+            <>
+              <span className="night-pips">
+                {Array.from({ length: HOURS }, (_, i) => (
+                  <i key={i} className={i < (props.hoursLeft ?? 0) ? "f" : ""} />
+                ))}
+              </span>
+              <span className="night-label">
+                {props.hoursLeft > 0 ? `${props.hoursLeft} av ${HOURS} timmar` : "Natten förbrukad"}
+              </span>
+            </>
+          ) : (
+            <b style={{ width: `${Math.round(props.nightProgress * 100)}%` }} />
           )}
-        </button>
-        <div id="more-menu" className="more-menu">
-          {NAV.filter((n) => !PRIMARY.includes(n.id)).map(navButton)}
+        </div>
+        {/* Datorn: alla val i tre grupper. Mobilen: fyra fasta ingångar och Mer. */}
+        <div className="nav-desktop">
+          {GROUPS.map((g) => (
+            <div key={g} className="nav-group" role="group" aria-label={g}>
+              <div className="nav-group-label" aria-hidden="true">
+                {g}
+              </div>
+              {NAV.filter((n) => n.group === g).map(navButton)}
+            </div>
+          ))}
           <div className="rail-spacer" />
           {props.staff && (
             <button
@@ -146,9 +164,51 @@ export function AppShell(props: {
               <span className="chip">OOC</span>Personal
             </button>
           )}
+          {props.onLots && (
+            <button className="nav ooc" data-lots="lotsen" onClick={props.onLots}>
+              <span className="chip">?</span>Lotsen
+            </button>
+          )}
           <button className="nav ooc" onClick={props.onSignOut}>
             <span className="chip">OOC</span>Logga ut
           </button>
+        </div>
+        <div className="nav-mobile">
+          {NAV.filter((n) => PRIMARY.includes(n.id)).map(navButton)}
+          <button
+            className={`nav more-toggle${more ? " on" : ""}`}
+            aria-expanded={more}
+            aria-controls="more-menu"
+            onClick={() => setMore((m) => !m)}
+          >
+            <Icon name="lore" />
+            Mer
+            {secondaryBadge > 0 && (
+              <span className="pill" aria-label={`${secondaryBadge} väntar på svar`}>
+                {secondaryBadge}
+              </span>
+            )}
+          </button>
+          <div id="more-menu" className="more-menu">
+            {NAV.filter((n) => !PRIMARY.includes(n.id)).map(navButton)}
+            {props.staff && (
+              <button
+                className={`nav ooc${view === "staff" ? " on" : ""}`}
+                aria-current={view === "staff" ? "page" : undefined}
+                onClick={() => go("staff")}
+              >
+                <span className="chip">OOC</span>Personal
+              </button>
+            )}
+            {props.onLots && (
+              <button className="nav ooc" data-lots="lotsen" onClick={props.onLots}>
+                <span className="chip">?</span>Lotsen
+              </button>
+            )}
+            <button className="nav ooc" onClick={props.onSignOut}>
+              <span className="chip">OOC</span>Logga ut
+            </button>
+          </div>
         </div>
       </nav>
       <main className="main">{props.children}</main>

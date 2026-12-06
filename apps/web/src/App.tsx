@@ -3,6 +3,8 @@ import { generationLimits } from "@maskeraden/rules-engine";
 import type { Clan } from "@maskeraden/ui";
 import { AppShell, type ViewId } from "./shell/AppShell.tsx";
 import { Toast, type ToastMessage } from "./shell/Toast.tsx";
+import { Lotsen, lotsSeen, markLotsSeen, type TourId } from "./shell/Lotsen.tsx";
+import { NextMoves, nextMoves } from "./views/NastaDrag.tsx";
 import { callFn } from "./lib/api.ts";
 import {
   useAccount,
@@ -76,6 +78,9 @@ export function App() {
   const [entering, setEntering] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
+  const [tour, setTour] = useState<TourId | null>(null);
+  const [lotsTick, setLotsTick] = useState(0);
+  const closeTour = useCallback(() => setTour(null), []);
   const [courtTab, setCourtTab] = useState<"court" | "standing" | "boons" | "domains" | "sheriff">("court");
   const publicPlaces = usePlaces(signedIn ? supabase : null);
 
@@ -163,7 +168,11 @@ export function App() {
     if (i.view === "court" && i.tab) setCourtTab(i.tab as typeof courtTab);
     setView(i.view);
   };
-  const havenData = useHaven(supabase, view === "haven" ? (active?.id ?? null) : null, tick);
+  const havenData = useHaven(
+    supabase,
+    view === "haven" || view === "tonight" ? (active?.id ?? null) : null,
+    tick,
+  );
   const inbox = useInbox(
     supabase,
     view === "inbox" || view === "tonight" ? (active?.id ?? null) : null,
@@ -270,6 +279,51 @@ export function App() {
           )
         }
         onNavigate={setView}
+        lotsInvite={
+          active &&
+          !lotsSeen(active.id) &&
+          lotsTick >= 0 && (
+            <div className="lots-invite" role="note">
+              <span className="t-prose">Ny i Vinterhamn? Lotsen visar dig runt på två minuter.</span>
+              <span className="mk-row" style={{ gap: 8 }}>
+                <button
+                  className="btn btn-brass"
+                  onClick={() => {
+                    markLotsSeen(active.id);
+                    setTour("valkommen");
+                  }}
+                >
+                  Visa mig runt
+                </button>
+                <button
+                  className="btn btn-quiet"
+                  onClick={() => {
+                    markLotsSeen(active.id);
+                    setLotsTick((n) => n + 1);
+                  }}
+                >
+                  Inte nu
+                </button>
+              </span>
+            </div>
+          )
+        }
+        nextMoves={
+          active && (
+            <NextMoves
+              moves={nextMoves({
+                blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : null,
+                hasHaven: havenData.haven === undefined ? undefined : havenData.haven !== null,
+                courtStanding: active.court_standing,
+                xp: sheet?.xp_unspent ?? 0,
+                hoursLeft: night?.hours_left ?? null,
+                conversations: stories.stories ?? [],
+              })}
+              onGo={setView}
+              onShow={setTour}
+            />
+          )
+        }
         blood={sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : null}
         hasNextMove={!!stories.current || !!nextThreadStep(stories.stories)}
         onCreate={() => setCreating(true)}
@@ -279,19 +333,25 @@ export function App() {
   else if (view === "map")
     content = (
       <>
-        <CityMap
-          map={cityMap}
-          places={places}
-          grounds={grounds}
-          onEnter={(id) => void enter(id)}
-          busy={entering}
-        />
-        <PlacesView
-          places={places}
-          onEnter={enter}
-          busy={entering}
-          canHide={(sheet?.disciplines?.obfuscate ?? 0) >= 2}
-        />
+        <div className="map-layout">
+          <div data-lots="karta">
+            <CityMap
+              map={cityMap}
+              places={places}
+              grounds={grounds}
+              onEnter={(id) => void enter(id)}
+              busy={entering}
+            />
+          </div>
+          <div data-lots="platser">
+            <PlacesView
+              places={places}
+              onEnter={enter}
+              busy={entering}
+              canHide={(sheet?.disciplines?.obfuscate ?? 0) >= 2}
+            />
+          </div>
+        </div>
         {active && (
           <HuntPanel
             client={client}
@@ -507,21 +567,23 @@ export function App() {
             onDone={refresh}
             scope="here"
           />
-          <ObservePanel
-            client={client}
-            characterId={active.id}
-            sceneId={scene.scene_id}
-            others={scene.participants.filter((p) => !p.is_me)}
-            onMoved={() => void reloadScene()}
-          />
-          <ScenePanel
-            client={client}
-            characterId={active.id}
-            sceneId={scene.scene_id}
-            placeId={scene.place.id}
-            contacts={contacts ?? []}
-            onChanged={refresh}
-          />
+          <div className="scene-tools">
+            <ObservePanel
+              client={client}
+              characterId={active.id}
+              sceneId={scene.scene_id}
+              others={scene.participants.filter((p) => !p.is_me)}
+              onMoved={() => void reloadScene()}
+            />
+            <ScenePanel
+              client={client}
+              characterId={active.id}
+              sceneId={scene.scene_id}
+              placeId={scene.place.id}
+              contacts={contacts ?? []}
+              onChanged={refresh}
+            />
+          </div>
         </>
       ) : (
         <section>
@@ -559,12 +621,15 @@ export function App() {
       onNavigate={setView}
       onSignOut={() => void client.auth.signOut()}
       nightProgress={nightProgress(new Date())}
+      hoursLeft={active ? (night?.hours_left ?? null) : null}
+      onLots={active ? () => setTour("valkommen") : undefined}
       badges={{ ...attentionBadges(attention), scenes: windows.length }}
       fresh={{ inbox: (unread.inbox ?? 0) > 0 }}
       staff={staffRoles.length > 0}
     >
       {content}
       <Toast message={toast} onClose={closeToast} />
+      {tour && <Lotsen tour={tour} view={view} onNavigate={setView} onClose={closeTour} />}
     </AppShell>
   );
 }
