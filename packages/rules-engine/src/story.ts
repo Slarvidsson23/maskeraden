@@ -190,11 +190,53 @@ export function choose(
   return { roll: r, outcome: key, next: out.next, text: out.text ?? null, effects: [...(out.effects ?? [])] };
 }
 
-/** Kontroll vid publicering: alla val leder till noder som finns, och alla noder går att nå. */
+/** Noderna som ett val i noden kan leda till (inte END). */
+function exits(node: StoryNode): string[] {
+  return node.choices.flatMap((c) =>
+    Object.values(c.outcomes)
+      .filter((o): o is Outcome => !!o && o.next !== "END")
+      .map((o) => o.next),
+  );
+}
+
+/** Kan noden leda direkt till ett slut? */
+function endsHere(node: StoryNode): boolean {
+  return node.choices.some((c) => Object.values(c.outcomes).some((o) => o?.next === "END"));
+}
+
+/**
+ * Kontroll vid publicering: alla val leder till noder som finns, alla noder går att nå från startnoden, och
+ * från varje nod finns en väg till ett slut.
+ */
 export function validateStory(story: Story): string[] {
   const problems: string[] = [];
   if (!story.nodes[story.entry]) problems.push(`Startnoden ${story.entry} finns inte.`);
-  const reached = new Set<string>([story.entry]);
+
+  // Nåbart: bara det som går att nå från startnoden räknas.
+  const reached = new Set<string>();
+  const queue = story.nodes[story.entry] ? [story.entry] : [];
+  while (queue.length > 0) {
+    const id = queue.shift()!;
+    if (reached.has(id)) continue;
+    reached.add(id);
+    const node = story.nodes[id];
+    if (node) for (const next of exits(node)) if (!reached.has(next) && story.nodes[next]) queue.push(next);
+  }
+
+  // Ett slut: noder som kan leda till END, direkt eller genom andra sådana noder.
+  const canEnd = new Set<string>();
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const node of Object.values(story.nodes)) {
+      if (canEnd.has(node.id)) continue;
+      if (endsHere(node) || exits(node).some((n) => canEnd.has(n))) {
+        canEnd.add(node.id);
+        grew = true;
+      }
+    }
+  }
+
   for (const node of Object.values(story.nodes)) {
     if (node.choices.length === 0) problems.push(`Noden ${node.id} har inga val.`);
     for (const c of node.choices) {
@@ -208,12 +250,12 @@ export function validateStory(story: Story): string[] {
         if (!o) continue;
         if (o.next !== "END" && !story.nodes[o.next])
           problems.push(`Valet ${node.id}/${c.id} leder till ${o.next}, som saknas.`);
-        if (o.next !== "END") reached.add(o.next);
       }
     }
   }
   for (const id of Object.keys(story.nodes))
     if (!reached.has(id)) problems.push(`Noden ${id} går inte att nå.`);
+    else if (!canEnd.has(id)) problems.push(`Från noden ${id} finns ingen väg till ett slut.`);
   for (const node of Object.values(story.nodes))
     for (const c of node.choices)
       for (const o of Object.values(c.outcomes))

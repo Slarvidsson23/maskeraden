@@ -78,6 +78,8 @@ export function App() {
   const {
     scene,
     feed,
+    hasOlder,
+    loadOlder,
     windows,
     news,
     night,
@@ -401,6 +403,8 @@ export function App() {
             characterId={active.id}
             scene={scene}
             feed={feed}
+            hasOlder={hasOlder}
+            onLoadOlder={loadOlder}
             windows={windows}
             disciplines={sheet?.disciplines ?? {}}
             onChanged={() => {
