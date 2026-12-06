@@ -120,8 +120,10 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await go(pHedda, "Kontakter");
     const evidence = card(pHedda, ".mk-card", "Viktors kopia av filmen");
     await evidence.getByText("Be någon förvara det").click();
-    await evidence.getByLabel("Vem", { exact: true }).selectOption({ label: "Jon Ahl" });
-    await evidence.getByLabel("Vad du lovar i gengäld").fill("Jag står för skulden om hovet frågar.");
+    await evidence.getByRole("combobox", { name: "Vem", exact: true }).selectOption({ label: "Jon Ahl" });
+    await evidence
+      .getByRole("textbox", { name: "Vad du lovar i gengäld" })
+      .fill("Jag står för skulden om hovet frågar.");
     await evidence.getByRole("button", { name: "Läs igenom innan du skickar" }).click();
     await expect(evidence).toContainText("Bara Jon Ahl ser det här");
     await evidence.getByRole("button", { name: "Skicka erbjudandet till Jon Ahl" }).click();
@@ -158,10 +160,14 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await go(pJon, "Kontakter");
     const offers = sectionWith(pJon, "Erbjudanden");
     await expect(offers).toContainText("Jag står för skulden om hovet frågar.");
-    await offers.getByLabel("Eller ställ ett motkrav").fill("Om du inte nämner mig för Ruth.");
+    await offers
+      .getByRole("textbox", { name: "Eller ställ ett motkrav" })
+      .fill("Om du inte nämner mig för Ruth.");
     await reloadTo(pJon, "Kontakter");
     const again = sectionWith(pJon, "Erbjudanden");
-    await expect(again.getByLabel("Eller ställ ett motkrav")).toHaveValue("Om du inte nämner mig för Ruth.");
+    await expect(again.getByRole("textbox", { name: "Eller ställ ett motkrav" })).toHaveValue(
+      "Om du inte nämner mig för Ruth.",
+    );
     await again.getByRole("button", { name: "Skicka motkravet" }).click();
     await expect(again).toContainText("Motkrav");
   });
