@@ -671,6 +671,11 @@ async function play(browser: Browser, pages: [string, Page][]) {
       await go(pBo, v);
       await a11y(pBo, v, issues);
     }
+    // Provstriden i övningsrummet: ingenting sparas, men striden räknas och loggen syns.
+    await go(pBo, "Tillhåll");
+    await pBo.getByRole("button", { name: "Sparra", exact: true }).click();
+    await expect(sectionWith(pBo, "Provstrid i övningsrummet").getByRole("status")).toContainText(/Tur 1/);
+    await a11y(pBo, "Provstrid", issues);
     await go(pBo, "Inkorg");
     for (const t of ["Brev", "Rykten", "Grupper", "Kalender", "Referat", "Utanför roll", "Sök"]) {
       await tab(pBo, t).click();
