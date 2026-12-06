@@ -203,8 +203,10 @@ export function StoriesPanel(props: {
             </div>
           )}
           <div className="t-ui-caption muted">
-            {props.stories?.find((x) => x.id === c.storyId)?.area ?? c.area} · {c.hours}{" "}
-            {c.hours === 1 ? "timme" : "timmar"} betald när du började
+            {props.stories?.find((x) => x.id === c.storyId)?.area ?? c.area} ·{" "}
+            {c.hours === 0
+              ? "ett ögonblick"
+              : `${c.hours} ${c.hours === 1 ? "timme" : "timmar"} betald när du började`}
           </div>
           <h3
             id="story-title"
@@ -360,7 +362,10 @@ export function StoriesPanel(props: {
                 </div>
                 <div className="t-ui-caption muted">
                   {s.thread ? `${s.thread.title}, del ${s.thread.step} · ` : ""}
-                  {s.area} · {s.hours} {s.hours === 1 ? "timme" : "timmar"}
+                  {s.area} ·{" "}
+                  {s.hours === 0
+                    ? "ett ögonblick, kostar ingen tid"
+                    : `${s.hours} ${s.hours === 1 ? "timme" : "timmar"}`}
                 </div>
                 <div className="t-title" style={{ fontSize: 20 }}>
                   {s.title}

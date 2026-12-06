@@ -127,6 +127,11 @@ export type Effect =
   | { type: "news"; medium: string; headline: string; body: string }
   /** En fördröjd följd: effekterna verkställs efter ett antal nätter. */
   | { type: "later"; nights: number; effects: readonly Effect[]; note: string }
+  /**
+   * Bara först i en fördröjd följd: följden uteblir om flaggan är satt när den förfaller. Så blir ett löfte med
+   * deadline: `promise` är det rollen lovade, och står bland hennes löften tills det hålls eller bryts.
+   */
+  | { type: "unless"; flag: string; promise: string }
   /* Effekter som når ut i staden. Se effektkatalogen (EFFECTS) för vem som ser dem och hur de bokförs. */
   /** Något rollen nu vet. Kan berättas vidare, med lägre säkerhet. */
   | {
@@ -675,6 +680,13 @@ export function validateStory(story: Story): string[] {
             (e.nights < 1 || e.nights > 28 || e.effects.some((x) => x.type === "later"))
           )
             problems.push(`Valet ${node.id}/${c.id} har en fördröjd följd som inte går att schemalägga.`);
+          else if (
+            e.type === "unless" ||
+            (e.type === "later" && e.effects.some((x, i) => x.type === "unless" && i > 0))
+          )
+            problems.push(
+              `Valet ${node.id}/${c.id} har ett villkor för ett löfte som inte står först i en fördröjd följd.`,
+            );
   for (const node of Object.values(story.nodes))
     for (const c of node.choices)
       if (c.sin && (c.sin.level < 1 || c.sin.level > 10 || !c.sin.act.trim()))
@@ -797,7 +809,13 @@ export function effectNotes(
         add(e.line);
         break;
       case "later":
-        add("Det här får följder längre fram.");
+        add(
+          e.effects[0]?.type === "unless"
+            ? `Du har lovat något: ${e.effects[0].promise} Du har ${e.nights} nätter på dig.`
+            : "Det här får följder längre fram.",
+        );
+        break;
+      case "unless":
         break;
       case "news":
         add("Det här kan hamna i tidningen.");
@@ -861,4 +879,23 @@ export function resultNotes(
     effects.push(a);
   }
   return [...effectNotes(effects, names), ...notes];
+}
+
+/**
+ * Ett löfte med deadline. Hålls det inte inom `nights` nätter (flaggan `kept` sätts inte), verkställs `broken`. Till
+ * dess står `text` bland rollens löften.
+ */
+export function promise(opts: {
+  kept: string;
+  text: string;
+  nights: number;
+  broken: readonly Effect[];
+  note: string;
+}): Effect {
+  return {
+    type: "later",
+    nights: opts.nights,
+    note: opts.note,
+    effects: [{ type: "unless", flag: opts.kept, promise: opts.text }, ...opts.broken],
+  };
 }

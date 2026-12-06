@@ -451,6 +451,8 @@ export function render(o: Observation): Line {
                 ? "Du syns. Någon har börjat räkna vad du äger."
                 : "Det pratas om dina rörelser.",
       };
+    case "story.promise_kept":
+      return { kind: "notice", text: `${s(p.text)} Du höll det.` };
     case "hunt.clue":
       return { kind: "notice", text: `Du hittade en ledtråd i ${s(p.hunt)}: ${s(p.title)}.` };
     case "hunt.you_won":

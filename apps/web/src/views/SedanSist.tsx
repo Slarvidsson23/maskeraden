@@ -28,6 +28,7 @@ const MINE = [
   "race.pledge_lost",
   "salon.invited",
   "hunt.clue",
+  "story.promise_kept",
   "hunt.you_won",
   "hunt.over",
   "salon.held",
