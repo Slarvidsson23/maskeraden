@@ -3,6 +3,7 @@
 //   POST /stories/current  Den pågående storyn, med nodens text och val
 //   POST /stories/start    { storyId }
 //   POST /stories/choose   { runId, choiceId }
+//   POST /stories/leave    { runId }               Gå därifrån. Timmarna är redan använda.
 import { storyById, STORIES } from "../../../packages/content/src/index.ts";
 import {
   choose,
@@ -125,6 +126,17 @@ Deno.serve(async (req) => {
   }
 
   if (path === "/current") return json({ current: currentView() });
+
+  if (path === "/leave") {
+    if (!active || b.runId !== active.id) return problem("NOT_FOUND", "Ingen pågående story.");
+    const { error } = await db
+      .from("story_run")
+      .update({ status: "abandoned", ended_at: new Date().toISOString() })
+      .eq("id", active.id)
+      .eq("status", "active");
+    if (error) return dbError(error);
+    return json({ current: null });
+  }
 
   // Att börja eller fortsätta en story är nattens aktivitet.
   const tn = await touchNight(db, characterId);
