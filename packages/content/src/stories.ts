@@ -8,6 +8,7 @@ import type { Story } from "../../rules-engine/src/index.ts";
 import { MORE_STORIES } from "./stories2.ts";
 import { EFTER_HAMNENS_HUND, FE_FARJAN_LIGGER_KVAR } from "./efter-hamnens-hund.ts";
 import { LAGARNA_I_TRAPPHALLEN } from "./lagarna.ts";
+import { HOVET_SAMMANTRADER } from "./hovet-sammantrader.ts";
 import { FORSTA_NATTEN } from "./forsta-natten.ts";
 import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
 
@@ -440,6 +441,7 @@ export const STORIES: readonly Story[] = [
   ...EFTER_HAMNENS_HUND,
   FE_FARJAN_LIGGER_KVAR,
   LAGARNA_I_TRAPPHALLEN,
+  HOVET_SAMMANTRADER,
   ...TRILOGI_STORIES,
   ...TRILOGI_S2_STORIES,
   ...SAMTAL,

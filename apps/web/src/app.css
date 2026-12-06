@@ -1600,3 +1600,18 @@ button.mk-card:hover,
   font-family: var(--font-display);
   color: var(--brass);
 }
+
+/* Det bara rollen lägger märke till: en diskret, återkommande form, skild från den gemensamma texten. */
+.story-notices {
+  max-width: 65ch;
+  margin: 4px 0 12px;
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--moon);
+  background: color-mix(in srgb, var(--moon) 6%, transparent);
+}
+.story-notices p {
+  margin: 4px 0;
+}
+.story-present {
+  margin: 6px 0 2px;
+}

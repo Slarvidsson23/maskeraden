@@ -89,3 +89,18 @@ describe("bifigurernas inre", () => {
     }
   });
 });
+
+describe("bifigurernas vecka", () => {
+  it("Ruth, Viktor och Annika har mål, gräns, press och drag som finns i startdatan", async () => {
+    const { NPC_WEEKS } = await import("../src/index.ts");
+    expect(NPC_WEEKS.map((w) => w.npc).sort()).toEqual(["annika-salo", "ruth", "viktor"]);
+    for (const w of NPC_WEEKS) {
+      expect(NPCS.some((n) => n.slug === w.npc)).toBe(true);
+      expect(w.goal && w.limit && w.pressure).toBeTruthy();
+      for (const m of w.moves) {
+        expect(seed).toContain(`'${m.key}')`);
+        expect(seed).toContain(`'${w.npc}', ${m.quietNights}, '${m.key}'`);
+      }
+    }
+  });
+});
