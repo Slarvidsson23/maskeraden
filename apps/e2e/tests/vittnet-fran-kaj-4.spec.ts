@@ -12,7 +12,7 @@
  * Allt som spelarna gör sker i gränssnittet. Servicerollen används bara till uppsättning, till att hoppa fram
  * i tiden när ett brev är på väg och till att kontrollera källdata som ingen spelare kan se.
  */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
   account,
   admin,
@@ -28,6 +28,23 @@ import {
 } from "./support.ts";
 
 test("Vittnet från kaj 4: en intrig genom hela piloten", async ({ browser }) => {
+  const pages: [string, Page][] = [];
+  try {
+    await play(browser, pages);
+  } catch (e) {
+    // Vid fel: visa vad varje spelare hade framför sig.
+    for (const [name, p] of pages) {
+      const snap = await p
+        .locator("body")
+        .ariaSnapshot()
+        .catch(() => "(ingen bild)");
+      console.log(`\n===== ${name} =====\n${snap}`);
+    }
+    throw e;
+  }
+});
+
+async function play(browser: Browser, pages: [string, Page][]) {
   const run = crypto.randomUUID().slice(0, 6);
 
   // ---------- Uppsättning ----------
@@ -47,6 +64,7 @@ test("Vittnet från kaj 4: en intrig genom hela piloten", async ({ browser }) =>
   const pSiv = await openAs(browser, siv);
   const pCleo = await openAs(browser, cleo);
   const pTor = await openAs(browser, tor);
+  pages.push(["Ada", pAda], ["Bo", pBo], ["Siv", pSiv], ["Cleo", pCleo], ["Tor", pTor]);
 
   await test.step("Ada går med och skapar sin rollperson", async () => {
     await expect(pAda.getByRole("heading", { name: "Välkommen till Vinterhamn", exact: true })).toBeVisible();
@@ -332,4 +350,4 @@ test("Vittnet från kaj 4: en intrig genom hela piloten", async ({ browser }) =>
     await reloadTo(pAda, "I natt");
     await expect(pAda.getByText(/Vittnet från kaj 4 är avgjort/)).toBeVisible();
   });
-});
+}
