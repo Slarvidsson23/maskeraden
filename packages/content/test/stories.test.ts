@@ -10,6 +10,7 @@ import {
 } from "../../rules-engine/src/index.ts";
 import { readFileSync } from "node:fs";
 import {
+  EFTER_HAMNENS_HUND,
   FORSTA_NATTEN,
   MANNEN_PA_POLLAREN,
   NPCS,
@@ -107,7 +108,7 @@ describe("trilogins kortberättelser", () => {
 
   it("alla bifigurer som nämns finns i registret och i startdatan", () => {
     const seed = readFileSync(new URL("../../../supabase/seed.sql", import.meta.url), "utf8");
-    for (const s of [...TRILOGI_STORIES, ...TRILOGI_S2_STORIES, ...FORSTA_NATTEN])
+    for (const s of [...TRILOGI_STORIES, ...TRILOGI_S2_STORIES, ...FORSTA_NATTEN, ...EFTER_HAMNENS_HUND])
       for (const e of effects(s)) {
         const npc =
           e.type === "npc"
@@ -201,5 +202,47 @@ describe("regler och innehållsgränser i stories", () => {
           (c.requires ?? []).find((r) => r.type === "trait" && r.ref === "disciplines.dominate"),
           `${id}/${c.id}`,
         ).toMatchObject({ min: 3 });
+  });
+});
+
+describe("Efter Hamnens hund", () => {
+  const ends = (s: (typeof EFTER_HAMNENS_HUND)[number]) =>
+    Object.values(s.nodes).flatMap((n) =>
+      n.choices.flatMap((c) => Object.values(c.outcomes).filter((o) => o?.next === "END")),
+    );
+
+  it.each(EFTER_HAMNENS_HUND.map((s) => [s.id, s] as const))(
+    "%s: varje slut för tråden vidare, och steget kräver det förra",
+    (_id, s) => {
+      const k = s.thread!.step;
+      for (const o of ends(s))
+        expect(o!.effects).toContainEqual({ type: "flag", key: `fe.${k}`, value: true });
+      if (k === 1 || k === 4) expect(s.requires).toContainEqual({ type: "flag", key: "fn.6" });
+      else expect(s.requires).toContainEqual({ type: "flag", key: `fe.${k - 1}` });
+    },
+  );
+
+  it("varje slut hos Ruth har ett eget första steg", () => {
+    const step1 = EFTER_HAMNENS_HUND.filter((s) => s.thread!.step === 1).map((s) => s.requires);
+    expect(step1).toContainEqual(expect.arrayContaining([{ type: "flag", key: "fn.hjalper-ruth" }]));
+    expect(step1).toContainEqual(expect.arrayContaining([{ type: "flag", key: "fn.mot-ruth" }]));
+    expect(step1).toContainEqual(
+      expect.arrayContaining([
+        { type: "flag", key: "fn.hjalper-ruth", value: false },
+        { type: "flag", key: "fn.mot-ruth", value: false },
+      ]),
+    );
+  });
+
+  it("stegen erbjuds medan kaj 4 pågår, och epilogen när det är avgjort", () => {
+    for (const s of EFTER_HAMNENS_HUND.filter((x) => x.thread!.step < 4))
+      expect(s.scenario).toBe("vittnet-fran-kaj-4");
+    const epilog = EFTER_HAMNENS_HUND.find((x) => x.thread!.step === 4)!;
+    expect(epilog.scenario).toBeUndefined();
+    expect(epilog.requires).toContainEqual({
+      type: "scenario",
+      scenario: "vittnet-fran-kaj-4",
+      status: ["epilogue", "archived"],
+    });
   });
 });

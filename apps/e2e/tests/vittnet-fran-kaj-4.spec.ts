@@ -496,12 +496,28 @@ async function play(browser: Browser, pages: [string, Page][]) {
   });
 
   await test.step("Ada och Bo talar med reportern var för sig. Vid nattbytet står det i tidningen", async () => {
+    // Uppsättning: båda har hört Viktors vittnesmål, som de annars får vid bänken vid reservporten.
+    for (const name of ["Ada Lund", "Bo Ek"]) {
+      const { data: who } = await admin
+        .from("persona")
+        .select("character_id")
+        .eq("display_name", name)
+        .single();
+      await admin.from("knowledge_item").insert({
+        character_id: who!.character_id,
+        key: "kaj4.viktors-vittnesmal",
+        title: "Vad Viktor såg vid kaj 4",
+        body: "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4.",
+        certainty: "säker",
+        source_label: "Bänken vid reservporten",
+      });
+    }
     for (const p of [pAda, pBo]) {
       await reloadTo(p, "Karta");
       const stories = sectionWith(p, "I staden i natt");
       await card(p, ".mk-card", "Två källor").getByRole("button", { name: "Gå dit", exact: true }).click();
       await stories
-        .getByRole("button", { name: "Berätta vad du vet om natten vid kaj 4.", exact: true })
+        .getByRole("button", { name: "Berätta vad Viktor Ed såg vid kaj 4.", exact: true })
         .click();
       await expect(stories.getByRole("status")).toContainText("Lea skriver snabbt");
     }

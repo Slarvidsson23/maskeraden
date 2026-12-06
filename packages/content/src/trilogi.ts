@@ -366,27 +366,78 @@ export const TVA_KALLOR: Story = {
       ],
       choices: [
         {
-          id: "confirm",
-          label: "Berätta vad du vet om natten vid kaj 4.",
+          id: "witness",
+          label: "Berätta vad Viktor Ed såg vid kaj 4.",
+          intent: "Ge Lea ett vittnesmål i andra hand, från någon som stod där.",
+          requires: [{ type: "knows", key: "kaj4.viktors-vittnesmal" }],
           outcomes: {
             auto: {
               next: "END",
-              text: "Lea skriver snabbt och frågar inte efter ditt namn. ”Det räcker om en till säger samma sak.”",
+              text: "Lea skriver snabbt och frågar inte efter ditt namn. ”Nattarbetaren. Han är min första källa också.” Hon tittar upp. ”Men du har detaljer han inte gav mig. Grinden två gånger. Det räcker.”",
               effects: [
                 {
                   type: "ripple",
                   scenario: SCENARIO,
                   key: "kaj4.lea-tva-kallor",
-                  note: "Bekräftade för Lea.",
+                  note: "Gav Lea Viktors vittnesmål.",
                 },
                 {
                   type: "npc",
                   npc: "lea-nordin",
                   delta: 1,
                   mark: "kalla",
-                  note: "Bekräftade hennes källa om kaj 4.",
+                  note: "Gav henne Viktors vittnesmål om kaj 4.",
                 },
                 { type: "contribution", scenario: SCENARIO, note: "Talade med reportern om kaj 4." },
+              ],
+            },
+          },
+        },
+        {
+          id: "object",
+          label: "Visa henne garderobskvittot.",
+          intent: "Ett föremål väger mer än en röst.",
+          requires: [{ type: "holds", key: "kaj4.garderobskvittot" }],
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Lea fotograferar kvittot från tre håll och lämnar tillbaka det. ”Betalt, C.H.” Hon säger det tyst, som om hon prövade hur det skulle låta i tryck. ”Det här är min andra källa. Tack.”",
+              effects: [
+                {
+                  type: "ripple",
+                  scenario: SCENARIO,
+                  key: "kaj4.lea-tva-kallor",
+                  note: "Visade Lea garderobskvittot.",
+                },
+                {
+                  type: "npc",
+                  npc: "lea-nordin",
+                  delta: 2,
+                  mark: "kalla",
+                  note: "Visade henne garderobskvittot.",
+                },
+                { type: "contribution", scenario: SCENARIO, note: "Visade reportern garderobskvittot." },
+              ],
+            },
+          },
+        },
+        {
+          id: "hearsay",
+          label: "Berätta det du har hört om filmen.",
+          intent: "Det är vad du har. Det är ett rykte.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Lea lyssnar artigt och skriver ingenting. ”Det är ett rykte. Jag har tio sådana.” Hon räcker dig ett visitkort. ”Kom tillbaka om du får tag i något du själv har sett, eller något jag kan ta i.”",
+              effects: [
+                { type: "npc", npc: "lea-nordin", note: "Kom med ett rykte om kaj 4." },
+                {
+                  type: "knowledge",
+                  key: "kaj4.lea-vill-ha-belagg",
+                  title: "Lea Nordin vill ha belägg",
+                  text: "Reportern Lea Nordin har en källa om kaj 4 och behöver en till. Ett rykte räcker inte. Egen iakttagelse eller ett föremål gör det.",
+                  certainty: "säker",
+                },
               ],
             },
           },
