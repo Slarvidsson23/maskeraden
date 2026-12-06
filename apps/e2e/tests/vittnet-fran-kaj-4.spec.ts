@@ -601,6 +601,12 @@ async function play(browser: Browser, pages: [string, Page][]) {
       .getByRole("listitem")
       .filter({ hasText: "Sheriff" });
     await expect(seat).toContainText("Vakant");
+    // Ämbetet går att öppna: vad det gör, och vart man går härifrån.
+    await seat.getByRole("button").click();
+    const office = pCleo.getByRole("region", { name: "Sheriff" });
+    await expect(office).toContainText("håller maskeraden");
+    await office.getByRole("button", { name: "Ge sheriffen ett tips" }).click();
+    await expect(pCleo.getByRole("textbox", { name: "Tipset" })).toBeFocused();
 
     await reloadTo(pAda, "I natt");
     await expect(pAda.getByText(/Vittnet från kaj 4 är avgjort/)).toBeVisible();

@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { CourtCase, CourtSeat, Edict, MyCourt } from "../lib/game.ts";
+import { Icon, Tag } from "@maskeraden/ui";
+import { CLAN_NAME, clanTone } from "../lib/taggar.ts";
 
 const STANDING: Record<string, { label: string; cls: string; text: string }> = {
   newcomer: {
@@ -18,28 +20,143 @@ const STANDING: Record<string, { label: string; cls: string; text: string }> = {
   denied: { label: "Avvisad", cls: "chip-blood", text: "Hovet har avvisat dig." },
 };
 
-/** Hovets bräde: ämbeten som schackpjäser i mässing. Tomma ämbeten är tomma rutor. */
-export function CourtBoard({ seats }: { seats: CourtSeat[] }) {
+/** Vad varje ämbete gör, hur man får det, och vad en vanlig invånare kan göra med det. */
+export const OFFICE_INFO: Record<
+  string,
+  { does: string; earned: string; actions: { label: string; to: string }[] }
+> = {
+  prince: {
+    does: "Fursten styr Vinterhamn. Hon ger domäner, erkänner nykomlingar, utfärdar påbud och dömer i sista hand.",
+    earned:
+      "Ingen utses till furste. Man tar ämbetet, ärver det när den förra faller, eller får det av Camarillan utifrån.",
+    actions: [
+      { label: "Begär audiens hos fursten", to: "audiens" },
+      { label: "Läs påbuden", to: "pabud" },
+    ],
+  },
+  seneschal: {
+    does: "Seneschalen är furstens högra hand. Hon tar emot ärenden, för hovets protokoll och talar för fursten när fursten tiger.",
+    earned: "Utses av fursten, oftast bland dem som redan sköter hovets ärenden väl och diskret.",
+    actions: [{ label: "Lämna ett ärende till hovet", to: "audiens" }],
+  },
+  primogen: {
+    does: "Primogen är sin klans röst vid hovet. Hon för klanens talan och kan hålla fursten ansvarig inför klanerna.",
+    earned:
+      "Utses inom klanen, oftast den äldsta eller den med högst anseende. Fursten erkänner valet men gör det inte.",
+    actions: [{ label: "Skriv ett brev", to: "inbox:letters" }],
+  },
+  harpy: {
+    does: "Harpyan håller räkningen på anseende och skulder. Ett ord från henne höjer eller sänker någons ställning vid hovet.",
+    earned:
+      "Utses av fursten bland dem som syns och hörs på Elysium. Den som vill bli harpya behöver många som minns hennes ord.",
+    actions: [
+      { label: "Se din ställning", to: "tab:standing" },
+      { label: "Dina tjänster och skulder", to: "tab:boons" },
+    ],
+  },
+  sheriff: {
+    does: "Sheriffen håller maskeraden. Hon tar emot tips, undersöker brott, kallar till förhör och lägger fram bevis inför fursten.",
+    earned: "Utses av fursten, och mister ämbetet när fursten drar in mandatet.",
+    actions: [{ label: "Ge sheriffen ett tips", to: "tips" }],
+  },
+  keeper: {
+    does: "Elysiums väktare håller freden på Elysium. Där jagar ingen, och där slåss ingen.",
+    earned: "Utses av fursten, oftast någon som andra litar på att inte ta parti.",
+    actions: [{ label: "Gå till Elysium på kartan", to: "view:map" }],
+  },
+};
+
+/** Hovets bräde: ämbeten som schackpjäser i mässing. Varje ruta går att öppna. Tomma ämbeten är tomma rutor. */
+export function CourtBoard(props: {
+  seats: CourtSeat[];
+  selected?: string | null;
+  onSelect?: (id: string) => void;
+}) {
   return (
     <div className="board" role="list" aria-label="Hovets bräde">
-      {seats.map((s, i) => (
-        <div
-          key={s.office_id}
-          role="listitem"
-          className={`sq${(i + Math.floor(i / 4)) % 2 ? " dark" : ""}${s.holder_name ? "" : " vacant"}`}
-        >
-          <span className="piece board-piece" aria-hidden="true">
-            {s.holder_name ? s.piece : "?"}
-          </span>
-          <span className="t-ui-label">{s.name}</span>
-          <span className="t-ui-caption muted">{s.holder_name ?? "Vakant"}</span>
-          {s.holder_epithet && (
-            <span className="t-epithet muted" style={{ fontSize: 13 }}>
-              {s.holder_epithet}
+      {props.seats.map((s, i) => (
+        <div key={s.office_id} role="listitem" className="board-cell">
+          <button
+            type="button"
+            aria-expanded={props.selected === s.office_id}
+            aria-controls="office-card"
+            className={`sq${(i + Math.floor(i / 4)) % 2 ? " dark" : ""}${s.holder_name ? "" : " vacant"}${props.selected === s.office_id ? " on" : ""}`}
+            onClick={() => props.onSelect?.(s.office_id)}
+          >
+            <span className="piece board-piece" aria-hidden="true">
+              {s.holder_name ? s.piece : "?"}
             </span>
-          )}
+            <span className="t-ui-label">{s.name}</span>
+            <span className="t-ui-caption muted">{s.holder_name ?? "Vakant"}</span>
+            {s.holder_epithet && (
+              <span className="t-epithet muted" style={{ fontSize: 13 }}>
+                {s.holder_epithet}
+              </span>
+            )}
+          </button>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Kortet för ett ämbete: vad det gör, vem som har det och vart man går härifrån. */
+function OfficeCard(props: { seat: CourtSeat; onGo: (to: string) => void; onClose: () => void }) {
+  const info = OFFICE_INFO[props.seat.kind];
+  return (
+    <div
+      id="office-card"
+      className="mk-card mk-col office-card"
+      style={{ gap: 8 }}
+      role="region"
+      aria-label={props.seat.name}
+    >
+      <div className="mk-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
+        <span className="t-title" style={{ fontSize: 22 }}>
+          <span className="piece" aria-hidden="true">
+            {props.seat.piece}
+          </span>{" "}
+          {props.seat.name}
+        </span>
+        <button className="btn btn-quiet" onClick={props.onClose}>
+          Stäng
+        </button>
+      </div>
+      <div className="tags">
+        {props.seat.holder_name ? (
+          <Tag tone="brass" icon="crown">
+            {props.seat.holder_name}
+          </Tag>
+        ) : (
+          <Tag tone="muted" icon="info">
+            Vakant
+          </Tag>
+        )}
+        {props.seat.scope_clan && (
+          <Tag tone={clanTone(props.seat.scope_clan)}>
+            {CLAN_NAME[props.seat.scope_clan] ?? props.seat.scope_clan}
+          </Tag>
+        )}
+      </div>
+      {info && (
+        <>
+          <p className="t-prose-small" style={{ margin: 0 }}>
+            {info.does}
+          </p>
+          <p className="t-ui-caption muted" style={{ margin: 0 }}>
+            <span className="t-ui-label">Hur man får ämbetet: </span>
+            {info.earned}
+          </p>
+          <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }}>
+            {info.actions.map((a) => (
+              <button key={a.to} className="btn" onClick={() => props.onGo(a.to)}>
+                {a.label}
+                <Icon name="arrow" />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -52,7 +169,11 @@ export function CourtView(props: {
   mine: MyCourt | null;
   inbox: CourtCase[];
   onChanged: () => void;
+  /** Gå vidare från ett ämbete: en annan flik i Hovet, eller en annan vy. */
+  onGo?: (to: string) => void;
 }) {
+  const [office, setOffice] = useState<string | null>(null);
+  const seat = props.board.find((s) => s.office_id === office) ?? null;
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -96,7 +217,12 @@ export function CourtView(props: {
 
       <div className="court-grid">
         <div>
-          <CourtBoard seats={props.board} />
+          <CourtBoard
+            seats={props.board}
+            selected={office}
+            onSelect={(id) => setOffice(office === id ? null : id)}
+          />
+          {seat && <OfficeCard seat={seat} onGo={(to) => props.onGo?.(to)} onClose={() => setOffice(null)} />}
         </div>
         <div className="mk-col" style={{ gap: 16 }}>
           {standing && (
@@ -201,7 +327,9 @@ export function CourtView(props: {
       )}
 
       <div style={{ marginTop: 32 }}>
-        <h2 className="t-ui-heading">Påbud</h2>
+        <h2 id="pabud" className="t-ui-heading" tabIndex={-1}>
+          Påbud
+        </h2>
         <div className="mk-col" style={{ gap: 12, maxWidth: 720 }}>
           {props.edicts.map((e) => (
             <article key={e.id} className="mk-card official">

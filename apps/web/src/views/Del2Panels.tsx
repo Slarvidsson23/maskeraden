@@ -330,9 +330,10 @@ export function CourtAccess(props: {
           ))}
         </div>
       )}
-      <div className="mk-card mk-col">
+      <div className="mk-card mk-col" id="tips">
         <div className="t-ui-label">Ett tips till sheriffen</div>
         <textarea
+          id="tips-text"
           className="field"
           aria-label="Tipset"
           rows={2}
@@ -358,9 +359,10 @@ export function CourtAccess(props: {
           Skicka
         </button>
       </div>
-      <div className="mk-card mk-col">
+      <div className="mk-card mk-col" id="audiens">
         <div className="t-ui-label">Begär audiens hos fursten</div>
         <textarea
+          id="audiens-text"
           className="field"
           aria-label="Ditt ärende till fursten"
           rows={2}
