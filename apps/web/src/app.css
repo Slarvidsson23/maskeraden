@@ -1510,3 +1510,77 @@ button.mk-card:hover,
   margin-right: 6px;
   color: var(--brass);
 }
+
+/* Kartan: en gammal stadskarta med områden och platser ovanpå. */
+.kart-svg text {
+  paint-order: stroke;
+  stroke: var(--surface-1);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.kart-vatten {
+  font: italic 15px var(--font-prose);
+  fill: color-mix(in srgb, var(--frost) 75%, var(--ink-muted));
+  letter-spacing: 0.2em;
+}
+.kart-terrang {
+  font: italic 12px var(--font-prose);
+  fill: var(--ink-muted);
+  letter-spacing: 0.08em;
+}
+.kart-titel {
+  font: 600 22px var(--font-display);
+  fill: var(--ink);
+  letter-spacing: 0.32em;
+}
+.kart-stadsdel {
+  font: 500 14px var(--font-ui);
+  fill: var(--ink-muted);
+  letter-spacing: 0.3em;
+}
+.kart-namn {
+  font: 600 18px var(--font-ui);
+  fill: var(--ink);
+}
+.kart-platsnamn {
+  font: 17px var(--font-prose);
+  fill: var(--ink);
+}
+.kart-omrade,
+.kart-plats {
+  cursor: pointer;
+  outline: none;
+}
+.kart-omrade circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 200ms ease,
+    fill-opacity 200ms ease,
+    stroke-width 200ms ease;
+}
+.kart-omrade:hover circle,
+.kart-omrade:focus-visible circle,
+.kart-omrade.on circle {
+  transform: scale(1.15);
+  fill-opacity: 0.4;
+  stroke-width: 2.5;
+}
+.kart-omrade:focus-visible circle {
+  stroke: var(--frost);
+}
+.kart-plats-markor {
+  fill: var(--blood);
+  stroke: var(--surface-1);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 180ms ease;
+}
+.kart-plats:hover .kart-plats-markor,
+.kart-plats:focus-visible .kart-plats-markor {
+  transform: rotate(45deg) scale(1.35);
+}
+.kart-plats:focus-visible .kart-platsnamn {
+  text-decoration: underline;
+}
