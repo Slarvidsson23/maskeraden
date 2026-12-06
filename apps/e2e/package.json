@@ -1,0 +1,17 @@
+{
+  "name": "@maskeraden/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@maskeraden/rules-engine": "workspace:*",
+    "@playwright/test": "1.63.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "@types/node": "^22.20.7",
+    "typescript": "~5.7.2"
+  }
+}
