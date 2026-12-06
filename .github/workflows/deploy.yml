@@ -1,8 +1,13 @@
 name: Driftsätt till Supabase
 
-# Körs bara för hand (Actions → Driftsätt till Supabase → Run workflow), så att ingenting
-# når den riktiga databasen utan att någon har bestämt det.
+# Körs av sig själv när CI har gått igenom för main (bygget, databastesterna och godkännandeprovet).
+# Går något av dem inte igenom driftsätts ingenting. Kan också köras för hand
+# (Actions → Driftsätt till Supabase → Run workflow), till exempel för bara migrationer eller funktioner.
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       what:
@@ -11,12 +16,21 @@ on:
         options: [allt, migrationer, funktioner]
         default: allt
 
+# En driftsättning åt gången, i ordning.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Automatiskt bara efter en grön CI-körning för en push till main, aldrig för en PR.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     environment: production
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -24,6 +38,9 @@ jobs:
       SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Exakt den version som CI godkände.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: supabase/setup-cli@v1
         with:
           version: 3.5.0

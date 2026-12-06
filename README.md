@@ -62,7 +62,7 @@ Utan Docker: `PGHOST=… PGPORT=… PGUSER=postgres scripts/db-local/test.sh` k�
 Webbklienten läggs ut på https://slarvidsson23.github.io/maskeraden/ av arbetsflödet *Webbappen på GitHub Pages* vid varje ändring på `main`.
 
 
-Molnprojektet ligger i Frankfurt (eu-central-1). Driftsättning körs för hand med arbetsflödet *Driftsätt till Supabase* i GitHub Actions. Det kräver tre hemligheter i miljön `production`:
+Molnprojektet ligger i Frankfurt (eu-central-1). Arbetsflödet *Driftsätt till Supabase* i GitHub Actions driftsätter av sig självt när CI har gått igenom för main, och kan också köras för hand. Det kräver tre hemligheter i miljön `production`:
 
 | Hemlighet | Var den finns |
 | --- | --- |
