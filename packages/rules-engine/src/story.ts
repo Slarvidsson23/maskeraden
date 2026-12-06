@@ -7,7 +7,8 @@ import { chance, roll, type Roll } from "./dice.ts";
 import type { Denied } from "./result.ts";
 import { deny } from "./result.ts";
 import type { Rng } from "./rng.ts";
-import type { Sheet } from "./sheet.ts";
+import type { Attribute, Sheet } from "./sheet.ts";
+import { physicalBonus } from "./physical.ts";
 
 export type TraitRef = `${"attributes" | "abilities" | "disciplines" | "virtues"}.${string}`;
 
@@ -111,7 +112,11 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
 export type ChanceWord = "goda" | "jämna" | "dåliga";
 
 export function poolOf(ctx: StoryContext, refs: readonly TraitRef[]): number {
-  return refs.reduce((sum, r) => sum + traitValue(ctx, r), 0);
+  // Celerity och Potence ger tärningar på Dexterity- och Strength-slag.
+  const physical = refs
+    .filter((r) => r.startsWith("attributes."))
+    .reduce((sum, r) => sum + physicalBonus(ctx.sheet, r.split(".")[1] as Attribute), 0);
+  return refs.reduce((sum, r) => sum + traitValue(ctx, r), 0) + physical;
 }
 
 /** Goda: förväntat minst 2 framgångar. Dåliga: under 30 % chans till minst 1. Annars jämna. */

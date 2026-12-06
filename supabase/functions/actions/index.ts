@@ -22,7 +22,9 @@ import { touchNight } from "../_shared/night.ts";
 
 const POWER_IDS: readonly disciplines.PowerId[] = [
   "dominate.command",
+  "dominate.mesmerize",
   "presence.awe",
+  "presence.dread_gaze",
   "auspex.aura_perception",
 ];
 
@@ -42,7 +44,7 @@ function parseIntent(body: unknown): DisciplineIntentBody | string {
     return "targetPersonaId saknas.";
   if (typeof b.powerId !== "string" || !POWER_IDS.includes(b.powerId as disciplines.PowerId))
     return "Okänd förmåga.";
-  if (b.text !== undefined && (typeof b.text !== "string" || b.text.length > 200)) return "Ogiltig text.";
+  if (b.text !== undefined && (typeof b.text !== "string" || b.text.length > 400)) return "Ogiltig text.";
   return {
     sceneId: b.sceneId,
     targetPersonaId: b.targetPersonaId,
@@ -94,6 +96,10 @@ async function loadState(
       characterId: c.id,
       personaId: row.persona_id,
       sheet: toSheet(c, s),
+      virtues: ((s as SheetRow & { virtues?: Record<string, number> }).virtues ?? {}) as Record<
+        string,
+        number
+      >,
       aura: {
         mood: AURA_BY_NATURE[nature] ?? "dämpat grått",
         diablerist: false,
@@ -131,6 +137,8 @@ async function loadState(
     profile: DEFAULT_PROFILE,
   };
 }
+
+const BEING_LABEL: Record<string, string> = { vampire: "vampyr", ghoul: "ghoul", mortal_pc: "dödlig" };
 
 /** Aurans färg av rollpersonens Nature. Fas 1: aktuella känslor från scenen. */
 const AURA_BY_NATURE: Record<string, string> = {
@@ -237,6 +245,19 @@ Deno.serve(async (req) => {
       },
     });
     if (error) return dbError(error);
+    // Aurasyn ger osäkerhet, inte fakta: det som syns blir en misstanke i kontaktboken.
+    if (intent.powerId === "auspex.aura_perception" && out.took) {
+      const being = out.observations.find((o) => o.recipientCharacterId === characterId)?.params.being;
+      if (typeof being === "string")
+        await serviceClient().rpc("add_knowledge", {
+          p_observer: characterId,
+          p_persona: intent.targetPersonaId,
+          p_field: "väsen",
+          p_value: BEING_LABEL[being] ?? being,
+          p_source: "Auspex",
+          p_certainty: "suspicion",
+        });
+    }
     return json(data);
   }
 

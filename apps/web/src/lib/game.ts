@@ -300,10 +300,11 @@ export interface MyCourt {
 
 export interface CourtCase {
   case_id: string;
+  kind?: "presentation" | "domain";
   persona_id: string;
   name: string;
   short_desc: string;
-  claim: { text?: string };
+  claim: { text?: string; area?: string };
   created_at: string;
 }
 

@@ -9,12 +9,17 @@
 //   POST /city/letters/send   { toPersonaId, body }
 //   POST /city/rumors/tell    { claim, source?, parentVersionId?, sceneId? | toPersonaId? }
 //   POST /city/events/create  { placeId, title, description?, startsAt, hours, visibility, invite? }
-//   POST /city/events/rsvp    { eventId, status }
+//   POST /city/events/rsvp    { eventId, status, note?, proposedAt? }   status: yes, maybe, no, proxy, propose
+//   POST /city/meeting        { title, description?, placeId? | newPlace + mood?, startsAt, hours, visibility, invite? }
+//   POST /city/search         { sceneId }                    Undersök platsen du är på. 1 timme
 import {
   ABILITY_GROUPS,
   cryptoRng,
+  canSeek,
   HUNT_METHODS,
   isKnowledge,
+  seekClue,
+  type ClueRequirement,
   roll,
   train,
   trainingThreshold,

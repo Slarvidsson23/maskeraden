@@ -70,3 +70,12 @@ verify_jwt = true
 
 [functions.stories]
 verify_jwt = true
+
+[functions.social]
+verify_jwt = true
+
+[functions.economy]
+verify_jwt = true
+
+[functions.messages]
+verify_jwt = true

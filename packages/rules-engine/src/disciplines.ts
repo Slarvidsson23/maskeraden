@@ -30,6 +30,8 @@ export interface Participant {
   characterId: string;
   personaId: string;
   sheet: Sheet;
+  /** Virtues, för förmågor vars svårighet beror på dem (Skräckblick: Wits + Courage). */
+  virtues?: Readonly<Record<string, number>>;
   /** Rollperson-id som den här rollpersonen är blodsbunden till. */
   bondedTo?: readonly string[];
   aura?: AuraSource;
@@ -72,7 +74,12 @@ export interface UseIntent {
 
 /* ---------- Förmågorna ---------- */
 
-export type PowerId = "dominate.command" | "presence.awe" | "auspex.aura_perception";
+export type PowerId =
+  | "dominate.command"
+  | "dominate.mesmerize"
+  | "presence.awe"
+  | "presence.dread_gaze"
+  | "auspex.aura_perception";
 
 export type TargetChoice = "play" | "struggle" | "spend_willpower" | "content_limit";
 
@@ -122,6 +129,36 @@ const POWERS: Record<PowerId, PowerDef> = {
     difficulty: () => 7,
     // V19: om och hur länge målet kan stå emot med Vilja ska verifieras mot boken.
     choices: ["play", "spend_willpower", "content_limit"],
+    defaultChoice: "play",
+  },
+  "dominate.mesmerize": {
+    id: "dominate.mesmerize",
+    discipline: "dominate",
+    level: 2,
+    name: "Hypnos",
+    poolTraits: ["manipulation", "leadership"],
+    noticedByTarget: true,
+    controlsTarget: true,
+    hiddenDifficulty: true,
+    difficulty: (s) => {
+      const bonded = s.target.bondedTo?.includes(s.actor.characterId) ?? false;
+      return s.target.sheet.willpowerCur - (bonded ? s.profile.bondedResistanceModifier : 0);
+    },
+    choices: ["play", "struggle", "content_limit"],
+    defaultChoice: "play",
+  },
+  "presence.dread_gaze": {
+    id: "presence.dread_gaze",
+    discipline: "presence",
+    level: 2,
+    name: "Skräckblick",
+    poolTraits: ["charisma", "intimidation"],
+    noticedByTarget: true,
+    controlsTarget: true,
+    // Svårigheten är målets Wits + Courage, som användaren inte känner till.
+    hiddenDifficulty: true,
+    difficulty: (s) => Math.min(10, s.target.sheet.attributes.wits + (s.target.virtues?.courage ?? 1)),
+    choices: ["play", "content_limit"],
     defaultChoice: "play",
   },
   "auspex.aura_perception": {
@@ -175,8 +212,11 @@ function validate(state: UseState, intent: UseIntent): PowerDef | Denied {
     if (!state.eyeContact) return deny("REQUIREMENT", "Ögonkontakt krävs.");
     const words = (intent.text ?? "").trim().split(/\s+/).filter(Boolean);
     if (words.length === 0) return deny("INVALID", "Skriv befallningen.");
-    if (words.length > state.profile.dominate.commandMaxWords)
-      return deny("INVALID", `En befallning är högst ${state.profile.dominate.commandMaxWords} ord.`);
+    const max =
+      def.id === "dominate.mesmerize"
+        ? state.profile.dominate.mesmerizeMaxWords
+        : state.profile.dominate.commandMaxWords;
+    if (words.length > max) return deny("INVALID", `En befallning är högst ${max} ord.`);
     if (SELF_HARM.test(intent.text ?? ""))
       return deny("CONTENT", "En befallning kan aldrig tvinga någon att skada sig själv.");
   }
@@ -195,7 +235,10 @@ function poolOf(def: PowerDef, sheet: Sheet): { pool: number; label: string } {
 
 function seenByText(def: PowerDef): string {
   if (def.id === "dominate.command") return "Alla i rummet hör orden. Bara målet känner tvånget.";
+  if (def.id === "dominate.mesmerize")
+    return "Andra ser att ni ser varandra i ögonen. Bara målet känner det.";
   if (def.id === "presence.awe") return "Alla i rummet som ser dig känner dragningen.";
+  if (def.id === "presence.dread_gaze") return "De som ser er märker att något i din blick skrämmer.";
   return "Ingen märker det.";
 }
 
@@ -237,7 +280,7 @@ export interface ObservationDraft {
 
 export interface StatusEffectDraft {
   characterId: string;
-  kind: "commanded" | "drawn_to" | "lose_next_action";
+  kind: "commanded" | "mesmerized" | "drawn_to" | "dread" | "lose_next_action";
   sourcePersonaId: string;
   duration: "turn" | "scene";
   params: Record<string, string | number | boolean>;
@@ -273,6 +316,19 @@ export interface UseOutcome {
   effects: StatusEffectDraft[];
   traces: TraceDraft[];
   cost: { blood: number; willpower: number };
+}
+
+function witnessTemplate(id: PowerId, visible: boolean): string {
+  switch (id) {
+    case "dominate.command":
+      return visible ? "discipline.dominate.witnessed" : "discipline.dominate.words_heard";
+    case "dominate.mesmerize":
+      return visible ? "discipline.mesmerize.witnessed" : "discipline.dominate.words_heard";
+    case "presence.dread_gaze":
+      return visible ? "discipline.dread.witnessed" : "discipline.awe.nothing";
+    default:
+      return visible ? "discipline.awe.witnessed" : "discipline.awe.nothing";
+  }
 }
 
 function auspexLayerFor(obs: Observer, rng: Rng): Roll | null {
@@ -370,6 +426,34 @@ export function resolve(state: UseState, intent: UseIntent, rng: Rng): UseOutcom
       });
   }
 
+  if (def.id === "dominate.mesmerize" || def.id === "presence.dread_gaze") {
+    const key = def.id === "dominate.mesmerize" ? "mesmerize" : "dread";
+    obs(actor.characterId, `discipline.${key}.${success ? "took" : "failed"}`, { text: intent.text ?? "" }, [
+      target.personaId,
+    ]);
+    obs(
+      target.characterId,
+      success ? `discipline.${key}.felt` : `discipline.${key}.resisted`,
+      { text: intent.text ?? "" },
+      [actor.personaId],
+    );
+    if (success)
+      out.responseWindows.push({
+        characterId: target.characterId,
+        choices: def.choices,
+        defaultChoice: def.defaultChoice,
+        seconds: window,
+        pendingEffect: {
+          characterId: target.characterId,
+          kind: def.id === "dominate.mesmerize" ? "mesmerized" : "dread",
+          sourcePersonaId: actor.personaId,
+          // Hypnos gäller tills utlösaren inträffat eller scenen tar slut. Skräcken en tur.
+          duration: def.id === "dominate.mesmerize" ? "scene" : "turn",
+          params: { text: intent.text ?? "" },
+        },
+      });
+  }
+
   const affected: Participant[] = [];
   if (def.id === "presence.awe") {
     // Antalet framgångar styr hur många som dras till personen: målet först, sedan övriga som ser henne.
@@ -411,14 +495,8 @@ export function resolve(state: UseState, intent: UseIntent, rng: Rng): UseOutcom
     const visible = success;
     obs(
       o.characterId,
-      def.id === "dominate.command"
-        ? visible
-          ? "discipline.dominate.witnessed"
-          : "discipline.dominate.words_heard"
-        : visible
-          ? "discipline.awe.witnessed"
-          : "discipline.awe.nothing",
-      { text: def.id === "dominate.command" ? (intent.text ?? "") : "" },
+      witnessTemplate(def.id, visible),
+      { text: def.discipline === "dominate" ? (intent.text ?? "") : "" },
       shown,
     );
     if (visible) witnesses.push(o.characterId);

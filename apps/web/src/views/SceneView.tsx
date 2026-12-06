@@ -124,7 +124,9 @@ interface PreviewData {
 
 const POWERS: { id: string; discipline: string; level: number }[] = [
   { id: "dominate.command", discipline: "dominate", level: 1 },
+  { id: "dominate.mesmerize", discipline: "dominate", level: 2 },
   { id: "presence.awe", discipline: "presence", level: 1 },
+  { id: "presence.dread_gaze", discipline: "presence", level: 2 },
   { id: "auspex.aura_perception", discipline: "auspex", level: 2 },
 ];
 
@@ -152,14 +154,14 @@ export function DisciplineCard(props: {
       sceneId: props.sceneId,
       targetPersonaId: props.target.persona_id,
       powerId,
-      text: powerId === "dominate.command" ? text : undefined,
+      text: powerId.startsWith("dominate.") ? text : undefined,
       willpower,
     }),
     [props.sceneId, props.target.persona_id, powerId, text, willpower],
   );
 
   useEffect(() => {
-    if (!powerId || (powerId === "dominate.command" && !text.trim())) {
+    if (!powerId || (powerId.startsWith("dominate.") && !text.trim())) {
       setPreview(null);
       return;
     }
@@ -235,6 +237,23 @@ export function DisciplineCard(props: {
           <span className="t-ui-caption muted">Högst tre ord. Aldrig något som skadar målet självt.</span>
         </label>
       )}
+      {powerId === "dominate.mesmerize" && (
+        <label className="mk-col" style={{ marginTop: 8 }}>
+          <span className="t-ui-label">Kommandot, med utlösare</span>
+          <textarea
+            className="field t-prose-emote"
+            rows={3}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={400}
+            placeholder="När klockan slår tolv går du till kaj 4 och väntar."
+          />
+          <span className="t-ui-caption muted">
+            Högst 40 ord. Gäller tills utlösaren inträffat eller scenen tar slut. Aldrig något som skadar
+            målet självt.
+          </span>
+        </label>
+      )}
       {preview && (
         <dl className="kv">
           <dt>Pott</dt>
@@ -266,7 +285,7 @@ export function DisciplineCard(props: {
           Avbryt
         </button>
         <button className="btn btn-primary" disabled={busy || !preview} onClick={use}>
-          {busy ? "…" : powerId === "dominate.command" ? "Säg det" : "Använd"}
+          {busy ? "…" : powerId.startsWith("dominate.") ? "Säg det" : "Använd"}
         </button>
       </div>
     </div>

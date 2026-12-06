@@ -1,5 +1,7 @@
 import type { MyCharacter } from "../lib/session.ts";
 import type { CalendarEvent } from "../lib/city.ts";
+import type { Clue, PublicScenario, Sanction } from "../lib/pilot.ts";
+import { SanctionBanner, ScenarioCards } from "./PilotPanels.tsx";
 import { render, when, type Observation } from "../lib/templates.ts";
 
 /** Startvyn "I natt". Lugn och luftig, en primär knapp. */
@@ -11,6 +13,9 @@ export function TonightView(props: {
   hoursLeft?: number | null;
   events?: CalendarEvent[];
   onCalendar?: () => void;
+  scenarios?: PublicScenario[];
+  clues?: Clue[];
+  sanctions?: Sanction[];
   onCreate: () => void;
   onGo: () => void;
 }) {
@@ -19,6 +24,7 @@ export function TonightView(props: {
   const primary = active?.persona.find((p) => p.is_primary) ?? active?.persona[0];
   return (
     <section>
+      <SanctionBanner sanctions={props.sanctions ?? []} />
       <div className="overline">Kapitel 1 · Isläggning</div>
       <h1 className="t-display-l" style={{ margin: "6px 0 4px" }}>
         {primary ? `God natt, ${primary.display_name.split(" ")[0]}.` : "God natt."}
@@ -58,6 +64,7 @@ export function TonightView(props: {
               </div>
             </>
           )}
+          <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
           {props.events && props.events.length > 0 && (
             <>
               <div className="overline" style={{ marginTop: 32 }}>

@@ -70,8 +70,10 @@ export interface CalendarEvent {
   visibility: "public" | "invite";
   going: number | null;
   maybe: number | null;
-  my_status: "yes" | "maybe" | "no" | null;
+  my_status: "yes" | "maybe" | "no" | "proxy" | "propose" | null;
   is_host: boolean;
+  kind: "event" | "meeting";
+  answers: { who: string; status: string; note: string; proposed_at: string | null }[] | null;
 }
 
 export function useHaven(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
