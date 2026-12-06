@@ -1679,3 +1679,12 @@ button.mk-card:hover,
   color: var(--amber);
   margin-bottom: 2px;
 }
+
+/* Kapitlets kvitto */
+.kvitto-lista {
+  margin: 4px 0 0;
+  padding-left: var(--space-4);
+}
+.kvitto-lista li + li {
+  margin-top: 2px;
+}

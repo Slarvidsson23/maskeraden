@@ -293,6 +293,7 @@ export const KAP_RUTH_VILL_HA_HONOM: Story = {
                 { type: "npc", npc: "ruth", delta: 1, note: "Lät henne ta vittnet." },
                 { type: "flag", key: "kap.underlag.vittne", value: true },
                 { type: "flag", key: "kap.slut.a.overlamnad", value: true },
+                { type: "flag", key: "kap.klar", value: true },
               ],
             },
           },
@@ -322,6 +323,7 @@ export const KAP_RUTH_VILL_HA_HONOM: Story = {
                   text: "När sheriffen ville ha Viktor sa du nej. Det kostade dig hovet, och han satt kvar bredvid dig på trappan.",
                 },
                 { type: "flag", key: "kap.slut.a.skyddad", value: true },
+                { type: "flag", key: "kap.klar", value: true },
               ],
             },
           },
@@ -356,6 +358,7 @@ export const KAP_RUTH_VILL_HA_HONOM: Story = {
                 },
                 { type: "flag", key: "kap.underlag.skrift", value: true },
                 { type: "flag", key: "kap.slut.a.skrift", value: true },
+                { type: "flag", key: "kap.klar", value: true },
               ],
             },
             failure: {
@@ -371,6 +374,7 @@ export const KAP_RUTH_VILL_HA_HONOM: Story = {
                 },
                 { type: "flag", key: "kap.underlag.vittne", value: true },
                 { type: "flag", key: "kap.slut.a.forlorad", value: true },
+                { type: "flag", key: "kap.klar", value: true },
               ],
             },
           },
@@ -540,6 +544,7 @@ export const KAP_GRA_ROCKEN_KOPER: Story = {
               text: "Han räknar inte pengarna åt dig. Han vet att de stämmer. ”Ni har gjort rätt”, säger han, och det är det värsta han kunde säga.",
               effects: [
                 { type: "flag", key: "kap.slut.b.salde", value: true },
+                { type: "flag", key: "kap.klar", value: true },
                 { type: "flag", key: "kap.underlag.kopt", value: true },
               ],
             },
@@ -565,6 +570,7 @@ export const KAP_GRA_ROCKEN_KOPER: Story = {
                 },
                 { type: "flag", key: "kap.underlag.sanning", value: true },
                 { type: "flag", key: "kap.slut.b.avslojad", value: true },
+                { type: "flag", key: "kap.klar", value: true },
               ],
             },
             failure: {
@@ -573,6 +579,7 @@ export const KAP_GRA_ROCKEN_KOPER: Story = {
               effects: [
                 { type: "flag", key: "kap.underlag.sanning", value: true },
                 { type: "flag", key: "kap.slut.b.hotad", value: true },
+                { type: "flag", key: "kap.klar", value: true },
                 { type: "trace", kind: "witness", severity: 1 },
               ],
             },
@@ -599,6 +606,7 @@ export const KAP_GRA_ROCKEN_KOPER: Story = {
                 },
                 { type: "flag", key: "kap.underlag.sanning", value: true },
                 { type: "flag", key: "kap.slut.b.pressad", value: true },
+                { type: "flag", key: "kap.klar", value: true },
               ],
             },
             failure: {
@@ -607,6 +615,7 @@ export const KAP_GRA_ROCKEN_KOPER: Story = {
               effects: [
                 { type: "trace", kind: "witness", severity: 2 },
                 { type: "flag", key: "kap.slut.b.hotad", value: true },
+                { type: "flag", key: "kap.klar", value: true },
               ],
             },
           },
@@ -756,6 +765,7 @@ export const KAP_HARPYAN_PROVAR: Story = {
                 },
                 { type: "flag", key: "kap.underlag.ord", value: true },
                 { type: "flag", key: "kap.slut.c.arlig", value: true },
+                { type: "flag", key: "kap.klar", value: true },
               ],
             },
           },
@@ -781,6 +791,7 @@ export const KAP_HARPYAN_PROVAR: Story = {
                 },
                 { type: "flag", key: "kap.underlag.ord", value: true },
                 { type: "flag", key: "kap.slut.c.forradde", value: true },
+                { type: "flag", key: "kap.klar", value: true },
               ],
             },
           },
@@ -796,7 +807,340 @@ export const KAP_HARPYAN_PROVAR: Story = {
               effects: [
                 { type: "npc", npc: "alva-hed", delta: -1, note: "Backade inför hennes fråga." },
                 { type: "flag", key: "kap.slut.c.backade", value: true },
+                { type: "flag", key: "kap.klar", value: true },
               ],
+            },
+          },
+        },
+      ],
+    },
+  },
+};
+
+// ---------------------------------------------------------------------------------------------------------------
+// 4. Förhandlingen vid hovet
+// ---------------------------------------------------------------------------------------------------------------
+
+/**
+ * Förhandlingen: varje spelare har en röst, och rösten väger efter vad hon har. Ett bevis eller ett vittne flyttar
+ * sheriffens klocka två steg, ett ord ett steg. Klockan och bidragen ligger hos spelledningen, som avgör kapitlet
+ * med fursten. Den som spelar ensam kan låta Nadja föra sin sak, på Nadjas villkor.
+ */
+const ruth = (by: 1 | -1, note: string) =>
+  [
+    { type: "clock", scenario: KAJ4, key: "sheriffen", by },
+    { type: "contribution", scenario: KAJ4, note },
+  ] as const;
+
+export const KAP_FORHANDLINGEN: Story = {
+  id: "kap-forhandlingen",
+  version: 1,
+  title: "Förhandlingen om kaj 4",
+  register: "court",
+  teaser: "Hovet prövar sheriffens mandat. Den som har något att lägga fram får tala.",
+  type: "lore",
+  area: "gamla-stan",
+  themes: [],
+  hours: 1,
+  cooldown: "once",
+  scenario: KAJ4,
+  requires: [{ type: "flag", key: "kap.klar" }],
+  entry: "start",
+  thread: { ...THREAD, step: 4, invitation: "Hovet sammanträder om kaj 4. Det du har gjort får nu en röst." },
+  nodes: {
+    start: {
+      id: "start",
+      present: [
+        "Agnes Wrede, furste",
+        "Carl Holm, seneschal",
+        "Ruth, sheriff",
+        "Alva Hed",
+        "Tove Svarte",
+        "hovet",
+      ],
+      text: "Fursten sitter i trappan som om den vore en tron. ”Sheriffen visste om en film”, säger Agnes Wrede, ”och teg. Seneschalen anser att det är skäl nog att dra in hennes mandat. Är det någon som har något att lägga fram innan jag avgör saken?” Det blir tyst. Alla väntar på att någon annan ska börja.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "kap.underlag.vittne" }],
+          text: "Viktor står längst bak, bredvid Ruth. Han letar efter dig med blicken.",
+        },
+        {
+          when: [{ type: "flag", key: "kap.underlag.kopt" }],
+          text: "Mannen i grå rock står vid seneschalens sida. Han nickar mot dig, som mot en affärsbekant.",
+        },
+        {
+          when: [{ type: "flag", key: "kap.slut.c.forradde" }],
+          text: "Någon har berättat för Viktor vad du sa om honom på Elysium. Han ser inte åt ditt håll.",
+        },
+      ],
+      choices: [
+        {
+          id: "lanet",
+          label: "Lägg fram lånehandlingen från Holm & Söner.",
+          intent: "Visa vem som tjänade på att kaj 4 tystades.",
+          risk: "Seneschalen kommer att veta att det var du.",
+          audience: "public",
+          requires: [{ type: "holds", key: "kaj4.lanehandlingen" }],
+          outcomes: {
+            auto: {
+              next: "dom",
+              text: "Du lägger papperet i furstens hand. Hon läser initialerna högt: ”C. H.” Carl Holm ler, men han ler för länge.",
+              effects: [
+                ...ruth(1, "Lade fram lånehandlingen vid förhandlingen."),
+                ...ruth(1, "Lånehandlingen pekade på seneschalen."),
+                {
+                  type: "npc",
+                  npc: "carl-holm",
+                  delta: -2,
+                  mark: "avslojad",
+                  note: "Lade fram hans lånehandling inför fursten.",
+                },
+                { type: "flag", key: "kap.forh.lanet", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "vittne",
+          label: "Be att Viktor får säga vad han såg.",
+          intent: "Låta människan i mitten tala själv.",
+          audience: "public",
+          requires: [{ type: "flag", key: "kap.underlag.vittne" }],
+          outcomes: {
+            auto: {
+              next: "dom",
+              text: "Viktor talar med låg röst. Han säger vad han såg, och inte mer. När han är klar säger Ruth: ”Det var därför jag teg. Han var inte säker förrän nu.”",
+              effects: [
+                ...ruth(1, "Lät vittnet tala vid förhandlingen."),
+                ...ruth(1, "Vittnet bar sheriffens sak."),
+                { type: "npc", npc: "viktor", delta: 1, note: "Fick tala inför hovet." },
+                { type: "flag", key: "kap.forh.vittne", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "skrift",
+          label: "Läs upp Viktors skrift, utan hans namn.",
+          intent: "Sanningen, men inte människan.",
+          audience: "public",
+          requires: [{ type: "holds", key: "kaj4.viktors-skrift" }],
+          outcomes: {
+            auto: {
+              next: "dom",
+              text: "Du läser från baksidan av en färjetidtabell. Ingen vet vem som skrev, och det är poängen. Fursten ber att få behålla papperet.",
+              effects: [
+                ...ruth(1, "Läste upp vittnets skrift vid förhandlingen."),
+                { type: "flag", key: "kap.forh.skrift", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "rocken",
+          label: "Berätta vart mannen i grå rock gick.",
+          intent: "Peka utan bevis, med det du såg själv.",
+          risk: "Utan bevis är det ditt ord mot seneschalens.",
+          audience: "public",
+          requires: [{ type: "knows", key: "kap.gra-rocken-holm" }],
+          outcomes: {
+            auto: {
+              next: "dom",
+              text: "Du berättar om sidodörren. Carl Holm säger att han har många besökare. Fursten säger ingenting, men hon tittar på honom en stund för länge.",
+              effects: [
+                ...ruth(1, "Berättade vart mannen i grå rock gick."),
+                { type: "npc", npc: "carl-holm", delta: -1, note: "Berättade om sidodörren inför hovet." },
+                { type: "flag", key: "kap.forh.rocken", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "holm",
+          label: "Tala för seneschalen: sheriffen teg, och det är skäl nog.",
+          intent: "Betala tillbaka platsen han gav dig.",
+          audience: "public",
+          requires: [{ type: "flag", key: "kap.c.holm" }],
+          outcomes: {
+            auto: {
+              next: "dom",
+              text: "Du säger det han bad dig säga, kort. Ruth ser på dig som på någon hon trodde var bättre. Carl Holm nickar, en gång.",
+              effects: [
+                ...ruth(-1, "Talade för seneschalen vid förhandlingen."),
+                { type: "npc", npc: "carl-holm", delta: 1, note: "Talade för honom inför hovet." },
+                { type: "npc", npc: "ruth", delta: -1, note: "Talade mot henne inför hovet." },
+                { type: "flag", key: "kap.forh.holm", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "for-ruth",
+          label: "Tala för sheriffen: hon teg för att skydda vittnet.",
+          intent: "Stå bakom Ruth, med det du vet.",
+          audience: "public",
+          requires: [{ type: "npc", npc: "ruth", min: 1 }],
+          outcomes: {
+            auto: {
+              next: "dom",
+              text: "Du säger det inför alla. Det väger lätt utan bevis, men det väger. Ruth ser inte på dig, och det är hennes sätt att tacka.",
+              effects: [
+                ...ruth(1, "Talade för sheriffen vid förhandlingen."),
+                { type: "flag", key: "kap.forh.for-ruth", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "mot-ruth",
+          label: "Tala mot sheriffen: hon teg om en film som hotade maskeraden.",
+          intent: "Låta lagen gälla, också för henne.",
+          audience: "public",
+          outcomes: {
+            auto: {
+              next: "dom",
+              text: "Du säger det som det är. Det är sant, och det gör ont att höra för fler än Ruth.",
+              effects: [
+                ...ruth(-1, "Talade mot sheriffen vid förhandlingen."),
+                { type: "npc", npc: "ruth", delta: -1, note: "Talade mot henne inför hovet." },
+                { type: "flag", key: "kap.forh.mot-ruth", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "forvaltare",
+          label: "Föreslå att filmen lämnas till en neutral förvaltare.",
+          intent: "Ta bort det alla slåss om.",
+          audience: "public",
+          outcomes: {
+            auto: {
+              next: "dom",
+              text: "Tove Svarte höjer blicken från sin bok. ”Jag förvarar saker som ingen får äga”, säger hon. Några nickar. Seneschalen gör det inte.",
+              effects: [
+                { type: "clock", scenario: KAJ4, key: "maskeradkris", by: -1 },
+                {
+                  type: "contribution",
+                  scenario: KAJ4,
+                  note: "Föreslog en neutral förvaltare vid förhandlingen.",
+                },
+                { type: "flag", key: "kap.forh.forvaltare", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "nadja",
+          label: "Be Nadja föra din sak, på hennes villkor.",
+          intent: "Låta någon med större röst tala för dig.",
+          risk: "Nadja säger det hon själv tycker, och du står i skuld till henne.",
+          outcomes: {
+            auto: {
+              next: "dom",
+              text: "Nadja kliver fram som om hon ägde trappan. ”Filmen ska till Tove”, säger hon. ”Sheriffen får behålla sin stjärna och sin skam. Och seneschalen kan sluta le.” Hon blinkar åt dig när hon går tillbaka.",
+              effects: [
+                { type: "clock", scenario: KAJ4, key: "maskeradkris", by: -1 },
+                ...ruth(1, "Nadja förde din sak vid förhandlingen."),
+                {
+                  type: "boon",
+                  npc: "nadja",
+                  direction: "owes_npc",
+                  level: "minor",
+                  terms: "Nadja förde din sak vid hovet. Hon säger till när hon vill ha något tillbaka.",
+                },
+                { type: "flag", key: "kap.forh.nadja", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "tyst",
+          label: "Säg ingenting.",
+          intent: "Låta andra avgöra det här.",
+          outcomes: {
+            auto: {
+              next: "dom",
+              text: "Du säger ingenting. Det gör inte många andra heller. Fursten väntar en stund till, sedan nickar hon.",
+              effects: [{ type: "flag", key: "kap.forh.tyst", value: true }],
+            },
+          },
+        },
+      ],
+    },
+    dom: {
+      id: "dom",
+      text: "”Jag har hört nog”, säger Agnes Wrede. ”Jag avgör saken innan kapitlet är slut.” Hovet upplöses i grupper som talar lågt. Den som talade vet att hon blev hörd. Den som teg vet det också.",
+      choices: [{ id: "go", label: "Gå ut i natten.", outcomes: { auto: { next: "END" } } }],
+    },
+  },
+};
+
+// ---------------------------------------------------------------------------------------------------------------
+// 5. Återbesöket hos Viktor
+// ---------------------------------------------------------------------------------------------------------------
+
+export const KAP_ATERBESOK_VIKTOR: Story = {
+  id: "kap-aterbesok-viktor",
+  version: 1,
+  title: "Kaffe på kaj 4",
+  teaser: "Frågan om kaj 4 är avgjord. Viktor sitter på bänken vid reservporten igen, med två muggar.",
+  type: "personal",
+  area: "kajerna",
+  themes: [],
+  hours: 1,
+  cooldown: "once",
+  requires: [
+    { type: "flag", key: "kap.klar" },
+    { type: "scenario", scenario: KAJ4, status: ["epilogue", "archived"] },
+  ],
+  entry: "start",
+  thread: {
+    ...THREAD,
+    step: 5,
+    invitation: "Det är över. Viktor sitter på bänken vid reservporten, med två muggar.",
+  },
+  nodes: {
+    start: {
+      id: "start",
+      text: "Viktor sitter på bänken vid reservporten med två muggar kaffe. När han ser dig räcker han dig den ena, utan att säga något. Det är varmt i handen.",
+      variants: [
+        {
+          when: [{ type: "npc", npc: "viktor", mark: "forradd" }],
+          text: "Viktor sitter på bänken vid reservporten med två muggar kaffe. När han ser dig ställer han den ena på räcket i stället för att räcka dig den. ”Jag hörde vad du sa på Elysium”, säger han. ”Om att jag ljög.” Han dricker sitt eget kaffe och ser ut över vattnet.",
+        },
+        {
+          when: [{ type: "npc", npc: "viktor", mark: "overlamnad" }],
+          text: "Viktor sitter på bänken vid reservporten med två muggar kaffe. När han ser dig ställer han den ena på räcket i stället för att räcka dig den. ”Ruth var snäll mot mig”, säger han. ”Snällare än jag trodde. Men det var du som visade henne var jag sov.”",
+        },
+        {
+          when: [{ type: "npc", npc: "viktor", mark: "skyddad" }],
+          text: "Viktor sitter på bänken vid reservporten med två muggar kaffe. Han reser sig när han ser dig och räcker dig den ena med båda händerna, som man gör med något dyrbart. ”Annika vet att jag lever”, säger han. ”Det är tack vare dig. Hon vill träffa dig. Jag sa att du bara går ut på nätterna.”",
+        },
+        {
+          when: [{ type: "scenario", scenario: KAJ4, outcome: ["nobody"] }],
+          text: "Bänken vid reservporten är tom. På den står en mugg kaffe, kall, och under den ligger ett vykort från Visby. ”Det blev aldrig avgjort”, har Viktor skrivit. ”Så jag avgjorde det själv. Tack för allt. Eller för det mesta.”",
+        },
+      ],
+      choices: [
+        {
+          id: "sitt",
+          label: "Sätt dig bredvid honom.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Ni sitter tills skiftet börjar. När han går säger han ”vi ses”, och du vet inte om han menar det.",
+              effects: [{ type: "flag", key: "kap.aterbesok", value: true }],
+            },
+          },
+        },
+        {
+          id: "ga",
+          label: "Lämna kaffet och gå.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "När du ser dig om har han ställt din mugg bredvid sin egen. Han dricker ur båda.",
+              effects: [{ type: "flag", key: "kap.aterbesok", value: true }],
             },
           },
         },
@@ -813,4 +1157,128 @@ export const KAJ4_KAPITLET: readonly Story[] = [
   KAP_GRA_ROCKEN_KOPER,
   KAP_ETT_BYTE,
   KAP_HARPYAN_PROVAR,
+  KAP_FORHANDLINGEN,
+  KAP_ATERBESOK_VIKTOR,
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// 6. Kvittot
+// ---------------------------------------------------------------------------------------------------------------
+
+export interface ChapterReceipt {
+  title: string;
+  /** Vad rollen ville. */
+  wanted: string;
+  /** Vad hon gjorde. */
+  did: string[];
+  /** Vad det kostade. */
+  cost: string[];
+  /** Vem som minns, och hur. */
+  remembers: { name: string; word: string }[];
+  /** Vad staden fick veta. */
+  city: string | null;
+}
+
+interface ReceiptContext {
+  flags: Readonly<Record<string, boolean>>;
+  world?: {
+    npc: Readonly<Record<string, { attitude: number; marks: readonly string[] }>>;
+    scenarios: Readonly<Record<string, { status: string; outcome?: string | null }>>;
+  };
+}
+
+const WANTED: Record<string, string> = {
+  "kap.vag.skydda": "Du ville skydda Viktor.",
+  "kap.vag.sanning": "Du ville få fram sanningen om kaj 4.",
+  "kap.vag.hovet": "Du ville vinna en plats vid hovet.",
+};
+const DID: Record<string, string> = {
+  "kap.a.kyrkan": "Du gav Viktor en säng i Sjömanskyrkan.",
+  "kap.a.tillhall": "Du lät Viktor sova i ditt tillhåll.",
+  "kap.a.annika": "Du lät honom ringa Annika.",
+  "kap.slut.a.overlamnad": "Du lät Ruth ta honom till hovet.",
+  "kap.slut.a.skyddad": "Du sa nej till sheriffen, och han stannade hos dig.",
+  "kap.slut.a.skrift": "Han skrev ner det han såg, utan namn, och Ruth fick papperet.",
+  "kap.slut.a.forlorad": "Ruth hittade honom genom dig.",
+  "kap.b.lea": "Du gav lånehandlingen till Lea Nordin på tidningen.",
+  "kap.slut.b.salde": "Du sålde det du visste till mannen i grå rock.",
+  "kap.slut.b.avslojad": "Du följde mannen i grå rock till seneschalens dörr.",
+  "kap.slut.b.pressad": "Du pressade fram ett namn ur mannen i grå rock.",
+  "kap.slut.b.hotad": "Mannen i grå rock vet att du vet.",
+  "kap.c.holm": "Du tog emot seneschalens erbjudande.",
+  "kap.c.ruth": "Du ställde dig bakom sheriffen.",
+  "kap.slut.c.arlig": "Du svarade sant när harpyan prövade ditt ord.",
+  "kap.slut.c.forradde": "Du lade din lögn på Viktor inför Elysium.",
+  "kap.slut.c.backade": "Du backade, och platsen gick till någon annan.",
+  "kap.forh.lanet": "Vid förhandlingen lade du fram lånehandlingen.",
+  "kap.forh.vittne": "Vid förhandlingen lät du Viktor tala.",
+  "kap.forh.skrift": "Vid förhandlingen läste du upp Viktors skrift.",
+  "kap.forh.rocken": "Vid förhandlingen berättade du vart mannen i grå rock gick.",
+  "kap.forh.holm": "Vid förhandlingen talade du för seneschalen.",
+  "kap.forh.for-ruth": "Vid förhandlingen talade du för sheriffen.",
+  "kap.forh.mot-ruth": "Vid förhandlingen talade du mot sheriffen.",
+  "kap.forh.forvaltare": "Vid förhandlingen föreslog du en neutral förvaltare.",
+  "kap.forh.nadja": "Vid förhandlingen lät du Nadja föra din sak.",
+  "kap.forh.tyst": "Vid förhandlingen sa du ingenting.",
+};
+const COST: Record<string, string> = {
+  "kap.slut.a.skyddad": "Hovet minns att du sa nej till sheriffen.",
+  "kap.slut.a.overlamnad": "Viktor minns att du lämnade över honom.",
+  "kap.slut.a.forlorad": "Viktor minns att det var du som visade var han sov.",
+  "kap.slut.b.salde": "Sanningen blev någon annans, och du fick betalt.",
+  "kap.slut.b.pressad": "Du vet hur det känns att pressa fram ett namn.",
+  "kap.slut.c.forradde": "Viktor fick betala för ditt ord.",
+  "kap.c.holm": "Du står i skuld till seneschalen.",
+  "kap.forh.nadja": "Du står i skuld till Nadja.",
+};
+const REMEMBERS: Record<string, string> = {
+  ruth: "Ruth",
+  viktor: "Viktor Ed",
+  "annika-salo": "Annika Salo",
+  "carl-holm": "Carl Holm",
+  "alva-hed": "Alva Hed",
+  nadja: "Nadja Ryd",
+  "lea-nordin": "Lea Nordin",
+};
+const CITY: Record<string, string> = {
+  keep: "Fursten lät sheriffen behålla sitt mandat.",
+  revoke: "Fursten drog in sheriffens mandat.",
+  neutral: "Filmen lämnades till hovets förvaltare.",
+  nobody: "Ingen avgjorde frågan, och Viktor lämnade staden.",
+};
+
+const word = (a: number) =>
+  a >= 2
+    ? "litar på dig"
+    : a === 1
+      ? "minns dig väl"
+      : a === 0
+        ? "minns dig"
+        : a === -1
+          ? "minns dig med ett kallt ögonblick"
+          : "kommer inte att glömma det du gjorde";
+
+/**
+ * Kapitlets kvitto: vad rollen ville, vad hon gjorde, vad det kostade och vem som minns. Bara när kaj 4 är avgjort
+ * och rollen har valt en avsikt. Allt kommer från det rollen själv har gjort och vet.
+ */
+export function kaj4Receipt(ctx: ReceiptContext): ChapterReceipt | null {
+  const sc = ctx.world?.scenarios[KAJ4];
+  if (!sc || !["epilogue", "archived"].includes(sc.status)) return null;
+  const wantedKey = Object.keys(WANTED).find((k) => ctx.flags[k]);
+  if (!wantedKey) return null;
+  return {
+    title: "Kaj 4: ditt kapitel",
+    wanted: WANTED[wantedKey]!,
+    did: Object.keys(DID)
+      .filter((k) => ctx.flags[k])
+      .map((k) => DID[k]!),
+    cost: Object.keys(COST)
+      .filter((k) => ctx.flags[k])
+      .map((k) => COST[k]!),
+    remembers: Object.entries(REMEMBERS)
+      .filter(([slug]) => ctx.world?.npc[slug])
+      .map(([slug, name]) => ({ name, word: word(ctx.world!.npc[slug]!.attitude) })),
+    city: sc.outcome ? (CITY[sc.outcome] ?? null) : null,
+  };
+}

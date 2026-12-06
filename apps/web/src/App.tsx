@@ -46,6 +46,7 @@ import { HuntPanel } from "./views/HuntPanel.tsx";
 import { HavenView } from "./views/HavenView.tsx";
 import { RorelserView } from "./views/RorelserView.tsx";
 import { SedanSist } from "./views/SedanSist.tsx";
+import { Kvittot } from "./views/Kvittot.tsx";
 import { InboxView, type InboxTab } from "./views/InboxView.tsx";
 import { StoriesPanel } from "./views/StoriesPanel.tsx";
 import { SheetView } from "./views/SheetView.tsx";
@@ -262,17 +263,20 @@ export function App() {
         season={season}
         sinceLast={
           active && (
-            <SedanSist
-              key={active.id}
-              client={client}
-              characterId={active.id}
-              paper={paper}
-              tick={tick}
-              onOpen={(v, t) => {
-                if (v === "inbox" && t) setInboxTab(t as InboxTab);
-                setView(v as ViewId);
-              }}
-            />
+            <>
+              <Kvittot receipt={stories.receipt} characterId={active.id} />
+              <SedanSist
+                key={active.id}
+                client={client}
+                characterId={active.id}
+                paper={paper}
+                tick={tick}
+                onOpen={(v, t) => {
+                  if (v === "inbox" && t) setInboxTab(t as InboxTab);
+                  setView(v as ViewId);
+                }}
+              />
+            </>
           )
         }
         attention={<AttentionPanel items={attention} onOpen={openAttention} />}
