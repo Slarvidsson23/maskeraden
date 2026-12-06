@@ -173,7 +173,7 @@ export function SheetView(props: {
   const [buying, setBuying] = useState<Row | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  if (!sheet) return <p className="muted">Hämtar rollbladet…</p>;
+  if (!sheet) return <p className="muted">Hämtar rollformuläret…</p>;
   const clan = CLANS[props.clan as ClanId];
   const clanDisc = clan?.disciplines ?? [];
 
@@ -288,7 +288,7 @@ export function SheetView(props: {
       <div className="mk-row">
         <ClanMark clan={props.clan as Clan} />
         <div>
-          <div className="overline">Rollblad</div>
+          <div className="overline">Rollformulär</div>
           <h1 className="t-display-l" style={{ margin: 0 }}>
             {props.name}
           </h1>

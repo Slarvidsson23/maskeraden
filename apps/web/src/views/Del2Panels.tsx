@@ -1,7 +1,8 @@
 import { KartBild } from "./KartBild.tsx";
+import { Icon } from "@maskeraden/ui";
 import { layoutMap } from "../lib/kartlayout.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { CityMapData, Evidence, NewsItem, Settings, SheriffDesk, Summons, Wanted } from "../lib/del2.ts";
 import type { Contact, HuntingGround, Place, SceneParticipant } from "../lib/game.ts";
@@ -38,14 +39,38 @@ const RIGHTS_TEXT: Record<string, string> = {
   forbidden: "jakt förbjuden",
 };
 
+/** Det kartan behöver veta om nattens berättelser: var de finns och om de är öppna. */
+export interface MapStory {
+  id: string;
+  title: string;
+  area: string;
+  status: string;
+}
+
+type MapFocus = { kind: "area" | "place"; id: string };
+
 export function CityMap(props: {
   map: CityMapData | null;
   places: Place[];
   grounds: HuntingGround[];
+  stories?: MapStory[] | null;
   onEnter: (placeId: string) => void;
+  onStory?: (storyId: string) => void;
   busy: boolean;
 }) {
-  const [selected, setSelected] = useState<string | null>(null);
+  // Det muspekaren vilar på, och det som är fastnålat med ett klick. Pekskärmar har bara det senare.
+  const [hover, setHover] = useState<MapFocus | null>(null);
+  const [pinned, setPinned] = useState<MapFocus | null>(null);
+  // Rutan ligger kvar ett ögonblick, så att muspekaren hinner flytta över till den.
+  const leaving = useRef<number | null>(null);
+  const enter = (f: MapFocus) => {
+    if (leaving.current) window.clearTimeout(leaving.current);
+    setHover(f);
+  };
+  const leave = () => {
+    if (leaving.current) window.clearTimeout(leaving.current);
+    leaving.current = window.setTimeout(() => setHover(null), 300);
+  };
   if (!props.map) return <p className="muted">Hämtar kartan…</p>;
   const layout = layoutMap(props.map, props.places);
   const areas = props.map.areas
@@ -54,8 +79,6 @@ export function CityMap(props: {
   const shownPlaces = props.places
     .filter((p) => layout.places.has(p.id))
     .map((p) => ({ ...p, map_x: layout.places.get(p.id)!.x, map_y: layout.places.get(p.id)!.y }));
-  const area = props.map.areas.find((a) => a.id === selected) ?? null;
-  const ground = props.grounds.find((g) => g.area_id === selected);
   const W = 800;
   const H = 480;
   const sx = (x: number) => (x / 100) * W;
@@ -74,9 +97,98 @@ export function CityMap(props: {
       h: Math.max(...ys) - Math.min(...ys) + pad * 2,
     };
   });
+  const focus = hover ?? pinned;
+  const toggle = (f: MapFocus) => setPinned((p) => (p && p.kind === f.kind && p.id === f.id ? null : f));
+  const isOn = (kind: MapFocus["kind"], id: string) =>
+    (pinned?.kind === kind && pinned.id === id) || (hover?.kind === kind && hover.id === id);
+
+  // Informationsrutan: placeras vid platsen på kartan, eller under kartan på smala skärmar.
+  let info: ReactNode = null;
+  let at: { x: number; y: number } | null = null;
+  if (focus?.kind === "area") {
+    const area = areas.find((a) => a.id === focus.id);
+    if (area) {
+      const ground = props.grounds.find((g) => g.area_id === area.id);
+      const here = shownPlaces.filter((p) => p.area_id === area.id);
+      const stories = (props.stories ?? []).filter((s) => s.area === area.name && s.status !== "resting");
+      at = { x: area.x!, y: area.y! };
+      info = (
+        <>
+          <div className="t-title" style={{ fontSize: 20 }}>
+            {area.name}
+          </div>
+          <div className="t-ui-caption muted">
+            {STATUS_TEXT[area.status] ?? area.status}
+            {area.mine ? " · din domän" : area.holder ? ` · ${area.holder}` : ""}
+            {area.rights && ` · ${RIGHTS_TEXT[area.rights]}`}
+            {ground && ` · jakt: ${ground.plenty}, ${ground.calm}`}
+          </div>
+          <p className="t-prose-small" style={{ margin: "6px 0" }}>
+            {area.description}
+          </p>
+          {here.length > 0 && (
+            <div className="mk-col" style={{ gap: 4 }}>
+              <span className="t-ui-label">Platser</span>
+              {here.map((p) => (
+                <button
+                  key={p.id}
+                  className="btn btn-quiet kart-info-rad"
+                  disabled={props.busy}
+                  onClick={() => props.onEnter(p.id)}
+                >
+                  {p.name}
+                  {p.is_elysium ? " · Elysium" : ""} <Icon name="arrow" />
+                </button>
+              ))}
+            </div>
+          )}
+          {stories.length > 0 && (
+            <div className="mk-col" style={{ gap: 4, marginTop: 6 }}>
+              <span className="t-ui-label">I natt</span>
+              {stories.map((s) => (
+                <button
+                  key={s.id}
+                  className="btn btn-quiet kart-info-rad"
+                  onClick={() => props.onStory?.(s.id)}
+                >
+                  {s.title} <Icon name="arrow" />
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      );
+    }
+  } else if (focus?.kind === "place") {
+    const p = shownPlaces.find((x) => x.id === focus.id);
+    if (p) {
+      const area = areas.find((a) => a.id === p.area_id);
+      at = { x: p.map_x!, y: p.map_y! };
+      info = (
+        <>
+          <div className="t-title" style={{ fontSize: 20 }}>
+            {p.name}
+          </div>
+          <div className="t-ui-caption muted">
+            {p.is_elysium ? "Elysium · ingen får lyfta en hand" : (PLACE_KIND[p.kind] ?? "Plats")}
+            {area ? ` · ${area.name}` : ""}
+          </div>
+          {p.mood && (
+            <p className="t-prose-small" style={{ margin: "6px 0" }}>
+              {p.mood}
+            </p>
+          )}
+          <button className="btn" disabled={props.busy} onClick={() => props.onEnter(p.id)}>
+            Gå dit <Icon name="arrow" />
+          </button>
+        </>
+      );
+    }
+  }
+
   return (
     <section style={{ marginBottom: 16 }}>
-      <div className="map-frame">
+      <div className="map-frame kart-ram">
         <svg
           viewBox={`0 0 ${W} ${H}`}
           role="group"
@@ -96,15 +208,18 @@ export function CityMap(props: {
           {areas.map((a) => (
             <g
               key={a.id}
-              className={`kart-omrade${selected === a.id ? " on" : ""}`}
-              onClick={() => setSelected(a.id)}
+              className={`kart-omrade${isOn("area", a.id) ? " on" : ""}`}
+              onClick={() => toggle({ kind: "area", id: a.id })}
+              onMouseEnter={() => enter({ kind: "area", id: a.id })}
+              onMouseLeave={leave}
               role="button"
               tabIndex={0}
               aria-label={`${a.name}, ${STATUS_TEXT[a.status] ?? a.status}`}
+              aria-pressed={pinned?.kind === "area" && pinned.id === a.id}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  setSelected(a.id);
+                  toggle({ kind: "area", id: a.id });
                 }
               }}
             >
@@ -126,15 +241,17 @@ export function CityMap(props: {
           {shownPlaces.map((p) => (
             <g
               key={p.id}
-              className="kart-plats"
-              onClick={() => !props.busy && props.onEnter(p.id)}
+              className={`kart-plats${isOn("place", p.id) ? " on" : ""}`}
+              onClick={() => toggle({ kind: "place", id: p.id })}
+              onMouseEnter={() => enter({ kind: "place", id: p.id })}
+              onMouseLeave={leave}
               role="button"
               tabIndex={0}
-              aria-label={`Gå till ${p.name}`}
+              aria-label={`${p.name}: visa mer`}
               onKeyDown={(e) => {
-                if ((e.key === "Enter" || e.key === " ") && !props.busy) {
+                if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  props.onEnter(p.id);
+                  toggle({ kind: "place", id: p.id });
                 }
               }}
             >
@@ -154,27 +271,33 @@ export function CityMap(props: {
             </g>
           ))}
         </svg>
+        {info && at && (
+          <div
+            className={`mk-card kart-info${at.x > 55 ? " vanster" : ""}${at.y > 55 ? " uppat" : ""}`}
+            style={{ left: `${at.x}%`, top: `${at.y}%` }}
+            role="region"
+            aria-label="Om stället på kartan"
+            onMouseEnter={() => leaving.current && window.clearTimeout(leaving.current)}
+            onMouseLeave={leave}
+          >
+            {info}
+          </div>
+        )}
       </div>
-      {area && (
-        <div className="mk-card" style={{ maxWidth: 560 }}>
-          <div className="t-title" style={{ fontSize: 22 }}>
-            {area.name}
-          </div>
-          <div className="t-ui-caption muted">
-            {STATUS_TEXT[area.status] ?? area.status}
-            {area.mine ? " · din domän" : area.holder ? ` · ${area.holder}` : ""}
-            {area.rights && ` · ${RIGHTS_TEXT[area.rights]}`}
-            {ground && ` · jakt: ${ground.plenty}, ${ground.calm}`}
-          </div>
-          <p className="t-prose-small">{area.description}</p>
-        </div>
-      )}
       <p className="t-ui-caption muted">
-        Klicka på en plats för att gå dit, eller på ett område för att se mer.
+        Håll muspekaren över ett område eller en plats för att se mer. Klicka för att nåla fast rutan, och gå
+        dit därifrån.
       </p>
     </section>
   );
 }
+
+const PLACE_KIND: Record<string, string> = {
+  permanent: "Plats",
+  club: "Klubb",
+  elysium: "Elysium",
+  planned: "Planerad plats",
+};
 
 /* ---------- I scenen: iaktta och sidorum ---------- */
 

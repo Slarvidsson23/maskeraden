@@ -77,7 +77,7 @@ export function nextMoves(s: {
       key: "xp",
       stake: `Du har ${s.xp} erfarenhetspoäng att spendera.`,
       why: "Erfarenhet höjer det du redan kan. En förmåga du saknar helt behöver övas först.",
-      action: "Öppna rollbladet",
+      action: "Öppna rollformuläret",
       view: "sheet",
       tour: "rollblad",
     });

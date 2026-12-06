@@ -297,7 +297,7 @@ export function KnowledgeList(props: {
 }) {
   const mine = props.entries.filter((e) => e.persona_id === props.personaId);
   const links = props.links.filter((l) => l.a === props.personaId || l.b === props.personaId);
-  const [f, setF] = useState({ field: "klan", value: "" });
+  const [f, setF] = useState({ field: "namn", value: "" });
   return (
     <div className="mk-col" style={{ gap: 4, marginTop: 6 }}>
       {mine.map((e, i) => (
@@ -321,7 +321,18 @@ export function KnowledgeList(props: {
           onChange={(e) => setF({ ...f, field: e.target.value })}
           aria-label="Fält"
         >
-          {["klan", "sekt", "ämbete", "tillhåll", "sire", "generation", "väsen", "övrigt"].map((x) => (
+          {[
+            "namn",
+            "klan",
+            "sekt",
+            "ämbete",
+            "tillhåll",
+            "sire",
+            "generation",
+            "väsen",
+            "alias",
+            "övrigt",
+          ].map((x) => (
             <option key={x} value={x}>
               {x}
             </option>

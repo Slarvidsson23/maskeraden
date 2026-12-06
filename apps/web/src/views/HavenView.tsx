@@ -285,7 +285,7 @@ export function trainingText(label: string, d: Record<string, unknown>): string 
   const progress = Number(d.progress ?? 0);
   const threshold = Number(d.threshold ?? 0);
   if (d.met)
-    return `${dice}Du har övat färdigt i ${label}. Nästa punkt kan köpas för erfarenhet i rollbladet.`;
+    return `${dice}Du har övat färdigt i ${label}. Nästa punkt kan köpas för erfarenhet i rollformuläret.`;
   const left = threshold > progress ? ` ${threshold - progress} kvar.` : "";
   if (Number(d.gained) > 0)
     return `${dice}Passet gav ${String(d.gained)} steg i ${label}. Du är på ${progress} av ${threshold}.${left}`;

@@ -117,6 +117,11 @@ export function ContactsView(props: {
       <ul className="contacts">
         {shown?.map((c) => {
           const name = c.name_known ? c.display_name : null;
+          // Ett namn rollen tror sig veta, ur hennes egna kunskapsposter.
+          const guessed = name
+            ? null
+            : ((props.entries ?? []).find((e) => e.persona_id === c.persona_id && e.field === "namn")
+                ?.value ?? null);
           return (
             <li key={c.persona_id} className={`mk-card lift edge accent-${c.name_known ? "brass" : "muted"}`}>
               <div className="mk-row" style={{ justifyContent: "space-between" }}>
@@ -153,6 +158,7 @@ export function ContactsView(props: {
                   {c.nickname && (name || c.short_desc) && (
                     <div className="t-ui-caption muted">{name ?? c.short_desc}</div>
                   )}
+                  {guessed && <div className="t-ui-caption">Du tror att hen heter {guessed}.</div>}
                   {name && c.epithet && <div className="t-epithet muted">{c.epithet}</div>}
                   {name && <div className="t-prose-small muted">{c.short_desc}</div>}
                 </div>

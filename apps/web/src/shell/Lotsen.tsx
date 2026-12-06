@@ -24,7 +24,7 @@ export const TOURS: Record<TourId, { title: string; steps: LotsStep[] }> = {
         view: "tonight",
         target: "rollperson",
         title: "Det här är du",
-        text: "Namnet och blodet du har kvar. Klicka här när du vill se ditt rollblad: vad du kan, och vad varje förmåga betyder.",
+        text: "Namnet och blodet du har kvar. Klicka här när du vill se ditt rollformulär: vad du kan, och vad varje förmåga betyder.",
       },
       {
         view: "tonight",
@@ -133,7 +133,7 @@ export const TOURS: Record<TourId, { title: string; steps: LotsStep[] }> = {
     ],
   },
   rollblad: {
-    title: "Rollbladet",
+    title: "Rollformuläret",
     steps: [
       {
         view: "sheet",

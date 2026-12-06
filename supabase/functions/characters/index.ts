@@ -215,7 +215,18 @@ async function buyXp(req: Request, b: Record<string, unknown>): Promise<Response
   return json(data);
 }
 
-const FIELDS = ["klan", "sekt", "ämbete", "tillhåll", "sire", "generation", "väsen", "alias", "övrigt"];
+const FIELDS = [
+  "namn",
+  "klan",
+  "sekt",
+  "ämbete",
+  "tillhåll",
+  "sire",
+  "generation",
+  "väsen",
+  "alias",
+  "övrigt",
+];
 
 /** Personas och kontaktbok. Förklädnad och mask slås av regelmotorn; styrkan sparas som källdata. */
 async function personas(req: Request, path: string, b: Record<string, unknown>): Promise<Response> {

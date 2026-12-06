@@ -673,7 +673,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
       await tab(pBo, t).click();
       await a11y(pBo, `Hov: ${t}`, issues);
     }
-    for (const v of ["Tillhåll", "Rollblad"]) {
+    for (const v of ["Tillhåll", "Rollformulär"]) {
       await go(pBo, v);
       await a11y(pBo, v, issues);
     }

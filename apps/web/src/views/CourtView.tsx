@@ -142,7 +142,7 @@ function Lagarna(props: { client: SupabaseClient; characterId: string; onGo: (to
             lyssnar.
           </p>
           <div>
-            <button className="btn" onClick={() => props.onGo("view:map")}>
+            <button className="btn" onClick={() => props.onGo("view:map#story-lagarna-i-trapphallen")}>
               Gå till trapphallen
               <Icon name="arrow" />
             </button>

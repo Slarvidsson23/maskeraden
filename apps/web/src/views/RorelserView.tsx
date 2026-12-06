@@ -121,8 +121,12 @@ function BusinessTags(props: { b: Business; row: Row }) {
         </Tag>
       )}
       {b.clans.map((c) => (
-        <Tag key={c} tone={clanTone(c)}>
-          {CLAN_NAME[c] ?? c}
+        <Tag
+          key={c}
+          tone={clanTone(c)}
+          title={`Passar ${CLAN_NAME[c] ?? c}: ägs den av någon av klanen ger den som om den vore en nivå högre.`}
+        >
+          Passar {CLAN_NAME[c] ?? c}
         </Tag>
       ))}
       {!row.mine && row.knowledge ? (
@@ -146,6 +150,12 @@ function Catalog(props: { b: Business }) {
         <span className="t-ui-body">{b.keeper.name}.</span> {b.keeper.text} Staden tror att{" "}
         {b.facade.toLowerCase()} äger den.
       </p>
+      {b.clans.length > 0 && (
+        <p className="t-ui-caption muted" style={{ margin: 0 }}>
+          Passar {b.clans.map((c) => CLAN_NAME[c] ?? c).join(" och ")}: en ägare av{" "}
+          {b.clans.length > 1 ? "de klanerna" : "klanen"} får avkastning som om den vore en nivå högre.
+        </p>
+      )}
     </>
   );
 }

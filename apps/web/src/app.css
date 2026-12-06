@@ -1321,14 +1321,65 @@ button.mk-card:hover,
 }
 
 /* Kartan: kartan och platserna sida vid sida. */
+/* Kartan tar hela bredden; platserna står under den. */
 .map-layout {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
 }
-.map-layout .card-grid {
-  grid-template-columns: 1fr;
+.kart-ram {
+  position: relative;
+  overflow: visible;
+}
+.kart-info {
+  position: absolute;
+  z-index: 5;
+  width: min(320px, 80vw);
+  transform: translate(16px, -16px);
+  box-shadow: var(--shadow-2, 0 8px 24px rgba(0, 0, 0, 0.35));
+  animation: kart-info-in 140ms ease-out;
+}
+.kart-info.vanster {
+  transform: translate(calc(-100% - 16px), -16px);
+}
+.kart-info.uppat {
+  transform: translate(16px, calc(-100% + 16px));
+}
+.kart-info.vanster.uppat {
+  transform: translate(calc(-100% - 16px), calc(-100% + 16px));
+}
+.kart-info-rad {
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+}
+.kart-plats.on .kart-plats-markor {
+  fill: var(--brass);
+}
+@keyframes kart-info-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kart-info {
+    animation: none;
+  }
+}
+@media (max-width: 720px) {
+  .kart-info,
+  .kart-info.vanster,
+  .kart-info.uppat,
+  .kart-info.vanster.uppat {
+    position: static;
+    transform: none;
+    width: auto;
+    margin-top: 8px;
+  }
 }
 .map-frame {
   border: 1px solid var(--line);
