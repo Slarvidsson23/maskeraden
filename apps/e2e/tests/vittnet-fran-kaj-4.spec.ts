@@ -203,7 +203,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await pAda.getByLabel("Vem är skyldig", { exact: true }).selectOption("debtor");
     await pAda.getByPlaceholder("Vad tjänsten gäller").fill("Att Bo håller tyst om filmen.");
     await pAda.getByRole("button", { name: "Föreslå", exact: true }).click();
-    await expect(pAda.getByText("Att Bo håller tyst om filmen.")).toBeVisible();
+    await expect(card(pAda, "article", "Att Bo håller tyst om filmen.")).toContainText("föreslagen");
 
     const { data: saved } = await admin
       .from("boon")
@@ -211,7 +211,6 @@ async function play(browser: Browser, pages: [string, Page][]) {
         "status, creditor_persona:creditor_persona_id (display_name), debtor_persona:debtor_persona_id (display_name)",
       )
       .eq("terms", "Att Bo håller tyst om filmen.");
-    console.log("tjänsten i databasen:", JSON.stringify(saved));
     expect(saved).toHaveLength(1);
 
     await reloadTo(pBo, "Hov");
