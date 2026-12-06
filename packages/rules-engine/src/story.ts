@@ -421,6 +421,8 @@ export interface ChoiceView {
   locked: string | null;
   /** En förvarning när valet kan kosta rollen hennes mänsklighet. Under tröskeln märker hon inget. */
   sin: string | null;
+  /** Förutsättningarna, för den som vill väga oddsen: vad som slås och mot vad. Visas först på begäran. */
+  helps: string | null;
 }
 
 /** En begriplig förklaring till ett känt krav. Dolda krav förklaras aldrig. */
@@ -478,9 +480,24 @@ export function viewNode(
         c.sin && sinReaches(c.sin.level, ctx.sheet.humanity)
           ? `Det här kan kosta dig en del av din mänsklighet: ${c.sin.act.toLowerCase()}.`
           : null,
+      helps: c.roll
+        ? `${c.roll.pool.map((r) => TRAIT_LABEL[r.split(".")[1] ?? ""] ?? r).join(" + ")} mot ${c.roll.difficulty}. ` +
+          `Du slår ${poolOf(ctx, c.roll.pool)} tärningar.`
+        : null,
     });
   }
   return { text: nodeText(node, ctx), choices };
+}
+
+/** Bandets namn i allt som sparas och visas efteråt: lägen, insikter, kunskap, bevis, rykten och minnen. */
+function personalizeEffect(e: Effect, tie: StoryContext["tie"]): Effect {
+  const p = (t: string) => personalize(t, tie);
+  const out: Record<string, unknown> = { ...e };
+  for (const k of ["note", "title", "text", "claim"] as const)
+    if (typeof out[k] === "string") out[k] = p(out[k] as string);
+  if (e.type === "evidence") out.copy = { title: p(e.copy.title), text: p(e.copy.text) };
+  if (e.type === "later") out.effects = e.effects.map((x) => personalizeEffect(x, tie));
+  return out as unknown as Effect;
 }
 
 export interface StepResult {
@@ -515,13 +532,7 @@ export function choose(
   const out = c.outcomes[key] ?? (key === "botch" ? c.outcomes.failure : undefined) ?? c.outcomes.auto;
   if (!out) return deny("INVALID", "Storyn saknar ett utfall här.");
   // Bandets namn i det som visas efteråt: lägen och insikter.
-  const effects: Effect[] = (out.effects ?? []).map((e) =>
-    e.type === "tie"
-      ? { ...e, note: personalize(e.note, ctx.tie) }
-      : e.type === "insight"
-        ? { ...e, title: personalize(e.title, ctx.tie), text: personalize(e.text, ctx.tie) }
-        : e,
-  );
+  const effects: Effect[] = (out.effects ?? []).map((e) => personalizeEffect(e, ctx.tie));
   // Synden prövas efter att valet är gjort, vad slaget än gav. Samvete mot 8, utan Vilja.
   let conscience: ConscienceResult | null = null;
   if (c.sin && sinReaches(c.sin.level, ctx.sheet.humanity)) {

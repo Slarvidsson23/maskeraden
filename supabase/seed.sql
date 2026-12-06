@@ -186,7 +186,9 @@ on conflict (id) do nothing;
 
 insert into public.scenario_clock (scenario_id, key, label, steps, value, per_chapter, is_public) values
   ('01938000-0000-7000-8000-000000000701', 'maskeradkris', 'Maskeradkris', 6, 0, 1, true),
-  ('01938000-0000-7000-8000-000000000701', 'sheriffen', 'Sheriffens ställning', 6, 3, 0, false)
+  ('01938000-0000-7000-8000-000000000701', 'sheriffen', 'Sheriffens ställning', 6, 3, 0, false),
+  -- Färjan vid gate 3 hålls kvar i natt. Delad: den som kommer efter ser att den ligger kvar, inte vem som bad om det.
+  ('01938000-0000-7000-8000-000000000701', 'farjan', 'Färjan ligger kvar', 1, 0, 0, false)
 on conflict do nothing;
 
 insert into public.scenario_hook (id, scenario_id, phase, target_kind, target_value, from_label, body) values

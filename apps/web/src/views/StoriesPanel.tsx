@@ -233,6 +233,12 @@ export function StoriesPanel(props: {
                   {ch.risk && <span className="t-amber"> · Risk: {ch.risk}</span>}
                   {ch.sin && <span className="sin-warning t-blood"> · {ch.sin}</span>}
                 </div>
+                {ch.helps && ch.available && (
+                  <details className="t-ui-caption story-choice-helps">
+                    <summary>Visa förutsättningar</summary>
+                    {ch.helps}
+                  </details>
+                )}
               </li>
             ))}
           </ul>

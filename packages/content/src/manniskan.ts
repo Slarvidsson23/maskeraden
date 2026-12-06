@@ -184,6 +184,8 @@ export const FODELSEDAGEN: Story = {
               text: "Hen slutar fråga. Hen slutar också se på dig som förut. När ni skiljs säger hen ”tack för i kväll” som man säger till en kollega.",
               effects: [
                 { type: "tie", state: "tryggt", note: "{band} frågar inte mer. Något mellan er är borta." },
+                // Hen minns det. Nästa gång rollen ber om något vill hen höra det från någon annan.
+                { type: "flag", key: "band.tvivlar", value: true },
               ],
             },
           },

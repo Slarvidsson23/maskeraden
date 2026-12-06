@@ -7,7 +7,7 @@
  * Varje steg har flera versioner; villkoren gör att rollen får den som hör till hennes egen historia. Stegen
  * erbjuds bara medan kaj 4 pågår. Är frågan redan avgjord när rollen kommer dit får hon epilogen i stället.
  */
-import type { Story } from "../../rules-engine/src/index.ts";
+import type { Effect, Story } from "../../rules-engine/src/index.ts";
 
 const THREAD = { id: "efter-hamnens-hund", title: "Efter Hamnens hund" };
 const KAJ4 = "vittnet-fran-kaj-4";
@@ -498,15 +498,37 @@ export const FE_SJALV_FORST: Story = {
   },
 };
 
+// Viktors kopia av filmen. Den finns en gång; den som kommer efter hittar ett tomt skåp.
+const KOPIAN: Effect = {
+  type: "evidence",
+  key: "kaj4.viktors-kopia",
+  title: "Viktors kopia av filmen",
+  text: "En kopia av filmen från kaj 4 på ett USB-minne, i en plastpåse ur Viktor Eds bagageskåp på Färjeläget.",
+  copy: {
+    title: "Skåp 41 är tomt",
+    text: "Någon har redan tömt Viktors bagageskåp. Det enda som ligger kvar är en plastpåse från en mataffär.",
+  },
+};
+const KOPIAN_BAND: Effect = {
+  ...KOPIAN,
+  text: "En kopia av filmen från kaj 4 på ett USB-minne. {band} hämtade den ur Viktor Eds bagageskåp på Färjeläget.",
+};
+
+/**
+ * Kvällen vid färjan (version 2): förebilden för en natt i Vinterhamn. En öppning där något redan håller på att
+ * hända, en vändning efter den första handlingen och ett slut med en bild av vad natten lämnade. Samma val ändrar
+ * en människa (bandet), en annan spelares handlingsutrymme (färjan som hålls kvar, kopian som finns en gång) och
+ * staden (borgen inför hovet). Ett misslyckat slag ger ett nytt läge: spelaren väljer vad som skyddas först.
+ */
 export const FE_FARJAN: Story = {
   id: "fe-farjan",
-  version: 1,
-  title: "Färjan klockan fem",
-  teaser: "Viktor tar den tidiga färjan till sin syster. Han har bett dig komma.",
+  version: 2,
+  title: "Kvällen vid färjan",
+  teaser: "”Jag står vid färjan. Kommer du?” Viktor skrev kvart över fyra.",
   type: "personal",
   area: "farjelaget",
   themes: [],
-  hours: 1,
+  hours: 2,
   cooldown: "once",
   scenario: KAJ4,
   requires: [
@@ -518,88 +540,504 @@ export const FE_FARJAN: Story = {
   thread: {
     ...THREAD,
     step: 2,
-    invitation: "Viktor tar färjan till sin syster i morgon bitti. Han har bett dig komma till Färjeläget.",
+    invitation: "”Jag står vid färjan. Kommer du?” Viktor väntar vid gate 3 på Färjeläget.",
   },
   nodes: {
+    // Öppningen: grinden håller redan på att gå igen.
     start: {
       id: "start",
-      text: "Färjeläget är upplyst som en operationssal. Viktor står vid gaten med en sportbag och två biljetter i handen, den ena hans egen och den andra till Annika, som inte har kommit. ”Hon sa att hon skulle tänka på det.” Han ser på klockan. ”Det finns en sak till jag inte har berättat. Telefonen som ringde i mannens ficka. Den spelade en melodi. Jag känner igen den.”",
+      text: "När du når Färjeläget håller en vakt i gul väst på att dra igen grinden till gate 3. Viktor står på fel sida om den, med en sportbag och två biljetter, och ser sig om efter någon. ”Kopian”, säger han när han ser dig. ”Jag lade den i ett bagageskåp i terminalen. Nummer 41. Jag ville inte ha den på mig ombord.”",
       variants: [
         {
           when: [{ type: "knows", key: "fe.gra-rocken-biljetten" }],
-          text: "Färjeläget är upplyst som en operationssal. Viktor står vid gaten med en sportbag. Längre bort, vid en annan gate, står en lång man med handskar och läser en tidning. Du vet vilken färja han har biljett till. Viktor har inte sett honom. ”Det finns en sak till jag inte har berättat”, säger Viktor. ”Telefonen i mannens ficka spelade en melodi. Jag känner igen den.”",
+          text: "När du når Färjeläget håller en vakt i gul väst på att dra igen grinden till gate 3. Viktor står på fel sida om den. Längre bort, vid bagageskåpen, står en lång man med handskar och läser en tidning. Du vet vilken färja han har biljett till. ”Kopian”, säger Viktor när han ser dig. ”Jag lade den i ett bagageskåp. Nummer 41.”",
         },
       ],
       choices: [
         {
-          id: "melody",
-          label: "Be honom nynna den.",
+          id: "hold",
+          label: "Be vakten hålla grinden en kvart.",
+          intent: "Köpa tid åt Viktor, och åt dig.",
+          risk: "Vakten kommer att minnas att någon bad om det.",
+          roll: { pool: ["attributes.manipulation", "abilities.subterfuge"], difficulty: 6 },
           outcomes: {
-            auto: {
-              next: "gate",
-              text: "Han nynnar fyra toner, sedan två till. Det är hovets fanfar, den som spelas när fursten tar emot. Någon har den som ringsignal.",
+            success: {
+              next: "viktor",
+              text: "”En kvart”, säger vakten och tittar på klockan. ”Sedan går den, vem som än står på kajen.”",
               effects: [
+                { type: "flag", key: "fe.holl-farjan", value: true },
+                // Färjan ligger kvar för alla som kommer hit i natt, inte bara för dig.
+                { type: "clock", scenario: KAJ4, key: "farjan", by: 1 },
                 {
-                  type: "knowledge",
-                  key: "fe.ringsignalen",
-                  title: "Ringsignalen",
-                  text: "Telefonen som ringde i den grå rockens ficka spelade hovets fanfar som ringsignal. Den som ringde har haft anledning att välja den.",
-                  certainty: "trolig",
+                  type: "later",
+                  nights: 1,
+                  note: "Färjan från gate 3 gick till slut, en kvart sen.",
+                  effects: [{ type: "clock", scenario: KAJ4, key: "farjan", by: -1 }],
                 },
               ],
             },
-          },
-        },
-        {
-          id: "go",
-          label: "Säg åt honom att inte tänka på det mer.",
-          outcomes: { auto: { next: "gate" } },
-        },
-      ],
-    },
-    gate: {
-      id: "gate",
-      text: "Högtalarna ropar ut ombordstigningen. Viktor tar sin bag. Annikas biljett håller han fortfarande i handen.",
-      choices: [
-        {
-          id: "bye",
-          label: "Säg hej då och se honom gå ombord.",
-          outcomes: {
-            auto: {
-              next: "END",
-              text: "Han vinkar en gång från relingen. Sedan går han in. Annikas biljett ligger kvar på bänken där han satt.",
-              effects: [
-                { type: "npc", npc: "viktor", delta: 1, mark: "reste", note: "Följde honom till färjan." },
-                { type: "flag", key: "fe.2", value: true },
-              ],
+            failure: {
+              next: "viktor",
+              text: "Vakten skakar på huvudet. ”Tidtabellen är inte min.” Grinden går igen med ett metalliskt ljud.",
             },
           },
         },
         {
-          id: "ticket",
-          label: "Ta Annikas biljett och lova att ge den till henne.",
-          intent: "Ett löfte till Viktor, och en anledning att knacka på hos Annika.",
+          id: "viktor",
+          label: "Gå fram till Viktor.",
+          intent: "Höra vad han vill innan du bestämmer något.",
+          outcomes: { auto: { next: "viktor" } },
+        },
+        {
+          id: "copy",
+          label: "Gå först till bagageskåpet.",
+          intent: "Säkra kopian innan någon annan gör det.",
+          risk: "Viktor står ensam vid gaten medan du är borta.",
+          outcomes: { auto: { next: "skap" } },
+        },
+      ],
+    },
+
+    // Vändningen: Nadja har skrivit, och någon annan har också frågat.
+    viktor: {
+      id: "viktor",
+      text: "Viktor ser lättad ut, sedan inte. ”Nadja skrev just. Någon har frågat i terminalen efter skåp 41. En man med handskar.” Högtalarna ropar ut ombordstigningen. Han håller fortfarande Annikas biljett i handen.",
+      variants: [
+        {
+          when: [{ type: "flag", key: "fe.holl-farjan" }],
+          text: "Viktor ser lättad ut, sedan inte. ”Nadja skrev just. Någon har frågat i terminalen efter skåp 41. En man med handskar.” Bakom honom står grinden fortfarande på glänt, och vakten tittar på klockan.",
+        },
+      ],
+      choices: [
+        {
+          id: "board",
+          label: "Följ Viktor ombord och se till att han kommer iväg.",
+          intent: "Viktor först.",
+          risk: "Under tiden blir kopian kvar i skåp 41.",
           outcomes: {
             auto: {
               next: "END",
-              text: "Viktor ser på dig, sedan ger han dig biljetten. ”Säg att jag väntar. Säg inte var.”",
+              text: "Du står kvar vid relingen tills hamnljusen blir små. Viktor somnar på en bänk med sportbagen som kudde. När du kliver av vid första anlöpet har någon skrivit ett nummer i imman på terminalens glasdörr: 41.",
               effects: [
                 {
                   type: "npc",
                   npc: "viktor",
                   delta: 1,
-                  mark: "biljetten",
-                  note: "Lovade att ge Annika biljetten.",
+                  mark: "reste",
+                  note: "Följde honom ombord på färjan.",
+                },
+                { type: "flag", key: "fe.viktor-sakrad", value: true },
+                { type: "flag", key: "fe.2", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "both",
+          label: "Få Viktor genom grinden och spring sedan till skåpet.",
+          intent: "Hinna med båda.",
+          risk: "Hinner du inte måste du välja på vägen.",
+          requires: [{ type: "flag", key: "fe.holl-farjan" }],
+          roll: { pool: ["attributes.dexterity", "abilities.athletics"], difficulty: 5 },
+          outcomes: {
+            success: { next: "bada" },
+            failure: { next: "valet" },
+          },
+        },
+        {
+          id: "both-closed",
+          label: "Få Viktor genom grinden och spring sedan till skåpet.",
+          intent: "Hinna med båda, fast grinden redan är stängd.",
+          risk: "Hinner du inte måste du välja på vägen.",
+          requires: [{ type: "flag", key: "fe.holl-farjan", value: false }],
+          roll: { pool: ["attributes.dexterity", "abilities.athletics"], difficulty: 8 },
+          outcomes: {
+            success: { next: "bada" },
+            failure: { next: "valet" },
+          },
+        },
+        {
+          id: "borgen",
+          label: "Ring hovets sekreterare och gå i borgen för Viktor.",
+          intent: "Han stannar i staden under ditt namn. Hovet ser vem som tar ansvar.",
+          risk: "Du svarar för allt han säger och gör härefter.",
+          requires: [{ type: "ambition", ambitions: ["hovet"] }],
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Sekreteraren upprepar ditt namn två gånger för att vara säker. ”Det blir protokollfört.” Viktor ser på dig som om du hade gett honom en nyckel han inte vet vart den går. Färjan går utan honom. I terminalen har någon redan tömt skåp 41, men det spelar mindre roll nu: vittnet står kvar, och hela hovet vet vem som ansvarar för honom.",
+              effects: [
+                {
+                  type: "npc",
+                  npc: "viktor",
+                  delta: 2,
+                  mark: "borgen",
+                  note: "Gick i borgen för honom inför hovet.",
+                },
+                {
+                  type: "knowledge",
+                  key: "fe.borgen-viktor",
+                  title: "Din borgen för Viktor Ed",
+                  text: "Du gick i borgen för Viktor Ed inför hovet: han stannar i Vinterhamn, och du svarar för vad han säger och gör. Hovets sekreterare har protokollfört det.",
+                  certainty: "säker",
+                },
+                {
+                  type: "rumor",
+                  claim: "Någon har gått i borgen för vittnet från kaj 4. Det står i hovets protokoll.",
+                  source: "hovets sekreterare",
+                  teller: "en röst i trapphallen",
+                },
+                { type: "contribution", scenario: KAJ4, note: "Gick i borgen för vittnet inför hovet." },
+                { type: "flag", key: "fe.borgen", value: true },
+                { type: "flag", key: "fe.2", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "band",
+          label: "Ring {band} och be hen hämta en väska ur skåp 41.",
+          intent: "Be en människa du bryr dig om ta en risk för din skull.",
+          risk: "Hen kommer att fråga varför.",
+          requires: [{ type: "tie", states: ["tryggt", "oroligt"] }],
+          outcomes: { auto: { next: "band" } },
+        },
+        {
+          id: "pass",
+          label: "Låt det ske och gå därifrån.",
+          intent: "Inte välja åt Viktor.",
+          risk: "Om du går nu kliver han på eller inte, utan dig. Kopian ligger kvar i skåpet.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du hör inte om han kliver på. På vägen hem passerar du terminalens glasdörrar. Skåp 41 står öppet, och tomt.",
+              effects: [
+                { type: "npc", npc: "viktor", delta: -1, mark: "lamnad", note: "Gick därifrån vid färjan." },
+                { type: "flag", key: "fe.2", value: true },
+              ],
+            },
+          },
+        },
+      ],
+    },
+
+    // Halvsegern efter ett misslyckat slag: vad skyddas först?
+    valet: {
+      id: "valet",
+      text: "Du hinner inte. Grinden slår igen mellan dig och Viktor, och inne i terminalen hör du en skåpdörr. Du har ett par sekunder.",
+      choices: [
+        {
+          id: "gate",
+          label: "Ropa till vakten att släppa igenom Viktor.",
+          intent: "Viktor först.",
+          risk: "Kopian är borta när du kommer fram.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Vakten öppnar en glipa. Viktor vinkar inte, han springer. När du kommer fram till skåp 41 hänger dörren öppen, och på golvet ligger ett par läderhandskar som någon tappat i brådskan.",
+              effects: [
+                { type: "npc", npc: "viktor", delta: 1, mark: "reste", note: "Fick honom genom grinden." },
+                {
+                  type: "knowledge",
+                  key: "fe.handskarna",
+                  title: "Handskarna vid skåp 41",
+                  text: "Den som tömde Viktors skåp på Färjeläget tappade ett par läderhandskar. De är dyra, och för stora för de flesta.",
+                  certainty: "säker",
+                },
+                { type: "flag", key: "fe.viktor-sakrad", value: true },
+                { type: "flag", key: "fe.2", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "skap",
+          label: "Spring till skåpet.",
+          intent: "Kopian först.",
+          risk: "Viktor blir kvar på kajen.",
+          outcomes: { auto: { next: "skap" } },
+        },
+      ],
+    },
+
+    bada: {
+      id: "bada",
+      text: "Viktor glider igenom grinden i sista stund. Du hinner till skåp 41 före någon annan. Kopian ligger i en plastpåse från en mataffär.",
+      choices: [
+        {
+          id: "take",
+          label: "Ta kopian.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "När du går ut ur terminalen ligger färjan redan ute i sundet. I fickan väger plastpåsen nästan ingenting. Det är märkligt, med tanke på vad den kan kosta.",
+              effects: [
+                KOPIAN,
+                {
+                  type: "npc",
+                  npc: "viktor",
+                  delta: 1,
+                  mark: "reste",
+                  note: "Fick honom ombord och tog hand om kopian.",
+                },
+                { type: "flag", key: "fe.viktor-sakrad", value: true },
+                { type: "flag", key: "fe.2", value: true },
+              ],
+            },
+          },
+        },
+      ],
+    },
+
+    skap: {
+      id: "skap",
+      text: "Terminalen är nästan tom. Skåp 41 sitter längst ner i raden, och nyckeln Viktor gav dig går trögt. Kopian ligger i en plastpåse från en mataffär.",
+      choices: [
+        {
+          id: "take",
+          label: "Ta kopian och gå tillbaka till gaten.",
+          outcomes: { auto: { next: "omvag", effects: [KOPIAN] } },
+        },
+      ],
+    },
+
+    // Omvägen: Viktor har redan gått ombord, eller blivit kvar. Ett nytt läge, inte ett stängt.
+    omvag: {
+      id: "omvag",
+      text: "Grinden är stängd. Motorn hörs fortfarande ute i sundet. Vid räcket står kvinnan från biljettluckan och röker med uniformsjackan över axlarna.",
+      choices: [
+        {
+          id: "ask",
+          label: "Fråga vad hon såg.",
+          intent: "Få veta om Viktor kom med.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "”Han som stod med två biljetter? Han gick ombord. Den andra lämnade han hos mig. Han sa att en Annika kanske skulle fråga.” Hon fimpar. ”Det gör de sällan.”",
+              effects: [
+                {
+                  type: "npc",
+                  npc: "viktor",
+                  mark: "reste",
+                  note: "Hann inte fram till gaten innan färjan gick.",
                 },
                 {
                   type: "knowledge",
                   key: "fe.annikas-biljett",
                   title: "Annikas färjebiljett",
-                  text: "Du har lovat Viktor Ed att ge hans sambo Annika Salo en färjebiljett och säga att han väntar, utan att säga var.",
+                  text: "Viktor Ed lämnade en färjebiljett till sin sambo Annika Salo hos kvinnan i biljettluckan på Färjeläget.",
                   certainty: "säker",
                 },
                 { type: "flag", key: "fe.2", value: true },
               ],
+            },
+          },
+        },
+        {
+          id: "leave",
+          label: "Gå därifrån med kopian.",
+          intent: "Det du kom för har du.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "På vägen ut ser du dig själv i terminalens glasdörr, med en plastpåse i handen. Bakom dig släcker någon ljuset över gate 3.",
+              effects: [{ type: "flag", key: "fe.2", value: true }],
+            },
+          },
+        },
+      ],
+    },
+
+    // Människan: att be någon man älskar om en risk. Hen minns vad du har gjort förut.
+    band: {
+      id: "band",
+      text: "{band} svarar på andra signalen. ”Klockan fem? Är du okej?” Du hör en radio i bakgrunden, och någon som sover.",
+      variants: [
+        {
+          when: [{ type: "flag", key: "band.tvivlar" }],
+          text: "{band} svarar på andra signalen. ”Klockan fem?” En paus. ”Förra gången du bad mig om något kom jag hem och visste inte varför jag hade sagt ja.” Hen låter lugn. Det är värre än om hen hade varit arg. ”Jag hjälper dig. Men jag vill höra det från Viktor själv.”",
+        },
+      ],
+      choices: [
+        {
+          id: "viktor-talar",
+          label: "Ge telefonen till Viktor.",
+          intent: "Låt {band} höra det från någon annan än dig.",
+          risk: "Det tar tid. Färjan väntar inte.",
+          requires: [{ type: "flag", key: "band.tvivlar" }],
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Viktor pratar länge, om kaj 4, om Annika, om att han är rädd. Färjan går medan han pratar. När han lämnar tillbaka telefonen säger {band}: ”Jag är där om tjugo minuter.” Viktor sätter sig på sin sportbag och ser på vattnet. ”Det blir en annan färja”, säger han.",
+              effects: [
+                KOPIAN_BAND,
+                { type: "tie", state: "tryggt", note: "{band} hörde det från Viktor och kom ändå." },
+                {
+                  type: "npc",
+                  npc: "viktor",
+                  mark: "kvar",
+                  note: "Missade färjan för att prata med {band}.",
+                },
+                { type: "flag", key: "band.tvivlar", value: false },
+                { type: "flag", key: "fe.2", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "ord",
+          label: "”Jag ger dig mitt ord att det inte är farligt.”",
+          intent: "Få hjälpen nu.",
+          sin: { level: 8, act: "Att ljuga för någon man älskar för att få hjälp", breaks: "ljuga" },
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "”Okej.” {band} kommer i taxi och går rakt in i terminalen. Hen kommer ut med plastpåsen och ett par läderhandskar som någon har tappat bredvid skåpet. ”Vems är de här?” Du svarar inte. Färjan med Viktor är redan ute i sundet.",
+              effects: [
+                KOPIAN_BAND,
+                {
+                  type: "tie",
+                  state: "oroligt",
+                  note: "{band} hämtade något åt dig vid färjeläget och såg handskarna.",
+                },
+                { type: "npc", npc: "viktor", delta: 1, mark: "reste", note: "Följde honom till färjan." },
+                { type: "flag", key: "fe.viktor-sakrad", value: true },
+                { type: "flag", key: "fe.2", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "behov",
+          label: "”Du får lita på att vi behöver varandra nu.”",
+          intent: "Be om tilliten, utan att förklara.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Det blir tyst länge. ”Det där sa du förra julen också.” Men hen kommer. Hen lämnar plastpåsen till dig utan att titta på dig och åker hem i samma taxi. Viktor hann med färjan.",
+              effects: [
+                KOPIAN_BAND,
+                { type: "tie", state: "oroligt", note: "{band} hjälpte dig men ville inte se på dig." },
+                { type: "npc", npc: "viktor", delta: 1, mark: "reste", note: "Följde honom till färjan." },
+                { type: "flag", key: "fe.viktor-sakrad", value: true },
+                { type: "flag", key: "fe.2", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "radd",
+          label: "”Säg först vad du är rädd för.”",
+          intent: "Lyssna innan du ber om något.",
+          risk: "Kopian hinner försvinna medan ni pratar.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "{band} är rädd för att du ska försvinna, och säger det. Du lyssnar. När ni lägger på står skåp 41 öppet och tomt, och Viktor vinkar från relingen. Du ber inte om något. Det känns som det första riktiga samtalet ni har haft sedan i somras.",
+              effects: [
+                {
+                  type: "tie",
+                  state: "tryggt",
+                  note: "{band} fick säga vad hen var rädd för, och du lyssnade.",
+                },
+                {
+                  type: "insight",
+                  key: "farjan.lyssnade",
+                  title: "Du frågade först",
+                  text: "Vid färjan kunde du ha bett {band} om hjälp. Du frågade vad hen var rädd för i stället, och lät kopian gå.",
+                },
+                { type: "npc", npc: "viktor", delta: 1, mark: "reste", note: "Såg honom gå ombord." },
+                { type: "flag", key: "fe.2", value: true },
+              ],
+            },
+          },
+        },
+      ],
+    },
+  },
+};
+
+/**
+ * Färjan ligger kvar: den andra sidan av kvällen vid färjan. Någon har bett vakten hålla gate 3. Den som kommer hit
+ * i ett annat ärende ser förändringen men inte vem som orsakade den, och får ett val som annars hade varit stängt.
+ */
+export const FE_FARJAN_LIGGER_KVAR: Story = {
+  id: "fe-farjan-ligger-kvar",
+  version: 1,
+  title: "Färjan ligger kvar",
+  teaser: "Klockan är över fem, men färjan vid gate 3 har inte gått.",
+  type: "street",
+  area: "farjelaget",
+  themes: [],
+  hours: 1,
+  cooldown: "chapter",
+  scenario: KAJ4,
+  requires: [
+    { type: "scenario", scenario: KAJ4, clock: { key: "farjan", min: 1 } },
+    { type: "flag", key: "fe.holl-farjan", value: false },
+  ],
+  entry: "start",
+  nodes: {
+    start: {
+      id: "start",
+      text: "Du är på Färjeläget för något helt annat. Tavlan säger att färjan vid gate 3 gick för tjugo minuter sedan, men den ligger kvar med motorn igång. Vakten i gul väst står vid grinden och tittar på klockan, som om han väntade på någon.",
+      choices: [
+        {
+          id: "ask",
+          label: "Fråga vakten varför den inte har gått.",
+          intent: "Få veta vem som ordnade det.",
+          risk: "Han kommer att minnas att du frågade.",
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "”Någon bad mig vänta en kvart. För en kille med sportbag.” Han rycker på axlarna. ”Ansiktet minns jag. Namnet sa de inte.” Han ser på dig en gång till, som för att jämföra.",
+              effects: [
+                {
+                  type: "knowledge",
+                  key: "fe.nagon-holl-farjan",
+                  title: "Någon höll färjan",
+                  text: "Någon bad vakten vid gate 3 på Färjeläget att hålla färjan en kvart, för en man med sportbag. Vakten minns ansiktet, men fick inget namn.",
+                  certainty: "säker",
+                },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "”Tekniskt fel”, säger han, och vänder dig ryggen. Det är inget tekniskt fel.",
+            },
+          },
+        },
+        {
+          id: "board",
+          label: "Kliv ombord innan den går.",
+          intent: "Se vem det är som får vänta.",
+          risk: "Färjan går med dig ombord. Ingen annan hinner med den i natt.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Grinden slår igen bakom dig. I salongen sitter en man med sportbag och två biljetter, den ena oanvänd. Han ser sig om hela tiden. När han ser att du tittar tittar han bort, och sedan tillbaka.",
+              effects: [
+                {
+                  type: "knowledge",
+                  key: "fe.mannen-med-sportbagen",
+                  title: "Mannen med sportbagen",
+                  text: "På färjan från gate 3 satt en man med sportbag och två biljetter, den ena oanvänd. Någon hade fått färjan att vänta på honom.",
+                  certainty: "säker",
+                },
+                { type: "clock", scenario: KAJ4, key: "farjan", by: -1 },
+              ],
+            },
+          },
+        },
+        {
+          id: "pass",
+          label: "Låt det vara. Det är inte ditt ärende.",
+          intent: "Göra det du kom för.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "När du går därifrån hör du grinden öppnas igen. Någon springer.",
             },
           },
         },
