@@ -14,7 +14,7 @@ import {
   useStaffRoles,
 } from "./lib/game.ts";
 import { supabase } from "./lib/supabase.ts";
-import { useHaven, useInbox, useStories } from "./lib/city.ts";
+import { nextThreadStep, useHaven, useInbox, useStories } from "./lib/city.ts";
 import {
   useKnowledge,
   useMessages,
@@ -37,7 +37,7 @@ import { StaffView } from "./views/StaffView.tsx";
 import { CreatorView } from "./views/CreatorView.tsx";
 import { HuntPanel } from "./views/HuntPanel.tsx";
 import { HavenView } from "./views/HavenView.tsx";
-import { InboxView } from "./views/InboxView.tsx";
+import { InboxView, type InboxTab } from "./views/InboxView.tsx";
 import { StoriesPanel } from "./views/StoriesPanel.tsx";
 import { SheetView } from "./views/SheetView.tsx";
 import { LoginView } from "./views/LoginView.tsx";
@@ -93,6 +93,11 @@ export function App() {
   // Läsningar som delas av flera vyer läses om när spelaren byter vy, så att det hon lärt sig i en vy
   // (ett namn i en scen, ett beslut vid hovet) syns i nästa.
   const [viewSeq, setViewSeq] = useState(0);
+  const [inboxTab, setInboxTab] = useState<InboxTab | undefined>(undefined);
+  // Fliken från en länk gäller bara den gången. Nästa besök i Inkorg börjar på Meddelanden.
+  useEffect(() => {
+    if (view !== "inbox") setInboxTab(undefined);
+  }, [view]);
   useEffect(() => setViewSeq((n) => n + 1), [view]);
   const grounds = useHuntingGrounds(
     supabase,
@@ -180,7 +185,8 @@ export function App() {
         onCreated={() => {
           setCreating(false);
           reloadCharacters();
-          setView("map");
+          // Första vyn efter rollskapandet är I natt, där nästa drag står överst.
+          setView("tonight");
         }}
       />
     );
@@ -212,7 +218,10 @@ export function App() {
         news={news}
         hoursLeft={night?.hours_left ?? null}
         events={inbox.events ?? []}
-        onCalendar={() => setView("inbox")}
+        onCalendar={() => {
+          setInboxTab("calendar");
+          setView("inbox");
+        }}
         scenarios={scenarios.scenarios}
         clues={scenarios.clues}
         sanctions={sanctions}
@@ -240,6 +249,8 @@ export function App() {
           )
         }
         onNavigate={setView}
+        blood={sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : null}
+        hasNextMove={!!stories.current || !!nextThreadStep(stories.stories)}
         onCreate={() => setCreating(true)}
         onGo={() => setView(scene ? "scenes" : "map")}
       />
@@ -307,6 +318,7 @@ export function App() {
         places={places}
         threads={messages.threads}
         recent={messages.recent}
+        initialTab={inboxTab}
         onChanged={refresh}
       />
     );

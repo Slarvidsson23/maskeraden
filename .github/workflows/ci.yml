@@ -80,7 +80,8 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.5.0
-      - run: supabase start
+      # Ibland är en port upptagen på löparen när containrarna startar. Då försöker vi en gång till.
+      - run: supabase start || (supabase stop --no-backup || true; sleep 10; supabase start)
       - name: Starta Edge Functions
         run: |
           supabase functions serve > functions.log 2>&1 &
@@ -112,7 +113,8 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 3.5.0
-      - run: supabase start
+      # Ibland är en port upptagen på löparen när containrarna startar. Då försöker vi en gång till.
+      - run: supabase start || (supabase stop --no-backup || true; sleep 10; supabase start)
       - name: Starta Edge Functions
         run: |
           supabase functions serve > functions.log 2>&1 &

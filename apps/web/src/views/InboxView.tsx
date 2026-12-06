@@ -8,8 +8,8 @@ import type { RecentScene, Thread } from "../lib/pilot.ts";
 import { render, when, type Observation } from "../lib/templates.ts";
 import { MeetingForm, OocTab, SearchTab, SummariesTab, ThreadsTab } from "./MessagesTabs.tsx";
 
-type Tab = "notices" | "letters" | "rumors" | "calendar" | "groups" | "scenes" | "ooc" | "search";
-const TABS: { id: Tab; label: string }[] = [
+export type InboxTab = "notices" | "letters" | "rumors" | "calendar" | "groups" | "scenes" | "ooc" | "search";
+const TABS: { id: InboxTab; label: string }[] = [
   { id: "notices", label: "Meddelanden" },
   { id: "letters", label: "Brev" },
   { id: "rumors", label: "Rykten" },
@@ -32,8 +32,10 @@ export function InboxView(props: {
   threads: Thread[];
   recent: RecentScene[];
   onChanged: () => void;
+  /** Fliken som öppnas, till exempel Kalender när spelaren kommer från ett evenemang i I natt. */
+  initialTab?: InboxTab;
 }) {
-  const [tab, setTab] = useState<Tab>("notices");
+  const [tab, setTab] = useState<InboxTab>(props.initialTab ?? "notices");
   const known = (props.contacts ?? []).filter((c) => c.name_known);
   const call = async (path: string, body: unknown) => {
     const r = await callFn(props.client, path, body, { characterId: props.characterId });

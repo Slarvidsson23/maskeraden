@@ -5,9 +5,9 @@ import type { JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
 import { when } from "../lib/templates.ts";
 
 const CHANCE_CLASS: Record<string, string> = {
-  goda: "chip-brass",
-  jämna: "chip-amber",
-  dåliga: "chip-blood",
+  Goda: "chip-brass",
+  Rimliga: "chip-amber",
+  Små: "chip-blood",
 };
 const RESULT_TEXT: Record<string, string> = {
   success: "Det lyckas.",
@@ -32,10 +32,13 @@ export function StoriesPanel(props: {
   const [notes, setNotes] = useState<string[]>([]);
   const [journal, setJournal] = useState<JournalEntry[] | null>(null);
   const here = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const running = props.current?.runId ?? null;
-  // När en story börjar, till exempel från I natt, ska den synas direkt.
+  // När en story börjar, till exempel från I natt, ska den synas och få fokus på sin rubrik.
   useEffect(() => {
-    if (running) here.current?.scrollIntoView({ block: "start" });
+    if (!running) return;
+    here.current?.scrollIntoView({ block: "start" });
+    heading.current?.focus({ preventScroll: true });
   }, [running]);
   useEffect(() => {
     if (running) return;
@@ -69,21 +72,25 @@ export function StoriesPanel(props: {
     if (!props.current) return;
     setBusy(true);
     setError(null);
-    const r = await callFn<{
+    // En nyckel per avsikt: skickas valet igen, till exempel efter ett tappat svar, verkställs det en gång.
+    const key = crypto.randomUUID();
+    const body = { runId: props.current.runId, choiceId, revision: props.current.revision, key };
+    type Res = {
       roll: { dice: number[]; result: string } | null;
       text: string | null;
       done: boolean;
       notes?: string[];
       current: StoryView | null;
-    }>(
-      props.client,
-      "stories/choose",
-      { runId: props.current.runId, choiceId },
-      { characterId: props.characterId },
-    );
+    };
+    let r = await callFn<Res>(props.client, "stories/choose", body, { characterId: props.characterId });
+    if (!r.ok && r.error.code === "NETWORK")
+      r = await callFn<Res>(props.client, "stories/choose", body, { characterId: props.characterId });
     setBusy(false);
     if (!r.ok) {
       setError(r.error.detail);
+      // Ett val från en äldre bild: visa läget som det är nu, så att spelaren kan välja igen.
+      const now = (r.error as { current?: StoryView | null }).current;
+      if (now !== undefined) props.setCurrent(now);
       return;
     }
     const roll = r.data.roll
@@ -110,7 +117,9 @@ export function StoriesPanel(props: {
       setError(r.error.detail);
       return;
     }
-    setEcho("Du går därifrån. Timmarna du lade är borta, men inget annat har hänt. Du kan börja om senare.");
+    setEcho(
+      "Du går därifrån. Det som redan har hänt står kvar. Du kan fortsätta där du slutade utan att betala timmarna igen.",
+    );
     setNotes([]);
     props.setCurrent(null);
     props.onDone();
@@ -152,27 +161,56 @@ export function StoriesPanel(props: {
         </ul>
       )}
       {c ? (
-        <article className="mk-card" style={{ marginTop: 12 }}>
-          <div className="overline">{c.title}</div>
-          <p className="t-prose">{c.text}</p>
-          <div className="mk-col" style={{ gap: 8 }}>
-            {c.choices.map((ch) => (
-              <button
-                key={ch.id}
-                className="btn btn-quiet"
-                style={{ justifyContent: "space-between", textAlign: "left" }}
-                disabled={busy || !ch.available}
-                title={ch.available ? undefined : "Det kräver något du inte har."}
-                onClick={() => pick(ch.id)}
-              >
-                <span>{ch.label}</span>
-                {ch.chance && <span className={`chip ${CHANCE_CLASS[ch.chance]}`}>{ch.chance} chanser</span>}
-              </button>
-            ))}
-            <button className="btn btn-quiet" disabled={busy} onClick={leave}>
-              Gå därifrån
-            </button>
+        <article className="mk-card story-card" style={{ marginTop: 12 }} aria-labelledby="story-title">
+          <div className="t-ui-caption muted">
+            {props.stories?.find((x) => x.id === c.storyId)?.area ?? c.area} · {c.hours}{" "}
+            {c.hours === 1 ? "timme" : "timmar"} betald när du började
           </div>
+          <h3
+            id="story-title"
+            ref={heading}
+            tabIndex={-1}
+            className="t-title"
+            style={{ fontSize: 22, margin: "4px 0" }}
+          >
+            {c.title}
+          </h3>
+          <p className="t-prose" style={{ maxWidth: "65ch" }}>
+            {c.text}
+          </p>
+          <ul className="mk-col" style={{ gap: 10, padding: 0, listStyle: "none" }} aria-label="Dina val">
+            {c.choices.map((ch) => (
+              <li key={ch.id} className={`story-choice${ch.available ? "" : " locked"}`}>
+                <button
+                  className="btn btn-quiet story-choice-button"
+                  disabled={busy || !ch.available}
+                  aria-describedby={`choice-${ch.id}-meta`}
+                  onClick={() => pick(ch.id)}
+                >
+                  {ch.label}
+                </button>
+                <div id={`choice-${ch.id}-meta`} className="t-ui-caption story-choice-meta">
+                  {ch.intent && <span>{ch.intent} </span>}
+                  {ch.available ? (
+                    ch.roll ? (
+                      <span className={`chip ${CHANCE_CLASS[ch.chance ?? "Rimliga"]}`}>
+                        Slag · {ch.chance} chanser
+                      </span>
+                    ) : (
+                      <span className="chip">Inget slag</span>
+                    )
+                  ) : (
+                    <span className="muted">{ch.locked ?? "Inte möjligt just nu."}</span>
+                  )}
+                  {ch.ends && <span className="muted"> · Avslutar berättelsen</span>}
+                  {ch.risk && <span className="t-amber"> · Risk: {ch.risk}</span>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <button className="btn btn-quiet" disabled={busy} onClick={leave}>
+            Gå därifrån och fortsätt senare
+          </button>
         </article>
       ) : (
         <div className="card-grid" style={{ marginTop: 12 }}>
@@ -192,6 +230,10 @@ export function StoriesPanel(props: {
                   Kostar {s.hours} {s.hours === 1 ? "timme" : "timmar"}. Du har {props.hoursLeft} kvar i natt.
                   Nya timmar kl. 06.00.
                 </span>
+              ) : s.status === "paused" ? (
+                <button className="btn" disabled={busy} onClick={() => start(s.id)}>
+                  Fortsätt där du slutade
+                </button>
               ) : s.status === "open" ? (
                 <button className="btn" disabled={busy} onClick={() => start(s.id)}>
                   Gå dit
@@ -215,7 +257,11 @@ export function StoriesPanel(props: {
               <details key={j.id} className="mk-card">
                 <summary className="t-ui-label">
                   {j.title}
-                  {j.endedAt && <span className="t-ui-caption muted"> · {when(j.endedAt)}</span>}
+                  {j.status === "paused" ? (
+                    <span className="t-ui-caption muted"> · pausad</span>
+                  ) : (
+                    j.endedAt && <span className="t-ui-caption muted"> · {when(j.endedAt)}</span>
+                  )}
                 </summary>
                 {j.lines.map((l, i) => (
                   <p key={i} className="t-prose-small">

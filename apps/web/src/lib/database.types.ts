@@ -2185,14 +2185,14 @@ isOneToOne: false
                   ]
                 },"story_run": {
                   Row: {
-                    "chapter_id": string | null,"character_id": string,"ended_at": string | null,"id": string,"log": NonNullable<Json>,"node_id": string,"started_at": string,"status": string,"story_id": string,"story_version": number
+                    "chapter_id": string | null,"character_id": string,"ended_at": string | null,"id": string,"log": NonNullable<Json>,"node_id": string,"revision": number,"started_at": string,"status": string,"story_id": string,"story_version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "chapter_id"?: string | null,"character_id": string,"ended_at"?: string | null,"id"?: string,"log"?: NonNullable<Json>,"node_id": string,"started_at"?: string,"status"?: string,"story_id": string,"story_version": number
+                    "chapter_id"?: string | null,"character_id": string,"ended_at"?: string | null,"id"?: string,"log"?: NonNullable<Json>,"node_id": string,"revision"?: number,"started_at"?: string,"status"?: string,"story_id": string,"story_version": number
                   }
                   Update: {
-                    "chapter_id"?: string | null,"character_id"?: string,"ended_at"?: string | null,"id"?: string,"log"?: NonNullable<Json>,"node_id"?: string,"started_at"?: string,"status"?: string,"story_id"?: string,"story_version"?: number
+                    "chapter_id"?: string | null,"character_id"?: string,"ended_at"?: string | null,"id"?: string,"log"?: NonNullable<Json>,"node_id"?: string,"revision"?: number,"started_at"?: string,"status"?: string,"story_id"?: string,"story_version"?: number
                   }
                   Relationships: [
                     {
@@ -3058,7 +3058,7 @@ isOneToOne: false
 { Args: { "p_character": string,"p_cooldown": string,"p_entry": string,"p_hours": number,"p_story": string,"p_version": number }; Returns: string
                            },
 "story_step":
-{ Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_from"?: string,"p_next": string,"p_roll": Json,"p_run": string,"p_text": string,"p_title": string }; Returns: Json
+{ Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_from"?: string,"p_key"?: string,"p_next": string,"p_revision"?: number,"p_roll": Json,"p_run": string,"p_text": string,"p_title": string }; Returns: Json
                            },
 "story_world":
 { Args: { "p_character": string }; Returns: Json

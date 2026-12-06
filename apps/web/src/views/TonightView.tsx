@@ -27,6 +27,9 @@ export function TonightView(props: {
   openings?: React.ReactNode;
   /** Det som väntar på spelaren: en påbörjad story eller nästa steg i hennes tråd. */
   waiting?: React.ReactNode;
+  /** Finns ett nästa drag? Då är det huvudknappen, och "Gå ut i natten" blir ett alternativ. */
+  hasNextMove?: boolean;
+  blood?: { current: number; max: number } | null;
   /** Säsongen som pågår. Utan säsong visas bara kapitlet. */
   season?: Season | null;
   /** Gå till en annan vy, till exempel från listan över det som går att göra utan timmar. */
@@ -55,19 +58,33 @@ export function TonightView(props: {
       )}
       {active && (
         <>
-          <p className="t-prose muted" style={{ maxWidth: 560 }}>
-            {props.inScene ? `Du är på ${props.inScene}.` : "Staden väntar. Vart går du först?"}
-          </p>
-          <button className="btn btn-primary" onClick={props.onGo}>
-            {props.inScene ? `Tillbaka till ${props.inScene}` : "Gå ut i natten"}
-          </button>
-          {props.hoursLeft != null && props.hoursLeft > 0 && (
-            <p className="t-ui-body t-amber" style={{ marginTop: 12 }}>
-              {props.hoursLeft} av {HOURS_PER_NIGHT} timmar kvar i natt · nya timmar kl. 06.00
+          {(props.hoursLeft != null || props.blood) && (
+            <p className="t-ui-body" style={{ marginTop: 8 }}>
+              {props.blood && (
+                <span className="t-mono">
+                  Blod {props.blood.current} av {props.blood.max}
+                </span>
+              )}
+              {props.hoursLeft != null && props.hoursLeft > 0 && (
+                <span className="t-amber">
+                  {props.blood ? " · " : ""}
+                  {props.hoursLeft} av {HOURS_PER_NIGHT} timmar kvar i natt · nya timmar kl. 06.00
+                </span>
+              )}
             </p>
           )}
           {props.hoursLeft === 0 && <NightSpent onNavigate={props.onNavigate} />}
           {props.waiting}
+          <p className="t-prose muted" style={{ maxWidth: 560, marginTop: 24 }}>
+            {props.inScene
+              ? `Du är på ${props.inScene}.`
+              : props.hasNextMove
+                ? "Eller gå ut i staden på egen hand."
+                : "Staden väntar. Vart går du först?"}
+          </p>
+          <button className={props.hasNextMove ? "btn" : "btn btn-primary"} onClick={props.onGo}>
+            {props.inScene ? `Tillbaka till ${props.inScene}` : "Gå ut i natten"}
+          </button>
           {props.openings}
           {props.news && props.news.length > 0 && (
             <>
