@@ -14,3 +14,4 @@ export * from "./hovet-sammantrader.ts";
 export * from "./kaj4-kapitlet.ts";
 export * from "./faktioner.ts";
 export * from "./klaner.ts";
+export * from "./ogonblick.ts";

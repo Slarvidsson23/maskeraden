@@ -10,6 +10,7 @@ import {
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { callFn } from "../lib/api.ts";
+import { rpc } from "../lib/rpc.ts";
 import type { MyCharacter } from "../lib/session.ts";
 
 /**
@@ -212,6 +213,47 @@ export function VowsCard(props: { client: SupabaseClient; character: MyCharacter
           {chosen.length === 0 ? "Jag lovar ingenting" : "Det här lovar jag mig själv"}
         </button>
       </span>
+    </section>
+  );
+}
+
+interface PromiseRow {
+  text: string;
+  due_at: string;
+  title: string;
+  kept: boolean;
+}
+
+/** Löften med deadline: det rollen har lovat någon, och hur länge hon har på sig. Bara de egna. */
+export function PromisesCard(props: { client: SupabaseClient; characterId: string }) {
+  const [rows, setRows] = useState<PromiseRow[]>([]);
+  useEffect(() => {
+    void rpc(props.client, "my_promises", { p_character: props.characterId }).then(({ data }) =>
+      setRows((data as PromiseRow[] | null) ?? []),
+    );
+  }, [props.client, props.characterId]);
+  if (rows.length === 0) return null;
+  return (
+    <section
+      className="mk-card mk-col edge accent-blood"
+      style={{ gap: 8, marginTop: 12 }}
+      aria-labelledby="loften-h"
+    >
+      <h2 id="loften-h" className="t-title" style={{ fontSize: 20, margin: 0 }}>
+        Det du har lovat
+      </h2>
+      <ul className="mk-col" style={{ gap: 6, listStyle: "none", padding: 0, margin: 0 }}>
+        {rows.map((r, i) => (
+          <li key={i} className="t-prose-small">
+            {r.text}{" "}
+            <span className="t-ui-caption muted">
+              {r.kept
+                ? "Du har hållit det."
+                : `Senast ${new Date(r.due_at).toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" })}.`}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

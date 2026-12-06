@@ -1,4 +1,4 @@
-import { AmbitionCard, HumanityCard, VowsCard } from "./views/Manniskan.tsx";
+import { AmbitionCard, HumanityCard, PromisesCard, VowsCard } from "./views/Manniskan.tsx";
 import { useCallback, useEffect, useState } from "react";
 import { generationLimits } from "@maskeraden/rules-engine";
 import type { Clan } from "@maskeraden/ui";
@@ -471,6 +471,7 @@ export function App() {
           onChanged={refresh}
         />
         <HumanityCard client={client} character={active} humanity={fullSheet?.humanity ?? 7} />
+        <PromisesCard client={client} characterId={active.id} />
         <PersonasPanel
           client={client}
           characterId={active.id}
