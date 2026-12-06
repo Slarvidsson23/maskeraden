@@ -4,10 +4,12 @@
 //   POST /stories/start    { storyId }
 //   POST /stories/choose   { runId, choiceId }
 //   POST /stories/leave    { runId }               Gå därifrån. Timmarna är redan använda.
-import { storyById, STORIES } from "../../../packages/content/src/index.ts";
+//   POST /stories/journal                          Dagboken: stories rollpersonen har upplevt, med det som hände
+import { NPCS, storyById, STORIES } from "../../../packages/content/src/index.ts";
 import {
   choose,
   cryptoRng,
+  effectNotes,
   generationLimits,
   EMPTY_WORLD,
   isDenied,
@@ -61,6 +63,8 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
   };
 }
 
+const NAMES: Record<string, string> = Object.fromEntries(NPCS.map((n) => [n.slug, n.name]));
+
 /** En story med ett tema som spelaren sagt nej till visas inte. */
 const allowed = (s: Story, limits: Record<string, string>) => s.themes.every((t) => limits[t] !== "no");
 
@@ -78,7 +82,7 @@ Deno.serve(async (req) => {
 
   const { data: runs } = await db
     .from("story_run")
-    .select("id, story_id, story_version, chapter_id, node_id, status, log")
+    .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at")
     .eq("character_id", characterId)
     .order("started_at", { ascending: false })
     .limit(100);
@@ -109,16 +113,19 @@ Deno.serve(async (req) => {
         (s) => allowed(s, L.limits) && (storyAvailable(s, L.ctx) || active?.story_id === s.id),
       ).map((s) => {
         const mine = (runs ?? []).filter((r) => r.story_id === s.id);
+        // En story som rollen gick ifrån kan börjas om.
+        const counted = mine.filter((r) => r.status !== "abandoned");
         const resting =
           s.cooldown === "once"
-            ? mine.length > 0
-            : mine.some((r) => r.chapter_id === chapter && r.status !== "active");
+            ? counted.length > 0 && active?.story_id !== s.id
+            : counted.some((r) => r.chapter_id === chapter && r.status !== "active");
         return {
           id: s.id,
           title: s.title,
           teaser: s.teaser,
           area: areaName.get(s.area) ?? s.area,
           hours: s.hours,
+          thread: s.thread ?? null,
           status: active?.story_id === s.id ? "active" : resting ? "resting" : "open",
         };
       }),
@@ -126,6 +133,20 @@ Deno.serve(async (req) => {
   }
 
   if (path === "/current") return json({ current: currentView() });
+
+  if (path === "/journal") {
+    const done = (runs ?? []).filter((r) => r.status === "done").slice(0, 30);
+    return json({
+      entries: done.map((r) => ({
+        id: r.id,
+        title: storyById(r.story_id)?.title ?? "En natt i staden",
+        endedAt: (r.ended_at as string | null) ?? null,
+        lines: ((r.log ?? []) as { text: string | null }[])
+          .map((l) => l.text)
+          .filter((t): t is string => !!t),
+      })),
+    });
+  }
 
   if (path === "/leave") {
     if (!active || b.runId !== active.id) return problem("NOT_FOUND", "Ingen pågående story.");
@@ -191,6 +212,8 @@ Deno.serve(async (req) => {
       text: step.text,
       done,
       effects: step.effects.map((e) => e.type),
+      // Vad valet ändrade, i spelets ord. Dolda saker (flaggor, klockor) nämns inte.
+      notes: effectNotes(step.effects, NAMES),
       current: view
         ? { runId: active.id, storyId: story.id, title: story.title, lastText: step.text, ...view }
         : null,

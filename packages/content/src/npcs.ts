@@ -19,4 +19,8 @@ export const NPCS: readonly NpcInfo[] = [
   { slug: "annika-salo", name: "Annika Salo", kind: "human" },
   { slug: "lea-nordin", name: "Lea Nordin", kind: "human" },
   { slug: "bo-vik", name: "Bo Vik", kind: "human" },
+  { slug: "inez-sand", name: "Inez Sand", kind: "ghoul" },
+  { slug: "elin-strand", name: "Elin Strand", kind: "human" },
+  { slug: "alva-hed", name: "Alva Hed", kind: "vampire" },
+  { slug: "tove-svarte", name: "Tove Svarte", kind: "vampire" },
 ];

@@ -93,6 +93,11 @@ export const EFFECTS: Readonly<Record<string, EffectInfo>> = {
       "Ingen direkt. När tillräckligt många har gjort samma sak når det staden vid nattbytet som nyhet, rykte och följd. De som bidrog får kvitto utan andras namn.",
     bookkeeping: "En gång per roll och ring. En ring når staden en gång.",
   },
+  scenario_start: {
+    sources: ["story"],
+    visibility: "Alla som scenariots krokar riktar sig till.",
+    bookkeeping: "Startar bara ett planerat scenario. Ett pågående eller avslutat påverkas inte.",
+  },
   phase: {
     sources: ["scenario", "agenda", "staff"],
     visibility: "De som får nästa fas krokar.",

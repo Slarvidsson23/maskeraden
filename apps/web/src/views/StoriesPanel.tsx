@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
-import type { StoryListItem, StoryView } from "../lib/city.ts";
+import type { JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
+import { when } from "../lib/templates.ts";
 
 const CHANCE_CLASS: Record<string, string> = {
   goda: "chip-brass",
@@ -26,11 +27,29 @@ export function StoriesPanel(props: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [echo, setEcho] = useState<string | null>(null);
+  const [notes, setNotes] = useState<string[]>([]);
+  const [journal, setJournal] = useState<JournalEntry[] | null>(null);
+  const here = useRef<HTMLElement>(null);
+  const running = props.current?.runId ?? null;
+  // När en story börjar, till exempel från I natt, ska den synas direkt.
+  useEffect(() => {
+    if (running) here.current?.scrollIntoView({ block: "start" });
+  }, [running]);
+  useEffect(() => {
+    if (running) return;
+    void callFn<{ entries: JournalEntry[] }>(
+      props.client,
+      "stories/journal",
+      {},
+      { characterId: props.characterId },
+    ).then((r) => r.ok && setJournal(r.data.entries));
+  }, [running, props.client, props.characterId]);
 
   async function start(id: string) {
     setBusy(true);
     setError(null);
     setEcho(null);
+    setNotes([]);
     const r = await callFn<{ current: StoryView }>(
       props.client,
       "stories/start",
@@ -52,6 +71,7 @@ export function StoriesPanel(props: {
       roll: { dice: number[]; result: string } | null;
       text: string | null;
       done: boolean;
+      notes?: string[];
       current: StoryView | null;
     }>(
       props.client,
@@ -68,6 +88,7 @@ export function StoriesPanel(props: {
       ? `${r.data.roll.dice.join(" ")} · ${RESULT_TEXT[r.data.roll.result] ?? ""}`
       : null;
     setEcho([roll, r.data.text].filter(Boolean).join(" ") || null);
+    setNotes(r.data.notes ?? []);
     props.setCurrent(r.data.current);
     props.onDone();
   }
@@ -87,14 +108,21 @@ export function StoriesPanel(props: {
       setError(r.error.detail);
       return;
     }
-    setEcho("Du går därifrån. Timmarna du lade är borta, men inget annat har hänt.");
+    setEcho("Du går därifrån. Timmarna du lade är borta, men inget annat har hänt. Du kan börja om senare.");
+    setNotes([]);
     props.setCurrent(null);
     props.onDone();
   }
 
   const c = props.current;
+  // Trådens nästa steg först, sedan resten i den ordning de kom.
+  const list = [...(props.stories ?? [])].sort(
+    (a, b) =>
+      Number(!!b.thread && b.status === "open") - Number(!!a.thread && a.status === "open") ||
+      (a.thread?.step ?? 0) - (b.thread?.step ?? 0),
+  );
   return (
-    <section style={{ marginTop: 40 }}>
+    <section ref={here} id="berattelsen" style={{ marginTop: 40, scrollMarginTop: 16 }}>
       <h2 className="t-display-l" style={{ fontSize: 28, margin: 0 }}>
         I staden i natt
       </h2>
@@ -107,6 +135,19 @@ export function StoriesPanel(props: {
         <p className="t-prose" role="status">
           {echo}
         </p>
+      )}
+      {notes.length > 0 && (
+        <ul
+          className="mk-row"
+          aria-label="Det här ändrades"
+          style={{ flexWrap: "wrap", gap: 6, padding: 0, listStyle: "none" }}
+        >
+          {notes.map((n) => (
+            <li key={n} className="chip">
+              {n}
+            </li>
+          ))}
+        </ul>
       )}
       {c ? (
         <article className="mk-card" style={{ marginTop: 12 }}>
@@ -134,9 +175,10 @@ export function StoriesPanel(props: {
       ) : (
         <div className="card-grid" style={{ marginTop: 12 }}>
           {props.stories === null && <p className="muted">Hämtar…</p>}
-          {props.stories?.map((s) => (
+          {list.map((s) => (
             <div key={s.id} className="mk-card mk-col">
               <div className="t-ui-caption muted">
+                {s.thread ? `${s.thread.title}, del ${s.thread.step} · ` : ""}
                 {s.area} · {s.hours} {s.hours === 1 ? "timme" : "timmar"}
               </div>
               <div className="t-title" style={{ fontSize: 20 }}>
@@ -155,6 +197,28 @@ export function StoriesPanel(props: {
             </div>
           ))}
         </div>
+      )}
+      {!c && journal && journal.length > 0 && (
+        <section aria-labelledby="dagbok-heading" style={{ marginTop: 32, maxWidth: 640 }}>
+          <h3 id="dagbok-heading" className="t-ui-heading">
+            Dagbok
+          </h3>
+          <div className="mk-col" style={{ gap: 8 }}>
+            {journal.map((j) => (
+              <details key={j.id} className="mk-card">
+                <summary className="t-ui-label">
+                  {j.title}
+                  {j.endedAt && <span className="t-ui-caption muted"> · {when(j.endedAt)}</span>}
+                </summary>
+                {j.lines.map((l, i) => (
+                  <p key={i} className="t-prose-small">
+                    {l}
+                  </p>
+                ))}
+              </details>
+            ))}
+          </div>
+        </section>
       )}
     </section>
   );

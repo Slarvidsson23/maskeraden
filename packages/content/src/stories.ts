@@ -4,6 +4,7 @@
  */
 import type { Story } from "../../rules-engine/src/index.ts";
 import { MORE_STORIES } from "./stories2.ts";
+import { FORSTA_NATTEN } from "./forsta-natten.ts";
 import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
 
 export const MANNEN_PA_POLLAREN: Story = {
@@ -430,6 +431,7 @@ export const STORIES: readonly Story[] = [
   ATELJEN,
   KRYPTAN,
   ...MORE_STORIES,
+  ...FORSTA_NATTEN,
   ...TRILOGI_STORIES,
   ...TRILOGI_S2_STORIES,
 ];

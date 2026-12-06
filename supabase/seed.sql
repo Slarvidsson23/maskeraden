@@ -359,5 +359,9 @@ insert into public.npc (chronicle_id, slug, name, short_desc, kind, persona_id) 
   ('01938000-0000-7000-8000-000000000001', 'marit-berg', 'Marit Berg', 'facklig kassör', 'human', null),
   ('01938000-0000-7000-8000-000000000001', 'annika-salo', 'Annika Salo', 'hamninspektör', 'human', null),
   ('01938000-0000-7000-8000-000000000001', 'lea-nordin', 'Lea Nordin', 'lokalreporter', 'human', null),
-  ('01938000-0000-7000-8000-000000000001', 'bo-vik', 'Bo Vik', 'nattchef vid reservporten', 'human', null)
+  ('01938000-0000-7000-8000-000000000001', 'bo-vik', 'Bo Vik', 'nattchef vid reservporten', 'human', null),
+  ('01938000-0000-7000-8000-000000000001', 'inez-sand', 'Inez Sand', 'administratör på Nattkliniken', 'ghoul', null),
+  ('01938000-0000-7000-8000-000000000001', 'elin-strand', 'Elin Strand', 'nattkassör i kiosken vid busstationen', 'human', null),
+  ('01938000-0000-7000-8000-000000000001', 'alva-hed', 'Alva Hed', 'Toreador som vill bli härold', 'vampire', null),
+  ('01938000-0000-7000-8000-000000000001', 'tove-svarte', 'Tove Svarte', 'Elysiums väktare', 'vampire', null)
 on conflict (chronicle_id, slug) do nothing;
