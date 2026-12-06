@@ -34,6 +34,7 @@ import { useCityMap, useNews, useSettings, useSheriff, useUnread } from "./lib/d
 import { CityMap, CourtAccess, ObservePanel, SettingsPanel, SheriffTab } from "./views/Del2Panels.tsx";
 import { BoonsTab, DomainsTab, StandingTab } from "./views/StandingView.tsx";
 import { useMyCharacters, useSession } from "./lib/session.ts";
+import { ClansPanel, FactionsPanel } from "./views/Maktspelet.tsx";
 import { ContactsView } from "./views/ContactsView.tsx";
 import { AttentionPanel, CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
 import { attentionBadges, useAttention, type AttentionItem } from "./lib/attention.ts";
@@ -86,6 +87,7 @@ export function App() {
   const [tour, setTour] = useState<TourId | null>(null);
   const [lotsTick, setLotsTick] = useState(0);
   const closeTour = useCallback(() => setTour(null), []);
+  const [contactsTab, setContactsTab] = useState<"people" | "factions" | "clans">("people");
   const [courtTab, setCourtTab] = useState<"court" | "standing" | "boons" | "domains" | "sheriff">("court");
   const publicPlaces = usePlaces(signedIn ? supabase : null);
 
@@ -592,26 +594,67 @@ export function App() {
   else if (view === "contacts" && active)
     content = (
       <>
-        <ContactsView
-          client={client}
-          characterId={active.id}
-          contacts={contacts}
-          entries={knowledge.entries}
-          links={knowledge.links}
-          onChanged={() => {
-            reloadContacts();
-            setPilotTick((t) => t + 1);
-          }}
-        />
-        <CityKnowledgePanel
-          client={client}
-          characterId={active.id}
-          facts={city.facts}
-          evidence={city.evidence}
-          npcs={city.npcs}
-          contacts={contacts ?? []}
-          onChanged={refresh}
-        />
+        <nav className="mk-row staff-tabs" role="tablist" aria-label="Kontakter">
+          {(
+            [
+              ["people", "Personer"],
+              ["factions", "Grupperingar"],
+              ["clans", "Klanerna"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={contactsTab === id}
+              className={`mode${contactsTab === id ? " on" : ""}`}
+              onClick={() => setContactsTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        {contactsTab === "people" && (
+          <>
+            <ContactsView
+              client={client}
+              characterId={active.id}
+              contacts={contacts}
+              entries={knowledge.entries}
+              links={knowledge.links}
+              onChanged={() => {
+                reloadContacts();
+                setPilotTick((t) => t + 1);
+              }}
+            />
+            <CityKnowledgePanel
+              client={client}
+              characterId={active.id}
+              facts={city.facts}
+              evidence={city.evidence}
+              npcs={city.npcs}
+              contacts={contacts ?? []}
+              onChanged={refresh}
+            />
+          </>
+        )}
+        {contactsTab === "factions" && (
+          <section>
+            <div className="overline">Maktspelet</div>
+            <h1 className="t-display-l" style={{ margin: "6px 0 16px" }}>
+              Grupperingar
+            </h1>
+            <FactionsPanel client={client} characterId={active.id} />
+          </section>
+        )}
+        {contactsTab === "clans" && (
+          <section>
+            <div className="overline">Blodet</div>
+            <h1 className="t-display-l" style={{ margin: "6px 0 16px" }}>
+              Klanerna
+            </h1>
+            <ClansPanel client={client} characterId={active.id} />
+          </section>
+        )}
       </>
     );
   else if (view === "scenes")

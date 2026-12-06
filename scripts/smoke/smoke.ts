@@ -1081,6 +1081,31 @@ async function main() {
   check(!myVows.error && myVows.data?.length === 2, "Mira ser sina löften", myVows.error ?? myVows.data);
   const othersVows = await a.from("vow").select("key").eq("character_id", B);
   check(!othersVows.error && othersVows.data?.length === 0, "ingen annan ser dem", othersVows.data);
+  // Grupperingar och klaner: bara det rollen själv har nått, och ingen annans.
+  const grupperingar = await fn<{ factions: { truth: string | null }[] }>(
+    b,
+    "characters/factions",
+    {},
+    { characterId: B },
+  );
+  check(
+    grupperingar.status === 200 && grupperingar.data.factions.every((f) => f.truth === null),
+    "Mira ser inga sanningar om grupperingarna hon inte vet",
+    grupperingar.data,
+  );
+  const andrasGrupperingar = await fn(a, "characters/factions", {}, { characterId: B });
+  check(andrasGrupperingar.status === 404, "ingen läser en annans grupperingar", andrasGrupperingar.data);
+  const klanerna = await fn<{ clans: { step: number; steps: string[] }[] }>(
+    b,
+    "characters/clans",
+    {},
+    { characterId: B },
+  );
+  check(
+    klanerna.status === 200 && klanerna.data.clans.every((c) => c.steps.length === c.step),
+    "Mira får bara de steg om klanerna hon har nått",
+    klanerna.data,
+  );
   // Ett erbjudande mellan spelare: Henrik ber Mira förvara något, Mira ställer ett motkrav, Henrik godtar.
   const henrikChar = await admin.from("character").select("chronicle_id").eq("id", A).single();
   const copyRow = await admin

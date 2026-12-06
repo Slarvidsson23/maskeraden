@@ -619,6 +619,41 @@ export const SAMTAL_TOVE: Story = {
             auto: {
               next: "END",
               text: "”Alva Hed vill bli härold.” Tove ser bort mot trapphallen där Alva skrattar åt något. ”Hon pratar för mycket. Men hon glömmer aldrig ett namn, och hon glömmer aldrig en skuld.”",
+              effects: [
+                {
+                  type: "knowledge",
+                  key: "faktion.tove-om-alva",
+                  title: "Tove om Alva Hed",
+                  text: "Tove Svarte tycker att Alva Hed pratar för mycket, men respekterar att hon aldrig glömmer ett namn eller en skuld.",
+                  certainty: "säker",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "closest",
+          label: "Fråga vem som står närmast fursten.",
+          intent: "Förstå hur hovet hänger ihop.",
+          requires: [{ type: "npc", npc: "tove-svarte", min: 1 }],
+          roll: { pool: ["attributes.manipulation", "abilities.etiquette"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Tove bläddrar bakåt i boken, till ett uppslag där två namn står bredvid varandra med samma datum: Carl Holm och Ruth. ”Ingen står närmast henne. Hon har sett till att de två står närmast varandra.” Hon stänger boken. ”Det sa jag inte.”",
+              effects: [
+                {
+                  type: "knowledge",
+                  key: "faktion.hovet",
+                  title: "Hur hovet hänger ihop",
+                  text: "Enligt Tove Svarte står ingen närmast fursten. Agnes Wrede låter seneschalen Carl Holm och sheriffen Ruth bevaka varandra, så att ingen av dem bevakar henne.",
+                  certainty: "säker",
+                },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "”Fursten”, säger Tove, ”står närmast fursten.” Det är allt du får.",
             },
           },
         },
