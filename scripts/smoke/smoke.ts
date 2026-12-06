@@ -1073,8 +1073,8 @@ async function main() {
     { characterId: B },
   );
   check(amb.status === 200, "Mira väljer ambition och en människa hon inte vill förlora", amb.data);
-  const again = await fn(b, "characters/ambition", { ambition: "hovet" }, { characterId: B });
-  check(again.status === 422, "ambitionen väljs en gång", again.data);
+  const ambitionAgain = await fn(b, "characters/ambition", { ambition: "hovet" }, { characterId: B });
+  check(ambitionAgain.status === 422, "ambitionen väljs en gång", ambitionAgain.data);
   const personal = await fn<{ stories: { id: string; teaser: string }[] }>(
     b,
     "stories/list",
