@@ -7,6 +7,7 @@ import {
   CLANS,
   DISCIPLINE_HELP,
   disciplineLevelText,
+  healthWord,
   HUMANITY_HELP,
   humanityWord,
   TRAIT_LABEL,
@@ -92,6 +93,63 @@ export function Meters(props: { sheet: FullSheet; bloodMax: number }) {
           <Icon name="humanity" />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Skadan rollpersonen bär efter en strid, och att läka den med blod. */
+function Wounds(props: {
+  client: SupabaseClient;
+  characterId: string;
+  sheet: FullSheet;
+  onChanged: () => void;
+}) {
+  const { sheet } = props;
+  const bashing = sheet.health_bashing ?? 0;
+  const lethal = sheet.health_lethal ?? 0;
+  const agg = sheet.health_agg ?? 0;
+  const total = bashing + lethal + agg;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (total === 0) return null;
+  const healable = Math.min(bashing + lethal, sheet.blood_cur);
+  async function heal() {
+    setBusy(true);
+    setError(null);
+    const r = await callFn(
+      props.client,
+      "characters/heal",
+      { levels: healable },
+      { characterId: props.characterId },
+    );
+    setBusy(false);
+    if (!r.ok) setError(r.error.detail);
+    props.onChanged();
+  }
+  const parts = [
+    bashing > 0 && `${bashing} slagskada`,
+    lethal > 0 && `${lethal} dödlig`,
+    agg > 0 && `${agg} aggraverad`,
+  ].filter(Boolean);
+  return (
+    <div className="mk-card" style={{ marginTop: 12 }} role="group" aria-label="Hälsa">
+      <div className="meter-lab">
+        Hälsa <b className="t-mono">{healthWord(total)}</b>
+      </div>
+      <p className="t-prose-small" style={{ margin: "4px 0 8px" }}>
+        Du bär {parts.join(", ")}. Slag- och dödlig skada läks med en blodpoäng per nivå. Aggraverad skada
+        läks bara med vila, en natt i taget.
+      </p>
+      {healable > 0 && (
+        <button className="btn" disabled={busy} onClick={heal}>
+          Läk {healable} {healable === 1 ? "nivå" : "nivåer"} för {healable} blod
+        </button>
+      )}
+      {error && (
+        <p role="alert" className="t-blood">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -249,6 +307,12 @@ export function SheetView(props: {
         </Term>
       </p>
       <Meters sheet={sheet} bloodMax={props.bloodMax} />
+      <Wounds
+        client={props.client}
+        characterId={props.characterId}
+        sheet={sheet}
+        onChanged={props.onChanged}
+      />
 
       <div className="mk-row xp-bar">
         <span className="chip chip-brass">{sheet.xp_unspent} erfarenhetspoäng att spendera</span>

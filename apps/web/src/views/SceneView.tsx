@@ -5,6 +5,7 @@ import { RECOGNITION_HELP, RECOGNITION_LEVELS } from "@maskeraden/rules-engine";
 import { callFn } from "../lib/api.ts";
 import { Term } from "../shell/Term.tsx";
 import { rpc } from "../lib/rpc.ts";
+import { ConflictPanel, ConflictStart } from "./Konflikt.tsx";
 import type { Place, ResponseWindow, SceneInfo, SceneParticipant } from "../lib/game.ts";
 import { CHOICE_LABEL, POWER_LABEL, render, type Observation } from "../lib/templates.ts";
 
@@ -568,6 +569,7 @@ function PersonMenu(props: {
   onWhisper: () => void;
   onPower: () => void;
   onName: () => void;
+  onAttack: () => void;
   onClose: () => void;
 }) {
   return (
@@ -583,6 +585,9 @@ function PersonMenu(props: {
       </button>
       <button role="menuitem" className="btn btn-quiet" onClick={props.onName}>
         Ge hen ett namn
+      </button>
+      <button role="menuitem" className="btn btn-quiet" onClick={props.onAttack}>
+        Anfall hen
       </button>
       <button role="menuitem" className="btn btn-quiet muted" onClick={props.onClose}>
         Inget
@@ -666,6 +671,7 @@ export function SceneView(props: {
   const [notice, setNotice] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [naming, setNaming] = useState<string | null>(null);
+  const [attacking, setAttacking] = useState<string | null>(null);
   const [nameDraft, setNameDraft] = useState("");
   const [outcome, setOutcome] = useState<{ result: ActionResult; target: SceneParticipant } | null>(null);
   const [approachDone, setApproachDone] = useState<ApproachDone | null>(null);
@@ -814,6 +820,12 @@ export function SceneView(props: {
           characterId={characterId}
           refresh={props.feed.length}
           onMoved={props.onChanged}
+        />
+        <ConflictPanel
+          client={client}
+          characterId={characterId}
+          refresh={props.feed.length}
+          onChanged={props.onChanged}
         />
         {approachDone && <ApproachOutcome r={approachDone} onClose={() => setApproachDone(null)} />}
         {outcome && (
@@ -1000,7 +1012,25 @@ export function SceneView(props: {
                     setNaming(p.persona_id);
                     setNameDraft("");
                   }}
+                  onAttack={() => {
+                    setMenuFor(null);
+                    setAttacking(p.persona_id);
+                  }}
                   onClose={() => setMenuFor(null)}
+                />
+              )}
+              {attacking === p.persona_id && (
+                <ConflictStart
+                  client={client}
+                  characterId={characterId}
+                  sceneId={scene.scene_id}
+                  target={p}
+                  elysium={scene.place.is_elysium}
+                  onClose={() => setAttacking(null)}
+                  onStarted={() => {
+                    setAttacking(null);
+                    props.onChanged();
+                  }}
                 />
               )}
               {naming === p.persona_id && (
@@ -1041,7 +1071,7 @@ export function SceneView(props: {
           {others.length === 0 && <li className="muted t-prose-small">Ingen annan är här just nu.</li>}
           {others.length > 0 && (
             <li className="t-ui-caption muted">
-              Klicka på någon för att tala, viska eller använda en förmåga.
+              Klicka på någon för att tala, viska, använda en förmåga eller anfalla.
             </li>
           )}
         </ul>

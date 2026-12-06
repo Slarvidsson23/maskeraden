@@ -27,3 +27,4 @@ export * from "./forklaringar.ts";
 export * from "./bifigur.ts";
 export * from "./svarsforslag.ts";
 export * from "./strid.ts";
+export * from "./konflikt.ts";

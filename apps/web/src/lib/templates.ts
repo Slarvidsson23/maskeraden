@@ -470,6 +470,22 @@ export function render(o: Observation): Line {
         kind: "system",
         text: `${cap(label(o, "persona_id"))} vill inte följa med till ${s(p.room)}.`,
       };
+    case "conflict.started":
+      return {
+        kind: "power",
+        text: `${cap(label(o, "a"))} går till anfall mot ${label(o, "b")}.`,
+      };
+    case "conflict.turn": {
+      // Loggen har platshållare för de två. Var och en läser den med sina egna namn på dem.
+      const a = label(o, "a");
+      const b = label(o, "b");
+      const lines = Array.isArray(p.lines) ? (p.lines as unknown[]).filter((x) => typeof x === "string") : [];
+      const text = (lines as string[])
+        .filter((l) => !l.startsWith("Tur "))
+        .map((l) => cap(l.replaceAll("⟨a⟩", a).replaceAll("⟨b⟩", b)))
+        .join(" ");
+      return { kind: "power", text: `Tur ${String(p.turn ?? "")}. ${text}` };
+    }
     case "scene.withdrew":
       return {
         kind: "system",

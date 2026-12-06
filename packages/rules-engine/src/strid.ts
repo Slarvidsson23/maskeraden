@@ -54,7 +54,9 @@ export type Tactic =
   /** Dela potten: ett anfall och en undanmanöver. */
   | "forsiktig"
   /** Fullt försvar de två första turerna, eller tills motståndaren har skadat någon. Sedan anfall. */
-  | "vanta";
+  | "vanta"
+  /** Fullt försvar hela turen, utan anfall. Det en spelare väljer tur för tur i en konflikt. */
+  | "forsvar";
 
 export interface Fighter {
   name: string;
@@ -65,14 +67,22 @@ export interface Fighter {
   useBlood: boolean;
 }
 
-interface State {
-  f: Fighter;
+/** Läget för en av de två mellan turerna. Sparas av servern i en konflikt som pågår över flera anrop. */
+export interface FighterState {
   /** Skadenivåer, i ordning: aggraverad, dödlig, slag (det svåraste fyller först i V20). */
   agg: number;
   lethal: number;
   bashing: number;
   blood: number;
   hurtOther: boolean;
+  /** Blodet när striden började: hälften sparas till läkning. */
+  startBlood: number;
+  /** Skadan när striden började. Gränsen för att ge upp räknas på det som har tillkommit. */
+  startDamage: number;
+}
+
+interface State extends FighterState {
+  f: Fighter;
 }
 
 export interface FightEvent {
@@ -92,7 +102,7 @@ export interface FightResult {
 
 const damageOf = (s: State) => s.agg + s.lethal + s.bashing;
 /** Blodet som sparas till läkning: hälften av det man hade när striden började. */
-const reserve = (s: State) => Math.ceil(s.f.sheet.bloodCur / 2);
+const reserve = (s: State) => Math.ceil(s.startBlood / 2);
 const isVampire = (f: Fighter) => f.sheet.kind === "vampire";
 const disc = (f: Fighter, d: Discipline) => (isVampire(f) ? (f.sheet.disciplines[d] ?? 0) : 0);
 const ab = (f: Fighter, a: string) => f.sheet.abilities[a] ?? 0;
@@ -140,35 +150,59 @@ function takeDamage(s: State, levels: number, type: DamageType) {
   if (over > 0) s.bashing = Math.max(0, s.bashing - over);
 }
 
-/**
- * En duell mellan två. `stopAt` avgör när den slutar: "utslagen" (sju nivåer) eller "forsta-blodet"
- * (den som först når Sårad ger upp), som är vad en provstrid i övningsrummet använder.
- */
-export function fight(
-  a: Fighter,
-  b: Fighter,
-  rng: Rng,
-  opts: { stopAt?: "utslagen" | "forsta-blodet"; maxTurns?: number } = {},
-): FightResult {
-  const stopAt = opts.stopAt ?? "utslagen";
-  const maxTurns = opts.maxTurns ?? 30;
-  const limit = stopAt === "utslagen" ? 7 : 3;
-  const mk = (f: Fighter): State => ({
-    f,
-    agg: 0,
-    lethal: 0,
-    bashing: 0,
+/** Läget när en strid börjar, med skada som rollpersonen redan bär. */
+export function initState(
+  f: Fighter,
+  carried: { agg?: number; lethal?: number; bashing?: number } = {},
+): FighterState {
+  const agg = carried.agg ?? 0;
+  const lethal = carried.lethal ?? 0;
+  const bashing = carried.bashing ?? 0;
+  return {
+    agg,
+    lethal,
+    bashing,
     blood: f.sheet.bloodCur,
     hurtOther: false,
-  });
-  const A = mk(a);
-  const B = mk(b);
-  const log: FightEvent[] = [];
-  const out = (s: State) => damageOf(s) >= limit;
+    startBlood: f.sheet.bloodCur,
+    startDamage: agg + lethal + bashing,
+  };
+}
 
-  let turn = 0;
-  while (turn < maxTurns && !out(A) && !out(B)) {
-    turn += 1;
+/** Hälsonivån som ord, för den som har tagit `damage` nivåer. */
+export function healthWord(damage: number): string {
+  return healthName(damage);
+}
+
+/**
+ * Är den här ute ur striden? Utslagen vid sju nivåer, och annars när den har tagit `limit` nya nivåer
+ * sedan striden började (gränsen för att ge upp).
+ */
+export function isOut(s: FighterState, limit: number): boolean {
+  const d = s.agg + s.lethal + s.bashing;
+  return d >= 7 || d - s.startDamage >= limit;
+}
+
+/**
+ * En tur mellan två. Läget i `sa` och `sb` ändras på plats. Fighter bär turens taktik och om blod får
+ * användas, så att en spelare kan välja om inför varje tur.
+ */
+export function fightTurn(
+  a: Fighter,
+  b: Fighter,
+  sa: FighterState,
+  sb: FighterState,
+  turn: number,
+  rng: Rng,
+  limit: number,
+): FightEvent[] {
+  const A = sa as State;
+  const B = sb as State;
+  A.f = a;
+  B.f = b;
+  const log: FightEvent[] = [];
+  const out = (s: State) => isOut(s, limit);
+  try {
     // Deklaration: hur mycket blod som går till Celerity, och hur mycket som sparas för läkning.
     const plan = new Map<State, { extra: number; budget: number }>();
     for (const s of [A, B]) {
@@ -202,11 +236,14 @@ export function fight(
           ];
     log.push({ turn, text: `Tur ${turn}. ${order[0]![0].f.name} hinner först.` });
 
+    // Fullt försvar: den som väntar (högst två turer, eller tills motståndaren har skadat någon) och den
+    // som har valt försvar.
+    const defending = (s: State, other: State, extraAction: boolean) =>
+      !extraAction && (s.f.tactic === "forsvar" || (s.f.tactic === "vanta" && !other.hurtOther && turn <= 2));
+
     const strike = (s: State, t: State, extraAction: boolean) => {
       if (out(s) || out(t)) return;
-      // Den som väntar gör det högst två turer, eller tills motståndaren har skadat någon.
-      const waiting = s.f.tactic === "vanta" && !t.hurtOther && !extraAction && turn <= 2;
-      if (waiting) {
+      if (defending(s, t, extraAction)) {
         log.push({ turn, text: `${s.f.name} väntar, med parerande händer.` });
         return;
       }
@@ -215,13 +252,13 @@ export function fight(
       let pool = attackPool(s.f) - pen;
       if (careful) pool = Math.floor(Math.min(pool, dodgePool(s.f) - pen) / 2);
       const hit = rollDice(pool, 6, rng);
-      // Försvar: den som väntar har fullt försvar, den försiktiga sin halva pott.
+      // Försvar: fullt försvar ger hela potten, den försiktiga sin halva.
       let defense = 0;
-      const tWaiting = t.f.tactic === "vanta" && !s.hurtOther && turn <= 2;
+      const tFull = defending(t, s, false);
       const tCareful = t.f.tactic === "forsiktig";
-      if (tWaiting || tCareful) {
+      if (tFull || tCareful) {
         const tp = dodgePool(t.f) - woundPenalty(damageOf(t));
-        const d = rollDice(tWaiting ? tp : Math.floor(Math.min(attackPool(t.f), tp) / 2), 6, rng);
+        const d = rollDice(tFull ? tp : Math.floor(Math.min(attackPool(t.f), tp) / 2), 6, rng);
         defense = d.result === "success" ? d.total : 0;
       }
       const net = (hit.result === "success" ? hit.total : 0) - defense;
@@ -278,26 +315,64 @@ export function fight(
         log.push({ turn, text: `${s.f.name} låter blodet läka ett sår.` });
       }
     }
+  } finally {
+    // Läget ska gå att spara som det är: utan rollbladet.
+    delete (A as Partial<State>).f;
+    delete (B as Partial<State>).f;
   }
+  return log;
+}
 
-  const loser = out(A) ? A : out(B) ? B : null;
-  const winner = loser ? (loser === A ? B : A) : null;
+/**
+ * En duell mellan två. `stopAt` avgör när den slutar: "utslagen" (sju nivåer) eller "forsta-blodet"
+ * (den som först når Sårad ger upp), som är vad en provstrid i övningsrummet använder.
+ */
+export function fight(
+  a: Fighter,
+  b: Fighter,
+  rng: Rng,
+  opts: { stopAt?: "utslagen" | "forsta-blodet"; maxTurns?: number } = {},
+): FightResult {
+  const stopAt = opts.stopAt ?? "utslagen";
+  const maxTurns = opts.maxTurns ?? 30;
+  const limit = stopAt === "utslagen" ? 7 : 3;
+  const A = initState(a);
+  const B = initState(b);
+  const log: FightEvent[] = [];
+  let turn = 0;
+  while (turn < maxTurns && !isOut(A, limit) && !isOut(B, limit)) {
+    turn += 1;
+    log.push(...fightTurn(a, b, A, B, turn, rng, limit));
+  }
+  const dmg = (s: FighterState) => s.agg + s.lethal + s.bashing;
+  const loser = isOut(A, limit) ? a : isOut(B, limit) ? b : null;
+  const winner = loser ? (loser === a ? b : a) : null;
   if (winner)
     log.push({
       turn,
       text:
         stopAt === "forsta-blodet"
-          ? `${loser!.f.name} ger upp. ${winner.f.name} vinner provstriden.`
-          : `${loser!.f.name} faller. ${winner.f.name} står kvar.`,
+          ? `${loser!.name} ger upp. ${winner.name} vinner provstriden.`
+          : `${loser!.name} faller. ${winner.name} står kvar.`,
     });
   else log.push({ turn, text: "Ingen av er orkar mer. Oavgjort." });
   return {
-    winner: winner ? winner.f.name : null,
+    winner: winner ? winner.name : null,
     turns: turn,
     end: winner ? (stopAt === "forsta-blodet" ? "forsta-blodet" : "utslagen") : "oavgjort",
     log,
     after: Object.fromEntries(
-      [A, B].map((s) => [s.f.name, { damage: damageOf(s), worst: healthName(damageOf(s)), blood: s.blood }]),
+      [
+        [a, A],
+        [b, B],
+      ].map(([f, s]) => [
+        (f as Fighter).name,
+        {
+          damage: dmg(s as FighterState),
+          worst: healthName(dmg(s as FighterState)),
+          blood: (s as FighterState).blood,
+        },
+      ]),
     ),
   };
 }
