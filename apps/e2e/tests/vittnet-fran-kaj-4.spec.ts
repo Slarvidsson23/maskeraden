@@ -578,6 +578,35 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(pAda.getByText(/Jag står i skuld till den som skyddade mig/)).toHaveCount(0);
   });
 
+  await test.step("Adas timmar tar slut. I natt säger när nya kommer och vad hon kan göra under tiden", async () => {
+    const { data: ada } = await admin
+      .from("persona")
+      .select("character_id")
+      .eq("display_name", "Ada Lund")
+      .single();
+    await admin.from("character_night").update({ hours_left: 0 }).eq("character_id", ada!.character_id);
+    await reloadTo(pAda, "I natt");
+    const spent = sectionWith(pAda, "Nattens timmar är slut");
+    await expect(spent).toContainText("Nya timmar kommer kl. 06.00");
+    await a11y(pAda, "I natt utan timmar", issues);
+    await spent.getByRole("button", { name: "Inkorg", exact: true }).click();
+    await expect(tab(pAda, "Meddelanden")).toBeVisible();
+
+    // Spelledarens provspel rör bara de egna rollpersonerna.
+    await reloadTo(pTor, "Personal");
+    await tab(pTor, "Provspel").click();
+    await pTor.getByRole("button", { name: "Spola fram mina rollpersoner", exact: true }).click();
+    await expect(pTor.getByRole("status")).toContainText("Klart.");
+    const { data: night } = await admin
+      .from("character_night")
+      .select("hours_left")
+      .eq("character_id", ada!.character_id)
+      .order("first_active_at", { ascending: false })
+      .limit(1)
+      .single();
+    expect(night!.hours_left).toBe(0);
+  });
+
   await test.step("En rundtur genom resten av vyerna, för tillgänglighetens skull", async () => {
     await reloadTo(pBo, "Hov");
     for (const t of ["Hovet", "Ställning", "Tjänster", "Domäner"]) {
@@ -603,6 +632,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
       "Påbud",
       "Områden",
       "Moderering",
+      "Provspel",
     ]) {
       await tab(pTor, t).click();
       await a11y(pTor, `Personal: ${t}`, issues);

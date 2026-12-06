@@ -225,6 +225,7 @@ export function App() {
               characterId={active.id}
               stories={stories.stories}
               current={stories.current}
+              hoursLeft={night?.hours_left ?? null}
               onStarted={(v) => {
                 stories.setCurrent(v);
                 setView("map");
@@ -238,6 +239,7 @@ export function App() {
             <OpeningsPanel client={client} characterId={active.id} openings={openings} onChanged={refresh} />
           )
         }
+        onNavigate={setView}
         onCreate={() => setCreating(true)}
         onGo={() => setView(scene ? "scenes" : "map")}
       />
@@ -274,6 +276,7 @@ export function App() {
             characterId={active.id}
             stories={stories.stories}
             current={stories.current}
+            hoursLeft={night?.hours_left ?? null}
             setCurrent={stories.setCurrent}
             onDone={refresh}
           />

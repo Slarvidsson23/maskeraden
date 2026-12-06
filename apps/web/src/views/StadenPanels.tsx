@@ -210,6 +210,7 @@ export function WaitingPanel(props: {
   characterId: string;
   stories: StoryListItem[] | null;
   current: StoryView | null;
+  hoursLeft?: number | null;
   onStarted: (v: StoryView) => void;
   onContinue: () => void;
 }) {
@@ -249,25 +250,32 @@ export function WaitingPanel(props: {
                 {next.title}
               </div>
               <p className="t-prose-small">{next.thread!.invitation}</p>
-              <button
-                className="btn btn-primary"
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  setError(null);
-                  const r = await callFn<{ current: StoryView }>(
-                    props.client,
-                    "stories/start",
-                    { storyId: next.id },
-                    { characterId: props.characterId },
-                  );
-                  setBusy(false);
-                  if (r.ok) props.onStarted(r.data.current);
-                  else setError(r.error.detail);
-                }}
-              >
-                Gå dit
-              </button>
+              {props.hoursLeft != null && props.hoursLeft < next.hours ? (
+                <p className="t-prose-small muted">
+                  Det här kostar {next.hours} {next.hours === 1 ? "timme" : "timmar"}, och du har{" "}
+                  {props.hoursLeft} kvar i natt. Det väntar på dig när nya timmar kommer kl. 06.00.
+                </p>
+              ) : (
+                <button
+                  className="btn btn-primary"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    setError(null);
+                    const r = await callFn<{ current: StoryView }>(
+                      props.client,
+                      "stories/start",
+                      { storyId: next.id },
+                      { characterId: props.characterId },
+                    );
+                    setBusy(false);
+                    if (r.ok) props.onStarted(r.data.current);
+                    else setError(r.error.detail);
+                  }}
+                >
+                  Gå dit
+                </button>
+              )}
             </>
           )
         )}

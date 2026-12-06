@@ -13,6 +13,7 @@
 //   POST /staff/scenario/credit   { id, personaId, note }   Räkna någon som bidragande
 //   POST /staff/seasons                                     Säsonger, med arvet från de avslutade
 //   POST /staff/season/close      { epilogue }              Avsluta säsongen och börja nästa
+//   POST /staff/test/next-night                             Provspel: nya timmar och följder för de egna rollpersonerna
 //   POST /staff/offices                                     Ämbeten med innehavare
 //   POST /staff/appoint           { officeId, personaId|null, reason }
 //   POST /staff/marker            { personaId, positive, label, event, issuerLabel }   Ett yttrande i hovets namn
@@ -246,6 +247,18 @@ export async function pilotRoutes(
       const { data, error } = await db.rpc("close_season", { p_chronicle: chronicleId, p_epilogue: words });
       if (error) return dbError(error);
       await audit(db, staff.accountId, "season.close", words, data as Record<string, unknown>);
+      return json(data);
+    }
+    case "/test/next-night": {
+      const { data, error } = await db.rpc("staff_test_next_night", { p_account: staff.accountId });
+      if (error) return dbError(error);
+      await audit(
+        db,
+        staff.accountId,
+        "test.next_night",
+        "Spolade fram till nästa natt för sina egna rollpersoner.",
+        data as Record<string, unknown>,
+      );
       return json(data);
     }
     case "/offices": {
