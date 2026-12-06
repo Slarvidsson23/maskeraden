@@ -54,7 +54,8 @@ export function sinceCategory(template: string): keyof typeof SINCE {
     template.startsWith("court.") ||
     template.startsWith("status.") ||
     template.startsWith("season.") ||
-    template.startsWith("race.")
+    template.startsWith("race.") ||
+    template.startsWith("salon.")
   )
     return "court";
   if (template.startsWith("rumor.") || template === "business.rumor") return "rumor";
@@ -78,7 +79,8 @@ export function sinceTarget(template: string): { view: string; tab?: string; lab
     template.startsWith("court.") ||
     template.startsWith("boon.") ||
     template.startsWith("status.") ||
-    template.startsWith("race.")
+    template.startsWith("race.") ||
+    template.startsWith("salon.")
   )
     return { view: "court", label: "Till hovet" };
   if (template.startsWith("business.") || template.startsWith("empire."))
