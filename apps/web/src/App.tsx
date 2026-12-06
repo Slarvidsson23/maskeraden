@@ -491,7 +491,25 @@ export function App() {
         </nav>
         {courtTab === "court" && (
           <>
-            <CourtView client={client} characterId={active.id} {...court} onChanged={refresh} />
+            <CourtView
+              client={client}
+              characterId={active.id}
+              {...court}
+              onChanged={refresh}
+              onGo={(to) => {
+                if (to.startsWith("tab:")) setCourtTab(to.slice(4) as typeof courtTab);
+                else if (to.startsWith("view:")) setView(to.slice(5) as ViewId);
+                else if (to.startsWith("inbox:")) {
+                  setInboxTab(to.slice(6) as InboxTab);
+                  setView("inbox");
+                } else {
+                  // Ett ställe längre ner i Hovet: tipset, audiensen eller påbuden.
+                  const el = document.getElementById(`${to}-text`) ?? document.getElementById(to);
+                  el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  el?.focus({ preventScroll: true });
+                }
+              }}
+            />
             <CourtAccess
               client={client}
               characterId={active.id}
