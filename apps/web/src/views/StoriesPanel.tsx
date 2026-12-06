@@ -72,6 +72,26 @@ export function StoriesPanel(props: {
     props.onDone();
   }
 
+  async function leave() {
+    if (!props.current) return;
+    setBusy(true);
+    setError(null);
+    const r = await callFn(
+      props.client,
+      "stories/leave",
+      { runId: props.current.runId },
+      { characterId: props.characterId },
+    );
+    setBusy(false);
+    if (!r.ok) {
+      setError(r.error.detail);
+      return;
+    }
+    setEcho("Du går därifrån. Timmarna du lade är borta, men inget annat har hänt.");
+    props.setCurrent(null);
+    props.onDone();
+  }
+
   const c = props.current;
   return (
     <section style={{ marginTop: 40 }}>
@@ -106,6 +126,9 @@ export function StoriesPanel(props: {
                 {ch.chance && <span className={`chip ${CHANCE_CLASS[ch.chance]}`}>{ch.chance} chanser</span>}
               </button>
             ))}
+            <button className="btn btn-quiet" disabled={busy} onClick={leave}>
+              Gå därifrån
+            </button>
           </div>
         </article>
       ) : (
