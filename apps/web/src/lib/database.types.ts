@@ -3534,6 +3534,9 @@ isOneToOne: false
 "my_promises":
 { Args: { "p_character": string }; Returns: Json
                            },
+"my_requests":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_rumors":
 { Args: { "p_character": string }; Returns: {
               "claim": string,"happened_at": string,"rumor_id": string,"source_claim": string,"teller": string,"told_by_me": boolean,"version_id": string

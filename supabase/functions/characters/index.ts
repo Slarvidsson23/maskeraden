@@ -15,6 +15,9 @@
 //   POST /characters/evidence/offer { evidenceId, personaId, terms, hours }  Be någon förvara ett bevis
 //   POST /characters/evidence/answer { offerId, answer, text }  accept, decline, counter eller withdraw
 //   POST /characters/evidence/fallback { offerId }  Lämna beviset hos Nadja efter ett nej eller utan svar
+//   POST /characters/evidence/betray { offerId, personaId }  Ge ett förvarat bevis till någon annan (svek)
+//   POST /characters/requests/send { kind, personaId, text, hours }  Be någon gå i god (vouch) eller vittna (witness)
+//   POST /characters/requests/answer { requestId, answer, text?, knowledgeKey? }  accept, decline, counter, withdraw
 //   POST /characters/facts/share   { factId, personaId }      Berätta något man vet; mottagaren får lägre säkerhet
 //   POST /characters/openings/answer  { openingId, text }     Svara på en öppning
 //   POST /characters/openings/decline { openingId }           Tacka nej, utan att någon får veta det
@@ -81,6 +84,9 @@ Deno.serve(async (req) => {
       "/evidence/offer",
       "/evidence/answer",
       "/evidence/fallback",
+      "/evidence/betray",
+      "/requests/send",
+      "/requests/answer",
       "/facts/share",
       "/openings/answer",
       "/openings/decline",
@@ -352,6 +358,49 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     const { error } = await db.rpc("offer_fallback", { p_character: characterId, p_offer: b.offerId });
     if (error) return dbError(error);
     return json({ ok: true });
+  }
+  if (path === "/evidence/betray") {
+    if (!isId(b.offerId) || !isId(b.personaId)) return problem("BAD_REQUEST", "Vilket bevis, och till vem?");
+    const { error } = await db.rpc("evidence_betray", {
+      p_character: characterId,
+      p_offer: b.offerId,
+      p_persona: b.personaId,
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  if (path === "/requests/send") {
+    const hours = Number(b.hours);
+    if (
+      (b.kind !== "vouch" && b.kind !== "witness") ||
+      !isId(b.personaId) ||
+      typeof b.text !== "string" ||
+      !Number.isInteger(hours)
+    )
+      return problem("BAD_REQUEST", "Vad ber du om, och vem?");
+    const { data, error } = await db.rpc("request_send", {
+      p_character: characterId,
+      p_kind: b.kind,
+      p_persona: b.personaId,
+      p_text: b.text.trim().slice(0, 300),
+      p_hours: hours,
+    });
+    if (error) return dbError(error);
+    return json({ id: data });
+  }
+  if (path === "/requests/answer") {
+    const answer = String(b.answer);
+    if (!isId(b.requestId) || !["accept", "decline", "counter", "withdraw"].includes(answer))
+      return problem("BAD_REQUEST", "Vilket svar?");
+    const { data, error } = await db.rpc("request_answer", {
+      p_character: characterId,
+      p_request: b.requestId,
+      p_answer: answer,
+      p_text: typeof b.text === "string" ? b.text.trim().slice(0, 300) : "",
+      p_knowledge: typeof b.knowledgeKey === "string" ? b.knowledgeKey.slice(0, 120) : null,
+    });
+    if (error) return dbError(error);
+    return json({ status: data });
   }
   if (path === "/facts/share") {
     if (!isId(b.factId) || !isId(b.personaId)) return problem("BAD_REQUEST", "Vad, och till vem?");

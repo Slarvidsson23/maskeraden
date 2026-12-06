@@ -17,7 +17,8 @@ export interface Offer {
   title: string;
   terms: string;
   counter: string | null;
-  status: "pending" | "countered" | "accepted" | "declined" | "withdrawn" | "fallback" | "expired";
+  status:
+    "pending" | "countered" | "accepted" | "declined" | "withdrawn" | "fallback" | "expired" | "betrayed";
   respond_by: string;
   created_at: string;
   holder: "me" | "other" | "elsewhere";
@@ -163,10 +164,19 @@ const STATUS: Record<Offer["status"], string> = {
   withdrawn: "Tillbakadraget",
   fallback: "Lämnat hos Nadja",
   expired: "Gick ut utan svar",
+  betrayed: "Svek",
 };
 
-function OfferCard(props: { client: SupabaseClient; characterId: string; o: Offer; onChanged: () => void }) {
+function OfferCard(props: {
+  client: SupabaseClient;
+  characterId: string;
+  o: Offer;
+  contacts: Contact[];
+  onChanged: () => void;
+}) {
   const { o } = props;
+  const [giveTo, setGiveTo] = useState("");
+  const [giving, setGiving] = useState(false);
   const [counter, setCounter, clearCounter] = useDraft(`mk.utkast.motkrav.${o.id}`);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -285,6 +295,63 @@ function OfferCard(props: { client: SupabaseClient; characterId: string; o: Offe
           </button>
         </div>
       )}
+      {!o.sent && o.status === "accepted" && o.holder === "me" && (
+        <div className="mk-col" style={{ gap: 4 }}>
+          {!giving ? (
+            <div>
+              <button className="btn btn-quiet" onClick={() => setGiving(true)}>
+                Ge det till någon annan
+              </button>
+            </div>
+          ) : (
+            <>
+              <span className="t-ui-caption t-amber">
+                Det är ett svek. {o.other} får veta att det inte finns hos dig längre, med sina egna ord, men
+                inte vem som har det.
+              </span>
+              <div className="mk-row" style={{ gap: 6, flexWrap: "wrap" }}>
+                <select
+                  className="field"
+                  value={giveTo}
+                  onChange={(e) => setGiveTo(e.target.value)}
+                  aria-label="Till vem"
+                >
+                  <option value="">Till vem?</option>
+                  {props.contacts
+                    .filter((c) => c.name_known)
+                    .map((c) => (
+                      <option key={c.persona_id} value={c.persona_id}>
+                        {c.nickname ?? c.display_name ?? c.short_desc}
+                      </option>
+                    ))}
+                </select>
+                <button
+                  className="btn"
+                  disabled={busy || !giveTo}
+                  onClick={() => {
+                    setBusy(true);
+                    void callFn(
+                      props.client,
+                      "characters/evidence/betray",
+                      { offerId: o.id, personaId: giveTo },
+                      { characterId: props.characterId },
+                    ).then((r) => {
+                      setBusy(false);
+                      if (!r.ok) return setMsg(r.error.detail);
+                      props.onChanged();
+                    });
+                  }}
+                >
+                  Ge bort det
+                </button>
+                <button className="btn btn-quiet" onClick={() => setGiving(false)}>
+                  Ångra
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
       {o.sent && (o.status === "declined" || o.status === "expired") && o.holder === "me" && (
         <div className="mk-col" style={{ gap: 4 }}>
           <span className="t-ui-caption muted">
@@ -312,6 +379,7 @@ export function OffersPanel(props: {
   client: SupabaseClient;
   characterId: string;
   tick: number;
+  contacts: Contact[];
   onChanged: () => void;
 }) {
   const [offers, setOffers] = useState<Offer[] | null>(null);
@@ -337,6 +405,7 @@ export function OffersPanel(props: {
           client={props.client}
           characterId={props.characterId}
           o={o}
+          contacts={props.contacts}
           onChanged={() => {
             void load();
             props.onChanged();

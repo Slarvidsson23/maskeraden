@@ -9,7 +9,7 @@ import type { ViewId } from "../shell/AppShell.tsx";
 
 export interface AttentionItem {
   key: string;
-  kind: "summons" | "boon_proposed" | "boon_invoked" | "boon_witness" | "window" | "event";
+  kind: "summons" | "boon_proposed" | "boon_invoked" | "boon_witness" | "window" | "event" | "offer" | "request" | "salon";
   title: string;
   detail: string;
   due_at: string | null;
