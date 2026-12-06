@@ -3309,6 +3309,9 @@ isOneToOne: false
 "hunt_rights":
 { Args: { "p_area": string,"p_character": string }; Returns: string
                            },
+"hunt_view":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "hunting_grounds":
 { Args: { "p_character": string }; Returns: {
               "area_id": string,"calm": string,"description": string,"district": string,"failures_tonight": number,"name": string,"plenty": string,"rights": string

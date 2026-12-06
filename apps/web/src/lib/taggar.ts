@@ -65,6 +65,7 @@ export function sinceCategory(template: string): keyof typeof SINCE {
   if (template.startsWith("economy.") || template.startsWith("business.") || template.startsWith("empire."))
     return "money";
   if (template.startsWith("story.") || template === "receipt") return "mine";
+  if (template.startsWith("hunt.")) return "city";
   if (template.startsWith("boon.")) return "answer";
   return "other";
 }
@@ -86,6 +87,7 @@ export function sinceTarget(template: string): { view: string; tab?: string; lab
   if (template.startsWith("business.") || template.startsWith("empire."))
     return { view: "businesses", label: "Till Rörelser" };
   if (template.startsWith("economy.")) return { view: "haven", label: "Till Tillhåll" };
+  if (template.startsWith("hunt.")) return { view: "map", label: "Till jakten" };
   if (template.startsWith("story.") || template === "opening.new")
     return { view: "map", label: "Till staden" };
   if (template.startsWith("scenario.")) return { view: "tonight", label: "" };

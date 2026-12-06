@@ -9,6 +9,7 @@
 //   POST /court/salon/host   { place, date, kind, title }  Bjud till salong en kommande natt
 //   POST /court/salon/invite { salon, persona, text }       En handskriven inbjudan
 //   POST /court/salon/answer { salon, answer }              accepted | declined
+//   POST /court/hunt/claim   { slug }                       Lämna fram fyndet i en skattjakt
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
@@ -121,6 +122,13 @@ Deno.serve(async (req) => {
       p_npc: npc,
       p_candidate_key: candidate,
     });
+    if (error) return dbError(error);
+    return json(data);
+  }
+  if (path === "/hunt/claim") {
+    if (typeof b.slug !== "string" || !/^[a-z0-9-]{2,60}$/.test(b.slug))
+      return problem("BAD_REQUEST", "Vilken jakt?");
+    const { data, error } = await db.rpc("hunt_claim", { p_character: characterId, p_slug: b.slug });
     if (error) return dbError(error);
     return json(data);
   }

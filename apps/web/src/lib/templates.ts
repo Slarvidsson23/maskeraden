@@ -451,6 +451,15 @@ export function render(o: Observation): Line {
                 ? "Du syns. Någon har börjat räkna vad du äger."
                 : "Det pratas om dina rörelser.",
       };
+    case "hunt.clue":
+      return { kind: "notice", text: `Du hittade en ledtråd i ${s(p.hunt)}: ${s(p.title)}.` };
+    case "hunt.you_won":
+      return {
+        kind: "notice",
+        text: `Du lämnade fram fyndet i ${s(p.hunt)}. ${s(p.giver)} har betalat: ${s(p.prize)}. Äran är givarens, men hovet vet vem som hittade det.`,
+      };
+    case "hunt.over":
+      return { kind: "notice", text: `${s(p.hunt)} är över. Någon har lämnat fram det till ${s(p.giver)}.` };
     case "salon.invited":
       return {
         kind: "notice",
