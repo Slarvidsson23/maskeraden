@@ -117,6 +117,8 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await reloadTo(pAda, "Inkorg");
     await expect(tab(pAda, "Meddelanden")).toHaveAttribute("aria-selected", "true");
     await expect(pAda.getByText(/Ett USB-minne i ett kuvert utan frimärke/)).toBeVisible();
+    // Nytt syns på raden. Att den har setts ändrar inget svarskrav.
+    await expect(card(pAda, "article", /Ett USB-minne/)).toContainText("Nytt");
     await a11y(pAda, "Inkorg", issues);
   });
 
@@ -388,13 +390,25 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await pSiv.getByRole("button", { name: "Kalla till förhör", exact: true }).click();
     await expect(desk).toContainText("Ada Lund: Filmen från kaj 4.");
 
-    await reloadTo(pAda, "Hov");
+    // Kallelsen står överst i I natt och leder till hovet. Bakåtknappen tar Ada tillbaka.
+    await reloadTo(pAda, "I natt");
+    const needs = sectionWith(pAda, "Kräver svar");
+    await expect(needs).toContainText("Kallelse till förhör");
+    await expect(needs).toContainText("Svara senast");
+    await a11y(pAda, "I natt med kallelse", issues);
+    await needs.getByRole("button", { name: "Öppna kallelsen", exact: true }).click();
+    await expect(nav(pAda, "Hov")).toHaveAttribute("aria-current", "page");
+    await pAda.goBack();
+    await expect(nav(pAda, "I natt")).toHaveAttribute("aria-current", "page");
+    await needs.getByRole("button", { name: "Öppna kallelsen", exact: true }).click();
     const summons = card(pAda, ".mk-card", /Kallelse från/);
     await expect(summons).toContainText("Filmen från kaj 4.");
     answerNextDialog(pAda, "Jag var på kajen, men jag sköt ingen.");
     await summons.getByRole("button", { name: "Inställ dig", exact: true }).click();
     await expect(pAda.getByText("Ditt svar är lämnat.")).toBeVisible();
     await a11y(pAda, "Hovet", issues);
+    await reloadTo(pAda, "I natt");
+    await expect(pAda.getByText("Kallelse till förhör")).toHaveCount(0);
 
     await reloadTo(pSiv, "Hov");
     await tab(pSiv, "Sheriff").click();

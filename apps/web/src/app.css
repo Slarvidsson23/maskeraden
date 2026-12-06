@@ -592,3 +592,64 @@ textarea.field {
   outline: 2px solid var(--brass);
   outline-offset: 2px;
 }
+
+/* Nytt: en personlig post som spelaren inte har sett. Ordet bär betydelsen, färgen bara stödjer. */
+.new-mark {
+  font-weight: 600;
+  color: var(--ink);
+}
+.mk-card.is-new {
+  border-left: 3px solid var(--frost);
+}
+/* Kräver svar: klocka, bärnstenskant och en absolut svarstid. */
+.attention-item {
+  border-left: 3px solid var(--amber);
+}
+
+/* Navigation: på dator ligger alla ingångar i raden; Mer syns bara på mobil. */
+.more-menu {
+  display: contents;
+}
+.more-toggle {
+  display: none;
+}
+.rail-spacer {
+  flex: 1;
+}
+.nav .fresh {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--frost);
+}
+@media (max-width: 720px) {
+  .rail {
+    overflow-x: visible;
+  }
+  .more-toggle {
+    display: flex;
+  }
+  .more-menu {
+    display: none;
+    position: fixed;
+    right: 8px;
+    bottom: 72px;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 200px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    padding: 6px;
+    z-index: 11;
+  }
+  .rail.more-open .more-menu {
+    display: flex;
+  }
+  .more-menu .nav {
+    flex-direction: row;
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .more-menu .rail-spacer {
+    display: none;
+  }
+}
