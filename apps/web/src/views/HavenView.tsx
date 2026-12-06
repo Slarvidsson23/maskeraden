@@ -1,3 +1,4 @@
+import type React from "react";
 import { ABILITY_GROUPS, HUNT_METHODS, TRAIT_LABEL, type HuntMethodId } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useState } from "react";
@@ -36,6 +37,8 @@ export function HavenView(props: {
   grounds: HuntingGround[];
   hoursLeft: number | null;
   onChanged: () => void;
+  /** Provstriden i övningsrummet. */
+  sparring?: React.ReactNode;
 }) {
   const [msg, setMsg] = useState<ToastMessage | null>(null);
   const [busy, setBusy] = useState(false);
@@ -132,6 +135,7 @@ export function HavenView(props: {
         </div>
       )}
 
+      {props.sparring}
       <Train training={props.training} hoursLeft={props.hoursLeft} busy={busy} call={call} />
       <Routines routines={props.routines} grounds={props.grounds} busy={busy} call={call} />
 

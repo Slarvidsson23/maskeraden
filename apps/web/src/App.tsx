@@ -5,6 +5,7 @@ import { AppShell, type ViewId } from "./shell/AppShell.tsx";
 import { Toast, type ToastMessage } from "./shell/Toast.tsx";
 import { Lotsen, lotsSeen, markLotsSeen, type TourId } from "./shell/Lotsen.tsx";
 import { NextMoves, nextMoves } from "./views/NastaDrag.tsx";
+import { Provstrid } from "./views/Provstrid.tsx";
 import { callFn } from "./lib/api.ts";
 import {
   useAccount,
@@ -129,7 +130,7 @@ export function App() {
   );
   const { sheet: fullSheet, ledger } = useSheet(
     supabase,
-    view === "sheet" ? (active?.id ?? null) : null,
+    view === "sheet" || view === "haven" ? (active?.id ?? null) : null,
     tick,
   );
   const { contacts, reload: reloadContacts } = useContacts(
@@ -387,6 +388,14 @@ export function App() {
           refresh();
           void reloadScene();
         }}
+        sparring={
+          <Provstrid
+            sheet={fullSheet}
+            kind={active.kind}
+            generation={active.true_generation ?? 13}
+            name={persona?.display_name ?? "Du"}
+          />
+        }
       />
     );
   else if (view === "inbox" && active)
