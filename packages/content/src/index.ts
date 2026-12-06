@@ -6,3 +6,4 @@ export * from "./forsta-natten.ts";
 export * from "./efter-hamnens-hund.ts";
 export * from "./manniskor.ts";
 export * from "./samtal.ts";
+export * from "./manniskan.ts";

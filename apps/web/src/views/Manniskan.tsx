@@ -1,0 +1,146 @@
+import { AMBITIONS, humanityTier, TIE_RELATIONS, TIE_STATES, type TieState } from "@maskeraden/rules-engine";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { useEffect, useState } from "react";
+import { callFn } from "../lib/api.ts";
+import type { MyCharacter } from "../lib/session.ts";
+
+/**
+ * Första natten: det rollen vill, och människan hon inte vill förlora. Ambitionen öppnar scener, bandet sätter
+ * gränser. Väljs en gång.
+ */
+export function AmbitionCard(props: { client: SupabaseClient; character: MyCharacter; onDone: () => void }) {
+  const [ambition, setAmbition] = useState<string>("");
+  const [name, setName] = useState("");
+  const [relation, setRelation] = useState("syster");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function save() {
+    setBusy(true);
+    setError(null);
+    const r = await callFn(
+      props.client,
+      "characters/ambition",
+      { ambition, tieName: name.trim(), tieRelation: relation },
+      { characterId: props.character.id },
+    );
+    setBusy(false);
+    if (!r.ok) setError(r.error.detail);
+    else props.onDone();
+  }
+  return (
+    <section className="mk-card mk-col" style={{ gap: 10, marginTop: 16 }} aria-labelledby="ambition-heading">
+      <div className="overline">Innan natten börjar</div>
+      <h2 id="ambition-heading" className="t-title" style={{ fontSize: 22, margin: 0 }}>
+        Vad vill du, och vem vill du inte förlora?
+      </h2>
+      <p className="t-prose-small muted" style={{ margin: 0, maxWidth: 620 }}>
+        Ambitionen öppnar scener som bara du får. Människan du väljer finns kvar i ditt liv, och berättelserna
+        kommer att fråga vad du är beredd att göra mot henne för det du vill. Du väljer en gång.
+      </p>
+      <fieldset className="mk-col" style={{ border: 0, padding: 0, gap: 4 }}>
+        <legend className="t-ui-label">Din ambition</legend>
+        {Object.entries(AMBITIONS).map(([id, a]) => (
+          <label key={id} className="mk-row" style={{ gap: 6, alignItems: "baseline" }}>
+            <input type="radio" name="ambition" checked={ambition === id} onChange={() => setAmbition(id)} />
+            <span>
+              <span className="t-ui-body">{a.label}.</span>{" "}
+              <span className="t-ui-caption muted">{a.text}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <div className="mk-row" style={{ gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
+        <label className="mk-col" style={{ gap: 4 }}>
+          <span className="t-ui-label">En människa som fortfarande tror att du lever</span>
+          <input
+            className="field"
+            value={name}
+            maxLength={40}
+            placeholder="Till exempel: Elin"
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <label className="mk-col" style={{ gap: 4 }}>
+          <span className="t-ui-label">Hen är</span>
+          <select className="field" value={relation} onChange={(e) => setRelation(e.target.value)}>
+            {Object.entries(TIE_RELATIONS).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <p className="t-ui-caption muted" style={{ margin: 0 }}>
+        Utan en människa blir det lättare, och ensammare. Du kan lämna namnet tomt.
+      </p>
+      {error && (
+        <p role="alert" className="t-blood" style={{ margin: 0 }}>
+          {error}
+        </p>
+      )}
+      <span>
+        <button className="btn btn-primary" disabled={busy || !ambition} onClick={save}>
+          Det här är jag
+        </button>
+      </span>
+    </section>
+  );
+}
+
+interface Insight {
+  key: string;
+  title: string;
+  text: string;
+}
+
+/** Människan på rollbladet: Humanity i ord, ambitionen, bandet och insikterna. */
+export function HumanityCard(props: { client: SupabaseClient; character: MyCharacter; humanity: number }) {
+  const { character } = props;
+  const [insights, setInsights] = useState<Insight[]>([]);
+  useEffect(() => {
+    void props.client
+      .from("insight")
+      .select("key, title, text")
+      .eq("character_id", character.id)
+      .order("created_at")
+      .then(({ data }) => setInsights((data ?? []) as Insight[]));
+  }, [props.client, character.id]);
+  const tier = humanityTier(props.humanity);
+  const amb = character.ambition ? AMBITIONS[character.ambition] : null;
+  return (
+    <section className="mk-card mk-col" style={{ gap: 8, marginTop: 12 }} aria-labelledby="manniskan-heading">
+      <h2 id="manniskan-heading" className="t-title" style={{ fontSize: 20, margin: 0 }}>
+        Människan
+      </h2>
+      <p className="t-prose-small" style={{ margin: 0 }}>
+        <b>{tier.word}.</b> {tier.text}
+      </p>
+      {amb && (
+        <p className="t-prose-small" style={{ margin: 0 }}>
+          <span className="t-ui-label">Ambition: </span>
+          {amb.label}. <span className="muted">{amb.text}</span>
+        </p>
+      )}
+      {character.tie_name && (
+        <p className="t-prose-small" style={{ margin: 0 }}>
+          <span className="t-ui-label">Bandet: </span>
+          {character.tie_name}, {TIE_RELATIONS[character.tie_relation ?? ""] ?? "någon du älskar"}.{" "}
+          <span className="muted">{TIE_STATES[(character.tie_state ?? "tryggt") as TieState]}</span>
+        </p>
+      )}
+      {insights.length > 0 && (
+        <div>
+          <span className="t-ui-label">Insikter</span>
+          <ul className="t-prose-small" style={{ margin: "4px 0 0" }}>
+            {insights.map((i) => (
+              <li key={i.key}>
+                <b>{i.title}.</b> {i.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}

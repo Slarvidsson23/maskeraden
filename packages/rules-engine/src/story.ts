@@ -10,6 +10,14 @@ import type { Rng } from "./rng.ts";
 import type { Attribute, Sheet } from "./sheet.ts";
 import { physicalBonus } from "./physical.ts";
 import { TRAIT_LABEL } from "./catalog.ts";
+import {
+  conscienceCheck,
+  personalize,
+  sinReaches,
+  type ConscienceResult,
+  type Tie,
+  type TieState,
+} from "./manniskan.ts";
 
 export type TraitRef = `${"attributes" | "abilities" | "disciplines" | "virtues"}.${string}`;
 
@@ -46,7 +54,16 @@ export type Condition =
   /** Ett områdes status och Exponering. */
   | { type: "area"; area: string; status?: readonly string[]; exposureMin?: number; exposureMax?: number }
   /** Vem som har ett ämbete: ledigt, en bifigur, en spelare eller rollen själv. */
-  | { type: "office"; office: string; holder: readonly ("vacant" | "npc" | "player" | "me")[] };
+  | { type: "office"; office: string; holder: readonly ("vacant" | "npc" | "player" | "me")[] }
+  /* Mänskligheten. */
+  /** Rollens Humanity. */
+  | { type: "humanity"; min?: number; max?: number }
+  /** Rollens ambition, som den valdes första natten. */
+  | { type: "ambition"; ambitions: readonly string[] }
+  /** Det mänskliga bandets läge. Utan band räknas läget som "forlorat". */
+  | { type: "tie"; states: readonly TieState[] }
+  /** Rollen har en insikt med den nyckeln. */
+  | { type: "insight"; key: string; value?: boolean };
 
 /** Stadens läge så som servern ger det till storymotorn för en viss roll. */
 export interface StoryWorld {
@@ -82,6 +99,12 @@ export type Effect =
   | { type: "lore"; id: string; title: string; text: string }
   | { type: "rumor"; claim: string; source: string; teller: string }
   | { type: "humanity_check"; reason: string }
+  /** Humanity ändras, efter ett samvetsslag som misslyckades. `conscience` sänker också Samvete. */
+  | { type: "humanity"; amount: number; conscience?: number; reason: string }
+  /** Det mänskliga bandet får ett nytt läge. */
+  | { type: "tie"; state: TieState; note: string }
+  /** En insikt: rollen valde det mänskliga när det kostade. Två insikter gör Humanity möjlig att köpa med XP. */
+  | { type: "insight"; key: string; title: string; text: string }
   /** En nyhet i stadens nyhetsflöde. Mediet ger alltid en vardaglig förklaring. */
   | { type: "news"; medium: string; headline: string; body: string }
   /** En fördröjd följd: effekterna verkställs efter ett antal nätter. */
@@ -164,6 +187,11 @@ export interface Choice {
   themes?: readonly string[];
   /** Varför valet är låst, när kravet är något rollen vet om, till exempel "Du har redan frågat Inez." */
   lockedText?: string;
+  /**
+   * Valet är en synd med en nivå i syndahierarkin (10–1). Når nivån rollens Humanity visas en förvarning, och
+   * samvetet prövas när valet görs.
+   */
+  sin?: { level: number; act: string };
   requires?: readonly Condition[];
   /** Visa valet nedtonat när kraven inte är uppfyllda. Annars döljs det. */
   showWhenUnavailable?: boolean;
@@ -221,6 +249,11 @@ export interface StoryContext {
   world?: StoryWorld;
   /** Spelarens innehållsgränser: tema → "ok", "fade" eller "no". */
   limits?: Readonly<Record<string, string>>;
+  /** Ambitionen och det mänskliga bandet, som de valdes första natten. */
+  ambition?: string | null;
+  tie?: Tie | null;
+  /** Insikter rollen har fått. */
+  insights?: readonly string[];
 }
 
 /** Får spelaren möta valet med sina innehållsgränser? "Tonas ned" tillåter, "Inte alls" döljer. */
@@ -298,6 +331,16 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
     }
     case "office":
       return c.holder.includes(world(ctx).offices[c.office] ?? "vacant");
+    case "humanity":
+      if (c.min !== undefined && ctx.sheet.humanity < c.min) return false;
+      if (c.max !== undefined && ctx.sheet.humanity > c.max) return false;
+      return true;
+    case "ambition":
+      return !!ctx.ambition && c.ambitions.includes(ctx.ambition);
+    case "tie":
+      return c.states.includes(ctx.tie?.state ?? "forlorat");
+    case "insight":
+      return (ctx.insights ?? []).includes(c.key) === (c.value ?? true);
   }
 }
 
@@ -315,7 +358,10 @@ export function storyAvailable(story: Story, ctx: StoryContext): boolean {
 
 /** Nodens text för just den här rollen: den första varianten vars villkor uppfylls, annars grundtexten. */
 export function nodeText(node: StoryNode, ctx: StoryContext): string {
-  return node.variants?.find((v) => v.when.every((w) => meets(ctx, w)))?.text ?? node.text;
+  return personalize(
+    node.variants?.find((v) => v.when.every((w) => meets(ctx, w)))?.text ?? node.text,
+    ctx.tie,
+  );
 }
 
 export type ChanceWord = "Små" | "Rimliga" | "Goda";
@@ -349,6 +395,8 @@ export interface ChoiceView {
   risk: string | null;
   /** Varför ett nedtonat val är låst, när kravet är känt för rollen. */
   locked: string | null;
+  /** En förvarning när valet kan kosta rollen hennes mänsklighet. Under tröskeln märker hon inget. */
+  sin: string | null;
 }
 
 /** En begriplig förklaring till ett känt krav. Dolda krav förklaras aldrig. */
@@ -369,6 +417,10 @@ function lockedHint(c: Choice, ctx: StoryContext): string | null {
       return `Kräver ${unmet.min} blod.`;
     case "clan":
       return "Inte för din klan.";
+    case "humanity":
+      return unmet.min !== undefined && ctx.sheet.humanity < unmet.min
+        ? "Du minns inte längre hur man gör."
+        : "Inte möjligt just nu.";
     default:
       return "Inte möjligt just nu.";
   }
@@ -387,16 +439,21 @@ export function viewNode(
     const ok = (c.requires ?? []).every((r) => meets(ctx, r));
     if (!ok && !c.showWhenUnavailable) continue;
     const outs = Object.values(c.outcomes).filter(Boolean) as Outcome[];
+    const tie = ctx.tie;
     choices.push({
       id: c.id,
-      label: c.label,
+      label: personalize(c.label, tie),
       available: ok,
       chance: c.roll ? chanceWord(poolOf(ctx, c.roll.pool), c.roll.difficulty) : null,
       roll: !!c.roll,
       ends: outs.length > 0 && outs.every((o) => o.next === "END"),
-      intent: c.intent ?? null,
-      risk: c.risk ?? null,
+      intent: c.intent ? personalize(c.intent, tie) : null,
+      risk: c.risk ? personalize(c.risk, tie) : null,
       locked: ok ? null : lockedHint(c, ctx),
+      sin:
+        c.sin && sinReaches(c.sin.level, ctx.sheet.humanity)
+          ? `Det här kan kosta dig en del av din mänsklighet: ${c.sin.act.toLowerCase()}.`
+          : null,
     });
   }
   return { text: nodeText(node, ctx), choices };
@@ -404,6 +461,8 @@ export function viewNode(
 
 export interface StepResult {
   roll: Roll | null;
+  /** Samvetsslaget, när valet var en synd som nådde rollens tröskel. */
+  conscience: ConscienceResult | null;
   outcome: "success" | "failure" | "botch" | "auto";
   next: string | "END";
   text: string | null;
@@ -431,7 +490,34 @@ export function choose(
   }
   const out = c.outcomes[key] ?? (key === "botch" ? c.outcomes.failure : undefined) ?? c.outcomes.auto;
   if (!out) return deny("INVALID", "Storyn saknar ett utfall här.");
-  return { roll: r, outcome: key, next: out.next, text: out.text ?? null, effects: [...(out.effects ?? [])] };
+  // Bandets namn i det som visas efteråt: lägen och insikter.
+  const effects: Effect[] = (out.effects ?? []).map((e) =>
+    e.type === "tie"
+      ? { ...e, note: personalize(e.note, ctx.tie) }
+      : e.type === "insight"
+        ? { ...e, title: personalize(e.title, ctx.tie), text: personalize(e.text, ctx.tie) }
+        : e,
+  );
+  // Synden prövas efter att valet är gjort, vad slaget än gav. Samvete mot 8, utan Vilja.
+  let conscience: ConscienceResult | null = null;
+  if (c.sin && sinReaches(c.sin.level, ctx.sheet.humanity)) {
+    conscience = conscienceCheck(ctx.virtues?.conscience ?? 1, rng);
+    if (conscience.result !== "held")
+      effects.push({
+        type: "humanity",
+        amount: -1,
+        ...(conscience.result === "broken" ? { conscience: -1 } : {}),
+        reason: c.sin.act,
+      });
+  }
+  return {
+    roll: r,
+    conscience,
+    outcome: key,
+    next: out.next,
+    text: out.text ? personalize(out.text, ctx.tie) : null,
+    effects,
+  };
 }
 
 /** Noderna som ett val i noden kan leda till (inte END). */
@@ -511,6 +597,10 @@ export function validateStory(story: Story): string[] {
             (e.nights < 1 || e.nights > 28 || e.effects.some((x) => x.type === "later"))
           )
             problems.push(`Valet ${node.id}/${c.id} har en fördröjd följd som inte går att schemalägga.`);
+  for (const node of Object.values(story.nodes))
+    for (const c of node.choices)
+      if (c.sin && (c.sin.level < 1 || c.sin.level > 10 || !c.sin.act.trim()))
+        problems.push(`Valet ${node.id}/${c.id} har en synd utan nivå 1–10 eller beskrivning.`);
   for (const node of Object.values(story.nodes))
     for (const c of node.choices) {
       // Ett nedtonat val får inte avslöja dolda lägen: klockor, ämbeten eller vem bifiguren litar på.
@@ -607,6 +697,21 @@ export function effectNotes(
         break;
       case "humanity_check":
         add("Spelledningen bedömer vad det här gör med dig.");
+        break;
+      case "humanity":
+        if (e.amount < 0)
+          add(
+            e.conscience
+              ? "Något i dig gick sönder. Du har förlorat en del av din mänsklighet och ditt samvete."
+              : "Du har förlorat en del av din mänsklighet.",
+          );
+        else if (e.amount > 0) add("Du har fått tillbaka en del av din mänsklighet.");
+        break;
+      case "tie":
+        add(e.note);
+        break;
+      case "insight":
+        add(`Insikt: ${e.title}.`);
         break;
       case "later":
         add("Det här får följder längre fram.");

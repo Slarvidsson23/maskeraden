@@ -13,6 +13,7 @@ import {
   EMPTY_WORLD,
   generationLimits,
   isDenied,
+  personalize,
   resultNotes,
   type Story,
   storyAvailable,
@@ -34,11 +35,11 @@ interface Loaded {
 }
 
 async function load(db: SupabaseClient, characterId: string): Promise<Loaded | null> {
-  const [{ data: c }, { data: s }, { data: flags }, { data: world }] = await Promise.all([
+  const [{ data: c }, { data: s }, { data: flags }, { data: world }, { data: insights }] = await Promise.all([
     db
       .from("character")
       .select(
-        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits",
+        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state",
       )
       .eq("id", characterId)
       .single(),
@@ -46,6 +47,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     db.rpc("my_flags", { p_character: characterId }),
     // Stadens läge: kunskap, bevis, bifigurernas minne, scenarier, områden och ämbeten. Stannar på servern.
     db.rpc("story_world", { p_character: characterId }),
+    db.from("insight").select("key").eq("character_id", characterId),
   ]);
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;
@@ -58,6 +60,15 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       flags: (flags ?? {}) as Record<string, boolean>,
       world: { ...EMPTY_WORLD, ...((world ?? {}) as Partial<StoryWorld>) },
       limits: (c.content_limits ?? {}) as Record<string, string>,
+      ambition: (c.ambition as string | null) ?? null,
+      tie: c.tie_name
+        ? {
+            name: c.tie_name as string,
+            relation: (c.tie_relation as string) ?? "van",
+            state: ((c.tie_state as string) ?? "tryggt") as "tryggt" | "oroligt" | "hotat" | "forlorat",
+          }
+        : null,
+      insights: (insights ?? []).map((i) => i.key as string),
     },
     bloodMax: generationLimits(c.temp_generation ?? c.true_generation ?? 13).maxBlood,
     chronicleId: c.chronicle_id,
@@ -163,7 +174,7 @@ Deno.serve(async (req) => {
         return {
           id: s.id,
           title: s.title,
-          teaser: s.teaser,
+          teaser: personalize(s.teaser, L!.ctx.tie),
           area: areaName.get(s.area) ?? s.area,
           hours: s.hours,
           thread: s.thread ?? null,
@@ -331,7 +342,13 @@ Deno.serve(async (req) => {
       done: r.done,
       replay: r.replay,
       // Vad valet faktiskt ändrade, i spelets ord. Dolda saker (flaggor, klockor) nämns inte.
-      notes: resultNotes(r.applied ?? [], NAMES),
+      notes: [
+        ...(step.conscience?.result === "held"
+          ? ["Ditt samvete höll. Du känner skulden, men du är fortfarande du."]
+          : []),
+        ...resultNotes(r.applied ?? [], NAMES),
+      ],
+      conscience: step.conscience ? step.conscience.result : null,
       current: !r.done && after && run ? viewOf(run as Run, after.ctx) : null,
     });
   }

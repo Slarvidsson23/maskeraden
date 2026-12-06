@@ -7,6 +7,7 @@
 //   POST /characters/knowledge { personaId, field, value, certainty }  Egen anteckning i kontaktboken
 //   POST /characters/story     { official, trueStory }  Officiell och sann berättelse
 //   POST /characters/consequence { level }          Konsekvensnivå 1–3. En sänkning gäller från nästa kapitel
+//   POST /characters/ambition  { ambition, tieName, tieRelation }  Det rollen vill, och människan hon inte vill förlora
 //   POST /characters/heal      { levels }  Läk slag- och dödlig skada med blod, en nivå per blodpoäng
 //   POST /characters/block     { personaId, block }  Blockera kontot bakom en persona (alla dess personas)
 //   POST /characters/evidence/give { evidenceId, personaId }  Lämna ett bevis till någon man vet namnet på
@@ -16,7 +17,9 @@
 //
 // Regelmotorn validerar allt. Klienten bestämmer aldrig värden själv.
 import {
+  AMBITIONS,
   CLANS,
+  TIE_RELATIONS,
   cryptoRng,
   disguise,
   mask,
@@ -57,6 +60,7 @@ Deno.serve(async (req) => {
       "/story",
       "/consequence",
       "/heal",
+      "/ambition",
       "/block",
       "/evidence/give",
       "/facts/share",
@@ -224,6 +228,23 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       p_character: characterId,
       p_official: str(b.official, 0, 4000) ?? "",
       p_true: str(b.trueStory, 0, 8000) ?? "",
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  if (path === "/ambition") {
+    if (typeof b.ambition !== "string" || !(b.ambition in AMBITIONS))
+      return problem("BAD_REQUEST", "Välj en ambition.");
+    const name = typeof b.tieName === "string" ? b.tieName.trim() : "";
+    if (name && (name.length < 2 || name.length > 40))
+      return problem("BAD_REQUEST", "Namnet ska vara 2–40 tecken.");
+    if (name && (typeof b.tieRelation !== "string" || !(b.tieRelation in TIE_RELATIONS)))
+      return problem("BAD_REQUEST", "Vad är hen för dig?");
+    const { error } = await db.rpc("choose_ambition", {
+      p_character: characterId,
+      p_ambition: b.ambition,
+      p_tie_name: name || null,
+      p_tie_relation: name ? b.tieRelation : null,
     });
     if (error) return dbError(error);
     return json({ ok: true });

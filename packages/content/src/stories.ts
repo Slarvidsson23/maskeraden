@@ -2,6 +2,7 @@
  * De första tre stories i Vinterhamn. Varje story knyts till ett område och kostar nattens timmar.
  * Följderna (blod, spår, Exponering, lore, rykten) blir verkliga i staden.
  */
+import { MANNISKAN } from "./manniskan.ts";
 import { SAMTAL } from "./samtal.ts";
 import type { Story } from "../../rules-engine/src/index.ts";
 import { MORE_STORIES } from "./stories2.ts";
@@ -439,6 +440,7 @@ export const STORIES: readonly Story[] = [
   ...TRILOGI_STORIES,
   ...TRILOGI_S2_STORIES,
   ...SAMTAL,
+  ...MANNISKAN,
 ];
 
 export function storyById(id: string): Story | undefined {

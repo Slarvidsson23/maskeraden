@@ -33,6 +33,11 @@ export interface MyCharacter {
   true_generation: number | null;
   /** Hovets syn på rollen: ny, gäst, erkänd eller nekad. */
   court_standing?: "newcomer" | "guest" | "recognized" | "denied";
+  /** Det rollen vill, och människan hon inte vill förlora. Väljs en gång, första natten. */
+  ambition?: string | null;
+  tie_name?: string | null;
+  tie_relation?: string | null;
+  tie_state?: "tryggt" | "oroligt" | "hotat" | "forlorat" | null;
   persona: { id: string; display_name: string; epithet: string | null; is_primary: boolean }[];
   character_sheet: {
     disciplines: Record<string, number>;
