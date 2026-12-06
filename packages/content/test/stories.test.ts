@@ -13,6 +13,7 @@ import {
 import { readFileSync } from "node:fs";
 import {
   EFTER_HAMNENS_HUND,
+  FODELSEDAGEN,
   FORSTA_NATTEN,
   MANNEN_PA_POLLAREN,
   NPCS,
@@ -269,5 +270,70 @@ describe("epilogen till kaj 4", () => {
     expect(after("neutral")).toContain("förvaltare");
     expect(after("revoke", "vacant")).toContain("Fursten tog den");
     expect(after(null)).not.toContain("borgen");
+  });
+});
+
+describe("kvällen vid färjan", () => {
+  const farjan = STORIES.find((x) => x.id === "fe-farjan")!;
+  const tie = { name: "Elin", relation: "syster", state: "tryggt" as const };
+  const base = { flags: { "fe.1": true, "fn.viktor-reser": true } as Record<string, boolean>, tie };
+  const ids = (node: string, over: Partial<StoryContext> = {}) =>
+    viewNode(farjan, node, ctx({ ...base, ...over }))!
+      .choices.filter((c) => c.available)
+      .map((c) => c.id);
+
+  it("Presence i Födelsedagen lämnar ett minne hos människan", () => {
+    const r = choose(
+      FODELSEDAGEN,
+      "talk",
+      "presence",
+      ctx({ tie, sheet: sheet({ disciplines: { presence: 1 } }) }),
+      sequenceRng([10]),
+    );
+    expect(isDenied(r)).toBe(false);
+    if (!isDenied(r)) expect(r.effects).toContainEqual({ type: "flag", key: "band.tvivlar", value: true });
+  });
+
+  it("människan minns, och vill höra det från Viktor", () => {
+    const v = viewNode(farjan, "band", ctx({ ...base, flags: { ...base.flags, "band.tvivlar": true } }))!;
+    expect(v.text).toContain("höra det från Viktor");
+    expect(v.choices.find((c) => c.id === "viktor-talar")?.available).toBe(true);
+    expect(ids("band")).not.toContain("viktor-talar");
+  });
+
+  it("ambitionen öppnar borgen inför hovet, och bara den", () => {
+    expect(ids("viktor", { ambition: "hovet" })).toContain("borgen");
+    expect(ids("viktor", { ambition: "doman" })).not.toContain("borgen");
+  });
+
+  it("ett misslyckat slag ger ett val om vad som skyddas först", () => {
+    const r = choose(farjan, "viktor", "both-closed", ctx(base), sequenceRng([2, 2, 3]));
+    expect(isDenied(r)).toBe(false);
+    if (!isDenied(r)) expect(r.next).toBe("valet");
+    expect(ids("valet")).toEqual(["gate", "skap"]);
+  });
+
+  it("den som höll färjan får det lättare, och färjan ligger kvar för andra", () => {
+    const held = { ...base, flags: { ...base.flags, "fe.holl-farjan": true } };
+    expect(ids("viktor", held)).toContain("both");
+    expect(ids("viktor", held)).not.toContain("both-closed");
+    const r = choose(farjan, "start", "hold", ctx(base), sequenceRng([9, 9, 9]));
+    if (!isDenied(r))
+      expect(r.effects).toContainEqual({
+        type: "clock",
+        scenario: "vittnet-fran-kaj-4",
+        key: "farjan",
+        by: 1,
+      });
+  });
+
+  it("bandets namn står i det som sparas", () => {
+    const r = choose(farjan, "band", "behov", ctx(base), sequenceRng([]));
+    expect(isDenied(r)).toBe(false);
+    if (!isDenied(r)) {
+      const ev = r.effects.find((e) => e.type === "evidence");
+      expect(ev && "text" in ev ? ev.text : "").toContain("Elin");
+      expect(JSON.stringify(r.effects)).not.toContain("{band}");
+    }
   });
 });

@@ -585,6 +585,19 @@ textarea.field {
   gap: 4px 6px;
   align-items: center;
 }
+.story-choice-helps {
+  margin-top: 4px;
+  color: var(--ink-muted);
+}
+.story-choice-helps summary {
+  cursor: pointer;
+  min-height: 24px;
+  color: var(--ink);
+}
+.story-choice-helps summary:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
 .story-choice.locked {
   border-left-style: dashed;
 }

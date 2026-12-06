@@ -177,6 +177,8 @@ export interface StoryChoice {
   locked: string | null;
   /** En förvarning när valet kan kosta rollen hennes mänsklighet. */
   sin?: string | null;
+  /** Vad som slås och mot vad. Visas först när spelaren ber om det. */
+  helps?: string | null;
 }
 
 export interface StoryView {
