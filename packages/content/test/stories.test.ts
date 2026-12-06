@@ -341,3 +341,13 @@ describe("kvällen vid färjan", () => {
     }
   });
 });
+
+describe("lagarna i trapphallen", () => {
+  const lagarna = STORIES.find((x) => x.id === "lagarna-i-trapphallen")!;
+  it("den som lyssnar till slutet får alla sex, den som går får två", () => {
+    const all = choose(lagarna, "lagarna", "thank", ctx(), sequenceRng([]));
+    const early = choose(lagarna, "start", "leave", ctx(), sequenceRng([]));
+    if (!isDenied(all)) expect(all.effects.filter((e) => e.type === "lore")).toHaveLength(6);
+    if (!isDenied(early)) expect(early.effects.filter((e) => e.type === "lore")).toHaveLength(2);
+  });
+});

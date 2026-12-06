@@ -8,3 +8,4 @@ export * from "./manniskor.ts";
 export * from "./samtal.ts";
 export * from "./manniskan.ts";
 export * from "./verksamheter.ts";
+export * from "./lagarna.ts";

@@ -1584,3 +1584,19 @@ button.mk-card:hover,
 .kart-plats:focus-visible .kart-platsnamn {
   text-decoration: underline;
 }
+
+/* Camarillans lagar: numrerade, som de läses i trapphallen. */
+.lagarna {
+  margin-bottom: var(--space-4);
+}
+.lagarna-lista {
+  margin: 0;
+  padding-left: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lagarna-lista li::marker {
+  font-family: var(--font-display);
+  color: var(--brass);
+}
