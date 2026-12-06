@@ -1,5 +1,8 @@
 // Hovet. Alla anrop görs som en rollperson (X-Character-Id).
 //   POST /court/present  { text }                          Begär presentation. Ger gästpass i tre nätter.
+//   POST /court/tip      { body, anonymous? }               Ett tips till sheriffen
+//   POST /court/audience { text }                           Begär audiens hos fursten
+//   POST /court/answer   { caseId, text }                   Svara på en kallelse
 //   POST /court/decide   { caseId, decision, note }        Furste eller seneschal avgör ett ärende (presentation eller domän).
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
@@ -30,6 +33,38 @@ Deno.serve(async (req) => {
       if (error?.code === "23505") return problem("CONFLICT", "Din presentation väntar redan på hovet.");
       if (error) return dbError(error);
       return json({ caseId: data });
+    }
+    case "/tip": {
+      const body = typeof b.body === "string" ? b.body.trim() : "";
+      if (body.length < 5 || body.length > 2000) return problem("BAD_REQUEST", "Ett tips är 5–2000 tecken.");
+      const { error } = await db.rpc("send_tip", {
+        p_character: characterId,
+        p_body: body,
+        p_anonymous: b.anonymous === true,
+      });
+      if (error) return dbError(error);
+      return json({ ok: true }, 201);
+    }
+    case "/audience": {
+      const t = typeof b.text === "string" ? b.text.trim() : "";
+      if (t.length < 10 || t.length > 2000)
+        return problem("BAD_REQUEST", "Säg vad du vill tala om, 10–2000 tecken.");
+      const { data, error } = await db.rpc("request_audience", { p_character: characterId, p_text: t });
+      if (error?.code === "23505") return problem("CONFLICT", "Du väntar redan på audiens.");
+      if (error) return dbError(error);
+      return json({ caseId: data }, 201);
+    }
+    case "/answer": {
+      const t = typeof b.text === "string" ? b.text.trim() : "";
+      if (typeof b.caseId !== "string" || !UUID_RE.test(b.caseId) || t.length < 3)
+        return problem("BAD_REQUEST", "Skriv ditt svar.");
+      const { error } = await db.rpc("answer_summons", {
+        p_character: characterId,
+        p_case: b.caseId,
+        p_text: t.slice(0, 2000),
+      });
+      if (error) return dbError(error);
+      return json({ ok: true });
     }
     case "/decide": {
       if (typeof b.caseId !== "string" || !UUID_RE.test(b.caseId))

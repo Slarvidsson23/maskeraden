@@ -2,6 +2,8 @@ import type { MyCharacter } from "../lib/session.ts";
 import type { CalendarEvent } from "../lib/city.ts";
 import type { Clue, PublicScenario, Sanction } from "../lib/pilot.ts";
 import { SanctionBanner, ScenarioCards } from "./PilotPanels.tsx";
+import type { NewsItem } from "../lib/del2.ts";
+import { NewsFeed } from "./Del2Panels.tsx";
 import { render, when, type Observation } from "../lib/templates.ts";
 
 /** Startvyn "I natt". Lugn och luftig, en primär knapp. */
@@ -16,6 +18,7 @@ export function TonightView(props: {
   scenarios?: PublicScenario[];
   clues?: Clue[];
   sanctions?: Sanction[];
+  paper?: NewsItem[];
   onCreate: () => void;
   onGo: () => void;
 }) {
@@ -65,6 +68,7 @@ export function TonightView(props: {
             </>
           )}
           <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
+          <NewsFeed news={props.paper ?? []} />
           {props.events && props.events.length > 0 && (
             <>
               <div className="overline" style={{ marginTop: 32 }}>

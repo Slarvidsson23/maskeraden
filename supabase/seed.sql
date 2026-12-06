@@ -237,3 +237,12 @@ insert into public.scenario_outcome (scenario_id, key, title, description, effec
    'Fursten låter Ruth behålla sitt mandat.',
    '[{"type": "news", "text": "Fursten låter Sheriffen behålla sitt mandat."}]')
 on conflict do nothing;
+
+-- Kartan: områden och platser på ett rutnät 0–100. Kartan visar aldrig var någon är.
+update public.area set map_x = v.x, map_y = v.y
+  from (values ('gamla-stan', 30, 35), ('soderport', 22, 62), ('centralstationen', 45, 55), ('kajerna', 72, 40),
+               ('farjelaget', 84, 66)) v(slug, x, y)
+ where public.area.slug = v.slug;
+update public.place set map_x = v.x, map_y = v.y
+  from (values ('stadsmuseet', 33, 30), ('sista-skiftet', 20, 66), ('kaj-4', 75, 36)) v(slug, x, y)
+ where public.place.slug = v.slug and public.place.chronicle_id = '01938000-0000-7000-8000-000000000001';

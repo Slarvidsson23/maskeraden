@@ -1,0 +1,694 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { useState } from "react";
+import { callFn } from "../lib/api.ts";
+import type { CityMapData, Evidence, NewsItem, Settings, SheriffDesk, Summons, Wanted } from "../lib/del2.ts";
+import type { Contact, HuntingGround, Place, SceneParticipant } from "../lib/game.ts";
+import { when } from "../lib/templates.ts";
+
+const who = (c: Contact) => c.nickname ?? c.display_name ?? c.short_desc;
+
+/* ---------- Kartan ---------- */
+
+const STATUS_FILL: Record<string, string> = {
+  commons: "var(--brass)",
+  domain: "var(--frost)",
+  elysium: "var(--ink-muted)",
+  vacant: "var(--surface-3)",
+  contested: "var(--amber)",
+  forbidden: "var(--blood)",
+  prince: "var(--ink-faint)",
+};
+const STATUS_TEXT: Record<string, string> = {
+  commons: "Allmänning",
+  domain: "Domän",
+  elysium: "Elysium",
+  vacant: "Ledigt",
+  contested: "Omstritt",
+  forbidden: "Förbjudet",
+  prince: "Furstens mark",
+};
+
+/** Stadens karta. Den visar platser och områden, aldrig var någon befinner sig. */
+export function CityMap(props: {
+  map: CityMapData | null;
+  places: Place[];
+  grounds: HuntingGround[];
+  onEnter: (placeId: string) => void;
+  busy: boolean;
+}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  if (!props.map) return null;
+  const areas = props.map.areas.filter((a) => a.x != null && a.y != null);
+  const area = props.map.areas.find((a) => a.id === selected) ?? null;
+  const ground = props.grounds.find((g) => g.area_id === selected);
+  const W = 800;
+  const H = 480;
+  const sx = (x: number) => (x / 100) * W;
+  const sy = (y: number) => (y / 100) * H;
+  const districts = props.map.districts.map((d) => {
+    const pts = areas.filter((a) => a.district_id === d.id);
+    if (pts.length === 0) return null;
+    const xs = pts.map((p) => sx(p.x!));
+    const ys = pts.map((p) => sy(p.y!));
+    const pad = 60;
+    return {
+      ...d,
+      x: Math.min(...xs) - pad,
+      y: Math.min(...ys) - pad,
+      w: Math.max(...xs) - Math.min(...xs) + pad * 2,
+      h: Math.max(...ys) - Math.min(...ys) + pad * 2,
+    };
+  });
+  return (
+    <section style={{ marginBottom: 32 }}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label="Karta över Vinterhamn"
+        style={{ width: "100%", maxWidth: 900 }}
+      >
+        <rect x={0} y={0} width={W} height={H} fill="var(--surface-1)" rx={8} />
+        {districts.map(
+          (d) =>
+            d && (
+              <g key={d.id}>
+                <rect
+                  x={d.x}
+                  y={d.y}
+                  width={d.w}
+                  height={d.h}
+                  rx={24}
+                  fill="none"
+                  stroke="var(--line-strong)"
+                  strokeDasharray="4 6"
+                />
+                <text
+                  x={d.x + 16}
+                  y={d.y + 24}
+                  fill="var(--ink-muted)"
+                  fontFamily="var(--font-ui)"
+                  fontSize={13}
+                  letterSpacing={2}
+                >
+                  {d.name.toUpperCase()}
+                </text>
+              </g>
+            ),
+        )}
+        {areas.map((a) => (
+          <g key={a.id} onClick={() => setSelected(a.id)} style={{ cursor: "pointer" }}>
+            <circle
+              cx={sx(a.x!)}
+              cy={sy(a.y!)}
+              r={selected === a.id ? 34 : 28}
+              fill={STATUS_FILL[a.status] ?? "var(--surface-2)"}
+              fillOpacity={0.35}
+              stroke={a.mine ? "var(--brass)" : "var(--line)"}
+              strokeWidth={a.mine ? 3 : 1}
+            />
+            <text
+              x={sx(a.x!)}
+              y={sy(a.y!) + 46}
+              textAnchor="middle"
+              fill="var(--ink)"
+              fontFamily="var(--font-ui)"
+              fontSize={14}
+            >
+              {a.name}
+            </text>
+          </g>
+        ))}
+        {props.places
+          .filter((p) => p.map_x != null && p.map_y != null)
+          .map((p) => (
+            <g key={p.id} onClick={() => !props.busy && props.onEnter(p.id)} style={{ cursor: "pointer" }}>
+              <rect
+                x={sx(p.map_x!) - 6}
+                y={sy(p.map_y!) - 6}
+                width={12}
+                height={12}
+                fill="var(--ink)"
+                transform={`rotate(45 ${sx(p.map_x!)} ${sy(p.map_y!)})`}
+              />
+              <text
+                x={sx(p.map_x!) + 12}
+                y={sy(p.map_y!) + 4}
+                fill="var(--ink)"
+                fontFamily="var(--font-prose)"
+                fontSize={13}
+              >
+                {p.name}
+              </text>
+            </g>
+          ))}
+      </svg>
+      {area && (
+        <div className="mk-card" style={{ maxWidth: 560 }}>
+          <div className="t-title" style={{ fontSize: 22 }}>
+            {area.name}
+          </div>
+          <div className="t-ui-caption muted">
+            {STATUS_TEXT[area.status] ?? area.status}
+            {area.mine ? " · din domän" : area.holder ? ` · ${area.holder}` : ""}
+            {ground && ` · jakt: ${ground.plenty}, ${ground.calm}`}
+          </div>
+          <p className="t-prose-small">{area.description}</p>
+        </div>
+      )}
+      <p className="t-ui-caption muted">
+        Klicka på en plats för att gå dit, eller på ett område för att se mer.
+      </p>
+    </section>
+  );
+}
+
+/* ---------- I scenen: iaktta och sidorum ---------- */
+
+export function ObservePanel(props: {
+  client: SupabaseClient;
+  characterId: string;
+  sceneId: string;
+  others: SceneParticipant[];
+  onMoved: () => void;
+}) {
+  const [layers, setLayers] = useState<{ who: string; lines: string[] } | null>(null);
+  const [pick, setPick] = useState<string[]>([]);
+  const [room, setRoom] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <div className="mk-card mk-col">
+      <h2 className="t-ui-heading">Iaktta och dra er undan</h2>
+      {props.others.map((o) => (
+        <div key={o.persona_id} className="mk-row" style={{ justifyContent: "space-between" }}>
+          <label className="mk-row">
+            <input
+              type="checkbox"
+              checked={pick.includes(o.persona_id)}
+              onChange={(e) =>
+                setPick(e.target.checked ? [...pick, o.persona_id] : pick.filter((x) => x !== o.persona_id))
+              }
+            />
+            {o.label}
+          </label>
+          <button
+            className="btn btn-quiet"
+            onClick={async () => {
+              const r = await callFn<{ short: { text: string }[]; more: { text: string }[] }>(
+                props.client,
+                "scenes/describe",
+                { sceneId: props.sceneId, personaId: o.persona_id },
+                { characterId: props.characterId },
+              );
+              if (r.ok)
+                setLayers({ who: o.label, lines: [...r.data.short, ...r.data.more].map((l) => l.text) });
+              else setMsg(r.error.detail);
+            }}
+          >
+            Iaktta
+          </button>
+        </div>
+      ))}
+      {layers && (
+        <div className="t-prose-small">
+          <b>{layers.who}</b>
+          {layers.lines.map((l, i) => (
+            <p key={i} style={{ margin: "4px 0" }}>
+              {l}
+            </p>
+          ))}
+        </div>
+      )}
+      <div className="mk-row">
+        <input
+          className="field grow"
+          placeholder="Sidorummets namn, till exempel bakrummet"
+          maxLength={60}
+          value={room}
+          onChange={(e) => setRoom(e.target.value)}
+        />
+        <button
+          className="btn btn-quiet"
+          disabled={pick.length === 0 || room.trim().length < 2}
+          onClick={async () => {
+            const r = await callFn(
+              props.client,
+              "scenes/side-room",
+              { sceneId: props.sceneId, name: room, personaIds: pick },
+              { characterId: props.characterId },
+            );
+            if (r.ok) {
+              setPick([]);
+              setRoom("");
+              props.onMoved();
+            } else setMsg(r.error.detail);
+          }}
+        >
+          Dra er undan
+        </button>
+      </div>
+      <p className="t-ui-caption muted">De som stannar ser er gå, men hör inte vad som sägs i sidorummet.</p>
+      {msg && <p className="t-blood">{msg}</p>}
+    </div>
+  );
+}
+
+/* ---------- Hovet för alla: tips, audiens, kallelser och efterlysningar ---------- */
+
+export function CourtAccess(props: {
+  client: SupabaseClient;
+  characterId: string;
+  summons: Summons[];
+  wanted: Wanted[];
+  onChanged: () => void;
+}) {
+  const [tip, setTip] = useState({ body: "", anonymous: true });
+  const [audience, setAudience] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const call = async (path: string, body: unknown, ok: string) => {
+    const r = await callFn(props.client, path, body, { characterId: props.characterId });
+    setMsg(r.ok ? ok : r.error.detail);
+    if (r.ok) props.onChanged();
+    return r.ok;
+  };
+  return (
+    <div className="mk-col" style={{ gap: 16, marginTop: 16 }}>
+      {msg && <p className="t-prose-small">{msg}</p>}
+      {props.summons.map((s) => (
+        <div key={s.case_id} className="mk-card official">
+          <div className="t-ui-label">Kallelse från {s.by_label}</div>
+          <p className="t-prose-small">{s.reason}</p>
+          <div className="t-ui-caption t-amber">
+            Svara senast {when(s.deadline)}. Att utebli är ett brott i sig.
+          </div>
+          <button
+            className="btn"
+            onClick={() => {
+              const text = window.prompt("Ditt svar till hovet");
+              if (text) void call("court/answer", { caseId: s.case_id, text }, "Ditt svar är lämnat.");
+            }}
+          >
+            Inställ dig
+          </button>
+        </div>
+      ))}
+      {props.wanted.length > 0 && (
+        <div className="mk-card">
+          <div className="t-ui-label">Efterlysta</div>
+          {props.wanted.map((w) => (
+            <p key={w.id} className="t-prose-small" style={{ margin: "4px 0" }}>
+              {w.label} · nivå {w.level}: {w.reason} <span className="muted">({w.issued_by})</span>
+            </p>
+          ))}
+        </div>
+      )}
+      <div className="mk-card mk-col">
+        <div className="t-ui-label">Ett tips till sheriffen</div>
+        <textarea
+          className="field"
+          rows={2}
+          maxLength={2000}
+          value={tip.body}
+          onChange={(e) => setTip({ ...tip, body: e.target.value })}
+        />
+        <label className="mk-row">
+          <input
+            type="checkbox"
+            checked={tip.anonymous}
+            onChange={(e) => setTip({ ...tip, anonymous: e.target.checked })}
+          />
+          Utan avsändare
+        </label>
+        <button
+          className="btn btn-quiet"
+          disabled={tip.body.trim().length < 5}
+          onClick={async () => {
+            if (await call("court/tip", tip, "Tipset har nått sheriffen.")) setTip({ ...tip, body: "" });
+          }}
+        >
+          Skicka
+        </button>
+      </div>
+      <div className="mk-card mk-col">
+        <div className="t-ui-label">Begär audiens hos fursten</div>
+        <textarea
+          className="field"
+          rows={2}
+          maxLength={2000}
+          value={audience}
+          onChange={(e) => setAudience(e.target.value)}
+        />
+        <button
+          className="btn btn-quiet"
+          disabled={audience.trim().length < 10}
+          onClick={async () => {
+            if (await call("court/audience", { text: audience }, "Din begäran ligger hos hovet."))
+              setAudience("");
+          }}
+        >
+          Begär audiens
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Sheriffens skrivbord ---------- */
+
+export function SheriffTab(props: {
+  client: SupabaseClient;
+  characterId: string;
+  desk: SheriffDesk;
+  evidence: Evidence[];
+  map: CityMapData | null;
+  places: Place[];
+  contacts: Contact[];
+  onChanged: () => void;
+}) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const [area, setArea] = useState("");
+  const [place, setPlace] = useState("");
+  const [person, setPerson] = useState("");
+  const call = async <T,>(path: string, body: unknown) => {
+    const r = await callFn<T>(props.client, path, body, { characterId: props.characterId });
+    if (r.ok) props.onChanged();
+    else setMsg(r.error.detail);
+    return r.ok ? r.data : null;
+  };
+  const known = props.contacts;
+  return (
+    <div className="mk-col" style={{ gap: 16, marginTop: 16 }}>
+      {msg && (
+        <p className="t-prose-small" role="status" style={{ whiteSpace: "pre-wrap" }}>
+          {msg}
+        </p>
+      )}
+      <section className="mk-card mk-col">
+        <h2 className="t-ui-heading">Hundar</h2>
+        <p className="t-ui-caption muted">
+          En hund vaktar en stadsdel och rapporterar spår till dig. Du kan ha Status + 1.
+        </p>
+        {props.map?.districts.map((d) => {
+          const placed = props.desk.hounds.some((h) => h.district_id === d.id);
+          return (
+            <div key={d.id} className="mk-row" style={{ justifyContent: "space-between" }}>
+              <span>{d.name}</span>
+              <button
+                className="btn btn-quiet"
+                onClick={() => call("sheriff/hound", { districtId: d.id, remove: placed })}
+              >
+                {placed ? "Kalla hem" : "Placera hund"}
+              </button>
+            </div>
+          );
+        })}
+      </section>
+      <section className="mk-card mk-col">
+        <h2 className="t-ui-heading">Utred</h2>
+        <div className="mk-row" style={{ flexWrap: "wrap" }}>
+          <select
+            className="field"
+            value={area}
+            onChange={(e) => setArea(e.target.value)}
+            aria-label="Område"
+          >
+            <option value="">Område …</option>
+            {props.map?.areas.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+          <button
+            className="btn btn-quiet"
+            disabled={!area}
+            onClick={async () => {
+              const r = await call<{ found: { summary: string; points_to: string | null }[] }>(
+                "sheriff/investigate",
+                { areaId: area },
+              );
+              if (r)
+                setMsg(
+                  r.found.length
+                    ? r.found
+                        .map((f) => `${f.summary}${f.points_to ? `. Spåren pekar på ${f.points_to}.` : ""}`)
+                        .join("\n")
+                    : "Platsen ger ingenting i natt.",
+                );
+            }}
+          >
+            Undersök brottsplats (1 timme)
+          </button>
+        </div>
+        <div className="mk-row" style={{ flexWrap: "wrap" }}>
+          <select
+            className="field"
+            value={place}
+            onChange={(e) => setPlace(e.target.value)}
+            aria-label="Plats"
+          >
+            <option value="">Plats …</option>
+            {props.places.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+          <button
+            className="btn btn-quiet"
+            disabled={!place}
+            onClick={async () => {
+              const r = await call<{ seen: { label: string; last_seen: string }[] }>("sheriff/register", {
+                placeId: place,
+              });
+              if (r)
+                setMsg(
+                  r.seen.length
+                    ? `Synliga där de senaste nätterna:\n${r.seen.map((s) => `${s.label}, ${when(s.last_seen)}`).join("\n")}`
+                    : "Registren ger ingenting.",
+                );
+            }}
+          >
+            Korsreferera register (1 timme)
+          </button>
+        </div>
+      </section>
+      <section className="mk-card mk-col">
+        <h2 className="t-ui-heading">Efterlysa eller kalla</h2>
+        <select className="field" value={person} onChange={(e) => setPerson(e.target.value)} aria-label="Vem">
+          <option value="">Vem …</option>
+          {known.map((c) => (
+            <option key={c.persona_id} value={c.persona_id}>
+              {who(c)}
+            </option>
+          ))}
+        </select>
+        <div className="mk-row" style={{ flexWrap: "wrap" }}>
+          {[1, 2, 3].map((level) => (
+            <button
+              key={level}
+              className="btn btn-quiet"
+              disabled={!person}
+              onClick={() => {
+                const reason = window.prompt("Varför efterlyses personen?");
+                if (reason) void call("sheriff/wanted", { personaId: person, level, reason });
+              }}
+            >
+              Efterlys, nivå {level}
+            </button>
+          ))}
+          <button
+            className="btn btn-quiet"
+            disabled={!person}
+            onClick={() => {
+              const reason = window.prompt("Vad gäller förhöret?");
+              if (reason) void call("sheriff/summon", { personaId: person, reason });
+            }}
+          >
+            Kalla till förhör
+          </button>
+        </div>
+      </section>
+      <section className="mk-card mk-col">
+        <h2 className="t-ui-heading">Bevisarkivet</h2>
+        {props.evidence.length === 0 && <p className="t-prose-small muted">Inga bevis än.</p>}
+        {props.evidence.map((e) => (
+          <div key={e.id} className="mk-row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+            <span className="t-prose-small">
+              {e.summary}
+              {e.points_to && ` · pekar på ${e.points_to}`} <span className="muted">({e.source})</span>
+            </span>
+            {e.points_to && (
+              <button
+                className="btn btn-quiet"
+                onClick={() => {
+                  const text = window.prompt("Anklagelsen inför fursten");
+                  if (text) void call("sheriff/accuse", { evidenceId: e.id, text });
+                }}
+              >
+                Lägg fram
+              </button>
+            )}
+          </div>
+        ))}
+      </section>
+      <section className="mk-card mk-col">
+        <h2 className="t-ui-heading">Tips och kallelser</h2>
+        {props.desk.tips.map((t) => (
+          <p key={t.id} className="t-prose-small" style={{ margin: "4px 0" }}>
+            ”{t.body}”{" "}
+            <span className="muted">
+              {t.from ?? "utan avsändare"}, {when(t.at)}
+            </span>
+          </p>
+        ))}
+        {props.desk.summons.map((s) => (
+          <p key={s.id} className="t-prose-small" style={{ margin: "4px 0" }}>
+            {s.who}: {s.reason} · {s.status === "open" ? `svar senast ${when(s.deadline)}` : s.answer}
+          </p>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+/* ---------- I natt: nyhetsflödet ---------- */
+
+export function NewsFeed(props: { news: NewsItem[] }) {
+  if (props.news.length === 0) return null;
+  return (
+    <>
+      <div className="overline" style={{ marginTop: 32 }}>
+        I tidningen
+      </div>
+      <div className="mk-col" style={{ maxWidth: 640, marginTop: 8 }}>
+        {props.news.slice(0, 5).map((n, i) => (
+          <article key={i} className="mk-card">
+            <div className="t-ui-caption muted">
+              {n.medium} · {when(n.created_at)}
+            </div>
+            <div className="t-title" style={{ fontSize: 20 }}>
+              {n.headline}
+            </div>
+            <p className="t-prose-small">{n.body}</p>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* ---------- Rollbladet: berättelser, konsekvensnivå och blockeringar ---------- */
+
+const LEVELS = [
+  {
+    level: 1,
+    label: "Skyddad",
+    help: "Skada, förlorade föremål, status och exil. Aldrig dvala eller slutgiltig död.",
+  },
+  { level: 2, label: "Standard", help: "Som skyddad, plus dvala och fångenskap i högst ett kapitel." },
+  {
+    level: 3,
+    label: "Allt på spel",
+    help: "Som standard, plus slutgiltig död efter spelledarens godkännande.",
+  },
+];
+
+export function SettingsPanel(props: {
+  client: SupabaseClient;
+  characterId: string;
+  settings: Settings | null;
+  onChanged: () => void;
+}) {
+  const s = props.settings;
+  const [story, setStory] = useState<{ official: string; trueStory: string } | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const current = story ?? { official: s?.story?.official ?? "", trueStory: s?.story?.true_story ?? "" };
+  const call = async (path: string, body: unknown, ok: string) => {
+    const r = await callFn<Record<string, unknown>>(props.client, path, body, {
+      characterId: props.characterId,
+    });
+    setMsg(r.ok ? ok : r.error.detail);
+    if (r.ok) props.onChanged();
+  };
+  if (!s) return null;
+  return (
+    <section style={{ marginTop: 40 }} className="mk-col">
+      <h2 className="t-display-l" style={{ fontSize: 28 }}>
+        Berättelsen och gränserna
+      </h2>
+      {msg && <p className="t-prose-small">{msg}</p>}
+      <div className="mk-card mk-col">
+        <div className="t-ui-label">Officiell berättelse</div>
+        <p className="t-ui-caption muted">
+          Det du säger om dig själv vid hovet. Den som vet ditt namn kan läsa den.
+        </p>
+        <textarea
+          className="field"
+          rows={4}
+          maxLength={4000}
+          value={current.official}
+          onChange={(e) => setStory({ ...current, official: e.target.value })}
+        />
+        <div className="t-ui-label">Sann berättelse</div>
+        <p className="t-ui-caption muted">
+          Vad som faktiskt hände. Bara du och spelledningen ser den. Skillnaden är spelbar.
+        </p>
+        <textarea
+          className="field"
+          rows={4}
+          maxLength={8000}
+          value={current.trueStory}
+          onChange={(e) => setStory({ ...current, trueStory: e.target.value })}
+        />
+        <button
+          className="btn"
+          onClick={() => call("characters/story", current, "Berättelserna är sparade.")}
+        >
+          Spara
+        </button>
+      </div>
+      <div className="mk-card mk-col">
+        <div className="t-ui-label">Konsekvensnivå</div>
+        {LEVELS.map((l) => (
+          <label key={l.level} className="mk-row" style={{ alignItems: "flex-start" }}>
+            <input
+              type="radio"
+              name="consequence"
+              checked={s.consequence_level === l.level}
+              onChange={() =>
+                call("characters/consequence", { level: l.level }, "Konsekvensnivån är ändrad.")
+              }
+            />
+            <span>
+              <b>{l.label}</b> <span className="t-ui-caption muted">{l.help}</span>
+            </span>
+          </label>
+        ))}
+        {s.consequence_pending && (
+          <p className="t-ui-caption t-amber">
+            Sänks till {LEVELS[s.consequence_pending - 1]?.label.toLowerCase()} från{" "}
+            {when(s.consequence_from ?? "")}.
+          </p>
+        )}
+      </div>
+      {s.blocked.length > 0 && (
+        <div className="mk-card mk-col">
+          <div className="t-ui-label">Blockerade</div>
+          {s.blocked.map((b) => (
+            <div key={b.persona_id} className="mk-row" style={{ justifyContent: "space-between" }}>
+              <span>{b.label}</span>
+              <button
+                className="btn btn-quiet"
+                onClick={() =>
+                  call("characters/block", { personaId: b.persona_id, block: false }, "Blockeringen är hävd.")
+                }
+              >
+                Häv
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}

@@ -79,3 +79,5 @@ verify_jwt = true
 
 [functions.messages]
 verify_jwt = true
+[functions.sheriff]
+verify_jwt = true
