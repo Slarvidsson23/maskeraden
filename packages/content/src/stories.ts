@@ -226,10 +226,10 @@ export const ATELJEN: Story = {
         },
         {
           id: "aura",
-          label: "Studera målningarna med Auspex.",
-          requires: [{ type: "trait", ref: "disciplines.auspex", min: 1 }],
+          label: "Lägg handen på en duk och känn vem som har rört vid den.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: 3 }],
           showWhenUnavailable: true,
-          roll: { pool: ["attributes.perception", "abilities.awareness"], difficulty: 6 },
+          roll: { pool: ["attributes.perception", "abilities.empathy"], difficulty: 7 },
           outcomes: {
             success: {
               next: "inside",
@@ -282,8 +282,9 @@ export const ATELJEN: Story = {
         },
         {
           id: "dominate",
-          label: "Glöm det du har sett.",
-          requires: [{ type: "trait", ref: "disciplines.dominate", min: 1 }],
+          label: "Ta bort hennes minne av ansiktena.",
+          themes: ["compulsion"],
+          requires: [{ type: "trait", ref: "disciplines.dominate", min: 3 }],
           showWhenUnavailable: true,
           roll: { pool: ["attributes.manipulation", "abilities.intimidation"], difficulty: 5 },
           outcomes: {

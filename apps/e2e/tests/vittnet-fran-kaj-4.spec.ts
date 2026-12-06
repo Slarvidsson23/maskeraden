@@ -98,9 +98,12 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await pAda.getByRole("button", { name: "6. Granskning", exact: true }).click();
     await expect(pAda.getByText("Allt stämmer.")).toBeVisible();
     await pAda.getByRole("button", { name: "Skapa rollperson", exact: true }).click();
-    // Efter skapandet öppnas kartan.
-    await expect(nav(pAda, "Karta")).toHaveAttribute("aria-current", "page");
+    // Efter skapandet öppnas I natt, med nästa drag överst.
+    await expect(nav(pAda, "I natt")).toHaveAttribute("aria-current", "page");
     await expect(pAda.getByText("Ada Lund").first()).toBeVisible();
+    await expect(sectionWith(pAda, "Väntar på dig")).toContainText("Nadja på Sista Skiftet");
+    await a11y(pAda, "I natt för en ny rollperson", issues);
+    await go(pAda, "Karta");
     await a11y(pAda, "Karta och jakt", issues);
   });
 
@@ -268,6 +271,9 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(waiting).toContainText("Nadja på Sista Skiftet");
     await waiting.getByRole("button", { name: "Gå dit", exact: true }).click();
     const story = sectionWith(pCleo, "I staden i natt");
+    await expect(story).toContainText("1 timme betald när du började");
+    await expect(story.getByRole("list", { name: "Dina val" })).toContainText("Inget slag");
+    await expect(pCleo.getByRole("heading", { name: "Nadja på Sista Skiftet", exact: true })).toBeFocused();
     await story
       .getByRole("button", { name: "Sätt dig och säg som det är: du är ny och vet ingenting.", exact: true })
       .click();

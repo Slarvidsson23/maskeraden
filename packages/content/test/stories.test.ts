@@ -179,3 +179,27 @@ describe("Första natten i Vinterhamn", () => {
       expect(o!.effects).toContainEqual({ type: "scenario_start", scenario: "vittnet-fran-kaj-4" });
   });
 });
+
+describe("regler och innehållsgränser i stories", () => {
+  const choices = STORIES.flatMap((s) =>
+    Object.values(s.nodes).flatMap((n) => n.choices.map((c) => [s.id, c] as const)),
+  );
+
+  it("sinneskontroll är märkt så att innehållsgränsen gäller", () => {
+    for (const [id, c] of choices)
+      if ((c.requires ?? []).some((r) => r.type === "trait" && r.ref === "disciplines.dominate"))
+        expect(c.themes ?? [], `${id}/${c.id}`).toContain("compulsion");
+  });
+
+  it("att ta bort ett minne kräver Dominate 3, som The Forgetful Mind i regelmotorspecifikationen", () => {
+    for (const [id, c] of choices)
+      if (
+        /minne/.test(c.label) &&
+        (c.requires ?? []).some((r) => r.type === "trait" && r.ref === "disciplines.dominate")
+      )
+        expect(
+          (c.requires ?? []).find((r) => r.type === "trait" && r.ref === "disciplines.dominate"),
+          `${id}/${c.id}`,
+        ).toMatchObject({ min: 3 });
+  });
+});

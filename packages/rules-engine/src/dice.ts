@@ -161,10 +161,12 @@ export function chance(input: RollInput): { success: number; failure: number; bo
   return { success, botch, failure: Math.max(0, 1 - success - botch) };
 }
 
-/** Ord för chansen, som på handlingskortet. Procent visas bara i hover. */
-export function chanceLabel(p: number): "Små" | "Rimliga" | "Goda" | "Mycket goda" {
-  if (p < 0.35) return "Små";
-  if (p < 0.6) return "Rimliga";
-  if (p < 0.85) return "Goda";
-  return "Mycket goda";
+/**
+ * Ord för chansen att nå det kortsiktiga målet, samma i stories och på handlingskorten.
+ * Små under 30 %, Rimliga från 30 till under 70 %, Goda från 70 %. Procent visas bara i hover.
+ */
+export function chanceLabel(p: number): "Små" | "Rimliga" | "Goda" {
+  if (p < 0.3) return "Små";
+  if (p < 0.7) return "Rimliga";
+  return "Goda";
 }

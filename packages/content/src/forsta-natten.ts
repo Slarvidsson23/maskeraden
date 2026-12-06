@@ -280,13 +280,14 @@ export const FN_NATTKLINIKEN: Story = {
         },
         {
           id: "see",
-          label: "Se efter vad hon egentligen är.",
+          label: "Läs hennes aura.",
+          intent: "Se vad hon egentligen är, innan du säger något mer.",
           requires: [
-            { type: "trait", ref: "disciplines.auspex", min: 1 },
+            { type: "trait", ref: "disciplines.auspex", min: 2 },
             { type: "flag", key: "fn.sag-inez", value: false },
           ],
           showWhenUnavailable: true,
-          roll: { pool: ["attributes.perception", "abilities.awareness"], difficulty: 6 },
+          roll: { pool: ["attributes.perception", "abilities.empathy"], difficulty: 8 },
           outcomes: {
             success: {
               next: "start",
@@ -313,6 +314,12 @@ export const FN_NATTKLINIKEN: Story = {
     },
     cold: {
       id: "cold",
+      variants: [
+        {
+          when: [{ type: "flag", key: "fn.utan-vaska" }],
+          text: "Inez låser upp ett kylrum längst in i korridoren och ställer en kylväska på hyllan. ”Nadja ringde och sa att du skulle komma utan. Hon känner dig redan, tydligen.” På hyllan ligger sex påsar blod med etiketter som någon har skrapat bort. ”Sex påsar. Det räcker åt tre nya i en vecka, om de är försiktiga. Jag har räknat dem. Nadja kommer också att räkna dem.” Telefonen i receptionen ringer. Inez svär lågt och går för att svara. Du är ensam med påsarna.",
+        },
+      ],
       text: "Inez låser upp ett kylrum längst in i korridoren. I en hylla ligger sex påsar blod med etiketter som någon har skrapat bort. ”Sex påsar. Det räcker åt tre nya i en vecka, om de är försiktiga.” Hon ser på dig över glasögonen. ”Jag har räknat dem. Nadja kommer också att räkna dem.” Telefonen i receptionen ringer. Inez svär lågt och går för att svara. Du är ensam med påsarna.",
       choices: [
         {
@@ -335,7 +342,8 @@ export const FN_NATTKLINIKEN: Story = {
         },
         {
           id: "drink",
-          label: "Drick en påse. Ingen kommer att märka att en fattas.",
+          label: "Drick en påse och hoppas att ingen räknar.",
+          intent: "Blod nu, i stället för senare.",
           outcomes: {
             auto: {
               next: "back",
@@ -364,6 +372,7 @@ export const FN_NATTKLINIKEN: Story = {
         {
           id: "files",
           label: "Titta i hennes pärm på skrivbordet medan hon är borta.",
+          risk: "Om hon kommer tillbaka för tidigt ser hon dig.",
           roll: { pool: ["attributes.wits", "abilities.investigation"], difficulty: 6 },
           outcomes: {
             success: {
@@ -526,7 +535,7 @@ export const FN_JAKTEN: Story = {
                   type: "knowledge",
                   key: "fn.alva-sag-dig",
                   title: "Kvinnan i röd kappa",
-                  text: "En vampyr i lång röd kappa såg dig jaga vid busstationen i Söderport. Hon hälsade och gick.",
+                  text: "En vampyr i lång röd kappa stod och såg på dig vid busstationen i Söderport. Hon hälsade och gick.",
                   certainty: "säker",
                 },
               ],
@@ -554,6 +563,8 @@ export const FN_JAKTEN: Story = {
         {
           id: "soft",
           label: "Drick försiktigt, och låt honom sova vidare.",
+          intent: "Dricka utan att väcka honom.",
+          risk: "Vaknar han kan han se dig, och det lämnar spår.",
           roll: { pool: ["attributes.dexterity", "abilities.stealth"], difficulty: 6 },
           outcomes: {
             success: {
@@ -578,7 +589,7 @@ export const FN_JAKTEN: Story = {
         },
         {
           id: "deep",
-          label: "Drick tills hungern tystnar.",
+          label: "Drick tills hungern tystnar, även om det skadar honom.",
           outcomes: {
             auto: {
               next: "toomuch",
@@ -664,7 +675,8 @@ export const FN_JAKTEN: Story = {
         },
         {
           id: "eyes",
-          label: "Se henne i ögonen och säg åt henne att följa med ut.",
+          label: "Se henne i ögonen och befall henne att följa med ut, så att du kan dricka.",
+          themes: ["compulsion"],
           requires: [{ type: "trait", ref: "disciplines.dominate", min: 1 }],
           showWhenUnavailable: true,
           roll: { pool: ["attributes.manipulation", "abilities.intimidation"], difficulty: 6 },
@@ -722,13 +734,25 @@ export const FN_JAKTEN: Story = {
         {
           id: "bus",
           label: "Erbjud dig att följa henne till bussen när skiftet slutar.",
-          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 6 },
+          intent: "Sällskap, utan att jaga. Du kan få höra mer om mannen hon nämnde.",
+          outcomes: { auto: { next: "busstop" } },
+        },
+      ],
+    },
+    busstop: {
+      id: "busstop",
+      text: "Busskuren luktar regn och tuggummi. Elin pratar om tentan och om mamman i Ytterstaden. Hon blir tyst när hon blir trött, och till slut lutar hon huvudet mot din axel och slumrar till. Hennes puls slår lugnt alldeles intill dig. Bussen syns inte än.",
+      choices: [
+        {
+          id: "goodnight",
+          label: "Säg god natt när bussen kommer, och gå hungrig.",
+          intent: "Låta henne vara en vän, inte ett mål.",
           outcomes: {
-            success: {
+            auto: {
               next: "END",
-              text: "Hon lutar huvudet mot din axel i busskuren, och du dricker så lite att hon tror att hon slumrade till. När bussen kommer vinkar hon genom den immiga rutan.",
+              text: "Hon vinkar genom den immiga rutan. Hungern följer dig hem, men du har bestämt, inte den.",
               effects: [
-                { type: "blood", amount: 2 },
+                { type: "willpower", amount: 1 },
                 {
                   type: "npc",
                   npc: "elin-strand",
@@ -754,9 +778,39 @@ export const FN_JAKTEN: Story = {
                 { type: "flag", key: "fn.3", value: true },
               ],
             },
+          },
+        },
+        {
+          id: "sip",
+          label: "Försök dricka diskret medan hon slumrar.",
+          intent: "Dricka så lite att hon tror att hon somnade.",
+          risk: "Om hon märker bettet blir hon rädd, och du lämnar spår.",
+          roll: { pool: ["attributes.dexterity", "abilities.subterfuge"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Du dricker så lite att hon tror att hon slumrade till. När bussen kommer vinkar hon genom den immiga rutan.",
+              effects: [
+                { type: "blood", amount: 2 },
+                {
+                  type: "npc",
+                  npc: "elin-strand",
+                  mark: "folj",
+                  note: "Följde henne till bussen. Hon minns en vänlig främling.",
+                },
+                {
+                  type: "knowledge",
+                  key: "fn.viktor-banken",
+                  title: "Mannen på bänken vid reservporten",
+                  text: "En nattarbetare från hamnen sitter varje natt på bänken vid reservporten med två koppar kaffe som han inte dricker.",
+                  certainty: "trolig",
+                },
+                { type: "flag", key: "fn.3", value: true },
+              ],
+            },
             failure: {
               next: "END",
-              text: "Hon ryggar när dina läppar når hennes hals, och hon förstår inte varför hon blir så rädd. Hon springer mot bussen utan att se sig om. Du får mindre än du behöver, och hon kommer att minnas mer än du vill.",
+              text: "Hon rycker till när dina läppar når hennes hals, och hon förstår inte varför hon blir så rädd. Hon springer mot bussen utan att se sig om. Du får mindre än du behöver, och hon kommer att minnas mer än du vill.",
               effects: [
                 { type: "blood", amount: 1 },
                 {
@@ -803,13 +857,14 @@ export const FN_ALVA: Story = {
       variants: [
         {
           when: [{ type: "knows", key: "fn.alva-sag-dig" }],
-          text: "Stadsmuseets trapphall är Elysium. Det betyder att ingen får lyfta en hand här, och att alla ser vad du gör med dina. Under valskelettet som hänger från taket väntar kvinnan i den röda kappan från busstationen. ”Du jagade som någon som är rädd att bli sedd. Det är klokt, och det är ovanligt.” Hon räcker fram en hand i handske. ”Alva Hed. Jag kommer att bli hovets härold, och härolden presenterar de nya. Jag vill presentera dig. Men jag vill ha något för det. Något om kaj 4 som ingen annan vet.”",
+          text: "Stadsmuseets trapphall är Elysium. Det betyder att ingen får lyfta en hand här, och att alla ser vad du gör med dina. Under valskelettet som hänger från taket väntar kvinnan i den röda kappan från busstationen. ”Du rör dig som någon som är rädd att bli sedd. Det är klokt, och det är ovanligt.” Hon räcker fram en hand i handske. ”Alva Hed. Jag kommer att bli hovets härold, och härolden presenterar de nya. Jag vill presentera dig. Men jag vill ha något för det. Något om kaj 4 som ingen annan vet.”",
         },
       ],
       choices: [
         {
           id: "clinic",
           label: "Berätta om nattarbetaren som kom in på Nattkliniken.",
+          intent: "Du betalar med Viktors namn.",
           requires: [{ type: "knows", key: "fn.viktor-pa-kliniken" }],
           outcomes: {
             auto: {
@@ -843,6 +898,7 @@ export const FN_ALVA: Story = {
         {
           id: "bench",
           label: "Berätta om mannen som sitter på bänken vid reservporten.",
+          intent: "Du betalar med det Elin berättade.",
           requires: [
             { type: "knows", key: "fn.viktor-banken" },
             { type: "knows", key: "fn.viktor-pa-kliniken", value: false },
@@ -879,6 +935,7 @@ export const FN_ALVA: Story = {
         {
           id: "boon",
           label: "Erbjud henne en tjänst i stället för en hemlighet.",
+          intent: "Du blir skyldig henne något, som hon bestämmer när hon vill ha.",
           outcomes: {
             auto: {
               next: "pleased",
@@ -1027,6 +1084,7 @@ export const FN_BANKEN: Story = {
         {
           id: "ask",
           label: "Fråga rakt ut vad han såg vid kaj 4.",
+          risk: "Pressar du honom kan han gå sin väg, och han minns hur du frågade.",
           roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 7 },
           outcomes: {
             success: {
@@ -1041,7 +1099,8 @@ export const FN_BANKEN: Story = {
         },
         {
           id: "hunger",
-          label: "Hungern bestämmer åt dig.",
+          label: "Ge efter för hungern.",
+          intent: "Du dricker av honom innan du har frågat något.",
           requires: [{ type: "hungry" }],
           outcomes: { auto: { next: "feed" } },
         },
@@ -1068,6 +1127,7 @@ export const FN_BANKEN: Story = {
         {
           id: "hold",
           label: "Ställ dig i vägen och tvinga honom att prata.",
+          risk: "Det kan höras ända bort till vaktkuren.",
           roll: { pool: ["attributes.manipulation", "abilities.intimidation"], difficulty: 6 },
           outcomes: {
             success: {
@@ -1110,6 +1170,13 @@ export const FN_BANKEN: Story = {
               text: "Nadja ser på Viktor, sedan på dig, och säger ingenting. Hon ställer fram en kopp kaffe som han faktiskt dricker. Det är första gången du ser honom dricka.",
               effects: [
                 {
+                  type: "knowledge",
+                  key: "kaj4.viktors-vittnesmal",
+                  title: "Vad Viktor såg vid kaj 4",
+                  text: "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4. Hon låg stilla en minut och reste sig. Någon höll upp reservporten åt skytten innan, en telefon ringde i hans ficka efteråt, och kvinnan gick genom grinden två gånger.",
+                  certainty: "säker",
+                },
+                {
                   type: "npc",
                   npc: "viktor",
                   delta: 2,
@@ -1125,8 +1192,10 @@ export const FN_BANKEN: Story = {
         },
         {
           id: "forget",
-          label: "Ta bort minnet. Det är tryggast för alla.",
-          requires: [{ type: "trait", ref: "disciplines.dominate", min: 1 }],
+          label: "Ta bort hans minne av natten vid kaj 4.",
+          intent: "Det är tryggast för alla, utom för sanningen.",
+          themes: ["compulsion"],
+          requires: [{ type: "trait", ref: "disciplines.dominate", min: 3 }],
           showWhenUnavailable: true,
           roll: { pool: ["attributes.manipulation", "abilities.intimidation"], difficulty: 6 },
           outcomes: {
@@ -1134,6 +1203,13 @@ export const FN_BANKEN: Story = {
               next: "END",
               text: "Han blinkar. Han vet inte varför han sitter här med två koppar kaffe. Han går hem till sin sambo, och för första gången på en vecka sover han hela natten. Det han såg finns nu bara hos dig.",
               effects: [
+                {
+                  type: "knowledge",
+                  key: "kaj4.viktors-vittnesmal",
+                  title: "Vad Viktor såg vid kaj 4",
+                  text: "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4. Hon låg stilla en minut och reste sig. Någon höll upp reservporten åt skytten innan, en telefon ringde i hans ficka efteråt, och kvinnan gick genom grinden två gånger.",
+                  certainty: "säker",
+                },
                 { type: "npc", npc: "viktor", mark: "glomde", note: "Tog bort hans minne av kaj 4." },
                 { type: "exposure", amount: -1 },
                 { type: "flag", key: "fn.viktor-glomde", value: true },
@@ -1144,6 +1220,13 @@ export const FN_BANKEN: Story = {
               next: "END",
               text: "Orden glider av honom. Han ser på dig med en ny sorts rädsla, den som kommer av att förstå att man har blivit förstådd. Sedan går han, fort.",
               effects: [
+                {
+                  type: "knowledge",
+                  key: "kaj4.viktors-vittnesmal",
+                  title: "Vad Viktor såg vid kaj 4",
+                  text: "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4. Hon låg stilla en minut och reste sig. Någon höll upp reservporten åt skytten innan, en telefon ringde i hans ficka efteråt, och kvinnan gick genom grinden två gånger.",
+                  certainty: "säker",
+                },
                 { type: "npc", npc: "viktor", delta: -2, mark: "radd", note: "Försökte gå in i hans huvud." },
                 { type: "flag", key: "fn.5", value: true },
               ],
@@ -1158,6 +1241,13 @@ export const FN_BANKEN: Story = {
               next: "END",
               text: "”Hur visste du att jag har en syster?” Du visste inte. Han nickar ändå, som om det var ett råd han väntat på att någon skulle ge honom.",
               effects: [
+                {
+                  type: "knowledge",
+                  key: "kaj4.viktors-vittnesmal",
+                  title: "Vad Viktor såg vid kaj 4",
+                  text: "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4. Hon låg stilla en minut och reste sig. Någon höll upp reservporten åt skytten innan, en telefon ringde i hans ficka efteråt, och kvinnan gick genom grinden två gånger.",
+                  certainty: "säker",
+                },
                 {
                   type: "npc",
                   npc: "viktor",
@@ -1186,6 +1276,13 @@ export const FN_BANKEN: Story = {
               next: "END",
               text: "När du ser dig om sitter han kvar. Nu med en kopp kaffe som han inte dricker, och en som du inte drack.",
               effects: [
+                {
+                  type: "knowledge",
+                  key: "kaj4.viktors-vittnesmal",
+                  title: "Vad Viktor såg vid kaj 4",
+                  text: "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4. Hon låg stilla en minut och reste sig. Någon höll upp reservporten åt skytten innan, en telefon ringde i hans ficka efteråt, och kvinnan gick genom grinden två gånger.",
+                  certainty: "säker",
+                },
                 { type: "npc", npc: "viktor", note: "Lyssnade och gick." },
                 { type: "flag", key: "fn.5", value: true },
               ],
@@ -1306,6 +1403,7 @@ export const FN_HAMNENS_HUND: Story = {
         {
           id: "confront",
           label: "Fråga om det var hon på filmen.",
+          risk: "Om du inte övertygar henne har du frågat för mycket.",
           roll: { pool: ["attributes.charisma", "abilities.intimidation"], difficulty: 8 },
           outcomes: {
             success: {
@@ -1405,6 +1503,7 @@ export const FN_HAMNENS_HUND: Story = {
         {
           id: "court",
           label: "Säg att hovet borde få veta vad som hände.",
+          risk: "Sheriffen kommer att minnas att du sa det.",
           outcomes: {
             auto: {
               next: "END",

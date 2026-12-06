@@ -566,3 +566,29 @@ textarea.field {
 .report:hover {
   color: var(--ooc-ink);
 }
+
+/* Storyval: handlingen i helbredd, och under den vad valet innebär (slag, chans, slut, risk). */
+.story-choice {
+  border-left: 2px solid var(--line-strong);
+  padding-left: 10px;
+}
+.story-choice-button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 44px;
+}
+.story-choice-meta {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+}
+.story-choice.locked {
+  border-left-style: dashed;
+}
+.story-card h3:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}

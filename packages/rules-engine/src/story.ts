@@ -3,12 +3,13 @@
  * av noder med val. Val har krav, ett eventuellt slag och utfall som leder vidare och ger effekter.
  * Motorn är ren: servern ger tillståndet och verkställer effekterna.
  */
-import { chance, roll, type Roll } from "./dice.ts";
+import { chance, chanceLabel, roll, type Roll } from "./dice.ts";
 import type { Denied } from "./result.ts";
 import { deny } from "./result.ts";
 import type { Rng } from "./rng.ts";
 import type { Attribute, Sheet } from "./sheet.ts";
 import { physicalBonus } from "./physical.ts";
+import { TRAIT_LABEL } from "./catalog.ts";
 
 export type TraitRef = `${"attributes" | "abilities" | "disciplines" | "virtues"}.${string}`;
 
@@ -142,7 +143,16 @@ export interface Outcome {
 
 export interface Choice {
   id: string;
+  /** Handlingen, som rollen avser den. Ett bett, en skuld eller något som inte går att ångra ska stå här. */
   label: string;
+  /** Kort om avsikten och det kortsiktiga målet, till exempel "Prata med Elin utan att jaga." */
+  intent?: string;
+  /** En känd risk om det går fel. Aldrig ett dolt utfall. */
+  risk?: string;
+  /** Teman för innehållsgränser. Ett val med ett tema som spelaren sagt nej till visas inte. */
+  themes?: readonly string[];
+  /** Varför valet är låst, när kravet är något rollen vet om, till exempel "Du har redan frågat Inez." */
+  lockedText?: string;
   requires?: readonly Condition[];
   /** Visa valet nedtonat när kraven inte är uppfyllda. Annars döljs det. */
   showWhenUnavailable?: boolean;
@@ -193,6 +203,13 @@ export interface StoryContext {
   flags: Readonly<Record<string, boolean>>;
   /** Stadens läge för rollen. Saknas det räknas allt som okänt. */
   world?: StoryWorld;
+  /** Spelarens innehållsgränser: tema → "ok", "fade" eller "no". */
+  limits?: Readonly<Record<string, string>>;
+}
+
+/** Får spelaren möta valet med sina innehållsgränser? "Tonas ned" tillåter, "Inte alls" döljer. */
+export function themesAllowed(themes: readonly string[] | undefined, ctx: StoryContext): boolean {
+  return (themes ?? []).every((t) => ctx.limits?.[t] !== "no");
 }
 
 function traitValue(ctx: StoryContext, ref: TraitRef): number {
@@ -285,7 +302,7 @@ export function nodeText(node: StoryNode, ctx: StoryContext): string {
   return node.variants?.find((v) => v.when.every((w) => meets(ctx, w)))?.text ?? node.text;
 }
 
-export type ChanceWord = "goda" | "jämna" | "dåliga";
+export type ChanceWord = "Små" | "Rimliga" | "Goda";
 
 export function poolOf(ctx: StoryContext, refs: readonly TraitRef[]): number {
   // Celerity och Potence ger tärningar på Dexterity- och Strength-slag.
@@ -295,13 +312,12 @@ export function poolOf(ctx: StoryContext, refs: readonly TraitRef[]): number {
   return refs.reduce((sum, r) => sum + traitValue(ctx, r), 0) + physical;
 }
 
-/** Goda: förväntat minst 2 framgångar. Dåliga: under 30 % chans till minst 1. Annars jämna. */
+/**
+ * Chansen att lyckas med valets kortsiktiga mål (minst en framgång), i samma ord som på handlingskorten:
+ * Små under 30 %, Rimliga från 30 till under 70 %, Goda från 70 %.
+ */
 export function chanceWord(pool: number, difficulty: number): ChanceWord {
-  const p = chance({ pool, difficulty }).success;
-  const expected = pool * ((11 - difficulty) / 10 - 0.1);
-  if (p < 0.3) return "dåliga";
-  if (expected >= 2) return "goda";
-  return "jämna";
+  return chanceLabel(chance({ pool, difficulty }).success);
 }
 
 export interface ChoiceView {
@@ -309,6 +325,37 @@ export interface ChoiceView {
   label: string;
   available: boolean;
   chance: ChanceWord | null;
+  /** Kräver valet ett slag? */
+  roll: boolean;
+  /** Avslutar valet berättelsen, vad som än händer? */
+  ends: boolean;
+  intent: string | null;
+  risk: string | null;
+  /** Varför ett nedtonat val är låst, när kravet är känt för rollen. */
+  locked: string | null;
+}
+
+/** En begriplig förklaring till ett känt krav. Dolda krav förklaras aldrig. */
+function lockedHint(c: Choice, ctx: StoryContext): string | null {
+  if (c.lockedText) return c.lockedText;
+  const unmet = (c.requires ?? []).find((r) => !meets(ctx, r));
+  if (!unmet) return null;
+  switch (unmet.type) {
+    case "trait": {
+      const key = unmet.ref.split(".")[1] ?? "";
+      return `Kräver ${TRAIT_LABEL[key] ?? key} ${unmet.min}.`;
+    }
+    case "hungry":
+      return "Bara när du är hungrig.";
+    case "not_hungry":
+      return "Bara när du inte är hungrig.";
+    case "blood":
+      return `Kräver ${unmet.min} blod.`;
+    case "clan":
+      return "Inte för din klan.";
+    default:
+      return "Inte möjligt just nu.";
+  }
 }
 
 export function viewNode(
@@ -320,13 +367,20 @@ export function viewNode(
   if (!node) return null;
   const choices: ChoiceView[] = [];
   for (const c of node.choices) {
+    if (!themesAllowed(c.themes, ctx)) continue;
     const ok = (c.requires ?? []).every((r) => meets(ctx, r));
     if (!ok && !c.showWhenUnavailable) continue;
+    const outs = Object.values(c.outcomes).filter(Boolean) as Outcome[];
     choices.push({
       id: c.id,
       label: c.label,
       available: ok,
       chance: c.roll ? chanceWord(poolOf(ctx, c.roll.pool), c.roll.difficulty) : null,
+      roll: !!c.roll,
+      ends: outs.length > 0 && outs.every((o) => o.next === "END"),
+      intent: c.intent ?? null,
+      risk: c.risk ?? null,
+      locked: ok ? null : lockedHint(c, ctx),
     });
   }
   return { text: nodeText(node, ctx), choices };
@@ -350,6 +404,8 @@ export function choose(
   const node = story.nodes[nodeId];
   const c = node?.choices.find((x) => x.id === choiceId);
   if (!node || !c) return deny("INVALID", "Det valet finns inte här.");
+  if (!themesAllowed(c.themes, ctx) || !themesAllowed(story.themes, ctx))
+    return deny("REQUIREMENT", "Det här valet innehåller något du har valt bort.");
   if (!(c.requires ?? []).every((r) => meets(ctx, r))) return deny("REQUIREMENT", "Det kan du inte göra.");
   let r: Roll | null = null;
   let key: StepResult["outcome"] = "auto";
@@ -411,7 +467,7 @@ export function validateStory(story: Story): string[] {
 
   for (const node of Object.values(story.nodes)) {
     if (node.choices.length === 0) problems.push(`Noden ${node.id} har inga val.`);
-    else if (node.choices.every((c) => (c.requires ?? []).length > 0))
+    else if (node.choices.every((c) => (c.requires ?? []).length > 0 || (c.themes ?? []).length > 0))
       problems.push(`Noden ${node.id} kan låsa fast spelaren: minst ett val behöver sakna krav.`);
     for (const c of node.choices) {
       const outs = Object.values(c.outcomes);
@@ -551,4 +607,42 @@ export function effectNotes(
         break;
     }
   return notes;
+}
+
+/**
+ * En effekt så som databasen faktiskt verkställde den. `amount` är den verkliga ändringen efter taket,
+ * `result` säger till exempel om ett bevis blev originalet eller kopians uppgift.
+ */
+export type AppliedEffect = Effect & {
+  result?: "original" | "copy" | "new" | "known" | "started" | "unchanged";
+  applied?: number;
+  copyTitle?: string;
+};
+
+/**
+ * Kvittot efter ett val, byggt på det som faktiskt hände: blod efter taket, kopians uppgift i stället för
+ * originalet, och ingenting om en uppgift som rollen redan kände till.
+ */
+export function resultNotes(
+  applied: readonly AppliedEffect[],
+  names: Readonly<Record<string, string>> = {},
+): string[] {
+  const notes: string[] = [];
+  const effects: Effect[] = [];
+  for (const a of applied) {
+    if ((a.type === "blood" || a.type === "willpower") && a.applied !== undefined) {
+      if (a.applied === 0 && a.amount > 0)
+        notes.push(a.type === "blood" ? "Du kan inte ta emot mer blod." : "Din Vilja är redan full.");
+      else effects.push({ ...a, amount: a.applied });
+      continue;
+    }
+    if (a.type === "evidence" && a.result === "copy") {
+      effects.push({ type: "knowledge", key: a.key, title: a.copyTitle ?? a.copy.title, text: a.copy.text });
+      continue;
+    }
+    if (a.type === "knowledge" && a.result === "known") continue;
+    if (a.type === "scenario_start" && a.result === "unchanged") continue;
+    effects.push(a);
+  }
+  return [...effectNotes(effects, names), ...notes];
 }

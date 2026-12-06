@@ -250,7 +250,15 @@ export function WaitingPanel(props: {
                 {next.title}
               </div>
               <p className="t-prose-small">{next.thread!.invitation}</p>
-              {props.hoursLeft != null && props.hoursLeft < next.hours ? (
+              {next.status === "paused" ? (
+                <p className="t-prose-small muted">Du gick därifrån mitt i. Timmarna är redan betalda.</p>
+              ) : (
+                <p className="t-ui-caption muted">
+                  Kostar {next.hours} {next.hours === 1 ? "timme" : "timmar"} av nattens budget när du går
+                  dit.
+                </p>
+              )}
+              {next.status !== "paused" && props.hoursLeft != null && props.hoursLeft < next.hours ? (
                 <p className="t-prose-small muted">
                   Det här kostar {next.hours} {next.hours === 1 ? "timme" : "timmar"}, och du har{" "}
                   {props.hoursLeft} kvar i natt. Det väntar på dig när nya timmar kommer kl. 06.00.
@@ -273,7 +281,7 @@ export function WaitingPanel(props: {
                     else setError(r.error.detail);
                   }}
                 >
-                  Gå dit
+                  {next.status === "paused" ? "Fortsätt där du slutade" : "Gå dit"}
                 </button>
               )}
             </>

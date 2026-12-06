@@ -139,13 +139,14 @@ export interface StoryListItem {
   hours: number;
   /** Steget i en tråd som bär spelaren genom flera nätter. */
   thread: { id: string; title: string; step: number; invitation: string } | null;
-  status: "open" | "resting" | "active";
+  status: "open" | "resting" | "active" | "paused";
 }
 
 /** En sida i dagboken: en story rollpersonen har upplevt, och det som hände. */
 export interface JournalEntry {
   id: string;
   title: string;
+  status: "done" | "paused" | "abandoned";
   endedAt: string | null;
   lines: string[];
 }
@@ -154,18 +155,39 @@ export interface JournalEntry {
 export function nextThreadStep(stories: StoryListItem[] | null): StoryListItem | null {
   return (
     (stories ?? [])
-      .filter((s) => s.thread && s.status === "open")
+      .filter((s) => s.thread && (s.status === "open" || s.status === "paused"))
       .sort((a, b) => a.thread!.step - b.thread!.step)[0] ?? null
   );
+}
+
+export interface StoryChoice {
+  id: string;
+  label: string;
+  available: boolean;
+  chance: "Små" | "Rimliga" | "Goda" | null;
+  /** Kräver valet ett slag? */
+  roll: boolean;
+  /** Avslutar valet berättelsen? */
+  ends: boolean;
+  intent: string | null;
+  risk: string | null;
+  /** Varför valet är låst, när kravet är känt. */
+  locked: string | null;
 }
 
 export interface StoryView {
   runId: string;
   storyId: string;
   title: string;
+  /** Området, som slug. */
+  area: string;
+  /** Timmarna som betalades när storyn började. */
+  hours: number;
+  /** Den revision spelaren ser. Ett val skickas med den, så att ett val från en äldre bild inte verkställs. */
+  revision: number;
   lastText: string | null;
   text: string;
-  choices: { id: string; label: string; available: boolean; chance: "goda" | "jämna" | "dåliga" | null }[];
+  choices: StoryChoice[];
 }
 
 export function useStories(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
