@@ -1,14 +1,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { CalendarEvent, Letter, Rumor } from "../lib/city.ts";
 import type { Contact, Place } from "../lib/game.ts";
+import { Q } from "../lib/queries.ts";
 import type { RecentScene, Thread } from "../lib/pilot.ts";
-import { when } from "../lib/templates.ts";
+import { render, when, type Observation } from "../lib/templates.ts";
 import { MeetingForm, OocTab, SearchTab, SummariesTab, ThreadsTab } from "./MessagesTabs.tsx";
 
-type Tab = "letters" | "rumors" | "calendar" | "groups" | "scenes" | "ooc" | "search";
+type Tab = "notices" | "letters" | "rumors" | "calendar" | "groups" | "scenes" | "ooc" | "search";
 const TABS: { id: Tab; label: string }[] = [
+  { id: "notices", label: "Meddelanden" },
   { id: "letters", label: "Brev" },
   { id: "rumors", label: "Rykten" },
   { id: "groups", label: "Grupper" },
@@ -18,7 +20,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "search", label: "Sök" },
 ];
 
-/** Inkorgen: brev, rykten och nattens kalender. */
+/** Inkorgen: meddelanden, brev, rykten och nattens kalender. */
 export function InboxView(props: {
   client: SupabaseClient;
   characterId: string;
@@ -31,7 +33,7 @@ export function InboxView(props: {
   recent: RecentScene[];
   onChanged: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>("letters");
+  const [tab, setTab] = useState<Tab>("notices");
   const known = (props.contacts ?? []).filter((c) => c.name_known);
   const call = async (path: string, body: unknown) => {
     const r = await callFn(props.client, path, body, { characterId: props.characterId });
@@ -57,6 +59,7 @@ export function InboxView(props: {
           </button>
         ))}
       </nav>
+      {tab === "notices" && <Notices client={props.client} characterId={props.characterId} />}
       {tab === "letters" && <Letters letters={props.letters} known={known} call={call} />}
       {tab === "rumors" && <Rumors rumors={props.rumors} known={known} call={call} />}
       {tab === "calendar" && (
@@ -92,6 +95,44 @@ export function InboxView(props: {
 }
 
 type Call = (path: string, body: unknown) => Promise<string | null>;
+
+/**
+ * Det som når rollpersonen personligen: krokar, kallelser, beslut vid hovet, svar och tips. Det är det
+ * inkorgens räknare räknar, så det måste också gå att läsa här.
+ */
+function Notices(props: { client: SupabaseClient; characterId: string }) {
+  const [items, setItems] = useState<Observation[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void props.client
+      .from("observation")
+      .select(Q.observation)
+      .eq("recipient_character_id", props.characterId)
+      .eq("channel", "inbox")
+      .order("id", { ascending: false })
+      .limit(50)
+      .then(({ data }) => {
+        if (live) setItems((data ?? []) as Observation[]);
+      });
+    return () => {
+      live = false;
+    };
+  }, [props.client, props.characterId]);
+  return (
+    <div className="mk-col" style={{ gap: 12, marginTop: 16, maxWidth: 680 }}>
+      {items === null && <p className="muted">Hämtar…</p>}
+      {items?.length === 0 && <p className="t-prose muted">Inget har nått dig än.</p>}
+      {items?.map((o) => (
+        <article key={o.id} className="mk-card">
+          <div className="t-ui-caption muted">{when(o.observed_at)}</div>
+          <p className="t-prose" style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}>
+            {render(o).text}
+          </p>
+        </article>
+      ))}
+    </div>
+  );
+}
 
 const who = (c: Contact) => c.nickname ?? c.display_name ?? c.short_desc;
 

@@ -116,7 +116,15 @@ export function tab(page: Page, label: string): Locator {
   return page.getByRole("tab", { name: label, exact: true });
 }
 
-/** Kort i en grupp: det kort (eller den rad) som innehåller texten. */
+/** Det innersta kortet (eller raden) som innehåller texten. Yttre omslag med samma selektor kommer först. */
 export function card(page: Page, selector: string, text: string | RegExp): Locator {
-  return page.locator(selector).filter({ hasText: text });
+  return page.locator(selector).filter({ hasText: text }).last();
+}
+
+/** Det innersta avsnittet med en viss rubrik. */
+export function sectionWith(page: Page, heading: string): Locator {
+  return page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: heading }) })
+    .last();
 }
