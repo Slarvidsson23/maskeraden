@@ -993,11 +993,25 @@ export const FE_EFTER_AVGORANDET: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Ruth sitter på samma pollare. Hon har fortfarande stjärnan på jackan. ”Fursten lät mig behålla den”, säger hon. ”Någon gick i borgen för mig. Jag vet inte om det var du.” Hon ser ut över vattnet. ”Det spelar ingen roll. Nu är jag skyldig någon, och den som är skyldig någon är aldrig riktigt sheriff.”",
+      // Det som faktiskt hände, i den ordning utfallen kan inträffa. Grundtexten gäller när spelledningen avgjorde
+      // frågan med egna ord. Ett ledigt eller förlorat ämbete går före allt annat, eftersom det syns på jackan.
+      text: "Ruth sitter på samma pollare. Hon har stjärnan på jackan. ”Det är över”, säger hon. ”Inte som jag ville, och inte som de ville. Det brukar vara ett tecken på att det blev rätt.” Hon ser ut över vattnet.",
       variants: [
         {
           when: [{ type: "office", office: "sheriff", holder: ["vacant", "player"] }],
           text: "Ruth sitter på samma pollare. Stjärnan är borta från jackan, och det är ett ljusare märke i läderet där den satt. ”Fursten tog den”, säger hon. ”Det var inte filmen som gjorde det. Det var att jag inte sa något.” Hon ser ut över vattnet. ”Den som har den nu ärver Viktor. Hoppas de vet det.”",
+        },
+        {
+          when: [{ type: "scenario", scenario: KAJ4, outcome: ["keep"] }],
+          text: "Ruth sitter på samma pollare. Hon har fortfarande stjärnan på jackan. ”Fursten lät mig behålla den”, säger hon. ”Någon gick i borgen för mig. Jag vet inte om det var du.” Hon ser ut över vattnet. ”Det spelar ingen roll. Nu är jag skyldig någon, och den som är skyldig någon är aldrig riktigt sheriff.”",
+        },
+        {
+          when: [{ type: "scenario", scenario: KAJ4, outcome: ["neutral"] }],
+          text: "Ruth sitter på samma pollare. Stjärnan sitter kvar. ”Filmen ligger hos hovets förvaltare nu”, säger hon. ”Ingen av oss fick den. Så vann ingen, och så förlorade ingen heller.” Hon ser ut över vattnet. ”Viktor ringer mig ibland. Han frågar om det är över. Jag säger ja.”",
+        },
+        {
+          when: [{ type: "scenario", scenario: KAJ4, outcome: ["nobody"] }],
+          text: "Ruth sitter på samma pollare. Stjärnan sitter kvar, men hon rör vid den som om den vore lånad. ”Viktor åkte”, säger hon. ”Till systern, säger de. Ingen gick i borgen för någon, och ingen bad honom stanna.” Hon ser ut över vattnet. ”Det finns en tom koj på kaj 4 nu. Folk ställer inte sina saker där.”",
         },
       ],
       choices: [

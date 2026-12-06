@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   choose,
+  EMPTY_WORLD,
+  nodeText,
   isDenied,
   sequenceRng,
   validateStory,
@@ -244,5 +246,28 @@ describe("Efter Hamnens hund", () => {
       scenario: "vittnet-fran-kaj-4",
       status: ["epilogue", "archived"],
     });
+  });
+});
+
+describe("epilogen till kaj 4", () => {
+  const epilog = STORIES.find((s) => s.id === "fe-efter-avgorandet")!;
+  const after = (outcome: string | null, sheriff: "npc" | "vacant" = "npc") =>
+    nodeText(
+      epilog.nodes.start!,
+      ctx({
+        world: {
+          ...EMPTY_WORLD,
+          scenarios: { "vittnet-fran-kaj-4": { status: "epilogue", clocks: {}, outcome } },
+          offices: { sheriff },
+        },
+      }),
+    );
+  it("återger det som faktiskt hände", () => {
+    expect(after("nobody")).toContain("Viktor åkte");
+    expect(after("nobody")).not.toContain("borgen för mig");
+    expect(after("keep")).toContain("gick i borgen för mig");
+    expect(after("neutral")).toContain("förvaltare");
+    expect(after("revoke", "vacant")).toContain("Fursten tog den");
+    expect(after(null)).not.toContain("borgen");
   });
 });

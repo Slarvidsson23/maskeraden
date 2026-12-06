@@ -47,6 +47,8 @@ export type Condition =
       clock?: { key: string; min?: number; max?: number };
       /** En vändpunkt i scenariot har inträffat. */
       turned?: string;
+      /** Scenariot avgjordes med något av de här utfallen. */
+      outcome?: readonly string[];
     }
   /**
    * Vilken säsong det är, och vad som ärvdes från tidigare säsonger: utfall ('slug:nyckel'),
@@ -74,7 +76,16 @@ export interface StoryWorld {
   npc: Readonly<Record<string, { attitude: number; marks: readonly string[] }>>;
   vouched: readonly string[];
   scenarios: Readonly<
-    Record<string, { status: string; clocks: Readonly<Record<string, number>>; turns?: readonly string[] }>
+    Record<
+      string,
+      {
+        status: string;
+        clocks: Readonly<Record<string, number>>;
+        turns?: readonly string[];
+        /** Utfallets nyckel när scenariot är avgjort. Utfallet är offentligt. */
+        outcome?: string | null;
+      }
+    >
   >;
   areas: Readonly<Record<string, { status: string; exposure: number }>>;
   offices: Readonly<Record<string, "vacant" | "npc" | "player" | "me">>;
@@ -324,6 +335,7 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
         if (c.clock.max !== undefined && v > c.clock.max) return false;
       }
       if (c.turned !== undefined && !(sc.turns ?? []).includes(c.turned)) return false;
+      if (c.outcome && !c.outcome.includes(sc.outcome ?? "")) return false;
       return true;
     }
     case "season": {

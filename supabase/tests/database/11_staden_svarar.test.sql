@@ -1,6 +1,6 @@
 -- Staden svarar: ringar på vattnet, vändpunkter och säsongsövergången. Med läckagetester.
 begin;
-select plan(44);
+select plan(45);
 
 insert into public.chronicle (id, slug, name) values ('00000000-0000-7000-8000-0000000000cb', 'test11', 'Test');
 insert into public.chapter (id, chronicle_id, number, starts_at, ends_at)
@@ -149,6 +149,8 @@ select is((public.story_world('00000000-0000-7000-8000-00000000a011') -> 'season
   'storymotorn vet vilken säsong det är');
 select ok((public.story_world('00000000-0000-7000-8000-00000000a011') -> 'season' -> 'legacy') ? 'kaj4:nobody',
   'och vad som ärvdes');
+select is(public.story_world('00000000-0000-7000-8000-00000000a011') -> 'scenarios' -> 'kaj4' ->> 'outcome', 'nobody',
+  'berättelserna ser hur frågan avgjordes');
 
 -- ---------- Läckagetester ----------
 set local role authenticated;
