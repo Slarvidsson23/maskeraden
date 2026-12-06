@@ -42,3 +42,14 @@ describe("inloggning", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Servern är inte konfigurerad");
   });
 });
+
+describe("vyerna i App", () => {
+  // Vyerna väljs i en enda kedja av if/else. En lös `if` mitt i kedjan gjorde att I natt, Karta, Tillhåll
+  // och Inkorg alltid visade reservtexten (PR #9). Kedjan får bara börja en gång.
+  it("väljs i en enda if/else-kedja", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(`${process.cwd()}/src/App.tsx`, "utf8");
+    const starts = src.split("\n").filter((l) => /^ {2}if \(view === /.test(l));
+    expect(starts).toEqual(['  if (view === "tonight")']);
+  });
+});

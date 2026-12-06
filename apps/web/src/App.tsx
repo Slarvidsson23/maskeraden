@@ -267,23 +267,19 @@ export function App() {
     );
   else if (view === "sheet" && active && persona)
     content = (
-      <SheetView
-        client={client}
-        characterId={active.id}
-        name={persona.display_name}
-        clan={active.true_clan}
-        generation={active.true_generation ?? 13}
-        maxTrait={generationLimits(active.true_generation ?? 13).maxTrait}
-        bloodMax={bloodMax ?? 10}
-        sheet={fullSheet}
-        ledger={ledger}
-        onChanged={refresh}
-      />
-    );
-  if (view === "sheet" && active && persona)
-    content = (
       <>
-        {content}
+        <SheetView
+          client={client}
+          characterId={active.id}
+          name={persona.display_name}
+          clan={active.true_clan}
+          generation={active.true_generation ?? 13}
+          maxTrait={generationLimits(active.true_generation ?? 13).maxTrait}
+          bloodMax={bloodMax ?? 10}
+          sheet={fullSheet}
+          ledger={ledger}
+          onChanged={refresh}
+        />
         <PersonasPanel
           client={client}
           characterId={active.id}
@@ -431,7 +427,18 @@ export function App() {
           </button>
         </section>
       );
-  else content = <p className="muted">Den här vyn byggs i fas 1.</p>;
+  else
+    content = (
+      <NoCharacter
+        loading={signedIn && characters === null && !error}
+        error={error}
+        hasCharacter={(characters ?? []).length > 0}
+        onCreate={() => {
+          setView("tonight");
+          setCreating(true);
+        }}
+      />
+    );
 
   return (
     <AppShell
@@ -453,5 +460,35 @@ export function App() {
     >
       {content}
     </AppShell>
+  );
+}
+
+/** Det som visas i en vy som kräver en aktiv rollperson när det inte finns någon. */
+function NoCharacter(props: {
+  loading: boolean;
+  error: string | null;
+  hasCharacter: boolean;
+  onCreate: () => void;
+}) {
+  if (props.loading) return <p className="muted">Hämtar …</p>;
+  if (props.error)
+    return (
+      <p className="t-blood" role="alert">
+        {props.error}
+      </p>
+    );
+  return (
+    <section>
+      <p className="t-prose">
+        {props.hasCharacter
+          ? "Du har ingen rollperson i staden just nu. Den här vyn visar hennes natt när hon är det."
+          : "Du har ingen rollperson än. Den här vyn öppnas när du har skapat en."}
+      </p>
+      {!props.hasCharacter && (
+        <button className="btn btn-primary" onClick={props.onCreate}>
+          Skapa rollperson
+        </button>
+      )}
+    </section>
   );
 }
