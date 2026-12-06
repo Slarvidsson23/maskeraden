@@ -193,6 +193,11 @@ export interface Story {
    * steget väntar på spelaren.
    */
   thread?: { id: string; title: string; step: number; invitation: string };
+  /**
+   * Ett samtal med en bifigur på en plats. Det börjar i scenen på platsen, inte från listan, och bara när
+   * bifiguren är där.
+   */
+  conversation?: { place: string; npc: string };
 }
 
 export interface StoryContext {

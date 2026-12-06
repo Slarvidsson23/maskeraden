@@ -25,7 +25,13 @@ export function StoriesPanel(props: {
   hoursLeft?: number | null;
   setCurrent: (v: StoryView | null) => void;
   onDone: () => void;
+  /**
+   * "city": berättelserna i staden (utan samtal). "here": samtalen med dem som står där rollen står.
+   * Ett samtal som pågår visas där det började.
+   */
+  scope?: "city" | "here";
 }) {
+  const scope = props.scope ?? "city";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [echo, setEcho] = useState<string | null>(null);
@@ -125,17 +131,28 @@ export function StoriesPanel(props: {
     props.onDone();
   }
 
-  const c = props.current;
+  const isConversation = (id: string) => !!props.stories?.find((x) => x.id === id)?.conversation;
+  const c =
+    props.current && isConversation(props.current.storyId) === (scope === "here") ? props.current : null;
   // Trådens nästa steg först, sedan resten i den ordning de kom.
-  const list = [...(props.stories ?? [])].sort(
-    (a, b) =>
-      Number(!!b.thread && b.status === "open") - Number(!!a.thread && a.status === "open") ||
-      (a.thread?.step ?? 0) - (b.thread?.step ?? 0),
-  );
+  const list = [...(props.stories ?? [])]
+    .filter((s) => (scope === "here" ? !!s.conversation?.here : !s.conversation))
+    .sort(
+      (a, b) =>
+        Number(!!b.thread && b.status === "open") - Number(!!a.thread && a.status === "open") ||
+        (a.thread?.step ?? 0) - (b.thread?.step ?? 0),
+    );
+  if (scope === "here" && !c && list.length === 0 && !echo) return null;
+  // En annan berättelse pågår: samtalen får vänta.
+  if (scope === "here" && !c && props.current) return null;
   return (
-    <section ref={here} id="berattelsen" style={{ marginTop: 40, scrollMarginTop: 16 }}>
-      <h2 className="t-display-l" style={{ fontSize: 28, margin: 0 }}>
-        I staden i natt
+    <section
+      ref={here}
+      id={scope === "here" ? "samtalet" : "berattelsen"}
+      style={{ marginTop: scope === "here" ? 16 : 40, scrollMarginTop: 16 }}
+    >
+      <h2 className="t-display-l" style={{ fontSize: scope === "here" ? 22 : 28, margin: 0 }}>
+        {scope === "here" ? "Samtal här" : "I staden i natt"}
       </h2>
       {error && (
         <p role="alert" className="t-blood">
@@ -236,7 +253,7 @@ export function StoriesPanel(props: {
                 </button>
               ) : s.status === "open" ? (
                 <button className="btn" disabled={busy} onClick={() => start(s.id)}>
-                  Gå dit
+                  {s.conversation ? `Tala med ${s.conversation.npc}` : "Gå dit"}
                 </button>
               ) : (
                 <span className="t-ui-caption muted">
@@ -247,7 +264,7 @@ export function StoriesPanel(props: {
           ))}
         </div>
       )}
-      {!c && journal && journal.length > 0 && (
+      {scope === "city" && !c && journal && journal.length > 0 && (
         <section aria-labelledby="dagbok-heading" style={{ marginTop: 32, maxWidth: 640 }}>
           <h3 id="dagbok-heading" className="t-ui-heading">
             Dagbok

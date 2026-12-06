@@ -365,3 +365,88 @@ insert into public.npc (chronicle_id, slug, name, short_desc, kind, persona_id) 
   ('01938000-0000-7000-8000-000000000001', 'alva-hed', 'Alva Hed', 'Toreador som vill bli härold', 'vampire', null),
   ('01938000-0000-7000-8000-000000000001', 'tove-svarte', 'Tove Svarte', 'Elysiums väktare', 'vampire', null)
 on conflict (chronicle_id, slug) do nothing;
+
+-- Människorna på platserna (packages/content/src/manniskor.ts). Varje bifigur har en rollperson med
+-- rollblad, så att förmågor går att använda på henne, och timmar då hon finns på sin plats.
+insert into public.character (id, chronicle_id, account_id, is_npc, kind, status, true_clan, true_sect, true_generation,
+                              age_tier, court_standing) values
+  ('01938000-0000-7000-8000-000000000321', '01938000-0000-7000-8000-000000000001', null, true, 'vampire', 'active',
+   'brujah', 'anarch', 10, 'ancilla', 'recognized'),
+  ('01938000-0000-7000-8000-000000000322', '01938000-0000-7000-8000-000000000001', null, true, 'mortal_pc', 'active',
+   null, null, null, 'fledgling', 'recognized'),
+  ('01938000-0000-7000-8000-000000000323', '01938000-0000-7000-8000-000000000001', null, true, 'mortal_pc', 'active',
+   null, null, null, 'fledgling', 'recognized'),
+  ('01938000-0000-7000-8000-000000000324', '01938000-0000-7000-8000-000000000001', null, true, 'mortal_pc', 'active',
+   null, null, null, 'fledgling', 'recognized'),
+  ('01938000-0000-7000-8000-000000000325', '01938000-0000-7000-8000-000000000001', null, true, 'vampire', 'active',
+   'ventrue', 'camarilla', 9, 'ancilla', 'recognized'),
+  ('01938000-0000-7000-8000-000000000326', '01938000-0000-7000-8000-000000000001', null, true, 'vampire', 'active',
+   'toreador', 'camarilla', 11, 'neonate', 'recognized')
+on conflict (id) do nothing;
+
+insert into public.character_sheet (character_id, attributes, abilities, disciplines, virtues, humanity,
+                                    willpower_perm, willpower_cur, blood_cur, nature, demeanor) values
+  ('01938000-0000-7000-8000-000000000321',
+   '{"strength":3,"dexterity":3,"stamina":3,"charisma":3,"manipulation":3,"appearance":2,"perception":4,"intelligence":2,"wits":4}',
+   '{"streetwise":4,"empathy":3,"alertness":3,"brawl":3,"subterfuge":2,"awareness":2}',
+   '{"celerity":2,"potence":2,"presence":2}',
+   '{"conscience":3,"self_control":3,"courage":4}', 6, 6, 6, 12, 'Caregiver', 'Curmudgeon'),
+  ('01938000-0000-7000-8000-000000000322',
+   '{"strength":2,"dexterity":2,"stamina":2,"charisma":3,"manipulation":2,"appearance":2,"perception":3,"intelligence":3,"wits":3}',
+   '{"investigation":3,"expression":3,"alertness":2,"empathy":2,"computer":2}',
+   '{}', '{"conscience":3,"self_control":2,"courage":3}', 6, 4, 4, 10, 'Judge', 'Competitor'),
+  ('01938000-0000-7000-8000-000000000323',
+   '{"strength":2,"dexterity":2,"stamina":2,"charisma":2,"manipulation":2,"appearance":2,"perception":3,"intelligence":3,"wits":2}',
+   '{"law":2,"investigation":2,"alertness":2,"etiquette":1}',
+   '{}', '{"conscience":3,"self_control":3,"courage":2}', 7, 3, 3, 10, 'Conformist', 'Director'),
+  ('01938000-0000-7000-8000-000000000324',
+   '{"strength":3,"dexterity":2,"stamina":3,"charisma":3,"manipulation":2,"appearance":2,"perception":2,"intelligence":2,"wits":2}',
+   '{"leadership":1,"streetwise":2,"drive":2,"brawl":1}',
+   '{}', '{"conscience":2,"self_control":2,"courage":1}', 6, 2, 2, 10, 'Bon Vivant', 'Gallant'),
+  ('01938000-0000-7000-8000-000000000325',
+   '{"strength":3,"dexterity":3,"stamina":4,"charisma":2,"manipulation":3,"appearance":2,"perception":4,"intelligence":3,"wits":4}',
+   '{"alertness":4,"etiquette":4,"intimidation":3,"awareness":3,"melee":3,"politics":2}',
+   '{"dominate":2,"fortitude":3,"presence":1,"auspex":2}',
+   '{"conscience":2,"self_control":5,"courage":4}', 6, 8, 8, 14, 'Judge', 'Traditionalist'),
+  ('01938000-0000-7000-8000-000000000326',
+   '{"strength":2,"dexterity":3,"stamina":2,"charisma":4,"manipulation":4,"appearance":4,"perception":3,"intelligence":2,"wits":3}',
+   '{"performance":4,"etiquette":3,"expression":3,"subterfuge":3,"empathy":2}',
+   '{"presence":2,"auspex":1,"celerity":1}',
+   '{"conscience":2,"self_control":3,"courage":3}', 5, 5, 5, 11, 'Gallant', 'Celebrant')
+on conflict (character_id) do nothing;
+
+insert into public.persona (id, character_id, display_name, epithet, short_desc, is_primary, claimed_clan) values
+  ('01938000-0000-7000-8000-000000000331', '01938000-0000-7000-8000-000000000321', 'Nadja Ryd', null,
+   'en kvinna bakom baren med en trasa i handen och ett brännmärke på handryggen', true, null),
+  ('01938000-0000-7000-8000-000000000332', '01938000-0000-7000-8000-000000000322', 'Lea Nordin', null,
+   'en kvinna i hörnet med en penna mellan fingrarna', true, null),
+  ('01938000-0000-7000-8000-000000000333', '01938000-0000-7000-8000-000000000323', 'Annika Salo', null,
+   'en kvinna i reflexväst med en pärm under armen', true, null),
+  ('01938000-0000-7000-8000-000000000334', '01938000-0000-7000-8000-000000000324', 'Bo Vik', null,
+   'en kraftig man i arbetsjacka som skrattar för högt', true, null),
+  ('01938000-0000-7000-8000-000000000335', '01938000-0000-7000-8000-000000000325', 'Tove Svarte', 'Elysiums väktare',
+   'en lång, smal kvinna med en svart bok', true, 'ventrue'),
+  ('01938000-0000-7000-8000-000000000336', '01938000-0000-7000-8000-000000000326', 'Alva Hed', null,
+   'en kvinna i röd kappa och handskar', true, 'toreador')
+on conflict (id) do nothing;
+
+update public.npc set persona_id = v.persona::uuid
+  from (values ('nadja', '01938000-0000-7000-8000-000000000331'),
+               ('lea-nordin', '01938000-0000-7000-8000-000000000332'),
+               ('annika-salo', '01938000-0000-7000-8000-000000000333'),
+               ('bo-vik', '01938000-0000-7000-8000-000000000334'),
+               ('tove-svarte', '01938000-0000-7000-8000-000000000335'),
+               ('alva-hed', '01938000-0000-7000-8000-000000000336')) as v (slug, persona)
+ where npc.slug = v.slug and npc.chronicle_id = '01938000-0000-7000-8000-000000000001' and npc.persona_id is null;
+
+insert into public.npc_presence (npc_id, place_id, from_hour, to_hour)
+select n.id, p.id, v.f, v.t
+  from (values ('nadja', 'sista-skiftet', 0, 23),
+               ('lea-nordin', 'sista-skiftet', 16, 4),
+               ('annika-salo', 'kaj-4', 0, 23),
+               ('bo-vik', 'kaj-4', 12, 2),
+               ('tove-svarte', 'stadsmuseet', 0, 23),
+               ('alva-hed', 'stadsmuseet', 18, 5)) as v (npc, place, f, t)
+  join public.npc n on n.slug = v.npc and n.chronicle_id = '01938000-0000-7000-8000-000000000001'
+  join public.place p on p.slug = v.place and p.chronicle_id = n.chronicle_id
+on conflict do nothing;

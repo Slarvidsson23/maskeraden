@@ -1,7 +1,7 @@
 // Stories: korta berättelser som kostar nattens timmar och lämnar verkliga följder i staden.
 //   POST /stories/list     Alla stories rollpersonen kan se, med läge (öppen, vilar, pågår)
 //   POST /stories/current  Den pågående storyn, med nodens text och val
-//   POST /stories/start    { storyId }
+//   POST /stories/start    { storyId }    Ett samtal går bara att börja där bifiguren står
 //   POST /stories/choose   { runId, choiceId, revision, key }   key gör valet idempotent
 //   POST /stories/leave    { runId }               Gå därifrån. Storyn pausas och kan fortsätta senare.
 //   POST /stories/journal                          Dagboken: stories rollpersonen har upplevt, med det som hände
@@ -67,6 +67,35 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
 
 const NAMES: Record<string, string> = Object.fromEntries(NPCS.map((n) => [n.slug, n.name]));
 
+/**
+ * Var rollen står just nu och vilka bifigurer som står där med henne. Samtal går bara att börja med
+ * den som är på samma plats.
+ */
+async function hereNow(
+  db: SupabaseClient,
+  characterId: string,
+): Promise<{ place: string | null; npcs: string[] }> {
+  const { data: me } = await db
+    .from("scene_participant")
+    .select("scene_id, scene:scene_id (place:place_id (slug))")
+    .eq("character_id", characterId)
+    .is("left_at", null)
+    .order("joined_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!me) return { place: null, npcs: [] };
+  const place = (me.scene as unknown as { place: { slug: string } | null } | null)?.place?.slug ?? null;
+  const { data: others } = await db
+    .from("scene_participant")
+    .select("persona_id")
+    .eq("scene_id", me.scene_id)
+    .is("left_at", null);
+  const personas = (others ?? []).map((o) => o.persona_id as string);
+  if (personas.length === 0) return { place, npcs: [] };
+  const { data: npcs } = await db.from("npc").select("slug").in("persona_id", personas);
+  return { place, npcs: (npcs ?? []).map((n) => n.slug as string) };
+}
+
 /** En story med ett tema som spelaren sagt nej till visas inte. */
 const allowed = (s: Story, limits: Record<string, string>) => s.themes.every((t) => limits[t] !== "no");
 
@@ -112,9 +141,10 @@ Deno.serve(async (req) => {
   const currentView = () => (active ? viewOf(active, L!.ctx) : null);
 
   if (path === "/list") {
-    const { data: chapter } = await db.rpc("current_chapter", {
-      p_chronicle: L.chronicleId,
-    });
+    const [{ data: chapter }, here] = await Promise.all([
+      db.rpc("current_chapter", { p_chronicle: L.chronicleId }),
+      hereNow(db, characterId),
+    ]);
     const { data: areas } = await db.from("area").select("slug, name");
     const areaName = new Map((areas ?? []).map((a) => [a.slug as string, a.name as string]));
     return json({
@@ -137,6 +167,13 @@ Deno.serve(async (req) => {
           area: areaName.get(s.area) ?? s.area,
           hours: s.hours,
           thread: s.thread ?? null,
+          // Ett samtal: med vem, och om hen står där rollen står just nu.
+          conversation: s.conversation
+            ? {
+                npc: NAMES[s.conversation.npc] ?? s.conversation.npc,
+                here: here.place === s.conversation.place && here.npcs.includes(s.conversation.npc),
+              }
+            : null,
           status: active?.story_id === s.id ? "active" : paused ? "paused" : resting ? "resting" : "open",
         };
       }),
@@ -185,6 +222,11 @@ Deno.serve(async (req) => {
     }
     if (active) {
       return problem("CONFLICT", "Du är redan mitt i en annan berättelse.");
+    }
+    if (story.conversation) {
+      const here = await hereNow(db, characterId);
+      if (here.place !== story.conversation.place || !here.npcs.includes(story.conversation.npc))
+        return problem("DENIED", `${NAMES[story.conversation.npc] ?? "Hen"} är inte här just nu.`);
     }
     // Ett start som ändå skulle nekas får inte kosta nattens blod eller timmar.
     if (!resuming && story.cooldown === "once" && mine.some((r) => r.status === "done")) {

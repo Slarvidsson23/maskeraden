@@ -1055,6 +1055,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"npc_presence": {
+                  Row: {
+                    "from_hour": number,"npc_id": string,"place_id": string,"to_hour": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "from_hour": number,"npc_id": string,"place_id": string,"to_hour": number
+                  }
+                  Update: {
+                    "from_hour"?: number,"npc_id"?: string,"place_id"?: string,"to_hour"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "npc_presence_npc_id_fkey"
+      columns: ["npc_id"]
+isOneToOne: false
+      referencedRelation: "npc"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "npc_presence_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"observation": {
                   Row: {
                     "channel": string,"event_id": number,"id": string,"learned_at": string,"observed_at": string,"params": NonNullable<Json>,"read_at": string | null,"recipient_character_id": string,"scene_id": string | null,"shown_persona_ids": (string)[],"template": string
@@ -2494,6 +2520,9 @@ isOneToOne: false
               "at": string,"kind": string,"ref": string
             }[]
                            },
+"city_hour":
+{ Args: { "p_at"?: string }; Returns: number
+                           },
 "city_map":
 { Args: { "p_character": string }; Returns: Json
                            },
@@ -2825,6 +2854,9 @@ isOneToOne: false
 "note_knowledge":
 { Args: { "p_certainty": string,"p_character": string,"p_field": string,"p_persona": string,"p_value": string }; Returns: undefined
                            },
+"npc_here":
+{ Args: { "p_from": number,"p_hour": number,"p_to": number }; Returns: boolean
+                           },
 "npc_memories":
 { Args: { "p_chronicle": string }; Returns: Json
                            },
@@ -2875,6 +2907,9 @@ isOneToOne: false
 { Args: { "p_place": string,"p_sheriff": string }; Returns: {
               "label": string,"last_seen": string
             }[]
+                           },
+"populate_place":
+{ Args: { "p_place": string }; Returns: number
                            },
 "post_board":
 { Args: { "p_body": string,"p_character": string,"p_place": string }; Returns: string
@@ -3038,6 +3073,9 @@ isOneToOne: false
                            },
 "settle_economy":
 { Args: { "p_chapter": string,"p_chronicle": string }; Returns: number
+                           },
+"settle_npcs":
+{ Args: { "p_scene": string }; Returns: undefined
                            },
 "share_knowledge":
 { Args: { "p_character": string,"p_item": string,"p_persona": string }; Returns: undefined

@@ -1,0 +1,145 @@
+// Människorna på platserna: bifigurer som kommer in på sin plats och svarar när en rollperson talar till dem
+// eller använder en förmåga på dem. Svaren väljs av regelmotorn (bifigur.ts) ur profilerna i
+// packages/content/src/manniskor.ts. Allt här körs med servicerollen.
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
+import { npcReply, seedOf, type NpcSituation } from "../../../packages/rules-engine/src/index.ts";
+import { personBySlug } from "../../../packages/content/src/index.ts";
+
+/** Ställ platsens bifigurer i ordning innan en rollperson går in. Ett fel här stoppar inte inträdet. */
+export async function populatePlace(db: SupabaseClient, placeId: string): Promise<void> {
+  const { error } = await db.rpc("populate_place", { p_place: placeId });
+  if (error) console.error("populate_place", error.message);
+}
+
+/** När den sista spelaren har gått går bifigurerna också. */
+export async function settleNpcs(db: SupabaseClient, sceneId: string): Promise<void> {
+  const { error } = await db.rpc("settle_npcs", { p_scene: sceneId });
+  if (error) console.error("settle_npcs", error.message);
+}
+
+interface PresentNpc {
+  npcId: string;
+  slug: string;
+  characterId: string;
+  personaId: string;
+}
+
+/** Bifigurer med profil som står i scenen just nu. */
+async function npcsInScene(
+  db: SupabaseClient,
+  sceneId: string,
+): Promise<{ npcs: PresentNpc[]; players: number }> {
+  const { data: parts } = await db
+    .from("scene_participant")
+    .select("character_id, persona_id, character:character_id (is_npc)")
+    .eq("scene_id", sceneId)
+    .is("left_at", null);
+  const npcParts = (parts ?? []).filter(
+    (p) => (p.character as unknown as { is_npc: boolean } | null)?.is_npc,
+  );
+  const players = (parts ?? []).length - npcParts.length;
+  if (npcParts.length === 0) return { npcs: [], players };
+  const { data: npcs } = await db
+    .from("npc")
+    .select("id, slug, persona_id")
+    .in(
+      "persona_id",
+      npcParts.map((p) => p.persona_id as string),
+    );
+  return {
+    players,
+    npcs: (npcs ?? [])
+      .filter((n) => personBySlug(n.slug as string))
+      .map((n) => ({
+        npcId: n.id as string,
+        slug: n.slug as string,
+        personaId: n.persona_id as string,
+        characterId: npcParts.find((p) => p.persona_id === n.persona_id)!.character_id as string,
+      })),
+  };
+}
+
+/**
+ * Låt en bifigur svara. `targetPersonaId` är den rollen vände sig till. Saknas den svarar bifiguren bara
+ * när rollen är ensam med henne, så att den som talar i ett rum med en enda människa får svar.
+ */
+export async function npcRespond(
+  db: SupabaseClient,
+  args: {
+    sceneId: string;
+    actorCharacterId: string;
+    targetPersonaId: string | null;
+    situation: NpcSituation;
+    said?: string;
+  },
+): Promise<void> {
+  try {
+    const { npcs: present, players } = await npcsInScene(db, args.sceneId);
+    // Talar rollen till rummet svarar bifiguren bara om hon är den enda att tala med: ingen annan spelare
+    // och ingen annan bifigur. Annars tar hon inte ordet från spelarna.
+    const npc = args.targetPersonaId
+      ? present.find((n) => n.personaId === args.targetPersonaId)
+      : present.length === 1 && players === 1
+        ? present[0]
+        : undefined;
+    if (!npc || npc.characterId === args.actorCharacterId) return;
+    const profile = personBySlug(npc.slug)!;
+
+    const [{ data: mem }, { data: gameDate }, { data: actor }] = await Promise.all([
+      db
+        .from("npc_memory")
+        .select("attitude, marks, history")
+        .eq("npc_id", npc.npcId)
+        .eq("character_id", args.actorCharacterId)
+        .maybeSingle(),
+      db.rpc("game_date"),
+      db
+        .from("scene_participant")
+        .select("persona_id")
+        .eq("scene_id", args.sceneId)
+        .eq("character_id", args.actorCharacterId)
+        .is("left_at", null)
+        .maybeSingle(),
+    ]);
+    const historyLength = Array.isArray(mem?.history) ? mem.history.length : 0;
+    const reply = npcReply(
+      profile,
+      args.situation,
+      {
+        attitude: (mem?.attitude as number | undefined) ?? 0,
+        marks: (mem?.marks as string[] | undefined) ?? [],
+      },
+      {
+        said: args.said,
+        gameDate: String(gameDate ?? ""),
+        seed: seedOf(
+          `${args.sceneId}:${args.actorCharacterId}:${historyLength}:${args.said ?? args.situation}`,
+        ),
+      },
+    );
+    if (!reply) return;
+    const { error } = await db.rpc("post_in_scene", {
+      p_character: npc.characterId,
+      p_scene: args.sceneId,
+      p_mode: reply.mode,
+      p_body: reply.text,
+      p_to_persona: reply.mode === "say" ? ((actor?.persona_id as string | undefined) ?? null) : null,
+    });
+    if (error) {
+      console.error("npc post", error.message);
+      return;
+    }
+    // Bara det som är värt att minnas hamnar i hennes minne och i spelarens lista över människor.
+    if (!reply.mark && !reply.delta) return;
+    await db.rpc("remember", {
+      p_npc: npc.npcId,
+      p_character: args.actorCharacterId,
+      p_delta: reply.delta ?? 0,
+      p_mark: reply.mark ?? null,
+      p_note: reply.mark === "träffat" ? "Vi träffades." : (reply.mark ?? "Det hände något."),
+    });
+  } catch (e) {
+    // En bifigur som inte svarar är bättre än en spelare vars ord inte kom fram.
+    console.error("npcRespond", e);
+  }
+}

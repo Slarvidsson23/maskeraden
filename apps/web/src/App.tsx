@@ -171,7 +171,7 @@ export function App() {
   );
   const stories = useStories(
     supabase,
-    view === "map" || view === "tonight" ? (active?.id ?? null) : null,
+    view === "map" || view === "tonight" || view === "scenes" ? (active?.id ?? null) : null,
     tick + viewSeq,
   );
   const court = useCourt(supabase, view === "court" ? (active?.id ?? null) : null, tick);
@@ -496,6 +496,16 @@ export function App() {
               reloadCharacters();
             }}
             onLeft={() => setView("map")}
+          />
+          <StoriesPanel
+            client={client}
+            characterId={active.id}
+            stories={stories.stories}
+            current={stories.current}
+            hoursLeft={night?.hours_left ?? null}
+            setCurrent={stories.setCurrent}
+            onDone={refresh}
+            scope="here"
           />
           <ObservePanel
             client={client}
