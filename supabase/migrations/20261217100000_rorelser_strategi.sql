@@ -237,7 +237,7 @@ begin
   -- Man angriper bara det man har skäl att tro att någon står bakom. Svaret avslöjar inte mer än rollen vet.
   if not exists (select 1 from public.business_knowledge k
                   where k.business_id = b.id and k.character_id = p_character and k.level >= 2) then
-    raise exception 'NOT_KNOWN' using errcode = 'P0001';
+    raise exception 'OWNER_UNKNOWN' using errcode = 'P0001';
   end if;
   if b.owner_character_id = p_character then
     raise exception 'INVALID' using errcode = 'P0001';

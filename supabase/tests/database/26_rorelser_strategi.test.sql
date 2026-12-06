@@ -61,7 +61,7 @@ select is((select heat from public.character_empire where character_id = '000000
 
 -- Angrepp: bara där man misstänker någon.
 select throws_ok($$ select public.business_attack('00000000-0000-7000-8000-00000000b026', 'spelet26', 'svaltning', 2) $$,
-  'P0001', 'NOT_KNOWN', 'utan misstanke inget angrepp');
+  'P0001', 'OWNER_UNKNOWN', 'utan misstanke inget angrepp');
 select public.business_learn('00000000-0000-7000-8000-00000000b026', '00000000-0000-7000-8000-0000000006b2', 2,
                              '00000000-0000-7000-8000-0000000a0026', 'test');
 select is(public.business_attack('00000000-0000-7000-8000-00000000b026', 'spelet26', 'svaltning', 2) ->> 'result',

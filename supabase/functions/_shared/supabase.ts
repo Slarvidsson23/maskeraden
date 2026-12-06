@@ -66,7 +66,7 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
   ALREADY_TENDED: ["DENIED", "Du har redan skött den här rörelsen det här kapitlet."],
   MAX_LEVEL: ["DENIED", "Den kan inte växa mer."],
   LOYALTY_TOO_LOW: ["DENIED", "Människan som driver den bryr sig inte tillräckligt för att bygga vidare."],
-  NOT_KNOWN: ["DENIED", "Du vet inte vem som står bakom. Ta reda på det först."],
+  OWNER_UNKNOWN: ["DENIED", "Du vet inte vem som står bakom. Ta reda på det först."],
   ALREADY_CHALLENGED: ["DENIED", "Du rör dig redan mot den."],
   INSUFFICIENT_FUNDS: ["DENIED", "Du har inte så mycket att sätta in."],
   ALIAS_LIMIT: ["DENIED", "Du kan ha högst tre alias."],
