@@ -11,7 +11,10 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  reporter: [["list", { printSteps: true }], ["html", { open: "never" }]],
+  reporter: [
+    ["list", { printSteps: true }],
+    ["html", { open: "never" }],
+  ],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://127.0.0.1:4173",
     actionTimeout: 30_000,
