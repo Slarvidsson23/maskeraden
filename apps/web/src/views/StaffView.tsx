@@ -1,5 +1,13 @@
 import { meritInfo } from "@maskeraden/rules-engine";
-import { ModerationTab, OfficesTab, proposalText, ScenariosTab, SeasonsTab, TestTab } from "./StaffPilot.tsx";
+import {
+  ModerationTab,
+  OfficesTab,
+  proposalText,
+  ScenariosTab,
+  SeasonsTab,
+  StoriesTab,
+  TestTab,
+} from "./StaffPilot.tsx";
 import { playableClans } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
@@ -11,6 +19,7 @@ type Tab =
   | "queue"
   | "scenarios"
   | "seasons"
+  | "stories"
   | "npcs"
   | "scenes"
   | "offices"
@@ -22,6 +31,7 @@ const TABS: [Tab, string][] = [
   ["queue", "Bedömningskö"],
   ["scenarios", "Scenarier"],
   ["seasons", "Säsonger"],
+  ["stories", "Berättelser"],
   ["npcs", "Bifigurer"],
   ["scenes", "Scener och insyn"],
   ["offices", "Ämbeten"],
@@ -146,6 +156,7 @@ export function StaffView(props: { client: SupabaseClient; places: Place[] }) {
       {tab === "offices" && <OfficesTab call={call} />}
       {tab === "moderation" && <ModerationTab call={call} />}
       {tab === "test" && <TestTab call={call} />}
+      {tab === "stories" && <StoriesTab call={call} />}
     </section>
   );
 }

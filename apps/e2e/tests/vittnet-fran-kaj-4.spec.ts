@@ -430,6 +430,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await reloadTo(pAda, "Kontakter");
     const ev = sectionWith(pAda, "Bevis du har").locator("article", { hasText: "Garderobskvittot" });
     await ev.getByLabel("Lämna beviset: till vem", { exact: true }).selectOption({ label: "Siv Berg" });
+    await expect(ev).toContainText("Du lämnar originalet till Siv Berg. Det försvinner ur dina bevis.");
     await ev.getByRole("button", { name: "Lämna beviset", exact: true }).click();
     await expect(pAda.getByText("Beviset är lämnat.")).toBeVisible();
 
@@ -663,6 +664,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
       "Bedömningskö",
       "Scenarier",
       "Säsonger",
+      "Berättelser",
       "Bifigurer",
       "Scener och insyn",
       "Påbud",

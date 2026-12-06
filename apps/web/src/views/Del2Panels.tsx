@@ -572,14 +572,13 @@ export function NewsFeed(props: { news: NewsItem[] }) {
       </div>
       <div className="mk-col" style={{ maxWidth: 640, marginTop: 8 }}>
         {props.news.slice(0, 5).map((n, i) => (
-          <article key={i} className="mk-card">
-            <div className="t-ui-caption muted">
-              {n.medium} · {when(n.created_at)}
+          <article key={i} className="mk-card newspaper">
+            <div className="newspaper-masthead">
+              <span>{n.medium}</span>
+              <span>{when(n.created_at)}</span>
             </div>
-            <div className="t-title" style={{ fontSize: 20 }}>
-              {n.headline}
-            </div>
-            <p className="t-prose-small">{n.body}</p>
+            <div className="newspaper-headline">{n.headline}</div>
+            <p className="t-prose-small newspaper-body">{n.body}</p>
           </article>
         ))}
       </div>

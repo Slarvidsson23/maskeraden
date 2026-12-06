@@ -653,3 +653,51 @@ textarea.field {
     display: none;
   }
 }
+
+/* Institutionernas form. Färgen bär stämning; ord och form bär funktion. */
+.newspaper {
+  border-top: 3px double var(--line-strong);
+}
+.newspaper-masthead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-display, "Cormorant Garamond", serif);
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+.newspaper-headline {
+  font-family: var(--font-display, "Cormorant Garamond", serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.newspaper-body {
+  column-width: 22ch;
+  column-gap: 20px;
+  margin-bottom: 0;
+}
+.protocol {
+  border-left: 2px solid var(--brass);
+  padding-left: 10px;
+}
+.protocol-mark {
+  color: var(--brass);
+  margin-right: 6px;
+}
+.official {
+  position: relative;
+}
+.official::after {
+  content: "♔";
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  color: var(--brass);
+  font-size: 20px;
+  opacity: 0.8;
+}

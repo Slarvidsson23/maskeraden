@@ -325,12 +325,25 @@ export const FARJAN: Story = {
         },
         {
           id: "bribe",
-          label: "Fråga föraren vad han kör, och betala för svaret.",
+          label: "Fråga föraren vad han kör.",
+          intent: "Han har fått betalt för att inte veta. Kanske vill han säga det ändå.",
+          roll: { pool: ["attributes.charisma", "abilities.streetwise"], difficulty: 6 },
           outcomes: {
-            auto: {
+            failure: {
               next: "END",
-              text: "”Kylda lådor till Tallinn”, säger han. ”Blodbanker betalar bra för det som ingen räknar.”",
+              text: "”Jag kör det jag får betalt för att köra.” Han kastar fimpen och sätter sig i hytten.",
+            },
+            success: {
+              next: "END",
+              text: "”Kylda lådor till Tallinn”, säger han. ”Blodbanker betalar bra för det som ingen räknar. Det står Nattkliniken på dem, om du undrar.”",
               effects: [
+                {
+                  type: "knowledge",
+                  key: "farjan.blodlasten",
+                  title: "Blodlasten på Färjeläget",
+                  text: "En lastbil med kylboxar märkta Nattkliniken skulle med färjan till Tallinn. Föraren hade fått betalt för att inte titta i lastutrymmet.",
+                  certainty: "trolig",
+                },
                 {
                   type: "rumor",
                   claim: "Någon smugglar ut kylda blodpåsar med färjan från Färjeläget.",
@@ -369,12 +382,22 @@ export const FARJAN: Story = {
         },
         {
           id: "report",
-          label: "Lämna allt och berätta för hovet.",
+          label: "Lämna allt som det är, och ta med dig vad du såg.",
+          intent: "Det här vill sheriffen veta. Du kan lämna ett tips under Hov.",
           outcomes: {
             auto: {
               next: "END",
-              text: "Du stänger luckan. Det här är något hovet vill veta.",
-              effects: [{ type: "flag", key: "farjan.blod", value: true }],
+              text: "Du stänger luckan och skriver upp registreringsnumret. Lastbilen rullar ombord tio minuter senare. Vill du att sheriffen ska veta kan du lämna ett tips under Hov.",
+              effects: [
+                { type: "flag", key: "farjan.blod", value: true },
+                {
+                  type: "knowledge",
+                  key: "farjan.blodlasten",
+                  title: "Blodlasten på Färjeläget",
+                  text: "En lastbil med kylboxar märkta Nattkliniken skulle med färjan till Tallinn. Föraren hade fått betalt för att inte titta i lastutrymmet.",
+                  certainty: "säker",
+                },
+              ],
             },
           },
         },
@@ -406,12 +429,22 @@ export const KLUBBEN: Story = {
         },
         {
           id: "tip",
-          label: "Säg till sheriffens folk.",
+          label: "Gå härifrån och berätta det för sheriffen.",
+          intent: "Du kan lämna ett tips under Hov. Det är sheriffen som avgör vad som händer.",
           outcomes: {
             auto: {
               next: "END",
-              text: "Du skickar ett bud. Om de är gäster utan pass får hovet veta det.",
-              effects: [{ type: "flag", key: "klubben.anmalt", value: true }],
+              text: "Du går innan någon av dem hinner se dig. Tre gäster utan pass i Söderport. Vill du att sheriffen ska veta kan du lämna ett tips under Hov.",
+              effects: [
+                { type: "flag", key: "klubben.anmalt", value: true },
+                {
+                  type: "knowledge",
+                  key: "klubben.gasterna",
+                  title: "Tre gäster utan pass",
+                  text: "Tre unga vampyrer som inte har presenterat sig vid hovet släpptes in på Sista Skiftet av dörrvakten.",
+                  certainty: "säker",
+                },
+              ],
             },
           },
         },
