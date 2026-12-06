@@ -248,15 +248,80 @@ Deno.serve(async (req) => {
       return json({ eventId: data }, 201);
     }
     case "/events/rsvp": {
-      if (!isId(b.eventId) || !["yes", "maybe", "no"].includes(String(b.status)))
+      if (!isId(b.eventId) || !["yes", "maybe", "no", "proxy", "propose"].includes(String(b.status)))
         return problem("BAD_REQUEST", "Ogiltigt svar.");
-      const { error } = await db.rpc("rsvp_event", {
+      const proposed = b.proposedAt ? new Date(String(b.proposedAt)) : null;
+      if (b.status === "propose" && (!proposed || Number.isNaN(proposed.getTime())))
+        return problem("BAD_REQUEST", "Föreslå en tid.");
+      const { error } = await db.rpc("rsvp_event_full", {
         p_character: characterId,
         p_event: b.eventId,
         p_status: b.status,
+        p_note: text(b.note, 0, 300) ?? "",
+        p_proposed: proposed ? proposed.toISOString() : null,
       });
       if (error) return dbError(error);
       return json({ ok: true });
+    }
+    case "/meeting": {
+      const title = text(b.title, 3, 80);
+      const starts = new Date(String(b.startsAt));
+      const hours = Number(b.hours);
+      const newPlace = isId(b.placeId) ? null : text(b.newPlace, 2, 60);
+      if (!title || Number.isNaN(starts.getTime()) || !Number.isInteger(hours) || hours < 1 || hours > 12)
+        return problem("BAD_REQUEST", "Ange titel, tid och längd (1–12 timmar).");
+      if (!isId(b.placeId) && !newPlace) return problem("BAD_REQUEST", "Välj en plats eller beskriv en ny.");
+      const { data, error } = await db.rpc("create_meeting", {
+        p_character: characterId,
+        p_title: title,
+        p_description: text(b.description, 0, 1000) ?? "",
+        p_place: isId(b.placeId) ? b.placeId : null,
+        p_new_place: newPlace,
+        p_mood: text(b.mood, 0, 200) ?? "",
+        p_starts: starts.toISOString(),
+        p_hours: hours,
+        p_visibility: b.visibility === "public" ? "public" : "invite",
+        p_invite: Array.isArray(b.invite) ? b.invite.filter(isId).slice(0, 30) : [],
+      });
+      if (error) return dbError(error);
+      return json(data, 201);
+    }
+    case "/search": {
+      if (!isId(b.sceneId)) return problem("BAD_REQUEST", "sceneId saknas.");
+      // Man undersöker platsen man faktiskt är på.
+      const { data: sp } = await db
+        .from("scene_participant")
+        .select("scene:scene_id (place_id, status)")
+        .eq("scene_id", b.sceneId)
+        .eq("character_id", characterId)
+        .is("left_at", null)
+        .maybeSingle();
+      const scene = sp?.scene as unknown as { place_id: string; status: string } | null;
+      if (!scene || scene.status !== "open") return problem("DENIED", "Du är inte där.");
+      const [sheet, { data: clues }] = await Promise.all([
+        loadSheet(),
+        db.rpc("seekable_clues", { p_character: characterId, p_place: scene.place_id }),
+      ]);
+      if (!sheet) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+      const rows = (
+        (clues ?? []) as { clue_id: string; requirement: ClueRequirement; searched_tonight: boolean }[]
+      ).filter((c) => !c.searched_tonight && canSeek(sheet, c.requirement));
+      const rng = cryptoRng();
+      const results = rows.map((c) => {
+        const r = seekClue(sheet, c.requirement, rng);
+        return {
+          clue_id: c.clue_id,
+          found: r.found,
+          roll: r.roll ? { dice: r.roll.dice, result: r.roll.result } : null,
+        };
+      });
+      // Ett sök kostar en timme även när det inte finns något att hitta: spelaren vet inte i förväg.
+      const { data, error } = await db.rpc("record_clue_search", {
+        p_character: characterId,
+        p_results: results,
+      });
+      if (error) return dbError(error);
+      return json({ ...(data as object), searched: results.length });
     }
   }
   return problem("NOT_FOUND", "Okänd väg.");
