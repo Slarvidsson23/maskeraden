@@ -33,6 +33,7 @@ export function StoriesPanel(props: {
 }) {
   const scope = props.scope ?? "city";
   const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [echo, setEcho] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
@@ -80,6 +81,7 @@ export function StoriesPanel(props: {
   }
 
   async function pick(choiceId: string) {
+    setConfirming(null);
     if (!props.current) return;
     setBusy(true);
     setError(null);
@@ -212,7 +214,10 @@ export function StoriesPanel(props: {
                   className="btn btn-quiet story-choice-button"
                   disabled={busy || !ch.available}
                   aria-describedby={`choice-${ch.id}-meta`}
-                  onClick={() => pick(ch.id)}
+                  aria-expanded={ch.binding ? confirming === ch.id : undefined}
+                  onClick={() =>
+                    ch.binding ? setConfirming(confirming === ch.id ? null : ch.id) : pick(ch.id)
+                  }
                 >
                   {ch.label}
                 </button>
@@ -233,6 +238,21 @@ export function StoriesPanel(props: {
                   {ch.risk && <span className="t-amber"> · Risk: {ch.risk}</span>}
                   {ch.sin && <span className="sin-warning t-blood"> · {ch.sin}</span>}
                 </div>
+                {ch.binding && confirming === ch.id && (
+                  <div className="story-binding mk-col" role="group" aria-label="Bekräfta">
+                    <p className="t-ui-caption" style={{ margin: 0 }}>
+                      Det här är bindande. {ch.binding.witnesses}
+                    </p>
+                    <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }}>
+                      <button className="btn btn-primary" disabled={busy} onClick={() => pick(ch.id)}>
+                        {ch.binding.confirm}
+                      </button>
+                      <button className="btn btn-quiet" disabled={busy} onClick={() => setConfirming(null)}>
+                        Inte än
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {ch.helps && ch.available && (
                   <details className="t-ui-caption story-choice-helps">
                     <summary>Visa förutsättningar</summary>

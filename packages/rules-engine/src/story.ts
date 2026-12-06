@@ -195,6 +195,11 @@ export interface Outcome {
 
 export interface Choice {
   id: string;
+  /**
+   * Ett bindande val, som ett löfte eller en borgen inför vittnen. Spelaren ser vem som hör det och bekräftar med
+   * knappens egen text innan valet görs. Vanliga repliker går på ett tryck.
+   */
+  binding?: { confirm: string; witnesses: string };
   /** Handlingen, som rollen avser den. Ett bett, en skuld eller något som inte går att ångra ska stå här. */
   label: string;
   /** Kort om avsikten och det kortsiktiga målet, till exempel "Prata med Elin utan att jaga." */
@@ -423,6 +428,8 @@ export interface ChoiceView {
   sin: string | null;
   /** Förutsättningarna, för den som vill väga oddsen: vad som slås och mot vad. Visas först på begäran. */
   helps: string | null;
+  /** Bindande: bekräftas med egen knapp, och spelaren ser vem som hör det. */
+  binding: { confirm: string; witnesses: string } | null;
 }
 
 /** En begriplig förklaring till ett känt krav. Dolda krav förklaras aldrig. */
@@ -480,6 +487,9 @@ export function viewNode(
         c.sin && sinReaches(c.sin.level, ctx.sheet.humanity)
           ? `Det här kan kosta dig en del av din mänsklighet: ${c.sin.act.toLowerCase()}.`
           : null,
+      binding: c.binding
+        ? { confirm: personalize(c.binding.confirm, tie), witnesses: personalize(c.binding.witnesses, tie) }
+        : null,
       helps: c.roll
         ? `${c.roll.pool.map((r) => TRAIT_LABEL[r.split(".")[1] ?? ""] ?? r).join(" + ")} mot ${c.roll.difficulty}. ` +
           `Du slår ${poolOf(ctx, c.roll.pool)} tärningar.`

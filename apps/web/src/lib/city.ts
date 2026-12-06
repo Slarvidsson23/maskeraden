@@ -179,6 +179,8 @@ export interface StoryChoice {
   sin?: string | null;
   /** Vad som slås och mot vad. Visas först när spelaren ber om det. */
   helps?: string | null;
+  /** Bindande: bekräftas med egen knapp, och visar vem som hör det. */
+  binding?: { confirm: string; witnesses: string } | null;
 }
 
 export interface StoryView {

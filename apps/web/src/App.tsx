@@ -45,6 +45,7 @@ import { CreatorView } from "./views/CreatorView.tsx";
 import { HuntPanel } from "./views/HuntPanel.tsx";
 import { HavenView } from "./views/HavenView.tsx";
 import { RorelserView } from "./views/RorelserView.tsx";
+import { SedanSist } from "./views/SedanSist.tsx";
 import { InboxView, type InboxTab } from "./views/InboxView.tsx";
 import { StoriesPanel } from "./views/StoriesPanel.tsx";
 import { SheetView } from "./views/SheetView.tsx";
@@ -259,6 +260,19 @@ export function App() {
         sanctions={sanctions}
         paper={paper}
         season={season}
+        sinceLast={
+          active && (
+            <SedanSist
+              key={active.id}
+              client={client}
+              characterId={active.id}
+              paper={paper}
+              tick={tick}
+              onOpenContacts={() => setView("contacts")}
+              onOpenInbox={() => setView("inbox")}
+            />
+          )
+        }
         attention={<AttentionPanel items={attention} onOpen={openAttention} />}
         waiting={
           active && (

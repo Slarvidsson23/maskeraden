@@ -304,6 +304,10 @@ describe("kvällen vid färjan", () => {
   it("ambitionen öppnar borgen inför hovet, och bara den", () => {
     expect(ids("viktor", { ambition: "hovet" })).toContain("borgen");
     expect(ids("viktor", { ambition: "doman" })).not.toContain("borgen");
+    const borgen = viewNode(farjan, "viktor", ctx({ ...base, ambition: "hovet" }))!.choices.find(
+      (c) => c.id === "borgen",
+    )!;
+    expect(borgen.binding?.confirm).toBe("Gå i borgen för Viktor inför hovet");
   });
 
   it("ett misslyckat slag ger ett val om vad som skyddas först", () => {

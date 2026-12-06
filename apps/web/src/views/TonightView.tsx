@@ -25,6 +25,8 @@ export function TonightView(props: {
   paper?: NewsItem[];
   /** Öppningar: någon i staden behöver något. Visas direkt under nattens timmar. */
   openings?: React.ReactNode;
+  /** Sedan sist: vad rollen satte i rörelse, vem som har svarat och stadens version. Står först. */
+  sinceLast?: React.ReactNode;
   /** Det som kräver svar: kallelser, tjänster, svarsfönster och inbjudningar. Står överst. */
   attention?: React.ReactNode;
   /** Det som väntar på spelaren: en påbörjad story eller nästa steg i hennes tråd. */
@@ -100,6 +102,7 @@ export function TonightView(props: {
           )}
           {props.lotsInvite}
           {props.ambitionCard}
+          {props.sinceLast}
           {props.attention}
           {props.hoursLeft === 0 && <NightSpent onNavigate={props.onNavigate} />}
           {props.waiting}

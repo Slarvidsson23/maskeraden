@@ -1415,3 +1415,20 @@ button.mk-card:hover,
   border-left: 2px solid var(--brass);
   font-family: var(--font-display);
 }
+
+/* Sedan sist: korta rader, nyast först. */
+.sedan-sist-list {
+  margin: 4px 0 6px;
+  padding-left: var(--space-4);
+}
+.sedan-sist-list li + li {
+  margin-top: 2px;
+}
+
+/* Ett bindande val: vem som hör det, och en egen bekräftelse. */
+.story-binding {
+  gap: 6px;
+  margin-top: 6px;
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--brass);
+}
