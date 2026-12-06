@@ -117,10 +117,9 @@ export async function go(page: Page, label: string) {
   await nav(page, label).click();
   // Knappen kan vara dold igen när Mer-menyn har stängts, men den är fortfarande markerad som aktuell sida.
   await expect(
-    page
-      .getByRole("navigation", { name: "Huvudnavigation" })
-      .locator('[aria-current="page"]')
-      .filter({ hasText: new RegExp(`^(OOC\\s*)?${label}`) })
+    nav0
+      .getByRole("button", { name: new RegExp(`^(OOC\\s*)?${label}`), includeHidden: true })
+      .and(page.locator('[aria-current="page"]'))
       .first(),
   ).toBeAttached();
 }
