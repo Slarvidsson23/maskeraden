@@ -41,7 +41,7 @@ export const NADJA: NpcProfile = {
   replies: {
     greeting: [
       "”Du är ny. Sätt dig där jag ser dig. Jag heter Nadja.”",
-      "”Kvällen. Vill du ha något som ser ut som en drink, eller ska vi prata?”",
+      "”Kvällen. Jag heter Nadja. Vill du ha något som ser ut som en drink, eller ska vi prata?”",
     ],
     addressed: [
       "”Mm. Fortsätt.”",
@@ -72,6 +72,7 @@ export const NADJA: NpcProfile = {
         "”Hovet vill att du presenterar dig. Gör det innan de hör om dig från någon annan.”",
       ],
       mark: "frågade om hovet",
+      ask: { label: "Fråga hur man möter hovet", line: "”Hur presenterar man sig för hovet här?”" },
     },
     {
       words: ["jaga", "blod", "hunger", "hungrig"],
@@ -84,12 +85,18 @@ export const NADJA: NpcProfile = {
       words: ["ruth", "sheriff"],
       replies: ["”Ruth är hamnens hund. Hon biter den hovet pekar på. Var inte den.”"],
       mark: "frågade om Ruth",
+      ask: { label: "Fråga om sheriffen", line: "”Vad ska man veta om Ruth, sheriffen?”" },
     },
     {
       words: ["kaj 4", "kajen", "viktor"],
       replies: ["”Kaj 4 har haft en dålig månad. Det finns folk där som har sett för mycket.”"],
       minAttitude: 1,
       mark: "frågade om kaj 4",
+      ask: {
+        label: "Fråga om kaj 4",
+        line: "”Vad har hänt vid kaj 4?”",
+        needs: "kaj4.viktors-vittnesmal",
+      },
     },
   ],
 };
@@ -145,6 +152,7 @@ export const LEA_NORDIN: NpcProfile = {
         "”Lasten på kaj 4 godkänns för snabbt. Inspektören heter Annika Salo. Prata med henne, hon pratar inte med mig.”",
       ],
       mark: "frågade om reservporten",
+      ask: { label: "Fråga om reservporten", line: "”Vad vet du om reservporten vid kaj 4?”" },
     },
     {
       words: ["tidningen", "artikel", "skriva"],
@@ -201,12 +209,18 @@ export const ANNIKA_SALO: NpcProfile = {
         "”Viktor ser saker han inte borde se. Det är hans problem, inte ditt.”",
       ],
       mark: "frågade om Viktor",
+      ask: { label: "Fråga om Viktor", line: "”Hur mår Viktor?”", needs: "kaj4.viktors-vittnesmal" },
     },
     {
       words: ["containern", "lasten", "last", "protokoll"],
       replies: ["”Lasten var godkänd. Alla papper var i ordning. Det är allt jag säger.”"],
       minAttitude: 1,
       mark: "frågade om lasten",
+      ask: {
+        label: "Fråga om protokollet",
+        line: "”Vad står det i protokollet om lasten den natten?”",
+        needs: "kaj4.osignerat-protokoll",
+      },
     },
     {
       words: ["porten", "reservporten", "kort", "bo vik"],
@@ -266,6 +280,7 @@ export const BO_VIK: NpcProfile = {
         "”Mellan dig och mig: det försvann ur jackan efter ett kortparti. Det satt en lång karl med handskar vid bordet.”",
       ],
       mark: "frågade om kortet",
+      ask: { label: "Fråga om passerkortet", line: "”Var är ditt passerkort, Bo?”" },
     },
     {
       words: ["grå rock", "handskar", "mannen", "kortparti"],
@@ -274,6 +289,11 @@ export const BO_VIK: NpcProfile = {
       ],
       minAttitude: 1,
       mark: "berättade om mannen med handskarna",
+      ask: {
+        label: "Fråga om mannen med handskarna",
+        line: "”Mannen med handskarna som spelade med dig. Vem var han?”",
+        needs: "kaj4.bo-viks-kortparti",
+      },
     },
   ],
 };
@@ -326,6 +346,7 @@ export const TOVE_SVARTE: NpcProfile = {
         "”Begär presentation hos hovet. Jag ser till att den når rätt bord.”",
       ],
       mark: "frågade om presentationen",
+      ask: { label: "Fråga hur man presenterar sig", line: "”Hur presenterar man sig för hovet?”" },
     },
     {
       words: ["regler", "fred", "elysium", "freden"],
@@ -392,6 +413,7 @@ export const ALVA_HED: NpcProfile = {
         "”Härolden presenterar de nya. Säg ett ord så står jag bredvid dig nästa gång fursten tar emot. För en tjänst.”",
       ],
       mark: "talade om härolden",
+      ask: { label: "Fråga om härolden", line: "”Vad gör en härold vid hovet?”" },
     },
     {
       words: ["tjänst", "skuld", "prestation"],

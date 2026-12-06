@@ -67,6 +67,7 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
   THREAD_LIMIT: ["DENIED", "Du kan leda högst tre kotterier."],
   RATE_LIMITED: ["DENIED", "Vänta en stund innan du skriver igen."],
   HAVEN_EXISTS: ["DENIED", "Du har redan ett tillhåll."],
+  EXPIRED: ["DENIED", "Inbjudan gäller inte längre."],
   SCENE_RULE: ["DENIED", "Det går inte här."],
   ROUTINE_LIMIT: ["DENIED", "Du kan ha högst tre rutiner."],
   NO_AUDIENCE: ["DENIED", "Ingen är där för att höra."],

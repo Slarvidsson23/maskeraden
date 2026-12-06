@@ -126,3 +126,57 @@ describe("svarsförslag formade av färdigheter och dygder", () => {
     expect(npcTopicReply(profile, { attitude: -2, marks: [] }, 0)?.text).toBe("svaret");
   });
 });
+
+describe("svarsförslag formade av läget, Naturen och det rollen vet", () => {
+  const topics = [
+    { ask: { label: "Fråga om kortet", line: "”Var är kortet?”" } },
+    { ask: { label: "Fråga om mannen", line: "”Vem var mannen?”", needs: "kaj4.kortparti" } },
+  ];
+  it("en fråga som kräver kunskap föreslås bara för den som vet något", () => {
+    const blind = approachesFor(ctx({}, { topics, state: { blood: 1, willpowerCur: 5, knows: [] } }));
+    expect(blind.map((a) => a.label)).toContain("Fråga om kortet");
+    expect(blind.map((a) => a.label)).not.toContain("Fråga om mannen");
+    const knowing = approachesFor(
+      ctx({}, { topics, state: { blood: 1, willpowerCur: 5, knows: ["kaj4.kortparti"] } }),
+    );
+    expect(knowing.map((a) => a.label)).toContain("Fråga om mannen");
+    expect(knowing.find((a) => a.label === "Fråga om mannen")!.roll).toBeUndefined();
+  });
+  it("hungern gör det sociala svårare och ger ett eget förslag", () => {
+    const fed = approachesFor(ctx({ empathy: 2 }, { state: { blood: 0.9, willpowerCur: 5 } }));
+    const hungry = approachesFor(ctx({ empathy: 2 }, { state: { blood: 0.3, willpowerCur: 5 } }));
+    const d = (l: typeof fed) => l.find((a) => a.id === "empathy.read")!.roll!.difficulty;
+    expect(d(hungry)).toBe(d(fed) + 1);
+    expect(hungry.some((a) => a.id === "hunger.show")).toBe(true);
+  });
+  it("stressen tar bort Stå på dig och gör det sociala svårare", () => {
+    const v = { conscience: 2, self_control: 3, courage: 5 };
+    expect(
+      approachesFor(ctx({}, { virtues: v, state: { blood: 1, willpowerCur: 5 } })).some(
+        (a) => a.id === "courage.stand",
+      ),
+    ).toBe(true);
+    expect(
+      approachesFor(ctx({}, { virtues: v, state: { blood: 1, willpowerCur: 1 } })).some(
+        (a) => a.id === "courage.stand",
+      ),
+    ).toBe(false);
+  });
+  it("Naturen ger ett eget förslag: en vårdare erbjuder hjälp, en livsnjutare bjuder", () => {
+    expect(
+      approachesFor(ctx({}, { state: { blood: 1, willpowerCur: 5, nature: "Caregiver" } })).some(
+        (a) => a.id === "nature.help",
+      ),
+    ).toBe(true);
+    expect(
+      approachesFor(ctx({}, { state: { blood: 1, willpowerCur: 5, nature: "Bon Vivant" } })).some(
+        (a) => a.id === "nature.treat",
+      ),
+    ).toBe(true);
+    expect(
+      approachesFor(ctx({}, { state: { blood: 1, willpowerCur: 5, nature: "Judge" } })).some(
+        (a) => a.id === "nature.help",
+      ),
+    ).toBe(false);
+  });
+});

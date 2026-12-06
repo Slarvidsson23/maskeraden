@@ -2794,6 +2794,11 @@ isOneToOne: false
               "body": string,"delivered_at": string,"direction": string,"id": string,"other_label": string,"other_persona_id": string,"sent_at": string
             }[]
                            },
+"my_side_room_invites":
+{ Args: { "p_character": string }; Returns: {
+              "created_at": string,"from_label": string,"id": string,"room": string
+            }[]
+                           },
 "my_npcs":
 { Args: { "p_character": string }; Returns: {
               "attitude": number,"history": Json,"name": string,"short_desc": string,"updated_at": string,"word": string

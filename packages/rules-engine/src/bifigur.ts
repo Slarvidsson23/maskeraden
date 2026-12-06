@@ -48,6 +48,11 @@ export interface NpcTopic {
   mark?: string;
   /** Bara om inställningen är minst så här. Annars svarar hon undvikande. */
   minAttitude?: number;
+  /**
+   * Ämnet som ett svarsförslag: vad rollen frågar, med orden som väcker ämnet i repliken. Med `needs`
+   * föreslås frågan bara för den som vet något (en kunskapsnyckel) och därför har anledning att fråga.
+   */
+  ask?: { label: string; line: string; needs?: string };
 }
 
 export interface NpcPresence {

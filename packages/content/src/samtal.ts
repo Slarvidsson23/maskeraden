@@ -511,6 +511,13 @@ export const SAMTAL_TOVE: Story = {
                   mark: "lämnade kuvertet",
                   note: "Lämnade kuvertet till Tove.",
                 },
+                {
+                  type: "boon",
+                  npc: "nadja",
+                  direction: "npc_owes",
+                  level: "trivial",
+                  terms: "Du bar Nadjas kuvert till Tove utan att öppna det. Hon står i skuld till dig.",
+                },
               ],
             },
           },

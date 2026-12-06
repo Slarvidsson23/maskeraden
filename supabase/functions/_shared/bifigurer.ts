@@ -5,6 +5,19 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
 import { npcReply, seedOf, type NpcSituation } from "../../../packages/rules-engine/src/index.ts";
 import { personBySlug } from "../../../packages/content/src/index.ts";
 
+/**
+ * Första gången en bifigur hälsar presenterar hon sig: alla i rummet får veta hennes namn, precis som när en
+ * spelare trycker på Presentera dig. Citattecknen runt repliken tas bort, eftersom presentationen har egna.
+ */
+function asPost(reply: { mode: "say" | "emote"; text: string; mark?: string }): {
+  mode: string;
+  body: string;
+} {
+  if (reply.mark === "träffat" && reply.mode === "say")
+    return { mode: "introduce", body: reply.text.replace(/^”/, "").replace(/”$/, "") };
+  return { mode: reply.mode, body: reply.text };
+}
+
 /** Ställ platsens bifigurer i ordning innan en rollperson går in. Ett fel här stoppar inte inträdet. */
 export async function populatePlace(db: SupabaseClient, placeId: string): Promise<void> {
   const { error } = await db.rpc("populate_place", { p_place: placeId });
@@ -118,12 +131,13 @@ export async function npcRespond(
       },
     );
     if (!reply) return;
+    const post = asPost(reply);
     const { error } = await db.rpc("post_in_scene", {
       p_character: npc.characterId,
       p_scene: args.sceneId,
-      p_mode: reply.mode,
-      p_body: reply.text,
-      p_to_persona: reply.mode === "say" ? ((actor?.persona_id as string | undefined) ?? null) : null,
+      p_mode: post.mode,
+      p_body: post.body,
+      p_to_persona: post.mode === "say" ? ((actor?.persona_id as string | undefined) ?? null) : null,
     });
     if (error) {
       console.error("npc post", error.message);
@@ -177,12 +191,13 @@ export async function npcSays(
   reply: { mode: "say" | "emote"; text: string; mark?: string; delta?: number },
   note?: string,
 ): Promise<void> {
+  const post = asPost(reply);
   const { error } = await db.rpc("post_in_scene", {
     p_character: args.npc.characterId,
     p_scene: args.sceneId,
-    p_mode: reply.mode,
-    p_body: reply.text,
-    p_to_persona: reply.mode === "say" ? args.actorPersonaId : null,
+    p_mode: post.mode,
+    p_body: post.body,
+    p_to_persona: post.mode === "say" ? args.actorPersonaId : null,
   });
   if (error) console.error("npc post", error.message);
   if (!reply.mark && !reply.delta && !note) return;

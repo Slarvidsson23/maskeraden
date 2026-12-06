@@ -1,7 +1,10 @@
 import { RecognitionEye } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { RECOGNITION_HELP, RECOGNITION_LEVELS } from "@maskeraden/rules-engine";
 import { callFn } from "../lib/api.ts";
+import { Term } from "../shell/Term.tsx";
+import { rpc } from "../lib/rpc.ts";
 import type { Place, ResponseWindow, SceneInfo, SceneParticipant } from "../lib/game.ts";
 import { CHOICE_LABEL, POWER_LABEL, render, type Observation } from "../lib/templates.ts";
 
@@ -438,7 +441,9 @@ export function Approaches(props: {
     <div className="approaches" aria-label={`Dina förslag mot ${target.label}`} role="group">
       <div className="t-ui-caption muted approaches-head">
         Dina förslag mot {target.label}
-        {list[0]?.roll ? " · ett slag avgör hur hen tar det" : " · ett utkast du kan skriva om"}
+        {list.some((a) => a.roll)
+          ? " · ett slag avgör hur hen tar det, en fråga hamnar i skrivfältet"
+          : " · ett utkast du kan skriva om"}
       </div>
       <div className="approach-row">
         {list.map((a) => (
@@ -498,12 +503,71 @@ function ApproachOutcome(props: { r: ApproachDone; onClose: () => void }) {
   );
 }
 
+interface SideRoomInvite {
+  id: string;
+  room: string;
+  from_label: string;
+}
+
+/** Inbjudningar till ett sidorum som väntar på ditt ja eller nej. */
+function SideRoomInvites(props: {
+  client: SupabaseClient;
+  characterId: string;
+  refresh: unknown;
+  onMoved: () => void;
+}) {
+  const [list, setList] = useState<SideRoomInvite[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { client, characterId, refresh } = props;
+  useEffect(() => {
+    void rpc(client, "my_side_room_invites", { p_character: characterId }).then(({ data }) =>
+      setList((data ?? []) as SideRoomInvite[]),
+    );
+  }, [client, characterId, refresh]);
+  async function answer(id: string, accept: boolean) {
+    setBusy(true);
+    const r = await callFn(client, "scenes/side-room/answer", { inviteId: id, accept }, { characterId });
+    setBusy(false);
+    if (!r.ok) setError(r.error.detail);
+    setList((l) => l.filter((x) => x.id !== id));
+    if (r.ok && accept) props.onMoved();
+  }
+  if (list.length === 0 && !error) return null;
+  return (
+    <div className="mk-col" style={{ gap: 8, margin: "8px 0" }}>
+      {list.map((i) => (
+        <div key={i.id} className="mk-card response-card" role="group" aria-label={`Inbjudan till ${i.room}`}>
+          <p className="t-prose" style={{ margin: "0 0 8px" }}>
+            {cap(i.from_label)} vill dra sig undan med dig till <b>{i.room}</b>. De som stannar ser er gå men
+            hör inte vad ni säger.
+          </p>
+          <div className="mk-row" style={{ gap: 8 }}>
+            <button className="btn btn-primary" disabled={busy} onClick={() => answer(i.id, true)}>
+              Följ med
+            </button>
+            <button className="btn btn-quiet" disabled={busy} onClick={() => answer(i.id, false)}>
+              Stanna här
+            </button>
+          </div>
+        </div>
+      ))}
+      {error && (
+        <p role="alert" className="t-blood">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Det du kan göra mot en person i rummet. */
 function PersonMenu(props: {
   person: SceneParticipant;
   onSay: () => void;
   onWhisper: () => void;
   onPower: () => void;
+  onName: () => void;
   onClose: () => void;
 }) {
   return (
@@ -516,6 +580,9 @@ function PersonMenu(props: {
       </button>
       <button role="menuitem" className="btn btn-quiet" onClick={props.onPower}>
         Använd en förmåga
+      </button>
+      <button role="menuitem" className="btn btn-quiet" onClick={props.onName}>
+        Ge hen ett namn
       </button>
       <button role="menuitem" className="btn btn-quiet muted" onClick={props.onClose}>
         Inget
@@ -598,6 +665,8 @@ export function SceneView(props: {
   const [reason, setReason] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  const [naming, setNaming] = useState<string | null>(null);
+  const [nameDraft, setNameDraft] = useState("");
   const [outcome, setOutcome] = useState<{ result: ActionResult; target: SceneParticipant } | null>(null);
   const [approachDone, setApproachDone] = useState<ApproachDone | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -740,6 +809,12 @@ export function SceneView(props: {
         {props.windows.map((w) => (
           <ResponseCard key={w.id} window={w} busy={busy} onAnswer={(c) => answer(w.id, c)} />
         ))}
+        <SideRoomInvites
+          client={client}
+          characterId={characterId}
+          refresh={props.feed.length}
+          onMoved={props.onChanged}
+        />
         {approachDone && <ApproachOutcome r={approachDone} onClose={() => setApproachDone(null)} />}
         {outcome && (
           <Outcome
@@ -882,7 +957,13 @@ export function SceneView(props: {
           )}
           {others.map((p) => (
             <li key={p.persona_id}>
-              <RecognitionEye level={Math.min(5, Math.max(0, p.level)) as 0 | 1 | 2 | 3 | 4 | 5} />
+              <Term
+                title={`Igenkänning: ${RECOGNITION_LEVELS[Math.min(5, Math.max(0, p.level))]!.name}`}
+                text={RECOGNITION_HELP}
+                extra={RECOGNITION_LEVELS[Math.min(5, Math.max(0, p.level))]!.text}
+              >
+                <RecognitionEye level={Math.min(5, Math.max(0, p.level)) as 0 | 1 | 2 | 3 | 4 | 5} />
+              </Term>
               <button
                 className="grow person-name"
                 aria-expanded={menuFor === p.persona_id}
@@ -914,8 +995,46 @@ export function SceneView(props: {
                     setMenuFor(null);
                     setTarget(p);
                   }}
+                  onName={() => {
+                    setMenuFor(null);
+                    setNaming(p.persona_id);
+                    setNameDraft("");
+                  }}
                   onClose={() => setMenuFor(null)}
                 />
+              )}
+              {naming === p.persona_id && (
+                <form
+                  className="mk-col person-menu"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    // Ditt eget namn på hen, i din kontaktbok. Visas inom citattecken tills du vet vad hen heter.
+                    await client
+                      .from("recognition")
+                      .update({ nickname: nameDraft.trim() || null })
+                      .eq("observer_character_id", characterId)
+                      .eq("persona_id", p.persona_id);
+                    setNaming(null);
+                    props.onChanged();
+                  }}
+                >
+                  <label className="t-ui-caption muted">
+                    Vad kallar du hen? Bara du ser namnet, inom citattecken, tills du vet vad hen heter.
+                    <input
+                      className="field"
+                      value={nameDraft}
+                      maxLength={40}
+                      onChange={(e) => setNameDraft(e.target.value)}
+                      placeholder="Till exempel: Krögaren"
+                    />
+                  </label>
+                  <span className="mk-row" style={{ gap: 6 }}>
+                    <button className="btn btn-quiet">Spara</button>
+                    <button type="button" className="btn btn-quiet" onClick={() => setNaming(null)}>
+                      Avbryt
+                    </button>
+                  </span>
+                </form>
               )}
             </li>
           ))}

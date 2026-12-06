@@ -15,7 +15,7 @@ import type { Attribute, Sheet } from "./sheet.ts";
 import { TRAIT_LABEL } from "./catalog.ts";
 import type { NpcProfile, NpcSituation } from "./bifigur.ts";
 
-export type ApproachTag = "Ord" | "List" | "Kunskap" | "Hovet" | "Våld" | "Mänsklighet";
+export type ApproachTag = "Ord" | "List" | "Kunskap" | "Hovet" | "Våld" | "Mänsklighet" | "Maskeraden";
 
 export interface ApproachContext {
   sheet: Sheet;
@@ -24,6 +24,18 @@ export interface ApproachContext {
   elysium: boolean;
   /** Vem förslaget riktar sig till. */
   target: { kind: "npc" | "player"; name: string; mortal?: boolean };
+  /** Rollens läge just nu. Hunger och stress färgar förslagen och gör det sociala svårare. */
+  state?: {
+    /** Blod som andel av det rollen kan bära, 0–1. */
+    blood: number;
+    willpowerCur: number;
+    /** Arketypen för Natur: vad rollen innerst inne är ute efter. */
+    nature?: string | null;
+    /** Kunskapsnycklar rollen har: det hon vet och därför kan fråga om. */
+    knows?: readonly string[];
+  };
+  /** Bifigurens ämnen, när målet är en bifigur. */
+  topics?: readonly { ask?: { label: string; line: string; needs?: string } }[];
 }
 
 export interface ApproachView {
@@ -63,6 +75,10 @@ interface ApproachDef {
   onlyMortal?: boolean;
   notInElysium?: boolean;
   onlyElysium?: boolean;
+  /** Bara när rollen är hungrig. */
+  needsHunger?: boolean;
+  /** Bara för den vars Natur är en av de här arketyperna. */
+  natures?: readonly string[];
   tags: readonly ApproachTag[];
   /** Hur bifiguren tar emot det. */
   onSuccess: ApproachEffect;
@@ -257,6 +273,131 @@ const A: readonly ApproachDef[] = [
     onSuccess: { situation: "addressed", delta: 1, reveal: "goal" },
     onFailure: { situation: "addressed" },
   },
+  // Läget: hungern
+  {
+    id: "hunger.show",
+    needs: { kind: "ability", key: "intimidation", min: 0 },
+    attribute: "charisma",
+    second: { kind: "ability", key: "intimidation" },
+    difficulty: 6,
+    social: true,
+    needsHunger: true,
+    notInElysium: true,
+    label: "Låt hungern synas",
+    mode: "emote",
+    lines: [
+      "ser på halsen hos {namn} lite för länge",
+      "ser på halsen hos {namn} lite för länge, och låter hen se att du ser",
+      "drar in luften genom näsan, långsamt, och {namn} förstår precis vad du är",
+    ],
+    why: "Hungern: du är under hälften blod, och det syns. Den som ser det blir rädd.",
+    risk: "Hen kan förstå vad du är. Det är ett brott mot Maskeraden om fel person ser.",
+    tags: ["Våld", "Maskeraden"],
+    onSuccess: { situation: "terrified", opensTopic: true, reveal: "topic" },
+    onFailure: { situation: "cold", delta: -1 },
+  },
+  // Natur: det rollen innerst inne är ute efter
+  {
+    id: "nature.help",
+    needs: { kind: "ability", key: "empathy", min: 0 },
+    attribute: "charisma",
+    second: { kind: "ability", key: "empathy" },
+    difficulty: 6,
+    social: true,
+    natures: ["Caregiver", "Penitent", "Martyr", "Child"],
+    label: "Erbjud din hjälp",
+    mode: "say",
+    lines: [
+      "”Finns det något jag kan göra?”",
+      "”Säg vad du behöver. Jag menar det.”",
+      "erbjuder exakt den hjälp {namn} inte visste att hen behövde",
+    ],
+    why: "Din Natur: du vill ta hand om andra. Det märks, och det öppnar dörrar.",
+    tags: ["Mänsklighet"],
+    onSuccess: { situation: "warm", delta: 1, reveal: "goal" },
+    onFailure: { situation: "addressed" },
+  },
+  {
+    id: "nature.treat",
+    needs: { kind: "ability", key: "etiquette", min: 0 },
+    attribute: "charisma",
+    second: { kind: "ability", key: "etiquette" },
+    difficulty: 6,
+    social: true,
+    natures: ["Bon Vivant", "Gallant", "Celebrant", "Thrill-Seeker"],
+    label: "Bjud på något",
+    mode: "emote",
+    lines: [
+      "beställer in något åt {namn} och skjuter fram det",
+      "beställer in det bästa huset har och skålar med {namn}",
+      "gör natten till en liten fest, och {namn} är hedersgästen",
+    ],
+    why: "Din Natur: du lever för stunden, och andra vill vara med.",
+    tags: ["Ord"],
+    onSuccess: { situation: "warm", delta: 1 },
+    onFailure: { situation: "addressed" },
+  },
+  {
+    id: "nature.trade",
+    needs: { kind: "ability", key: "subterfuge", min: 0 },
+    attribute: "manipulation",
+    second: { kind: "ability", key: "subterfuge" },
+    difficulty: 7,
+    social: true,
+    natures: ["Conniver", "Trickster", "Rogue", "Survivor"],
+    label: "Byt en hemlighet mot en annan",
+    mode: "say",
+    lines: [
+      "”Jag vet något du inte vet. Vad vet du som jag inte vet?”",
+      "”Ett byte. Min hemlighet mot din, och ingen behöver veta.”",
+      "lägger fram en halv hemlighet och låter {namn} själv vilja ha resten",
+    ],
+    why: "Din Natur: du får andra att göra jobbet. Ett byte får dem att tala.",
+    tags: ["List"],
+    onSuccess: { situation: "addressed", opensTopic: true, reveal: "topic" },
+    onFailure: { situation: "cold" },
+  },
+  {
+    id: "nature.judge",
+    needs: { kind: "ability", key: "empathy", min: 0 },
+    attribute: "perception",
+    second: { kind: "ability", key: "empathy" },
+    difficulty: 6,
+    social: true,
+    natures: ["Judge", "Pedagogue", "Traditionalist", "Architect", "Director"],
+    label: "Väg det hen säger",
+    mode: "emote",
+    lines: [
+      "lyssnar, och frågar sedan en sak till",
+      "lyssnar utan att avbryta, och upprepar sedan det viktigaste tillbaka",
+      "lägger orden från {namn} bredvid varandra tills motsägelsen syns för er båda",
+    ],
+    why: "Din Natur: du söker sanningen och ordningen. Du hör vad som inte stämmer.",
+    tags: ["Kunskap"],
+    onSuccess: { situation: "addressed", reveal: "goal" },
+    onFailure: { situation: "addressed" },
+  },
+  {
+    id: "nature.challenge",
+    needs: { kind: "ability", key: "intimidation", min: 0 },
+    attribute: "charisma",
+    second: { kind: "ability", key: "intimidation" },
+    difficulty: 7,
+    social: true,
+    natures: ["Rebel", "Deviant", "Bravo", "Curmudgeon", "Competitor", "Autocrat"],
+    label: "Utmana hen",
+    mode: "say",
+    lines: [
+      "”Och du tror att du bestämmer här?”",
+      "”Säg det igen, och se mig i ögonen när du gör det.”",
+      "skrattar åt {namn}, inte elakt, men så att alla i rummet hör",
+    ],
+    why: "Din Natur: du står emot den som bestämmer. Det respekteras eller straffas.",
+    risk: "Hen kan ta illa upp.",
+    tags: ["Ord"],
+    onSuccess: { situation: "addressed", delta: 1, opensTopic: true },
+    onFailure: { situation: "cold", delta: -1 },
+  },
   // Dygder
   {
     id: "conscience.kind",
@@ -322,12 +463,18 @@ const A: readonly ApproachDef[] = [
 const level = (ctx: ApproachContext, n: { kind: "ability" | "virtue"; key: string }) =>
   n.kind === "ability" ? (ctx.sheet.abilities[n.key] ?? 0) : (ctx.virtues[n.key] ?? 0);
 
+const hungry = (ctx: ApproachContext) => (ctx.state ? ctx.state.blood < 0.5 : false);
+const stressed = (ctx: ApproachContext) => (ctx.state ? ctx.state.willpowerCur <= 1 : false);
+
 const fill = (s: string, name: string) => s.split("{namn}").join(name);
 
 function difficultyOf(d: ApproachDef, ctx: ApproachContext): number {
   let diff = ctx.elysium && d.elysiumDifficulty !== undefined ? d.elysiumDifficulty : d.difficulty;
   // I Elysium märks det om man inte kan sederna.
   if (ctx.elysium && d.social && (ctx.sheet.abilities.etiquette ?? 0) === 0) diff += 1;
+  // Hungern syns, och den som är slut på Vilja har svårt att hålla masken.
+  if (d.social && hungry(ctx) && !d.id.startsWith("hunger.")) diff += 1;
+  if (d.social && stressed(ctx)) diff += 1;
   return diff;
 }
 
@@ -337,6 +484,9 @@ function available(d: ApproachDef, ctx: ApproachContext): boolean {
   if (d.notInElysium && ctx.elysium) return false;
   if (d.onlyElysium && !ctx.elysium) return false;
   if (d.onlyMortal && ctx.target.kind === "npc" && !ctx.target.mortal) return false;
+  if (d.needsHunger && !hungry(ctx)) return false;
+  if (d.natures && !(ctx.state?.nature && d.natures.includes(ctx.state.nature))) return false;
+  if (d.id === "courage.stand" && stressed(ctx)) return false;
   return true;
 }
 
@@ -371,6 +521,8 @@ function view(d: ApproachDef, ctx: ApproachContext): ApproachView {
   const difficulty = difficultyOf(d, ctx);
   const why =
     d.why +
+    (d.social && hungry(ctx) && !d.id.startsWith("hunger.") ? " Hungern syns på dig: svårare." : "") +
+    (d.social && stressed(ctx) ? " Du har ingen Vilja kvar att hålla masken med: svårare." : "") +
     (ctx.elysium && d.social && (ctx.sheet.abilities.etiquette ?? 0) === 0
       ? " Utan Etikett är det svårare i Elysium."
       : ctx.elysium && d.elysiumDifficulty !== undefined
@@ -398,20 +550,49 @@ function view(d: ApproachDef, ctx: ApproachContext): ApproachView {
 
 /** Förslagen för rollen i den här situationen, de starkaste först. Alltid minst ett. */
 export function approachesFor(ctx: ApproachContext): ApproachView[] {
-  const list = A.filter((d) => available(d, ctx))
+  // Läget och Naturen först: det rollen är ute efter just nu. Sedan det hon är bäst på.
+  const situational = A.filter((d) => available(d, ctx) && (d.needsHunger || d.natures)).map((d) =>
+    view(d, ctx),
+  );
+  const skills = A.filter((d) => available(d, ctx) && !d.needsHunger && !d.natures)
     .map((d) => ({ d, v: level(ctx, d.needs) }))
     .sort((a, b) => b.v - a.v)
-    .slice(0, 5)
+    .slice(0, 5 - Math.min(2, situational.length))
     .map(({ d }) => view(d, ctx));
-  return [...list, view(PLAIN, ctx)];
+  return [...asks(ctx), ...situational.slice(0, 2), ...skills, view(PLAIN, ctx)];
+}
+
+/**
+ * Frågor om det bifiguren kan något om. En fråga med `needs` föreslås bara för den som vet något om
+ * saken: det är så rollens mål och kunskap formar vad hon har att välja på. Frågorna är utkast utan slag:
+ * repliken hamnar i skrivfältet, och bifiguren svarar på ämnet när den skickas.
+ */
+function asks(ctx: ApproachContext): ApproachView[] {
+  if (ctx.target.kind !== "npc" || !ctx.topics) return [];
+  const known = new Set(ctx.state?.knows ?? []);
+  return ctx.topics
+    .filter((t) => t.ask && (!t.ask.needs || known.has(t.ask.needs)))
+    .slice(0, 3)
+    .map((t, i) => ({
+      id: `ask.${i}`,
+      label: t.ask!.label,
+      line: t.ask!.line,
+      mode: "say" as const,
+      why: t.ask!.needs
+        ? "Det du vet: du har en anledning att fråga om just det här."
+        : "Något hen kan något om. Frågan hamnar i skrivfältet, så att du kan skriva om den.",
+      tags: ["Kunskap" as ApproachTag],
+    }));
 }
 
 /** Vilka förslag en förmåga eller dygd ger, för förklaringen i rollbladet. */
 export function approachesUsing(key: string): { label: string; elysium: "lättare" | "går inte" | null }[] {
-  return A.filter((d) => d.needs.key === key || d.second.key === key).map((d) => ({
-    label: d.label,
-    elysium: d.notInElysium ? "går inte" : d.elysiumDifficulty !== undefined ? "lättare" : null,
-  }));
+  return A.filter((d) => !d.natures && !d.needsHunger && (d.needs.key === key || d.second.key === key)).map(
+    (d) => ({
+      label: d.label,
+      elysium: d.notInElysium ? "går inte" : d.elysiumDifficulty !== undefined ? "lättare" : null,
+    }),
+  );
 }
 
 export interface ApproachResult {

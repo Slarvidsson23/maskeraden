@@ -120,6 +120,17 @@ export type Effect =
   | { type: "ripple"; scenario: string; key: string; note?: string }
   /** Sätter igång ett planerat scenario, när en spelares tråd leder dit. Ett pågående scenario påverkas inte. */
   | { type: "scenario_start"; scenario: string }
+  /**
+   * En tjänst med en bifigur, överenskommen i berättelsen. `npc_owes`: bifiguren står i skuld till rollen.
+   * `owes_npc`: rollen står i skuld till bifiguren. Gäller direkt och syns under Hov, Tjänster.
+   */
+  | {
+      type: "boon";
+      npc: string;
+      direction: "npc_owes" | "owes_npc";
+      level: "trivial" | "minor" | "major";
+      terms: string;
+    }
   /** En öppning till andra spelare: någon behöver något. Den som satte igång den får ett kvitto när någon svarar. */
   | {
       type: "opening";
@@ -523,6 +534,10 @@ const hidden = (c: Condition) =>
 /** Kontroll av en enskild effekt mot effektkatalogens gränser. */
 export function effectProblem(e: Effect): string | null {
   switch (e.type) {
+    case "boon":
+      if (!e.terms.trim()) return "en tjänst behöver villkor.";
+      if (e.level === "major") return "en större tjänst avtalas mellan spelare, inte i en story.";
+      return null;
     case "npc":
       if ((e.delta ?? 0) < -2 || (e.delta ?? 0) > 2)
         return "en bifigurs inställning ändras högst två steg åt gången.";
@@ -608,6 +623,11 @@ export function effectNotes(
       case "scenario_start":
         add("Något har satts i rörelse i staden.");
         break;
+      case "boon": {
+        const who = names[e.npc] ?? "Bifiguren";
+        add(e.direction === "npc_owes" ? `${who} står i skuld till dig.` : `Du står i skuld till ${who}.`);
+        break;
+      }
       default:
         break;
     }
@@ -647,6 +667,7 @@ export function resultNotes(
     }
     if (a.type === "knowledge" && a.result === "known") continue;
     if (a.type === "scenario_start" && a.result === "unchanged") continue;
+    if (a.type === "boon" && a.result === "unchanged") continue;
     effects.push(a);
   }
   return [...effectNotes(effects, names), ...notes];
