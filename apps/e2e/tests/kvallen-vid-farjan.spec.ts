@@ -104,16 +104,41 @@ async function play(browser: Browser, pages: [string, Page][]) {
       .click();
     await expect(stories).toContainText("gate 3");
     await stories.getByRole("button", { name: "Be vakten hålla grinden en kvart.", exact: true }).click();
-    await expect(stories).toContainText("vakten tittar på klockan");
-    // Förutsättningarna visas först när spelaren ber om dem.
+    // Slaget kan gå åt båda hållen (ettor tar ut lyckade tärningar). Provet följer det som händer.
     const both = stories.getByRole("listitem").filter({ hasText: "Få Viktor genom grinden" });
+    await expect(both).toBeVisible();
+    const held = (await stories.getByText("vakten tittar på klockan").count()) > 0;
+    if (!held) {
+      // Färjan ska ligga kvar för Jon ändå, som om Hedda hade lyckats.
+      const sc = await admin.from("scenario").select("id").eq("slug", KAJ4).single();
+      await admin
+        .from("scenario_clock")
+        .update({ value: 1 })
+        .eq("scenario_id", sc.data!.id)
+        .eq("key", "farjan");
+    }
+    // Förutsättningarna visas först när spelaren ber om dem.
     await both.getByText("Visa förutsättningar").click();
-    await expect(both).toContainText("mot 5");
+    await expect(both).toContainText(held ? "mot 5" : "mot 8");
     await both
       .getByRole("button", { name: "Få Viktor genom grinden och spring sedan till skåpet.", exact: true })
       .click();
-    await stories.getByRole("button", { name: "Ta kopian.", exact: true }).click();
-    await expect(stories.getByRole("status")).toContainText("plastpåsen");
+    // Lyckas det tar hon båda. Annars väljer hon vad som skyddas först: kopian.
+    const take = stories.getByRole("button", { name: "Ta kopian.", exact: true });
+    const run = stories.getByRole("button", { name: "Spring till skåpet.", exact: true });
+    await expect(take.or(run)).toBeVisible();
+    if (await run.isVisible()) {
+      await expect(stories).toContainText("Du har ett par sekunder");
+      await run.click();
+      await stories
+        .getByRole("button", { name: "Ta kopian och gå tillbaka till gaten.", exact: true })
+        .click();
+      await stories.getByRole("button", { name: "Gå därifrån med kopian.", exact: true }).click();
+      await expect(stories.getByRole("status")).toContainText("plastpåse");
+    } else {
+      await take.click();
+      await expect(stories.getByRole("status")).toContainText("plastpåsen");
+    }
   });
 
   await test.step("Hedda ber Jon förvara kopian, och läser igenom innan hon skickar", async () => {
