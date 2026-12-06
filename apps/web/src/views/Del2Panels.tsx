@@ -98,11 +98,11 @@ export function CityMap(props: {
                   />
                   <text
                     x={d.x + 16}
-                    y={d.y + 24}
+                    y={d.y + 28}
                     fill="var(--ink-muted)"
                     fontFamily="var(--font-ui)"
-                    fontSize={13}
-                    letterSpacing={2}
+                    fontSize={17}
+                    letterSpacing={3}
                   >
                     {d.name.toUpperCase()}
                   </text>
@@ -114,7 +114,7 @@ export function CityMap(props: {
               <circle
                 cx={sx(a.x!)}
                 cy={sy(a.y!)}
-                r={selected === a.id ? 34 : 28}
+                r={selected === a.id ? 46 : 38}
                 fill={STATUS_FILL[a.status] ?? "var(--surface-2)"}
                 fillOpacity={0.35}
                 stroke={a.mine ? "var(--brass)" : "var(--line)"}
@@ -122,11 +122,11 @@ export function CityMap(props: {
               />
               <text
                 x={sx(a.x!)}
-                y={sy(a.y!) + 46}
+                y={sy(a.y!) + 64}
                 textAnchor="middle"
                 fill="var(--ink)"
                 fontFamily="var(--font-ui)"
-                fontSize={14}
+                fontSize={20}
               >
                 {a.name}
               </text>
@@ -135,19 +135,19 @@ export function CityMap(props: {
           {shownPlaces.map((p) => (
             <g key={p.id} onClick={() => !props.busy && props.onEnter(p.id)} style={{ cursor: "pointer" }}>
               <rect
-                x={sx(p.map_x!) - 6}
-                y={sy(p.map_y!) - 6}
-                width={12}
-                height={12}
+                x={sx(p.map_x!) - 8}
+                y={sy(p.map_y!) - 8}
+                width={16}
+                height={16}
                 fill="var(--ink)"
                 transform={`rotate(45 ${sx(p.map_x!)} ${sy(p.map_y!)})`}
               />
               <text
-                x={sx(p.map_x!) + 12}
-                y={sy(p.map_y!) + 4}
+                x={sx(p.map_x!) + 16}
+                y={sy(p.map_y!) + 6}
                 fill="var(--ink)"
                 fontFamily="var(--font-prose)"
-                fontSize={13}
+                fontSize={19}
               >
                 {p.name}
               </text>

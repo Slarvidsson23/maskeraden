@@ -110,10 +110,12 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await pAda.getByRole("button", { name: "Visa mig runt", exact: true }).click();
     const lots = pAda.getByRole("dialog", { name: "Det här är du" });
     await expect(lots).toBeVisible();
+    await pAda.waitForTimeout(600);
     await a11y(pAda, "Lotsen", issues);
     for (let i = 0; i < 3; i++) await pAda.getByRole("button", { name: "Nästa", exact: true }).click();
     await expect(nav(pAda, "Karta")).toHaveAttribute("aria-current", "page");
     await expect(pAda.getByRole("dialog", { name: "Staden" })).toBeVisible();
+    await pAda.waitForTimeout(600);
     await a11y(pAda, "Lotsen på kartan", issues);
     await pAda.getByRole("button", { name: "Stäng lotsen", exact: true }).click();
     await expect(pAda.getByRole("button", { name: "Visa mig runt", exact: true })).toHaveCount(0);
