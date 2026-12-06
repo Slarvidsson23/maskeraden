@@ -50,7 +50,12 @@ export function sinceCategory(template: string): keyof typeof SINCE {
     return "answer";
   if (template === "letter.received" || template.endsWith("invited") || template === "boon.proposed")
     return "wants";
-  if (template.startsWith("court.") || template.startsWith("status.") || template.startsWith("season."))
+  if (
+    template.startsWith("court.") ||
+    template.startsWith("status.") ||
+    template.startsWith("season.") ||
+    template.startsWith("race.")
+  )
     return "court";
   if (template.startsWith("rumor.") || template === "business.rumor") return "rumor";
   if (template.startsWith("scenario.") || template === "opening.new") return "city";
@@ -69,7 +74,12 @@ export function sinceTarget(template: string): { view: string; tab?: string; lab
     return { view: "contacts", label: "Öppna i Kontakter" };
   if (template === "letter.received") return { view: "inbox", tab: "letters", label: "Läs brevet" };
   if (template.startsWith("rumor.")) return { view: "inbox", tab: "rumors", label: "Läs ryktet" };
-  if (template.startsWith("court.") || template.startsWith("boon.") || template.startsWith("status."))
+  if (
+    template.startsWith("court.") ||
+    template.startsWith("boon.") ||
+    template.startsWith("status.") ||
+    template.startsWith("race.")
+  )
     return { view: "court", label: "Till hovet" };
   if (template.startsWith("business.") || template.startsWith("empire."))
     return { view: "businesses", label: "Till Rörelser" };

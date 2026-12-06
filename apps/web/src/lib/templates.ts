@@ -451,6 +451,18 @@ export function render(o: Observation): Line {
                 ? "Du syns. Någon har börjat räkna vad du äger."
                 : "Det pratas om dina rörelser.",
       };
+    case "race.pledge_lost":
+      return {
+        kind: "notice",
+        text: `Någon köpte över ett stöd du hade i loppet om ${s(p.title).toLowerCase()}. Rösten är inte din längre.`,
+      };
+    case "race.won":
+      return { kind: "notice", text: `Loppet är avgjort. Du är ${s(p.title).toLowerCase()}.` };
+    case "race.lost":
+      return {
+        kind: "notice",
+        text: `Loppet om ${s(p.title).toLowerCase()} är avgjort, och det blev inte du. ${label(o, "winner")} fick det.`,
+      };
     case "empire.tithe":
       return {
         kind: "notice",

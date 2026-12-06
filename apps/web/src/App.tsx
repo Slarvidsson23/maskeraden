@@ -35,6 +35,7 @@ import { CityMap, CourtAccess, ObservePanel, SettingsPanel, SheriffTab } from ".
 import { BoonsTab, DomainsTab, StandingTab } from "./views/StandingView.tsx";
 import { useMyCharacters, useSession } from "./lib/session.ts";
 import { ClansPanel, FactionsPanel } from "./views/Maktspelet.tsx";
+import { RaceSection } from "./views/Valet.tsx";
 import { ContactsView } from "./views/ContactsView.tsx";
 import { AttentionPanel, CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
 import { attentionBadges, useAttention, type AttentionItem } from "./lib/attention.ts";
@@ -533,6 +534,7 @@ export function App() {
                 }
               }}
             />
+            <RaceSection client={client} characterId={active.id} onChanged={refresh} />
             <CourtAccess
               client={client}
               characterId={active.id}

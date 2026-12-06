@@ -1445,6 +1445,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"office_race": {
+                  Row: {
+                    "chronicle_id": string,"closes_at": string,"decided_at": string | null,"id": string,"npc_candidate": string | null,"npc_weight": number,"office_kind": string,"slug": string,"status": string,"title": string,"winner_character_id": string | null,"winner_label": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"closes_at": string,"decided_at"?: string | null,"id"?: string,"npc_candidate"?: string | null,"npc_weight"?: number,"office_kind": string,"slug": string,"status"?: string,"title": string,"winner_character_id"?: string | null,"winner_label"?: string | null
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"closes_at"?: string,"decided_at"?: string | null,"id"?: string,"npc_candidate"?: string | null,"npc_weight"?: number,"office_kind"?: string,"slug"?: string,"status"?: string,"title"?: string,"winner_character_id"?: string | null,"winner_label"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "office_race_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "office_race_winner_character_id_fkey"
+      columns: ["winner_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"ooc_post": {
                   Row: {
                     "account_id": string,"body": string,"channel": string,"created_at": string,"id": string,"removed_at": string | null
@@ -1720,6 +1746,64 @@ isOneToOne: false
       columns: ["character_id"]
 isOneToOne: true
       referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"race_candidate": {
+                  Row: {
+                    "character_id": string,"declared_at": string,"persona_id": string,"race_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"declared_at"?: string,"persona_id": string,"race_id": string
+                  }
+                  Update: {
+                    "character_id"?: string,"declared_at"?: string,"persona_id"?: string,"race_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "race_candidate_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "race_candidate_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "race_candidate_race_id_fkey"
+      columns: ["race_id"]
+isOneToOne: false
+      referencedRelation: "office_race"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"race_pledge": {
+                  Row: {
+                    "candidate_character_id": string | null,"level": number,"npc": string,"pledged_at": string,"race_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "candidate_character_id"?: string | null,"level": number,"npc": string,"pledged_at"?: string,"race_id": string
+                  }
+                  Update: {
+                    "candidate_character_id"?: string | null,"level"?: number,"npc"?: string,"pledged_at"?: string,"race_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "race_pledge_candidate_character_id_fkey"
+      columns: ["candidate_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "race_pledge_race_id_fkey"
+      columns: ["race_id"]
+isOneToOne: false
+      referencedRelation: "office_race"
       referencedColumns: ["id"]
     }
                   ]
@@ -3392,6 +3476,9 @@ isOneToOne: false
               "label": string,"last_seen": string
             }[]
                            },
+"pledge_blocked":
+{ Args: { "p_character": string,"p_npc": string,"p_race": string }; Returns: string
+                           },
 "populate_place":
 { Args: { "p_place": string }; Returns: number
                            },
@@ -3418,6 +3505,15 @@ isOneToOne: false
                            },
 "purse_add":
 { Args: { "p_capital": number,"p_chapter": string,"p_character": string,"p_influence": number,"p_intel": number,"p_kind": string,"p_note": string,"p_sphere": string }; Returns: undefined
+                           },
+"race_declare":
+{ Args: { "p_character": string,"p_slug": string }; Returns: Json
+                           },
+"race_pledge":
+{ Args: { "p_candidate_key": string,"p_character": string,"p_npc": string,"p_slug": string }; Returns: Json
+                           },
+"race_view":
+{ Args: { "p_character": string }; Returns: Json
                            },
 "raise_recognition":
 { Args: { "p_face": boolean,"p_level": number,"p_name": boolean,"p_observer": string,"p_persona": string }; Returns: undefined
@@ -3471,6 +3567,9 @@ isOneToOne: false
                            },
 "resolve_conflict_turn":
 { Args: { "p_a_state": Json,"p_a_weapon": string,"p_b_state": Json,"p_b_weapon": string,"p_conflict": string,"p_lines": Json,"p_reason": string,"p_turn": number,"p_winner": string }; Returns: undefined
+                           },
+"resolve_office_races":
+{ Args: { "p_chronicle": string }; Returns: number
                            },
 "resume_routine":
 { Args: { "p_character": string,"p_routine": string }; Returns: undefined

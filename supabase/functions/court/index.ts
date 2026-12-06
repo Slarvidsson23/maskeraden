@@ -4,6 +4,8 @@
 //   POST /court/audience { text }                           Begär audiens hos fursten
 //   POST /court/answer   { caseId, text }                   Svara på en kallelse
 //   POST /court/decide   { caseId, decision, note }        Furste eller seneschal avgör ett ärende (presentation eller domän).
+//   POST /court/race/declare { slug }                       Ställ upp i ett lopp om ett ämbete
+//   POST /court/race/pledge  { slug, npc, candidate }       Köp en bifigurs stöd åt en kandidat ('npc' eller nyckeln)
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
@@ -94,6 +96,28 @@ Deno.serve(async (req) => {
       if (error) return dbError(error);
       return json({ ok: true });
     }
+  }
+  const path = subpath(req, "court");
+  if (path === "/race/declare" || path === "/race/pledge") {
+    const slug = typeof b.slug === "string" && /^[a-z0-9-]{2,40}$/.test(b.slug) ? b.slug : null;
+    if (!slug) return problem("BAD_REQUEST", "Välj ett lopp.");
+    if (path === "/race/declare") {
+      const { data, error } = await db.rpc("race_declare", { p_character: characterId, p_slug: slug });
+      if (error) return dbError(error);
+      return json(data);
+    }
+    const npc = typeof b.npc === "string" && /^[a-z-]{2,40}$/.test(b.npc) ? b.npc : null;
+    const candidate =
+      typeof b.candidate === "string" && /^(npc|[0-9a-f]{32})$/.test(b.candidate) ? b.candidate : null;
+    if (!npc || !candidate) return problem("BAD_REQUEST", "Välj vem som ska stödja vem.");
+    const { data, error } = await db.rpc("race_pledge", {
+      p_character: characterId,
+      p_slug: slug,
+      p_npc: npc,
+      p_candidate_key: candidate,
+    });
+    if (error) return dbError(error);
+    return json(data);
   }
   return problem("NOT_FOUND", "Okänd väg.");
 });
