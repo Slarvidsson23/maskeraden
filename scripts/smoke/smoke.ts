@@ -717,11 +717,11 @@ async function main() {
     { characterId: B },
   );
   check(boardPost.status === 201, "en lapp på anslagstavlan", boardPost.data);
-  const board = await a.rpc("board", { p_character: A, p_place: museum.id });
+  const boardRows = await a.rpc("board", { p_character: A, p_place: museum.id });
   check(
-    !board.error && board.data?.[0]?.author === "Mira Lind",
+    !boardRows.error && boardRows.data?.[0]?.author === "Mira Lind",
     "anslagstavlan visar avsändaren som läsaren känner henne",
-    board.error ?? board.data,
+    boardRows.error ?? boardRows.data,
   );
 
   // Personas, kunskap och möten.
