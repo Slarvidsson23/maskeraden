@@ -1377,3 +1377,12 @@ button.mk-card:hover,
   text-transform: uppercase;
   color: var(--ink-muted);
 }
+
+/* De inre rösterna i en berättelse: en rad under texten, aldrig ett val. */
+.inner-voice {
+  margin-top: -4px;
+  color: var(--mk-ink-muted, inherit);
+}
+.inner-voice i {
+  font-family: var(--mk-font-prose, inherit);
+}

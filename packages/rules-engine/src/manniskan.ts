@@ -102,3 +102,23 @@ export function personalize(text: string, tie: Tie | null | undefined): string {
   const rel = tie ? (TIE_RELATIONS[tie.relation] ?? "någon du älskar") : "någon du älskar";
   return text.replaceAll("{band}", name).replaceAll("{relation}", rel);
 }
+
+/*
+ * Löftena från första natten och förvandlingen (greppet från Förvaltningen): rollen säger vad hon aldrig skulle
+ * göra. När hon har gjort det står båda meningarna i dagboken, bredvid varandra.
+ */
+/** Löften rollen ger första natten: det hon aldrig skulle göra. */
+export const VOWS: Readonly<Record<string, string>> = {
+  sovande: "Jag skulle aldrig dricka från någon som sover.",
+  karlek: "Jag skulle aldrig böja viljan hos någon jag älskar.",
+  ljuga: "Jag skulle aldrig ljuga för {band}.",
+  minne: "Jag skulle aldrig ta något ur någons minne.",
+  tomma: "Jag skulle aldrig lämna någon jag druckit av.",
+  doda: "Jag skulle aldrig döda.",
+};
+
+/** Raden i dagboken när ett löfte bryts: det hon sa, och det hon gjorde. */
+export function transformationLine(vow: string, act: string, tie: string | null): string {
+  const said = (VOWS[vow] ?? "").replaceAll("{band}", tie ?? "någon du älskar");
+  return `Första natten sa du: ”${said}” I natt: ${act.charAt(0).toLowerCase()}${act.slice(1)}.`;
+}

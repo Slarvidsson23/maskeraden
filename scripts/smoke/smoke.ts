@@ -1075,6 +1075,12 @@ async function main() {
   check(amb.status === 200, "Mira väljer ambition och en människa hon inte vill förlora", amb.data);
   const ambitionAgain = await fn(b, "characters/ambition", { ambition: "hovet" }, { characterId: B });
   check(ambitionAgain.status === 422, "ambitionen väljs en gång", ambitionAgain.data);
+  const vowsR = await fn(b, "characters/vows", { vows: ["sovande", "minne"] }, { characterId: B });
+  check(vowsR.status === 200, "Mira lovar sig själv två saker", vowsR.data);
+  const myVows = await b.from("vow").select("key").eq("character_id", B);
+  check(!myVows.error && myVows.data?.length === 2, "Mira ser sina löften", myVows.error ?? myVows.data);
+  const othersVows = await a.from("vow").select("key").eq("character_id", B);
+  check(!othersVows.error && othersVows.data?.length === 0, "ingen annan ser dem", othersVows.data);
   const personal = await fn<{ stories: { id: string; teaser: string }[] }>(
     b,
     "stories/list",

@@ -48,7 +48,7 @@ export const FODELSEDAGEN: Story = {
           id: "lie",
           label: "Skriv att du är bortrest i jobbet.",
           intent: "Slippa frågorna.",
-          sin: { level: 9, act: "Att ljuga för någon du älskar för att slippa" },
+          sin: { level: 9, act: "Att ljuga för någon du älskar för att slippa", breaks: "ljuga" },
           outcomes: {
             auto: {
               next: "END",
@@ -177,7 +177,7 @@ export const FODELSEDAGEN: Story = {
           themes: ["compulsion"],
           requires: [{ type: "trait", ref: "disciplines.presence", min: 1 }],
           showWhenUnavailable: true,
-          sin: { level: 7, act: "Att böja viljan hos någon du älskar" },
+          sin: { level: 7, act: "Att böja viljan hos någon du älskar", breaks: "karlek" },
           outcomes: {
             auto: {
               next: "END",
@@ -237,7 +237,7 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
           label: "Sätt dig bredvid honom och drick lite, försiktigt, medan han sover.",
           intent: "Få blod utan att skada honom.",
           risk: "Vaknar han måste du välja igen.",
-          sin: { level: 7, act: "Att ta från någon som sover och inte kan säga nej" },
+          sin: { level: 7, act: "Att ta från någon som sover och inte kan säga nej", breaks: "sovande" },
           roll: { pool: ["attributes.dexterity", "abilities.stealth"], difficulty: 6 },
           outcomes: {
             success: {
@@ -347,7 +347,7 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
         {
           id: "go",
           label: "Gå av och lämna honom där. Någon hittar honom.",
-          sin: { level: 6, act: "Att tömma ett byte och lämna det" },
+          sin: { level: 6, act: "Att tömma ett byte och lämna det", breaks: "tomma" },
           outcomes: {
             auto: {
               next: "END",
@@ -415,7 +415,7 @@ export const DEN_SOM_MINNS: Story = {
           themes: ["compulsion"],
           requires: [{ type: "trait", ref: "disciplines.dominate", min: 3 }],
           showWhenUnavailable: true,
-          sin: { level: 7, act: "Att ta något ur någons minne för din egen skull" },
+          sin: { level: 7, act: "Att ta något ur någons minne för din egen skull", breaks: "minne" },
           outcomes: {
             auto: {
               next: "END",

@@ -1,4 +1,4 @@
-import { AmbitionCard, HumanityCard } from "./views/Manniskan.tsx";
+import { AmbitionCard, HumanityCard, VowsCard } from "./views/Manniskan.tsx";
 import { useCallback, useEffect, useState } from "react";
 import { generationLimits } from "@maskeraden/rules-engine";
 import type { Clan } from "@maskeraden/ui";
@@ -284,6 +284,8 @@ export function App() {
         ambitionCard={
           active && active.kind === "vampire" && !active.ambition ? (
             <AmbitionCard client={client} character={active} onDone={reloadCharacters} />
+          ) : active && active.kind === "vampire" && !active.vows_chosen_at ? (
+            <VowsCard client={client} character={active} onDone={reloadCharacters} />
           ) : null
         }
         lotsInvite={

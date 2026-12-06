@@ -37,6 +37,7 @@ export function StoriesPanel(props: {
   const [echo, setEcho] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
   const [journal, setJournal] = useState<JournalEntry[] | null>(null);
+  const [changes, setChanges] = useState<{ at: string; line: string }[]>([]);
   const here = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const running = props.current?.runId ?? null;
@@ -48,12 +49,16 @@ export function StoriesPanel(props: {
   }, [running]);
   useEffect(() => {
     if (running) return;
-    void callFn<{ entries: JournalEntry[] }>(
+    void callFn<{ entries: JournalEntry[]; transformations?: { at: string; line: string }[] }>(
       props.client,
       "stories/journal",
       {},
       { characterId: props.characterId },
-    ).then((r) => r.ok && setJournal(r.data.entries));
+    ).then((r) => {
+      if (!r.ok) return;
+      setJournal(r.data.entries);
+      setChanges(r.data.transformations ?? []);
+    });
   }, [running, props.client, props.characterId]);
 
   async function start(id: string) {
@@ -195,6 +200,11 @@ export function StoriesPanel(props: {
           <p className="t-prose" style={{ maxWidth: "65ch" }}>
             {c.text}
           </p>
+          {c.voice && (
+            <p className={`inner-voice voice-${c.voice.id} t-prose-small`} style={{ maxWidth: "65ch" }}>
+              <span className="t-ui-label">{c.voice.name}:</span> <i>{c.voice.line}</i>
+            </p>
+          )}
           <ul className="mk-col" style={{ gap: 10, padding: 0, listStyle: "none" }} aria-label="Dina val">
             {c.choices.map((ch) => (
               <li key={ch.id} className={`story-choice${ch.available ? "" : " locked"}`}>
@@ -270,6 +280,16 @@ export function StoriesPanel(props: {
           <h3 id="dagbok-heading" className="t-ui-heading">
             Dagbok
           </h3>
+          {changes.length > 0 && (
+            <div className="mk-card transformation" style={{ marginBottom: 8 }}>
+              <div className="t-ui-label">Förvandlingen</div>
+              {changes.map((t) => (
+                <p key={t.at} className="t-prose-small" style={{ margin: "4px 0" }}>
+                  {t.line}
+                </p>
+              ))}
+            </div>
+          )}
           <div className="mk-col" style={{ gap: 8 }}>
             {journal.map((j) => (
               <details key={j.id} className="mk-card">

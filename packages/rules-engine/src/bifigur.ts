@@ -83,6 +83,11 @@ export interface NpcProfile {
   scars: readonly string[];
   /** Personlighet och känslor, tillfälliga eller kroniska. */
   traits: readonly NpcTrait[];
+  /**
+   * Det som driver henne, som i Förvaltningen: vad hon vill, vad hon egentligen behöver, lögnen hon tror på
+   * och såret som gav henne lögnen. Styr hennes motdrag och de scener där rollen får se henne på nytt.
+   */
+  inner?: { want: string; need: string; lie: string; ghost: string };
   relations: readonly { npc: string; text: string }[];
   presence: readonly NpcPresence[];
   replies: Readonly<Partial<Record<NpcSituation, readonly string[]>>>;

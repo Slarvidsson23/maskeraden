@@ -192,6 +192,8 @@ export interface StoryView {
   lastText: string | null;
   text: string;
   choices: StoryChoice[];
+  /** En inre röst som tar ordet i scenen: Odjuret, Samvetet, Hungern och de andra. */
+  voice?: { id: string; name: string; line: string } | null;
 }
 
 export function useStories(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {

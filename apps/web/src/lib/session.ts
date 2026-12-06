@@ -38,6 +38,8 @@ export interface MyCharacter {
   tie_name?: string | null;
   tie_relation?: string | null;
   tie_state?: "tryggt" | "oroligt" | "hotat" | "forlorat" | null;
+  /** När löftena från första natten gavs. Saknas: inte gjort än. */
+  vows_chosen_at?: string | null;
   persona: { id: string; display_name: string; epithet: string | null; is_primary: boolean }[];
   character_sheet: {
     disciplines: Record<string, number>;

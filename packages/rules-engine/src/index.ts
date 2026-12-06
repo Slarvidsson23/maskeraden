@@ -29,3 +29,4 @@ export * from "./svarsforslag.ts";
 export * from "./strid.ts";
 export * from "./konflikt.ts";
 export * from "./manniskan.ts";
+export * from "./roster.ts";

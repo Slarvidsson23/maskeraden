@@ -225,21 +225,23 @@ export function SheetView(props: {
       </span>
       <span className="mk-row" style={{ gap: 6 }}>
         <Pips value={r.value} max={Math.max(5, r.max > 5 ? r.max : 5)} label={r.label} />
-        <button
-          className="btn btn-quiet xp-btn"
-          disabled={!canRaise(r)}
-          aria-label={`Höj ${r.label}`}
-          title={
-            canRaise(r)
-              ? `${xpCost(r.kind, r.value)} erfarenhetspoäng`
-              : r.value === 0
-                ? "Kräver en lärare i spelet"
-                : "Högsta värdet"
-          }
-          onClick={() => setBuying(r)}
-        >
-          +
-        </button>
+        {r.key !== "humanity" && (
+          <button
+            className="btn btn-quiet xp-btn"
+            disabled={!canRaise(r)}
+            aria-label={`Höj ${r.label}`}
+            title={
+              canRaise(r)
+                ? `${xpCost(r.kind, r.value)} erfarenhetspoäng`
+                : r.value === 0
+                  ? "Kräver en lärare i spelet"
+                  : "Högsta värdet"
+            }
+            onClick={() => setBuying(r)}
+          >
+            +
+          </button>
+        )}
       </span>
     </div>
   );

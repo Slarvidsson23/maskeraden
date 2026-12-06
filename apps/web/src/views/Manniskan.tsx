@@ -1,4 +1,12 @@
-import { AMBITIONS, humanityTier, TIE_RELATIONS, TIE_STATES, type TieState } from "@maskeraden/rules-engine";
+import {
+  AMBITIONS,
+  humanityTier,
+  personalize,
+  TIE_RELATIONS,
+  TIE_STATES,
+  VOWS,
+  type TieState,
+} from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { callFn } from "../lib/api.ts";
@@ -141,6 +149,69 @@ export function HumanityCard(props: { client: SupabaseClient; character: MyChara
           </ul>
         </div>
       )}
+    </section>
+  );
+}
+
+/**
+ * Löftena: det rollen säger att hon aldrig skulle göra. När hon har gjort det står båda meningarna i dagboken.
+ * Högst tre, och inga är också ett svar.
+ */
+export function VowsCard(props: { client: SupabaseClient; character: MyCharacter; onDone: () => void }) {
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const tie = props.character.tie_name
+    ? {
+        name: props.character.tie_name,
+        relation: props.character.tie_relation ?? "van",
+        state: (props.character.tie_state ?? "tryggt") as TieState,
+      }
+    : null;
+  const toggle = (k: string) =>
+    setChosen((c) => (c.includes(k) ? c.filter((x) => x !== k) : c.length >= 3 ? c : [...c, k]));
+  async function save() {
+    setBusy(true);
+    setError(null);
+    const r = await callFn(
+      props.client,
+      "characters/vows",
+      { vows: chosen },
+      { characterId: props.character.id },
+    );
+    setBusy(false);
+    if (!r.ok) setError(r.error.detail);
+    else props.onDone();
+  }
+  return (
+    <section className="mk-card mk-col" style={{ gap: 10, marginTop: 16 }} aria-labelledby="vows-heading">
+      <div className="overline">Innan natten börjar</div>
+      <h2 id="vows-heading" className="t-title" style={{ fontSize: 22, margin: 0 }}>
+        Vad skulle du aldrig göra?
+      </h2>
+      <p className="t-prose-small muted" style={{ margin: 0, maxWidth: 620 }}>
+        Välj högst tre. Ingen annan ser dem. Om du en natt gör det du sa att du aldrig skulle göra, står båda
+        meningarna i din dagbok, bredvid varandra.
+      </p>
+      <fieldset className="mk-col" style={{ border: 0, padding: 0, gap: 4 }}>
+        <legend className="t-ui-label">Jag skulle aldrig …</legend>
+        {Object.entries(VOWS).map(([k, text]) => (
+          <label key={k} className="mk-row" style={{ gap: 6, alignItems: "baseline" }}>
+            <input type="checkbox" checked={chosen.includes(k)} onChange={() => toggle(k)} />
+            <span className="t-ui-body">{personalize(text, tie)}</span>
+          </label>
+        ))}
+      </fieldset>
+      {error && (
+        <p role="alert" className="t-blood" style={{ margin: 0 }}>
+          {error}
+        </p>
+      )}
+      <span>
+        <button className="btn btn-primary" disabled={busy} onClick={save}>
+          {chosen.length === 0 ? "Jag lovar ingenting" : "Det här lovar jag mig själv"}
+        </button>
+      </span>
     </section>
   );
 }

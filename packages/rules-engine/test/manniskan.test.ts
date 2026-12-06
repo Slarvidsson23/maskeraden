@@ -3,10 +3,13 @@ import {
   choose,
   conscienceCheck,
   humanityTier,
+  innerVoice,
   isDenied,
   meets,
   personalize,
   sinReaches,
+  transformationLine,
+  validateStory,
   viewNode,
   type Rng,
   type Story,
@@ -138,5 +141,74 @@ describe("mänskligheten", () => {
 
   it("Humanity har ord i varje steg", () => {
     for (let h = 0; h <= 10; h++) expect(humanityTier(h).word.length).toBeGreaterThan(0);
+  });
+});
+
+describe("rösterna och förvandlingen", () => {
+  it("samma frö ger samma röst, och rösten säger något", () => {
+    const a = innerVoice(ctx(7), "run:nod");
+    expect(a).toEqual(innerVoice(ctx(7), "run:nod"));
+    expect(a?.line.length).toBeGreaterThan(5);
+  });
+
+  it("Odjuret talar oftare när Humanity är låg och rollen är hungrig", () => {
+    const count = (h: number, blood: number) => {
+      let n = 0;
+      for (let i = 0; i < 400; i++) {
+        const c = ctx(h, { sheet: { ...sheet(h), bloodCur: blood } });
+        if (innerVoice(c, `s${i}`)?.id === "odjuret") n++;
+      }
+      return n;
+    };
+    expect(count(3, 2)).toBeGreaterThan(count(8, 10) * 2);
+  });
+
+  it("ett val som bryter ett löfte ger förvandlingens rad, också när samvetet inte prövas", () => {
+    const story: Story = {
+      ...STORY,
+      nodes: {
+        a: {
+          id: "a",
+          text: "",
+          choices: [
+            {
+              id: "sip",
+              label: "Drick",
+              sin: { level: 7, act: "Att ta från någon som sover", breaks: "sovande" },
+              outcomes: { auto: { next: "END" } },
+            },
+          ],
+        },
+      },
+    };
+    const r = choose(story, "a", "sip", ctx(5), fixed([9]));
+    if (isDenied(r)) throw new Error(r.reason);
+    const vow = r.effects.find((e) => e.type === "vow");
+    expect(vow).toMatchObject({ type: "vow", vow: "sovande" });
+    expect((vow as { line: string }).line).toBe(
+      "Första natten sa du: ”Jag skulle aldrig dricka från någon som sover.” I natt: att ta från någon som sover.",
+    );
+    expect(transformationLine("ljuga", "Att ljuga", "Elin")).toContain("ljuga för Elin");
+  });
+
+  it("ett löfte som inte finns är ett fel i berättelsen", () => {
+    const bad: Story = {
+      ...STORY,
+      nodes: {
+        a: {
+          id: "a",
+          text: "",
+          choices: [
+            {
+              id: "x",
+              label: "x",
+              sin: { level: 7, act: "x", breaks: "finns-inte" },
+              outcomes: { auto: { next: "END" } },
+            },
+          ],
+        },
+      },
+    };
+    expect(validateStory(bad).join(" ")).toMatch(/löfte som inte finns/);
   });
 });
