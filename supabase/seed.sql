@@ -537,3 +537,28 @@ insert into public.race_pledge (race_id, npc, candidate_character_id, level)
 select r.id, 'carl-holm', null, 1 from public.office_race r
  where r.chronicle_id = '01938000-0000-7000-8000-000000000001' and r.slug = 'harold'
 on conflict do nothing;
+
+-- Skattjakten: Tove Svartes saknade blad. Ledtrådarna går från Sista Skiftet via kaj 4 tillbaka till Stadsmuseet.
+insert into public.hunt (chronicle_id, slug, title, giver_npc, giver_label, announcement, prize_text, prize_capital,
+                         prize_boon, reveal_key, reveal_title, reveal_text, closes_at)
+values ('01938000-0000-7000-8000-000000000001', 'det-saknade-bladet', 'Det saknade bladet', 'tove-svarte',
+        'Tove Svarte',
+        'Ett blad saknas ur Elysiums svarta bok, och Tove Svarte vill ha det tillbaka. Hon säger inte vad som står på det. Den som lämnar fram det får 10 K och Toves skuld. Den som vill börja leta kan fråga sig var man dricker när man inte vill bli sedd vid hovet.',
+        '10 K och en mindre tjänst av Tove Svarte', 1000, 'minor', 'tove.bladet', 'Det saknade bladet',
+        'Bladet är fyrtio år gammalt. Ett namn är överstruket så hårt att pennan har gått igenom papperet. Under det står, med Toves handstil: ”Får aldrig mer sätta sin fot i Elysium.”',
+        now() + interval '21 days')
+on conflict do nothing;
+insert into public.hunt_clue (hunt_id, n, place_id, title, text)
+select h.id, c.n, p.id, c.title, c.text
+  from public.hunt h
+  join (values
+    (1, 'sista-skiftet', 'Nadjas minne',
+     'Nadja torkar samma glas länge. ”Bladet? Det revs ut samma natt som de stängde kaj 4 för första gången. Den som rev ut det ville att det skulle följa med vattnet.”'),
+    (2, 'kaj-4', 'Under kajkanten',
+     'I en plåtlåda fastkilad under kajkanten ligger ett kuvert med Elysiums sigill, brutet. Det är tomt, men någon har skrivit på baksidan: ”Tillbaka där det hör hemma. Bakom ramen i trapphallen.”'),
+    (3, 'stadsmuseet', 'Bakom ramen',
+     'Bakom den största ramen i trapphallen sitter ett vikt blad fasttejpat. Du har det. Nu återstår bara att lämna fram det.')
+  ) as c (n, place, title, text) on true
+  join public.place p on p.chronicle_id = h.chronicle_id and p.slug = c.place
+ where h.chronicle_id = '01938000-0000-7000-8000-000000000001' and h.slug = 'det-saknade-bladet'
+on conflict do nothing;

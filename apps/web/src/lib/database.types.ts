@@ -1101,6 +1101,84 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"hunt": {
+                  Row: {
+                    "announcement": string,"chronicle_id": string,"closes_at": string,"giver_label": string,"giver_npc": string | null,"id": string,"opens_at": string,"prize_boon": string | null,"prize_capital": number,"prize_text": string,"reveal_key": string | null,"reveal_text": string | null,"reveal_title": string | null,"slug": string,"status": string,"title": string,"winner_character_id": string | null,"won_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "announcement": string,"chronicle_id": string,"closes_at": string,"giver_label": string,"giver_npc"?: string | null,"id"?: string,"opens_at"?: string,"prize_boon"?: string | null,"prize_capital"?: number,"prize_text": string,"reveal_key"?: string | null,"reveal_text"?: string | null,"reveal_title"?: string | null,"slug": string,"status"?: string,"title": string,"winner_character_id"?: string | null,"won_at"?: string | null
+                  }
+                  Update: {
+                    "announcement"?: string,"chronicle_id"?: string,"closes_at"?: string,"giver_label"?: string,"giver_npc"?: string | null,"id"?: string,"opens_at"?: string,"prize_boon"?: string | null,"prize_capital"?: number,"prize_text"?: string,"reveal_key"?: string | null,"reveal_text"?: string | null,"reveal_title"?: string | null,"slug"?: string,"status"?: string,"title"?: string,"winner_character_id"?: string | null,"won_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hunt_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hunt_winner_character_id_fkey"
+      columns: ["winner_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hunt_clue": {
+                  Row: {
+                    "hunt_id": string,"n": number,"place_id": string,"text": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "hunt_id": string,"n": number,"place_id": string,"text": string,"title": string
+                  }
+                  Update: {
+                    "hunt_id"?: string,"n"?: number,"place_id"?: string,"text"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hunt_clue_hunt_id_fkey"
+      columns: ["hunt_id"]
+isOneToOne: false
+      referencedRelation: "hunt"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hunt_clue_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"hunt_find": {
+                  Row: {
+                    "character_id": string,"found_at": string,"hunt_id": string,"n": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"found_at"?: string,"hunt_id": string,"n": number
+                  }
+                  Update: {
+                    "character_id"?: string,"found_at"?: string,"hunt_id"?: string,"n"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "hunt_find_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "hunt_find_hunt_id_fkey"
+      columns: ["hunt_id"]
+isOneToOne: false
+      referencedRelation: "hunt"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"insight": {
                   Row: {
                     "character_id": string,"created_at": string,"key": string,"text": string,"title": string
@@ -3303,11 +3381,17 @@ isOneToOne: false
 "holds_office":
 { Args: { "p_character": string,"p_kinds": (string)[] }; Returns: boolean
                            },
+"hunt_claim":
+{ Args: { "p_character": string,"p_slug": string }; Returns: Json
+                           },
 "hunt_replay":
 { Args: { "p_character": string,"p_key": string }; Returns: Json
                            },
 "hunt_rights":
 { Args: { "p_area": string,"p_character": string }; Returns: string
+                           },
+"hunt_view":
+{ Args: { "p_character": string }; Returns: Json
                            },
 "hunting_grounds":
 { Args: { "p_character": string }; Returns: {
