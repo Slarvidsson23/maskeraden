@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import {
   EFTER_HAMNENS_HUND,
   FODELSEDAGEN,
+  kaj4Receipt,
   FORSTA_NATTEN,
   MANNEN_PA_POLLAREN,
   NPCS,
@@ -411,5 +412,35 @@ describe("kaj 4 som kapitel", () => {
     expect(ruth.text).toContain("Det var en lögn");
     const fristad = viewNode(byId("kap-fristad"), "start", ctx({ flags: { "fn.viktor-glomde": true } }))!;
     expect(fristad.text).toContain("utan att känna igen dig");
+  });
+});
+
+describe("kapitlets kvitto", () => {
+  it("säger vad rollen ville, gjorde, vad det kostade och vem som minns", () => {
+    const r = kaj4Receipt({
+      flags: {
+        "kap.vag.skydda": true,
+        "kap.a.kyrkan": true,
+        "kap.slut.a.skyddad": true,
+        "kap.forh.tyst": true,
+      },
+      world: {
+        npc: { viktor: { attitude: 2, marks: [] }, ruth: { attitude: -1, marks: [] } },
+        scenarios: { "vittnet-fran-kaj-4": { status: "epilogue", outcome: "neutral" } },
+      },
+    })!;
+    expect(r.wanted).toContain("skydda Viktor");
+    expect(r.did).toContain("Du gav Viktor en säng i Sjömanskyrkan.");
+    expect(r.cost).toContain("Hovet minns att du sa nej till sheriffen.");
+    expect(r.remembers).toContainEqual({ name: "Viktor Ed", word: "litar på dig" });
+    expect(r.city).toContain("förvaltare");
+  });
+  it("finns inte förrän kaj 4 är avgjort", () => {
+    expect(
+      kaj4Receipt({
+        flags: { "kap.vag.skydda": true },
+        world: { npc: {}, scenarios: { "vittnet-fran-kaj-4": { status: "active" } } },
+      }),
+    ).toBeNull();
   });
 });

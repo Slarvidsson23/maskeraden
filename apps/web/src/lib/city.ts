@@ -210,20 +210,39 @@ export interface StoryView {
   notices?: string[];
 }
 
+/** Kapitlets kvitto: vad rollen ville, gjorde, vad det kostade och vem som minns. */
+export interface ChapterReceipt {
+  title: string;
+  wanted: string;
+  did: string[];
+  cost: string[];
+  remembers: { name: string; word: string }[];
+  city: string | null;
+}
+
 export function useStories(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
   const [stories, setStories] = useState<StoryListItem[] | null>(null);
+  const [receipt, setReceipt] = useState<ChapterReceipt | null>(null);
   const [current, setCurrent] = useState<StoryView | null>(null);
   const reload = useCallback(async () => {
     if (!client || !characterId) return;
     const [l, c] = await Promise.all([
-      callFn<{ stories: StoryListItem[] }>(client, "stories/list", {}, { characterId }),
+      callFn<{ stories: StoryListItem[]; receipt?: ChapterReceipt | null }>(
+        client,
+        "stories/list",
+        {},
+        { characterId },
+      ),
       callFn<{ current: StoryView | null }>(client, "stories/current", {}, { characterId }),
     ]);
-    if (l.ok) setStories(l.data.stories);
+    if (l.ok) {
+      setStories(l.data.stories);
+      setReceipt(l.data.receipt ?? null);
+    }
     if (c.ok) setCurrent(c.data.current);
   }, [client, characterId]);
   useEffect(() => {
     void reload();
   }, [reload, refresh]);
-  return { stories, current, setCurrent, reload };
+  return { stories, current, setCurrent, reload, receipt };
 }

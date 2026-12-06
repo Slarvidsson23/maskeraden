@@ -5,7 +5,7 @@
 //   POST /stories/choose   { runId, choiceId, revision, key }   key gör valet idempotent
 //   POST /stories/leave    { runId }               Gå därifrån. Storyn pausas och kan fortsätta senare.
 //   POST /stories/journal                          Dagboken: stories rollpersonen har upplevt, med det som hände
-import { NPCS, STORIES, storyById } from "../../../packages/content/src/index.ts";
+import { kaj4Receipt, NPCS, STORIES, storyById } from "../../../packages/content/src/index.ts";
 import {
   type AppliedEffect,
   choose,
@@ -163,6 +163,8 @@ Deno.serve(async (req) => {
     const { data: areas } = await db.from("area").select("slug, name");
     const areaName = new Map((areas ?? []).map((a) => [a.slug as string, a.name as string]));
     return json({
+      // Kapitlets kvitto, när kaj 4 är avgjort och rollen hade en avsikt med det.
+      receipt: kaj4Receipt(L.ctx),
       // En story knuten till ett scenario visas bara medan det pågår, och bara om dess villkor är uppfyllda.
       stories: STORIES.filter(
         (s) =>
