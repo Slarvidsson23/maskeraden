@@ -30,7 +30,9 @@ import { CityMap, CourtAccess, ObservePanel, SettingsPanel, SheriffTab } from ".
 import { BoonsTab, DomainsTab, StandingTab } from "./views/StandingView.tsx";
 import { useMyCharacters, useSession } from "./lib/session.ts";
 import { ContactsView } from "./views/ContactsView.tsx";
-import { CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
+import { AttentionPanel, CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
+import { attentionBadges, useAttention, type AttentionItem } from "./lib/attention.ts";
+import { fromHash, toHash } from "./lib/route.ts";
 import { useCityKnowledge, useOpenings, useSeason } from "./lib/staden.ts";
 import { CourtView } from "./views/CourtView.tsx";
 import { StaffView } from "./views/StaffView.tsx";
@@ -44,7 +46,6 @@ import { LoginView } from "./views/LoginView.tsx";
 import { OnboardingView } from "./views/OnboardingView.tsx";
 import { PlacesView, SceneView } from "./views/SceneView.tsx";
 import { TonightView } from "./views/TonightView.tsx";
-import { rpc } from "./lib/rpc.ts";
 
 const CLANS: readonly Clan[] = [
   "brujah",
@@ -68,7 +69,8 @@ export function App() {
   const signedIn = session.status === "signed_in";
   const { account, reload: reloadAccount } = useAccount(supabase, signedIn);
   const { characters, error, reload: reloadCharacters } = useMyCharacters(supabase, signedIn);
-  const [view, setView] = useState<ViewId>("tonight");
+  // Vyn och fliken står i adressen (#/inkorg/kalender), så att bakåtknappen och omladdning fungerar.
+  const [view, setView] = useState<ViewId>(() => fromHash(window.location.hash).view ?? "tonight");
   const [creating, setCreating] = useState(false);
   const [entering, setEntering] = useState(false);
   const [courtTab, setCourtTab] = useState<"court" | "standing" | "boons" | "domains" | "sheriff">("court");
@@ -93,7 +95,20 @@ export function App() {
   // Läsningar som delas av flera vyer läses om när spelaren byter vy, så att det hon lärt sig i en vy
   // (ett namn i en scen, ett beslut vid hovet) syns i nästa.
   const [viewSeq, setViewSeq] = useState(0);
-  const [inboxTab, setInboxTab] = useState<InboxTab | undefined>(undefined);
+  const [inboxTab, setInboxTab] = useState<InboxTab | undefined>(() => fromHash(window.location.hash).tab);
+  useEffect(() => {
+    const h = toHash(view, view === "inbox" ? inboxTab : undefined);
+    if (window.location.hash !== h) window.history.pushState(null, "", h);
+  }, [view, inboxTab]);
+  useEffect(() => {
+    const back = () => {
+      const r = fromHash(window.location.hash);
+      if (r.view) setView(r.view);
+      setInboxTab(r.tab);
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
   // Fliken från en länk gäller bara den gången. Nästa besök i Inkorg börjar på Meddelanden.
   useEffect(() => {
     if (view !== "inbox") setInboxTab(undefined);
@@ -138,11 +153,13 @@ export function App() {
   const paper = useNews(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick);
   const settings = useSettings(supabase, view === "sheet" ? (active?.id ?? null) : null, pilotTick);
   const unread = useUnread(supabase, active?.id ?? null, `${pilotTick}-${view}-${paper.length}`);
-  useEffect(() => {
-    // Inkorgen räknas som läst när man öppnar den.
-    if (view === "inbox" && active && supabase)
-      void rpc(supabase, "mark_read", { p_character: active.id, p_channels: ["inbox"] });
-  }, [view, active]);
+  // Det som kräver svar. Samma urval ger navigationens siffror och listan i I natt.
+  const attention = useAttention(supabase, active?.id ?? null, `${pilotTick}-${view}-${viewSeq}`);
+  const openAttention = (i: AttentionItem) => {
+    if (i.view === "inbox" && i.tab) setInboxTab(i.tab as InboxTab);
+    if (i.view === "court" && i.tab) setCourtTab(i.tab as typeof courtTab);
+    setView(i.view);
+  };
   const havenData = useHaven(supabase, view === "haven" ? (active?.id ?? null) : null, tick);
   const inbox = useInbox(
     supabase,
@@ -227,6 +244,7 @@ export function App() {
         sanctions={sanctions}
         paper={paper}
         season={season}
+        attention={<AttentionPanel items={attention} onOpen={openAttention} />}
         waiting={
           active && (
             <WaitingPanel
@@ -319,6 +337,8 @@ export function App() {
         threads={messages.threads}
         recent={messages.recent}
         initialTab={inboxTab}
+        onTab={setInboxTab}
+        onRead={refresh}
         onChanged={refresh}
       />
     );
@@ -525,7 +545,8 @@ export function App() {
       onNavigate={setView}
       onSignOut={() => void client.auth.signOut()}
       nightProgress={nightProgress(new Date())}
-      badges={{ scenes: windows.length, inbox: view === "inbox" ? 0 : (unread.inbox ?? 0) }}
+      badges={{ ...attentionBadges(attention), scenes: windows.length }}
+      fresh={{ inbox: (unread.inbox ?? 0) > 0 }}
       staff={staffRoles.length > 0}
     >
       {content}

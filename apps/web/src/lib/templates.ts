@@ -15,6 +15,8 @@ export interface Observation {
   observed_at: string;
   /** Personas i den ordning observationen nämner dem. */
   shown_persona_ids: string[];
+  /** När spelaren såg posten. Saknas för det som är nytt. */
+  read_at?: string | null;
 }
 
 export type LineKind = "say" | "emote" | "whisper" | "system" | "notice" | "power";

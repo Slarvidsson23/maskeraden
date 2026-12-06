@@ -5,6 +5,7 @@ import { callFn } from "../lib/api.ts";
 import type { Contact } from "../lib/game.ts";
 import type { Fact, HeldEvidence, KnownNpc, Opening } from "../lib/staden.ts";
 import { nextThreadStep, type StoryListItem, type StoryView } from "../lib/city.ts";
+import type { AttentionItem } from "../lib/attention.ts";
 import { when } from "../lib/templates.ts";
 
 /** Högst tre öppningar åt gången, de med kortast frist först. */
@@ -291,3 +292,53 @@ export function WaitingPanel(props: {
     </section>
   );
 }
+
+/** Högst sju rader överst i I natt. Resten nås från respektive vy. */
+export const ATTENTION_SHOWN = 7;
+
+/**
+ * Det som kräver svar av rollen, med närmaste svarstid först. Varje rad leder till rätt vy och flik.
+ * En läsmarkering påverkar inte listan; bara ett svar gör det.
+ */
+export function AttentionPanel(props: { items: AttentionItem[]; onOpen: (i: AttentionItem) => void }) {
+  if (props.items.length === 0) return null;
+  return (
+    <section aria-labelledby="attention-heading" style={{ marginTop: 32, maxWidth: 640 }}>
+      <h2 id="attention-heading" className="overline" style={{ margin: 0 }}>
+        Kräver svar · {props.items.length}
+      </h2>
+      <ul className="mk-col" style={{ gap: 8, padding: 0, listStyle: "none", marginTop: 8 }}>
+        {props.items.slice(0, ATTENTION_SHOWN).map((i) => (
+          <li key={i.key} className="mk-card attention-item">
+            <div className="t-ui-label">{i.title}</div>
+            {i.detail && (
+              <p className="t-prose-small" style={{ margin: "4px 0" }}>
+                {i.detail}
+              </p>
+            )}
+            <div className="mk-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+              <span className="t-ui-caption t-amber">
+                {i.due_at ? `Svara senast ${when(i.due_at)}` : "Väntar på ditt svar"}
+              </span>
+              <button className="btn" onClick={() => props.onOpen(i)}>
+                {OPEN_LABEL[i.kind] ?? "Öppna"}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {props.items.length > ATTENTION_SHOWN && (
+        <p className="t-ui-caption muted">Och {props.items.length - ATTENTION_SHOWN} till.</p>
+      )}
+    </section>
+  );
+}
+
+const OPEN_LABEL: Record<string, string> = {
+  summons: "Öppna kallelsen",
+  boon_proposed: "Öppna förslaget",
+  boon_invoked: "Öppna tjänsten",
+  boon_witness: "Öppna tjänsten",
+  window: "Gå till scenen",
+  event: "Öppna inbjudan",
+};

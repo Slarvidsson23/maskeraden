@@ -2723,6 +2723,14 @@ isOneToOne: false
 "mark_read":
 { Args: { "p_channels": (string)[],"p_character": string }; Returns: number
                            },
+"mark_read_ids":
+{ Args: { "p_character": string,"p_ids": (string)[] }; Returns: number
+                           },
+"my_attention":
+{ Args: { "p_character": string }; Returns: {
+              "detail": string,"due_at": string,"key": string,"kind": string,"ref": string,"tab": string,"title": string,"view": string
+            }[]
+                           },
 "my_boons":
 { Args: { "p_character": string }; Returns: {
               "deadline": string,"id": string,"level": string,"limits": string,"my_role": string,"other_label": string,"other_persona_id": string,"proposed_by": string,"request": string,"response": string,"secret": boolean,"status": string,"terms": string,"transferable": boolean,"trigger_text": string,"updated_at": string,"witness_label": string,"witness_status": string

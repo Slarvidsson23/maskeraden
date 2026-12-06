@@ -4,6 +4,7 @@ import { callFn } from "../lib/api.ts";
 import type { CalendarEvent, Letter, Rumor } from "../lib/city.ts";
 import type { Contact, Place } from "../lib/game.ts";
 import { Q } from "../lib/queries.ts";
+import { rpc } from "../lib/rpc.ts";
 import type { RecentScene, Thread } from "../lib/pilot.ts";
 import { render, when, type Observation } from "../lib/templates.ts";
 import { MeetingForm, OocTab, SearchTab, SummariesTab, ThreadsTab } from "./MessagesTabs.tsx";
@@ -34,6 +35,10 @@ export function InboxView(props: {
   onChanged: () => void;
   /** Fliken som öppnas, till exempel Kalender när spelaren kommer från ett evenemang i I natt. */
   initialTab?: InboxTab;
+  /** Anropas när spelaren byter flik, så att adressen följer med. */
+  onTab?: (t: InboxTab) => void;
+  /** Anropas när visade poster har markerats som lästa, så att räknarna uppdateras. */
+  onRead?: () => void;
 }) {
   const [tab, setTab] = useState<InboxTab>(props.initialTab ?? "notices");
   const known = (props.contacts ?? []).filter((c) => c.name_known);
@@ -55,13 +60,18 @@ export function InboxView(props: {
             role="tab"
             aria-selected={tab === t.id}
             className={`mode${tab === t.id ? " on" : ""}`}
-            onClick={() => setTab(t.id)}
+            onClick={() => {
+              setTab(t.id);
+              props.onTab?.(t.id);
+            }}
           >
             {t.label}
           </button>
         ))}
       </nav>
-      {tab === "notices" && <Notices client={props.client} characterId={props.characterId} />}
+      {tab === "notices" && (
+        <Notices client={props.client} characterId={props.characterId} onRead={props.onRead} />
+      )}
       {tab === "letters" && <Letters letters={props.letters} known={known} call={call} />}
       {tab === "rumors" && <Rumors rumors={props.rumors} known={known} call={call} />}
       {tab === "calendar" && (
@@ -102,7 +112,7 @@ type Call = (path: string, body: unknown) => Promise<string | null>;
  * Det som når rollpersonen personligen: krokar, kallelser, beslut vid hovet, svar och tips. Det är det
  * inkorgens räknare räknar, så det måste också gå att läsa här.
  */
-function Notices(props: { client: SupabaseClient; characterId: string }) {
+function Notices(props: { client: SupabaseClient; characterId: string; onRead?: () => void }) {
   const [items, setItems] = useState<Observation[] | null>(null);
   useEffect(() => {
     let live = true;
@@ -113,20 +123,32 @@ function Notices(props: { client: SupabaseClient; characterId: string }) {
       .eq("channel", "inbox")
       .order("id", { ascending: false })
       .limit(50)
-      .then(({ data }) => {
-        if (live) setItems((data ?? []) as Observation[]);
+      .then(async ({ data }) => {
+        if (!live) return;
+        const rows = (data ?? []) as Observation[];
+        setItems(rows);
+        // Markera just de poster som nu visas som lästa. "Nytt" står kvar tills vyn lämnas.
+        const shown = rows.filter((o) => !o.read_at).map((o) => o.id);
+        if (shown.length > 0) {
+          await rpc(props.client, "mark_read_ids", { p_character: props.characterId, p_ids: shown });
+          props.onRead?.();
+        }
       });
     return () => {
       live = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.client, props.characterId]);
   return (
     <div className="mk-col" style={{ gap: 12, marginTop: 16, maxWidth: 680 }}>
       {items === null && <p className="muted">Hämtar…</p>}
       {items?.length === 0 && <p className="t-prose muted">Inget har nått dig än.</p>}
       {items?.map((o) => (
-        <article key={o.id} className="mk-card">
-          <div className="t-ui-caption muted">{when(o.observed_at)}</div>
+        <article key={o.id} className={`mk-card${o.read_at ? "" : " is-new"}`}>
+          <div className="t-ui-caption muted">
+            {!o.read_at && <span className="new-mark">Nytt · </span>}
+            {when(o.observed_at)}
+          </div>
           <p className="t-prose" style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}>
             {render(o).text}
           </p>

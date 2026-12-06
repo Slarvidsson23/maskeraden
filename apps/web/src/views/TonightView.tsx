@@ -25,6 +25,8 @@ export function TonightView(props: {
   paper?: NewsItem[];
   /** Öppningar: någon i staden behöver något. Visas direkt under nattens timmar. */
   openings?: React.ReactNode;
+  /** Det som kräver svar: kallelser, tjänster, svarsfönster och inbjudningar. Står överst. */
+  attention?: React.ReactNode;
   /** Det som väntar på spelaren: en påbörjad story eller nästa steg i hennes tråd. */
   waiting?: React.ReactNode;
   /** Finns ett nästa drag? Då är det huvudknappen, och "Gå ut i natten" blir ett alternativ. */
@@ -73,6 +75,7 @@ export function TonightView(props: {
               )}
             </p>
           )}
+          {props.attention}
           {props.hoursLeft === 0 && <NightSpent onNavigate={props.onNavigate} />}
           {props.waiting}
           <p className="t-prose muted" style={{ maxWidth: 560, marginTop: 24 }}>
