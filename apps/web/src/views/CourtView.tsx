@@ -66,6 +66,12 @@ export const OFFICE_INFO: Record<
     earned: "Utses av fursten, oftast någon som andra litar på att inte ta parti.",
     actions: [{ label: "Gå till Elysium på kartan", to: "view:map" }],
   },
+  herald: {
+    does: "Härolden presenterar de nya vid hovet och säger deras namn så att alla hör det. Den som presenteras av härolden står i skuld till henne.",
+    earned:
+      "Ämbetet är ledigt och avgörs i ett lopp: den som får flest av hovets röster bakom sig när loppet stänger blir härold. Stödet kostar tjänster.",
+    actions: [{ label: "Till loppet", to: "valet" }],
+  },
 };
 
 /** Hovets bräde: ämbeten som schackpjäser i mässing. Varje ruta går att öppna. Tomma ämbeten är tomma rutor. */

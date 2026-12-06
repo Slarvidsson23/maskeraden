@@ -62,7 +62,8 @@ insert into public.office (chronicle_id, kind, name, piece, scope_clan, sort) va
   ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Brujah', '♖', 'brujah', 5),
   ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Nosferatu', '♖', 'nosferatu', 6),
   ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Toreador', '♖', 'toreador', 7),
-  ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Ventrue', '♖', 'ventrue', 8)
+  ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Ventrue', '♖', 'ventrue', 8),
+  ('01938000-0000-7000-8000-000000000001', 'herald', 'Härold', '♙', null, 9)
 on conflict do nothing;
 
 insert into public.character (id, chronicle_id, account_id, is_npc, kind, status, true_clan, true_sect, true_generation,
@@ -526,3 +527,13 @@ on conflict do nothing;
 update public.scenario_agenda g set due_at = coalesce(s.started_at, now()) + make_interval(days => g.after_nights)
   from public.scenario s
  where s.id = g.scenario_id and s.status = 'active' and g.due_at is null and g.move_key is not null;
+
+-- Stödets marknad: loppet om härolden. Alva Hed är kandidat med seneschalens stöd. Stänger två veckor efter att
+-- loppet första gången skapades; en ny driftsättning rör det inte.
+insert into public.office_race (chronicle_id, slug, office_kind, title, npc_candidate, npc_weight, closes_at)
+values ('01938000-0000-7000-8000-000000000001', 'harold', 'herald', 'Härold', 'alva-hed', 1, now() + interval '14 days')
+on conflict do nothing;
+insert into public.race_pledge (race_id, npc, candidate_character_id, level)
+select r.id, 'carl-holm', null, 1 from public.office_race r
+ where r.chronicle_id = '01938000-0000-7000-8000-000000000001' and r.slug = 'harold'
+on conflict do nothing;

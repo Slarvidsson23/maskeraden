@@ -3419,6 +3419,9 @@ isOneToOne: false
 "purse_add":
 { Args: { "p_capital": number,"p_chapter": string,"p_character": string,"p_influence": number,"p_intel": number,"p_kind": string,"p_note": string,"p_sphere": string }; Returns: undefined
                            },
+"race_view":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "raise_recognition":
 { Args: { "p_face": boolean,"p_level": number,"p_name": boolean,"p_observer": string,"p_persona": string }; Returns: undefined
                            },
