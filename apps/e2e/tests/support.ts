@@ -169,7 +169,9 @@ let shot = 0;
 export async function a11y(page: Page, where: string, found: A11yIssue[]) {
   shot += 1;
   const name = `${String(shot).padStart(2, "0")} ${where}`.replace(/[^\p{L}\p{N} _-]/gu, "");
-  await page.screenshot({ path: `skarmbilder/${name}.png`, fullPage: true }).catch(() => undefined);
+  await page
+    .screenshot({ path: `skarmbilder/${name}.jpg`, type: "jpeg", quality: 55, fullPage: true })
+    .catch(() => undefined);
   const r = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();

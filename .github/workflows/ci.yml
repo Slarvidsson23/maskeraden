@@ -152,6 +152,15 @@ jobs:
           name: skarmbilder
           path: apps/e2e/skarmbilder
           retention-days: 7
+      # Samma bilder, små, i loggen: den som granskar utan åtkomst till artefakter kan läsa dem därifrån.
+      - name: Skärmbilder i loggen
+        if: always()
+        run: |
+          [ -d apps/e2e/skarmbilder ] || exit 0
+          for f in apps/e2e/skarmbilder/*.jpg; do
+            echo "=====BILD $(basename "$f")"
+            base64 -w 0 "$f"; echo
+          done
       - name: Sidan när provet stannade
         if: failure()
         run: find apps/e2e/test-results -name error-context.md -exec cat {} \;
