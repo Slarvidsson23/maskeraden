@@ -399,6 +399,25 @@ textarea.field {
   }
 }
 
+/* ---------- Uppmärksamheten ---------- */
+.heat-track {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+}
+.heat-track i {
+  height: 10px;
+  border-radius: 2px;
+  background: var(--surface-sunken, rgba(127, 127, 127, 0.15));
+  transition: background-color 200ms ease;
+}
+.heat-track i.f {
+  background: var(--blood);
+}
+.heat-track i.t {
+  box-shadow: inset -2px 0 0 var(--ink-muted);
+}
+
 /* ---------- Rollbladet ---------- */
 .meters {
   display: grid;

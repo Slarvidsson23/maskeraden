@@ -45,6 +45,19 @@ export function label(o: Observation, key: string): string {
 }
 
 const s = (v: unknown) => (typeof v === "string" ? v : "");
+const CHALLENGE_NAMES: Record<string, string> = {
+  uppkop: "ett uppköp",
+  svaltning: "en svältning",
+  smutskastning: "smutskastning",
+  overbelastning: "en överbelastning",
+};
+const challengeName = (v: unknown) => CHALLENGE_NAMES[s(v)] ?? "något";
+const CHALLENGE_LOST: Record<string, string> = {
+  uppkop: "Den är inte din längre.",
+  svaltning: "Den ger ingenting det här kapitlet.",
+  smutskastning: "Det pratas mer om den, och den som gjorde det vet nu vem du är.",
+  overbelastning: "Den har krympt, och människorna där är slitna.",
+};
 
 export function render(o: Observation): Line {
   const p = o.params;
@@ -407,6 +420,41 @@ export function render(o: Observation): Line {
       return {
         kind: "notice",
         text: `${s(p.name)} har krympt. Människorna där orkar inte mer, och några har slutat.`,
+      };
+    case "business.challenged":
+      return {
+        kind: "notice",
+        text: p.rival
+          ? `En rival har fått syn på ${s(p.name)} och rör sig mot den: ${challengeName(p.kind)}. Det avgörs vid nästa kapitelskifte.`
+          : `Någon rör sig mot ${s(p.name)}: ${challengeName(p.kind)}. Vem går inte att se. Det avgörs vid kapitelskiftet.`,
+      };
+    case "business.challenge_held":
+      return { kind: "notice", text: `${s(p.name)} höll mot ${challengeName(p.kind)}.` };
+    case "business.challenge_lost":
+      return {
+        kind: "notice",
+        text: `${s(p.name)} höll inte mot ${challengeName(p.kind)}. ${CHALLENGE_LOST[s(p.kind)] ?? ""}`.trim(),
+      };
+    case "business.attack_won":
+      return { kind: "notice", text: `Det gick. ${s(p.name)} gav efter för ${challengeName(p.kind)}.` };
+    case "business.attack_failed":
+      return { kind: "notice", text: `${s(p.name)} höll. Det du satte in är borta.` };
+    case "empire.heat":
+      return {
+        kind: "notice",
+        text:
+          Number(p.heat) >= 9
+            ? "Staden tittar på dig nu. Maskeraden är i fara, och något har redan gått sönder."
+            : Number(p.heat) >= 7
+              ? "Hovet har fått nys om dina rörelser. Folk frågar vem som står bakom."
+              : Number(p.heat) >= 5
+                ? "Du syns. Någon har börjat räkna vad du äger."
+                : "Det pratas om dina rörelser.",
+      };
+    case "empire.tithe":
+      return {
+        kind: "notice",
+        text: `Hovet tog ${money(p.amount)} K av det dina rörelser gav. Fursten tar tionde av det han vet om.`,
       };
     case "economy.upkeep_warning":
       return {

@@ -3138,6 +3138,9 @@ isOneToOne: false
 "my_court":
 { Args: { "p_character": string }; Returns: Json
                            },
+"my_empire":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_evidence":
 { Args: { "p_character": string }; Returns: {
               "body": string,"created_at": string,"id": string,"points_to": string,"source": string,"summary": string

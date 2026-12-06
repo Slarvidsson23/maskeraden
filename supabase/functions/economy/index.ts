@@ -5,10 +5,15 @@
 //   POST /economy/business/buy        { slug }          Köp in dig i en verksamhet som ingen äger
 //   POST /economy/business/extraction { slug, level }   Uttagsnivå. Hårt och utsugning prövar samvetet.
 //   POST /economy/business/boast      { slug, text }    Säg i scenen att verksamheten är din
+//   POST /economy/business/tend       { slug, action }  Vårda, bygga ut eller släppa (tend|expand|release)
+//   POST /economy/business/attack     { slug, kind, points }  Rör dig mot en verksamhet du misstänker någon bakom
+//   POST /economy/business/defend     { challenge, points }   Försvara en av dina mot den som rör sig
 import {
   conscienceCheck,
   cryptoRng,
+  CHALLENGE_MAX_POINTS,
   EXTRACTION,
+  isChallengeKind,
   isExtraction,
   sinReaches,
   SPHERES,
@@ -117,6 +122,51 @@ Deno.serve(async (req) => {
         p_character: characterId,
         p_slug: b.slug,
         p_body: words,
+      });
+      if (error) return dbError(error);
+      // Ett skryt syns: uppmärksamheten stiger med en.
+      await db.rpc("empire_bump", { p_character: characterId, p_n: 1 });
+      return json(data);
+    }
+    case "/business/tend": {
+      const action = b.action;
+      if (!isSlug(b.slug) || (action !== "tend" && action !== "expand" && action !== "release"))
+        return problem("BAD_REQUEST", "Välj verksamhet och vad du vill göra.");
+      const { data, error } = await db.rpc("business_tend", {
+        p_character: characterId,
+        p_slug: b.slug,
+        p_action: action,
+      });
+      if (error) return dbError(error);
+      return json(data);
+    }
+    case "/business/attack": {
+      const points = Number(b.points);
+      if (
+        !isSlug(b.slug) ||
+        !isChallengeKind(b.kind) ||
+        !Number.isInteger(points) ||
+        points < 1 ||
+        points > CHALLENGE_MAX_POINTS
+      )
+        return problem("BAD_REQUEST", "Välj verksamhet, sätt och styrka.");
+      const { data, error } = await db.rpc("business_attack", {
+        p_character: characterId,
+        p_slug: b.slug,
+        p_kind: b.kind,
+        p_points: points,
+      });
+      if (error) return dbError(error);
+      return json(data);
+    }
+    case "/business/defend": {
+      const points = Number(b.points);
+      if (!isId(b.challenge) || !Number.isInteger(points) || points < 1 || points > CHALLENGE_MAX_POINTS)
+        return problem("BAD_REQUEST", "Välj utmaning och styrka.");
+      const { data, error } = await db.rpc("business_defend", {
+        p_character: characterId,
+        p_challenge: b.challenge,
+        p_points: points,
       });
       if (error) return dbError(error);
       return json(data);
