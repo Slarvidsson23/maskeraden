@@ -9,6 +9,7 @@
  */
 import type { Roll } from "./dice.ts";
 import { chance, chanceLabel, roll } from "./dice.ts";
+import { TRAIT_LABEL } from "./catalog.ts";
 import { effectiveGeneration } from "./generation.ts";
 import type { RuleProfile, ScenePace } from "./profile.ts";
 import type { Denied } from "./result.ts";
@@ -229,8 +230,8 @@ function poolOf(def: PowerDef, sheet: Sheet): { pool: number; label: string } {
   const [attr, abil] = def.poolTraits;
   const a = sheet.attributes[attr];
   const b = ability(sheet, abil);
-  const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
-  return { pool: a + b, label: `${cap(attr)} ${a} + ${cap(abil)} ${b}` };
+  const name = (s: string) => TRAIT_LABEL[s] ?? s;
+  return { pool: a + b, label: `${name(attr)} ${a} + ${name(abil)} ${b}` };
 }
 
 function seenByText(def: PowerDef): string {

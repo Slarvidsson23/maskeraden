@@ -173,13 +173,13 @@ export function render(o: Observation): Line {
     case "xp.spent":
       return {
         kind: "notice",
-        text: `Du har lärt dig mer: ${TRAIT[s(p.key)] ?? s(p.key)} ${Number(p.to)} för ${Number(p.cost)} XP.`,
+        text: `Du har lärt dig mer: ${TRAIT[s(p.key)] ?? s(p.key)} ${Number(p.to)} för ${Number(p.cost)} erfarenhetspoäng.`,
       };
     case "chapter.settled":
       return {
         kind: "notice",
         text: `Kapitel ${Number(p.number)}${s(p.title) ? ` · ${s(p.title)}` : ""} är över. Din Vilja är återställd.${
-          Number(p.xp) > 0 ? ` Du fick ${Number(p.xp)} XP för deltagande.` : ""
+          Number(p.xp) > 0 ? ` Du fick ${Number(p.xp)} erfarenhetspoäng för deltagande.` : ""
         }`,
       };
     case "response.done":
@@ -199,7 +199,7 @@ export function render(o: Observation): Line {
       return {
         kind: "notice",
         text: p.met
-          ? `Du har lärt dig nog för att ta nästa steg i ${traitName(s(p.ability))}. Du kan köpa det för XP.`
+          ? `Du har lärt dig nog för att ta nästa steg i ${traitName(s(p.ability))}. Du kan köpa det för erfarenhetspoäng i rollbladet.`
           : `Du övar ${traitName(s(p.ability))}: ${Number(p.progress)} av ${Number(p.threshold)}.`,
       };
     case "routine.report": {
@@ -294,7 +294,7 @@ export function render(o: Observation): Line {
     case "scenario.resolved":
       return {
         kind: "notice",
-        text: `${s(p.title)} är avgjort. ${s(p.text)}${p.xp ? " Du bidrog och får 1 XP för berättelseavslut." : ""}`,
+        text: `${s(p.title)} är avgjort. ${s(p.text)}${p.xp ? " Du bidrog och får 1 erfarenhetspoäng för berättelseavslut." : ""}`,
       };
     case "scenario.searched": {
       const found = Array.isArray(p.found) ? (p.found as { title?: string }[]) : [];
@@ -508,7 +508,7 @@ function cap(t: string) {
   return t ? t[0]!.toUpperCase() + t.slice(1) : t;
 }
 
-const TRAIT: Record<string, string> = { humanity: "Humanity", willpower: "Vilja" };
+const TRAIT: Record<string, string> = { humanity: "Mänsklighet", willpower: "Vilja" };
 
 const VESSEL_TEXT: Record<string, string> = {
   fine: "Bytet går vidare utan att minnas något.",

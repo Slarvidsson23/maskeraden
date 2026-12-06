@@ -530,7 +530,7 @@ export function DomainsTab(props: {
             </p>
           )}
           <label className="mk-row">
-            <span className="t-ui-label">Influence-inkomsten går till</span>
+            <span className="t-ui-label">Inflytandet går till</span>
             <select
               className="field"
               value={p.home_sphere}

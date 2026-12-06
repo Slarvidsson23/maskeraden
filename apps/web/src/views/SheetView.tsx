@@ -1,9 +1,18 @@
 import {
   ABILITY_GROUPS,
+  ARCHETYPE_LABEL,
   ARCHETYPES,
   ATTRIBUTE_GROUPS,
+  BLOOD_HELP,
   CLANS,
+  DISCIPLINE_HELP,
+  disciplineLevelText,
+  HUMANITY_HELP,
+  humanityWord,
   TRAIT_LABEL,
+  type Discipline,
+  WILLPOWER_HELP,
+  willpowerWord,
   VIRTUES,
   xpCost,
   type ClanId,
@@ -14,6 +23,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { FullSheet } from "../lib/game.ts";
+import { Term } from "../shell/Term.tsx";
 
 function Pips({ value, max = 5, label }: { value: number; max?: number; label: string }) {
   return (
@@ -25,14 +35,17 @@ function Pips({ value, max = 5, label }: { value: number; max?: number; label: s
   );
 }
 
-/** Blod som flaskor, Vilja som stenar, Humanity som ett ljus (designsystemets Mätare). */
+/** Blod som flaskor, Vilja som stenar, Mänsklighet som ett ljus (designsystemets Mätare). */
 export function Meters(props: { sheet: FullSheet; bloodMax: number }) {
   const { sheet, bloodMax } = props;
   return (
     <div className="meters">
       <div className="mk-card">
         <div className="meter-lab">
-          Blodpool <b className="t-mono">{`${sheet.blood_cur}/${bloodMax}`}</b>
+          <Term k="blood" title="Blod" text={BLOOD_HELP}>
+            Blod
+          </Term>{" "}
+          <b className="t-mono">{`${sheet.blood_cur}/${bloodMax}`}</b>
         </div>
         <div className="vials" role="img" aria-label={`Blod ${sheet.blood_cur} av ${bloodMax}`}>
           {Array.from({ length: bloodMax }, (_, i) => (
@@ -42,7 +55,15 @@ export function Meters(props: { sheet: FullSheet; bloodMax: number }) {
       </div>
       <div className="mk-card">
         <div className="meter-lab">
-          Vilja <b className="t-mono">{`${sheet.willpower_cur}/${sheet.willpower_perm}`}</b>
+          <Term
+            k="willpower"
+            title="Vilja"
+            text={WILLPOWER_HELP}
+            extra={`${sheet.willpower_perm}: ${willpowerWord(sheet.willpower_perm)}`}
+          >
+            Vilja
+          </Term>{" "}
+          <b className="t-mono">{`${sheet.willpower_cur}/${sheet.willpower_perm}`}</b>
         </div>
         <div
           className="stones"
@@ -56,9 +77,17 @@ export function Meters(props: { sheet: FullSheet; bloodMax: number }) {
       </div>
       <div className="mk-card">
         <div className="meter-lab">
-          Humanity <b className="t-mono">{sheet.humanity}</b>
+          <Term
+            k="humanity"
+            title="Mänsklighet"
+            text={HUMANITY_HELP}
+            extra={`${sheet.humanity}, ${humanityWord(sheet.humanity).word.toLowerCase()}. Det som skulle sänka den nu: ${humanityWord(sheet.humanity).sin.toLowerCase()}`}
+          >
+            Mänsklighet
+          </Term>{" "}
+          <b className="t-mono">{sheet.humanity}</b>
         </div>
-        <div className="candle" role="img" aria-label={`Humanity ${sheet.humanity}`}>
+        <div className="candle" role="img" aria-label={`Mänsklighet ${sheet.humanity}`}>
           <div className="c" style={{ height: 8 + sheet.humanity * 4 }} />
           <Icon name="humanity" />
         </div>
@@ -69,7 +98,7 @@ export function Meters(props: { sheet: FullSheet; bloodMax: number }) {
 
 type Row = { group: string; key: string; label: string; value: number; kind: TraitKind; max: number };
 
-/** Rollbladet: egenskaper, mätare och XP. Bara rollpersonens ägare ser det. */
+/** Rollbladet: egenskaper, mätare och erfarenhet. Bara rollpersonens ägare ser det. */
 export function SheetView(props: {
   client: SupabaseClient;
   characterId: string;
@@ -111,7 +140,31 @@ export function SheetView(props: {
 
   const line = (r: Row) => (
     <div key={r.group + r.key} className="dots-row">
-      <span className="dots-label">{r.label}</span>
+      <span className="dots-label">
+        {r.group === "disciplines" ? (
+          <Term
+            k={r.key}
+            text={DISCIPLINE_HELP[r.key as Discipline]?.text}
+            extra={
+              r.value > 0
+                ? disciplineLevelText(r.key as Discipline, r.value)
+                : `Nivå 1: ${DISCIPLINE_HELP[r.key as Discipline]?.levels[0].name ?? ""}`
+            }
+          >
+            {r.label}
+          </Term>
+        ) : r.key === "humanity" ? (
+          <Term k="humanity" title="Mänsklighet" text={HUMANITY_HELP}>
+            {r.label}
+          </Term>
+        ) : r.key === "willpower" ? (
+          <Term k="willpower" title="Vilja" text={WILLPOWER_HELP}>
+            {r.label}
+          </Term>
+        ) : (
+          <Term k={r.key}>{r.label}</Term>
+        )}
+      </span>
       <span className="mk-row" style={{ gap: 6 }}>
         <Pips value={r.value} max={Math.max(5, r.max > 5 ? r.max : 5)} label={r.label} />
         <button
@@ -120,7 +173,7 @@ export function SheetView(props: {
           aria-label={`Höj ${r.label}`}
           title={
             canRaise(r)
-              ? `${xpCost(r.kind, r.value)} XP`
+              ? `${xpCost(r.kind, r.value)} erfarenhetspoäng`
               : r.value === 0
                 ? "Kräver en lärare i spelet"
                 : "Högsta värdet"
@@ -182,27 +235,38 @@ export function SheetView(props: {
         </div>
       </div>
       <p className="t-ui-body muted">
-        {clan?.name} · Generation {props.generation} · {sheet.nature} / {sheet.demeanor}
-        {sheet.nature && ARCHETYPES[sheet.nature] ? ` · ${ARCHETYPES[sheet.nature]}` : ""}
+        {clan?.name} ·{" "}
+        <Term k="generation" title="Generation">
+          Generation {props.generation}
+        </Term>{" "}
+        ·{" "}
+        <Term title="Natur" text={`Den du är innerst inne. ${ARCHETYPES[sheet.nature ?? ""] ?? ""}`}>
+          {ARCHETYPE_LABEL[sheet.nature ?? ""] ?? sheet.nature}
+        </Term>{" "}
+        /{" "}
+        <Term title="Fasad" text={`Den du visar utåt. ${ARCHETYPES[sheet.demeanor ?? ""] ?? ""}`}>
+          {ARCHETYPE_LABEL[sheet.demeanor ?? ""] ?? sheet.demeanor}
+        </Term>
       </p>
       <Meters sheet={sheet} bloodMax={props.bloodMax} />
 
       <div className="mk-row xp-bar">
-        <span className="chip chip-brass">{sheet.xp_unspent} XP att spendera</span>
+        <span className="chip chip-brass">{sheet.xp_unspent} erfarenhetspoäng att spendera</span>
         <span className="t-ui-caption muted">
-          Klicka + för att höja ett värde. En ny Ability eller Discipline kräver en lärare i spelet.
+          Klicka + för att höja ett värde. Håll muspekaren över ett namn för att se vad det betyder. En
+          förmåga eller disciplin du saknar helt behöver övas eller läras ut i spelet först.
         </span>
       </div>
       {buying && (
         <div
           className="mk-float"
           role="dialog"
-          aria-label="Höj med XP"
+          aria-label="Höj med erfarenhet"
           style={{ maxWidth: 420, margin: "12px 0" }}
         >
           <p className="t-prose" style={{ marginTop: 0 }}>
             Höj {buying.label} från {buying.value} till {buying.value + 1} för{" "}
-            <b className="t-mono">{xpCost(buying.kind, buying.value)} XP</b>?
+            <b className="t-mono">{xpCost(buying.kind, buying.value)} erfarenhetspoäng</b>?
           </p>
           {error && (
             <p role="alert" className="t-blood">
@@ -228,7 +292,7 @@ export function SheetView(props: {
         {(Object.keys(ATTRIBUTE_GROUPS) as (keyof typeof ATTRIBUTE_GROUPS)[]).map((g) => (
           <div key={g} className="mk-card">
             <h2 className="t-ui-heading" style={{ margin: "0 0 4px" }}>
-              {g === "physical" ? "Physical" : g === "social" ? "Social" : "Mental"}
+              {g === "physical" ? "Fysiska" : g === "social" ? "Sociala" : "Mentala"}
             </h2>
             {attrRows(g).map(line)}
           </div>
@@ -236,26 +300,26 @@ export function SheetView(props: {
         {(Object.keys(ABILITY_GROUPS) as (keyof typeof ABILITY_GROUPS)[]).map((g) => (
           <div key={g} className="mk-card">
             <h2 className="t-ui-heading" style={{ margin: "0 0 4px" }}>
-              {g === "talents" ? "Talents" : g === "skills" ? "Skills" : "Knowledges"}
+              {g === "talents" ? "Talanger" : g === "skills" ? "Färdigheter" : "Kunskaper"}
             </h2>
             {abilityRows(g).map(line)}
           </div>
         ))}
         <div className="mk-card">
           <h2 className="t-ui-heading" style={{ margin: "0 0 4px" }}>
-            Disciplines
+            Discipliner
           </h2>
           {discRows.map(line)}
         </div>
         <div className="mk-card">
           <h2 className="t-ui-heading" style={{ margin: "0 0 4px" }}>
-            Virtues och mer
+            Dygder och mer
           </h2>
           {virtueRows.map(line)}
           {line({
             group: "humanity",
             key: "humanity",
-            label: "Humanity",
+            label: "Mänsklighet",
             value: sheet.humanity,
             kind: "humanityOrPath",
             max: 10,
@@ -271,24 +335,28 @@ export function SheetView(props: {
         </div>
         <div className="mk-card">
           <h2 className="t-ui-heading" style={{ margin: "0 0 4px" }}>
-            Backgrounds
+            Bakgrunder
           </h2>
           {Object.entries(sheet.backgrounds)
             .filter(([, v]) => v > 0)
             .map(([b, v]) => (
               <div key={b} className="dots-row">
-                <span className="dots-label">{TRAIT_LABEL[b] ?? b}</span>
+                <span className="dots-label">
+                  <Term k={b}>{TRAIT_LABEL[b] ?? b}</Term>
+                </span>
                 <Pips value={v} label={TRAIT_LABEL[b] ?? b} />
               </div>
             ))}
-          <p className="t-ui-caption muted">Backgrounds ändras genom händelser i spelet, inte med XP.</p>
+          <p className="t-ui-caption muted">
+            Bakgrunder ändras genom händelser i spelet, inte med erfarenhet.
+          </p>
         </div>
       </div>
 
       {props.ledger.length > 0 && (
         <div className="mk-card" style={{ marginTop: 16, maxWidth: 560 }}>
           <h2 className="t-ui-heading" style={{ margin: "0 0 8px" }}>
-            XP
+            Erfarenhet
           </h2>
           {props.ledger.map((l, i) => (
             <div key={i} className="dots-row">
