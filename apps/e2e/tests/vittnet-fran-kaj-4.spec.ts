@@ -262,6 +262,33 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(stories.getByRole("status")).toContainText("Tre skift");
   });
 
+  await test.step("Cleo börjar sin första natt i staden. Nadja väntar på henne i I natt", async () => {
+    await reloadTo(pCleo, "I natt");
+    const waiting = sectionWith(pCleo, "Väntar på dig");
+    await expect(waiting).toContainText("Nadja på Sista Skiftet");
+    await waiting.getByRole("button", { name: "Gå dit", exact: true }).click();
+    const story = sectionWith(pCleo, "I staden i natt");
+    await story
+      .getByRole("button", { name: "Sätt dig och säg som det är: du är ny och vet ingenting.", exact: true })
+      .click();
+    await expect(story.getByRole("list", { name: "Det här ändrades" })).toContainText(
+      "Nadja Ryd kommer ihåg det här.",
+    );
+    await story
+      .getByRole("button", { name: "Fråga om det finns något du kan göra för stället.", exact: true })
+      .click();
+    await story.getByRole("button", { name: "Ta väskan.", exact: true }).click();
+    await expect(story.getByRole("status")).toContainText("Väskan är lätt nu");
+    await expect(sectionWith(pCleo, "Dagbok")).toContainText("Nadja på Sista Skiftet");
+    await a11y(pCleo, "Karta med dagbok", issues);
+
+    await reloadTo(pCleo, "I natt");
+    await expect(sectionWith(pCleo, "Väntar på dig")).toContainText("Inez Sand");
+    await a11y(pCleo, "I natt med det som väntar", issues);
+    await go(pCleo, "Kontakter");
+    await expect(sectionWith(pCleo, "Människor du har mött")).toContainText("Nadja Ryd");
+  });
+
   await test.step("Bo svarar Disa. Ada får veta att någon svarade, men inte vem", async () => {
     await reloadTo(pBo, "I natt");
     const need = card(pBo, "article", "Mat till ett inställt skift");

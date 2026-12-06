@@ -9,7 +9,14 @@ import {
   type StoryContext,
 } from "../../rules-engine/src/index.ts";
 import { readFileSync } from "node:fs";
-import { MANNEN_PA_POLLAREN, NPCS, STORIES, TRILOGI_S2_STORIES, TRILOGI_STORIES } from "../src/index.ts";
+import {
+  FORSTA_NATTEN,
+  MANNEN_PA_POLLAREN,
+  NPCS,
+  STORIES,
+  TRILOGI_S2_STORIES,
+  TRILOGI_STORIES,
+} from "../src/index.ts";
 
 const sheet = (over: Partial<Sheet> = {}): Sheet => ({
   kind: "vampire",
@@ -100,7 +107,7 @@ describe("trilogins kortberättelser", () => {
 
   it("alla bifigurer som nämns finns i registret och i startdatan", () => {
     const seed = readFileSync(new URL("../../../supabase/seed.sql", import.meta.url), "utf8");
-    for (const s of [...TRILOGI_STORIES, ...TRILOGI_S2_STORIES])
+    for (const s of [...TRILOGI_STORIES, ...TRILOGI_S2_STORIES, ...FORSTA_NATTEN])
       for (const e of effects(s)) {
         const npc =
           e.type === "npc"
@@ -131,5 +138,44 @@ describe("trilogins kortberättelser", () => {
       const legacy = Object.values(s.nodes).flatMap((n) => n.variants ?? []);
       expect(legacy.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("Första natten i Vinterhamn", () => {
+  const ends = (s: (typeof FORSTA_NATTEN)[number]) =>
+    Object.values(s.nodes).flatMap((n) =>
+      n.choices.flatMap((c) => Object.values(c.outcomes).filter((o) => o?.next === "END")),
+    );
+
+  it("är sex steg i ordning i samma tråd, med en inbjudan för varje", () => {
+    expect(FORSTA_NATTEN.map((s) => s.thread?.step)).toEqual([1, 2, 3, 4, 5, 6]);
+    for (const s of FORSTA_NATTEN) {
+      expect(s.thread?.id).toBe("forsta-natten");
+      expect(s.thread!.invitation.length).toBeGreaterThan(20);
+      expect(s.scenario).toBeUndefined();
+    }
+  });
+
+  it.each(FORSTA_NATTEN.map((s) => [s.id, s] as const))(
+    "%s: varje slut för tråden vidare, och steget kräver det förra",
+    (_id, s) => {
+      const k = s.thread!.step;
+      for (const o of ends(s))
+        expect(o!.effects).toContainEqual({ type: "flag", key: `fn.${k}`, value: true });
+      if (k > 1) expect(s.requires).toContainEqual({ type: "flag", key: `fn.${k - 1}` });
+    },
+  );
+
+  it("varje steg har flera lägen och verkliga val", () => {
+    for (const s of FORSTA_NATTEN) {
+      expect(Object.keys(s.nodes).length, s.id).toBeGreaterThanOrEqual(3);
+      expect(Object.values(s.nodes).flatMap((n) => n.choices).length, s.id).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it("det sista steget sätter igång kaj 4, vad spelaren än väljer", () => {
+    const last = FORSTA_NATTEN.at(-1)!;
+    for (const o of ends(last))
+      expect(o!.effects).toContainEqual({ type: "scenario_start", scenario: "vittnet-fran-kaj-4" });
   });
 });

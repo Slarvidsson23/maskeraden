@@ -4,6 +4,7 @@ import { useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { Contact } from "../lib/game.ts";
 import type { Fact, HeldEvidence, KnownNpc, Opening } from "../lib/staden.ts";
+import { nextThreadStep, type StoryListItem, type StoryView } from "../lib/city.ts";
 import { when } from "../lib/templates.ts";
 
 /** Högst tre öppningar åt gången, de med kortast frist först. */
@@ -197,5 +198,80 @@ export function CityKnowledgePanel(props: {
         ))}
       </section>
     </div>
+  );
+}
+
+/**
+ * Det som väntar på spelaren i natt: en påbörjad story, eller nästa steg i hennes tråd. Står överst i I natt
+ * så att den som loggar in vet var hon ska börja.
+ */
+export function WaitingPanel(props: {
+  client: SupabaseClient;
+  characterId: string;
+  stories: StoryListItem[] | null;
+  current: StoryView | null;
+  onStarted: (v: StoryView) => void;
+  onContinue: () => void;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const next = nextThreadStep(props.stories);
+  if (!props.current && !next) return null;
+  return (
+    <section aria-labelledby="waiting-heading" style={{ marginTop: 32, maxWidth: 640 }}>
+      <h2 id="waiting-heading" className="overline" style={{ margin: 0 }}>
+        Väntar på dig
+      </h2>
+      {error && (
+        <p role="alert" className="t-blood">
+          {error}
+        </p>
+      )}
+      <div className="mk-card" style={{ marginTop: 8 }}>
+        {props.current ? (
+          <>
+            <div className="t-title" style={{ fontSize: 20 }}>
+              {props.current.title}
+            </div>
+            <p className="t-prose-small">Du är mitt i det här. Det väntar på ditt nästa val.</p>
+            <button className="btn btn-primary" onClick={props.onContinue}>
+              Fortsätt
+            </button>
+          </>
+        ) : (
+          next && (
+            <>
+              <div className="t-ui-caption muted">
+                {next.thread!.title}, del {next.thread!.step} · {next.area} · {next.hours}{" "}
+                {next.hours === 1 ? "timme" : "timmar"}
+              </div>
+              <div className="t-title" style={{ fontSize: 20 }}>
+                {next.title}
+              </div>
+              <p className="t-prose-small">{next.thread!.invitation}</p>
+              <button
+                className="btn btn-primary"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  setError(null);
+                  const r = await callFn<{ current: StoryView }>(
+                    props.client,
+                    "stories/start",
+                    { storyId: next.id },
+                    { characterId: props.characterId },
+                  );
+                  setBusy(false);
+                  if (r.ok) props.onStarted(r.data.current);
+                  else setError(r.error.detail);
+                }}
+              >
+                Gå dit
+              </button>
+            </>
+          )
+        )}
+      </div>
+    </section>
   );
 }

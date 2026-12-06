@@ -117,6 +117,8 @@ export type Effect =
    * vid nattbytet. Ringens nyhet, rykte och följd står i scenariot.
    */
   | { type: "ripple"; scenario: string; key: string; note?: string }
+  /** Sätter igång ett planerat scenario, när en spelares tråd leder dit. Ett pågående scenario påverkas inte. */
+  | { type: "scenario_start"; scenario: string }
   /** En öppning till andra spelare: någon behöver något. Den som satte igång den får ett kvitto när någon svarar. */
   | {
       type: "opening";
@@ -176,6 +178,11 @@ export interface Story {
   scenario?: string;
   /** Villkor för att storyn alls ska erbjudas. */
   requires?: readonly Condition[];
+  /**
+   * Storyn är ett steg i en tråd som bär spelaren genom flera nätter. `invitation` visas i I natt när
+   * steget väntar på spelaren.
+   */
+  thread?: { id: string; title: string; step: number; invitation: string };
 }
 
 export interface StoryContext {
@@ -404,6 +411,8 @@ export function validateStory(story: Story): string[] {
 
   for (const node of Object.values(story.nodes)) {
     if (node.choices.length === 0) problems.push(`Noden ${node.id} har inga val.`);
+    else if (node.choices.every((c) => (c.requires ?? []).length > 0))
+      problems.push(`Noden ${node.id} kan låsa fast spelaren: minst ett val behöver sakna krav.`);
     for (const c of node.choices) {
       const outs = Object.values(c.outcomes);
       if (outs.length === 0) problems.push(`Valet ${node.id}/${c.id} saknar utfall.`);
@@ -475,4 +484,71 @@ export function effectProblem(e: Effect): string | null {
     default:
       return null;
   }
+}
+
+/**
+ * Vad ett val ändrade, i spelets ord, så att spelaren ser följderna direkt. Dolda saker (flaggor, klockor,
+ * bidrag) nämns inte. `names` översätter bifigurernas nycklar till namn.
+ */
+export function effectNotes(
+  effects: readonly Effect[],
+  names: Readonly<Record<string, string>> = {},
+): string[] {
+  const notes: string[] = [];
+  const add = (n: string) => {
+    if (!notes.includes(n)) notes.push(n);
+  };
+  for (const e of effects)
+    switch (e.type) {
+      case "blood":
+        if (e.amount !== 0) add(`${e.amount > 0 ? "+" : "−"}${Math.abs(e.amount)} blod`);
+        break;
+      case "willpower":
+        if (e.amount !== 0) add(`${e.amount > 0 ? "+" : "−"}${Math.abs(e.amount)} Vilja`);
+        break;
+      case "exposure":
+        add(e.amount > 0 ? "Någon kan ha sett något." : "Det blir lugnare här.");
+        break;
+      case "trace":
+        add("Du lämnade spår efter dig.");
+        break;
+      case "lore":
+        add(`Du har lärt dig något: ${e.title}.`);
+        break;
+      case "knowledge":
+        add(`Du vet nu: ${e.title}.`);
+        break;
+      case "evidence":
+        add(`Du har: ${e.title}.`);
+        break;
+      case "npc": {
+        const who = names[e.npc] ?? "Bifiguren";
+        add((e.delta ?? 0) < 0 ? `${who} kommer inte att glömma det här.` : `${who} kommer ihåg det här.`);
+        break;
+      }
+      case "rumor":
+        add("Du har hört ett rykte. Det finns i inkorgen.");
+        break;
+      case "humanity_check":
+        add("Spelledningen bedömer vad det här gör med dig.");
+        break;
+      case "later":
+        add("Det här får följder längre fram.");
+        break;
+      case "news":
+        add("Det här kan hamna i tidningen.");
+        break;
+      case "opening":
+        add("Andra i staden kan svara.");
+        break;
+      case "ripple":
+        add("Om fler gör som du kommer staden att märka det.");
+        break;
+      case "scenario_start":
+        add("Något har satts i rörelse i staden.");
+        break;
+      default:
+        break;
+    }
+  return notes;
 }

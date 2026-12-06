@@ -23,6 +23,8 @@ export function TonightView(props: {
   paper?: NewsItem[];
   /** Öppningar: någon i staden behöver något. Visas direkt under nattens timmar. */
   openings?: React.ReactNode;
+  /** Det som väntar på spelaren: en påbörjad story eller nästa steg i hennes tråd. */
+  waiting?: React.ReactNode;
   /** Säsongen som pågår. Utan säsong visas bara kapitlet. */
   season?: Season | null;
   onCreate: () => void;
@@ -60,6 +62,7 @@ export function TonightView(props: {
               {props.hoursLeft} timmar kvar före gryningen
             </p>
           )}
+          {props.waiting}
           {props.openings}
           {props.news && props.news.length > 0 && (
             <>

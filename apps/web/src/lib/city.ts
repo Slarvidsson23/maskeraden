@@ -137,7 +137,26 @@ export interface StoryListItem {
   teaser: string;
   area: string;
   hours: number;
+  /** Steget i en tråd som bär spelaren genom flera nätter. */
+  thread: { id: string; title: string; step: number; invitation: string } | null;
   status: "open" | "resting" | "active";
+}
+
+/** En sida i dagboken: en story rollpersonen har upplevt, och det som hände. */
+export interface JournalEntry {
+  id: string;
+  title: string;
+  endedAt: string | null;
+  lines: string[];
+}
+
+/** Nästa steg i en tråd som väntar på spelaren: det öppna steget med lägst nummer. */
+export function nextThreadStep(stories: StoryListItem[] | null): StoryListItem | null {
+  return (
+    (stories ?? [])
+      .filter((s) => s.thread && s.status === "open")
+      .sort((a, b) => a.thread!.step - b.thread!.step)[0] ?? null
+  );
 }
 
 export interface StoryView {

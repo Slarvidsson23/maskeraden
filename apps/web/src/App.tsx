@@ -30,7 +30,7 @@ import { CityMap, CourtAccess, ObservePanel, SettingsPanel, SheriffTab } from ".
 import { BoonsTab, DomainsTab, StandingTab } from "./views/StandingView.tsx";
 import { useMyCharacters, useSession } from "./lib/session.ts";
 import { ContactsView } from "./views/ContactsView.tsx";
-import { CityKnowledgePanel, OpeningsPanel } from "./views/StadenPanels.tsx";
+import { CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
 import { useCityKnowledge, useOpenings, useSeason } from "./lib/staden.ts";
 import { CourtView } from "./views/CourtView.tsx";
 import { StaffView } from "./views/StaffView.tsx";
@@ -144,7 +144,11 @@ export function App() {
     view === "inbox" || view === "tonight" ? (active?.id ?? null) : null,
     tick + viewSeq,
   );
-  const stories = useStories(supabase, view === "map" ? (active?.id ?? null) : null, tick);
+  const stories = useStories(
+    supabase,
+    view === "map" || view === "tonight" ? (active?.id ?? null) : null,
+    tick + viewSeq,
+  );
   const court = useCourt(supabase, view === "court" ? (active?.id ?? null) : null, tick);
   const staffRoles = useStaffRoles(supabase, signedIn);
   const refresh = () => {
@@ -214,6 +218,21 @@ export function App() {
         sanctions={sanctions}
         paper={paper}
         season={season}
+        waiting={
+          active && (
+            <WaitingPanel
+              client={client}
+              characterId={active.id}
+              stories={stories.stories}
+              current={stories.current}
+              onStarted={(v) => {
+                stories.setCurrent(v);
+                setView("map");
+              }}
+              onContinue={() => setView("map")}
+            />
+          )
+        }
         openings={
           active && (
             <OpeningsPanel client={client} characterId={active.id} openings={openings} onChanged={refresh} />
