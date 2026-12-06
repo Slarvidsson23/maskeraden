@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Q } from "./queries.ts";
 import type { Observation } from "./templates.ts";
+import { rpc } from "./rpc.ts";
 
 export interface Account {
   id: string;
@@ -126,7 +127,7 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
 
   const loadScene = useCallback(async () => {
     if (!client || !characterId) return;
-    const { data } = await client.rpc("my_scene", { p_character: characterId });
+    const { data } = await rpc(client, "my_scene", { p_character: characterId });
     const s = (data as SceneInfo | null) ?? null;
     setScene(s);
     sceneId.current = s?.scene_id ?? null;
@@ -199,7 +200,7 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
     rows.forEach((o) => seen.current.add(o.id));
     if (rows.length > 0) setFeed((f) => [...f, ...rows]);
     // Scenen kan ha bytts eller fått nya deltagare medan spelaren var borta.
-    const { data: info } = await client.rpc("my_scene", { p_character: characterId });
+    const { data: info } = await rpc(client, "my_scene", { p_character: characterId });
     const s = (info as SceneInfo | null) ?? null;
     if ((s?.scene_id ?? null) !== sceneId.current) return void loadScene();
     setScene(s);
@@ -299,9 +300,9 @@ export function useHuntingGrounds(
   const [grounds, setGrounds] = useState<HuntingGround[]>([]);
   useEffect(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("hunting_grounds", { p_character: characterId })
-      .then(({ data }) => setGrounds((data ?? []) as HuntingGround[]));
+    rpc(client, "hunting_grounds", { p_character: characterId }).then(({ data }) =>
+      setGrounds((data ?? []) as HuntingGround[]),
+    );
   }, [client, characterId, refresh]);
   return grounds;
 }
@@ -323,9 +324,9 @@ export function useContacts(client: SupabaseClient | null, characterId: string |
   const [contacts, setContacts] = useState<Contact[] | null>(null);
   const reload = useCallback(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("my_contacts", { p_character_id: characterId })
-      .then(({ data }) => setContacts((data ?? []) as Contact[]));
+    rpc(client, "my_contacts", { p_character_id: characterId }).then(({ data }) =>
+      setContacts((data ?? []) as Contact[]),
+    );
   }, [client, characterId]);
   useEffect(reload, [reload, refresh]);
   return { contacts, reload };
@@ -419,16 +420,16 @@ export function useCourt(client: SupabaseClient | null, characterId: string | nu
   const [inbox, setInbox] = useState<CourtCase[]>([]);
   useEffect(() => {
     if (!client || !characterId) return;
-    client.rpc("court_board").then(({ data }) => setBoard((data ?? []) as CourtSeat[]));
+    rpc(client, "court_board").then(({ data }) => setBoard((data ?? []) as CourtSeat[]));
     client
       .from("edict")
       .select(Q.edicts)
       .order("effective_from", { ascending: false })
       .then(({ data }) => setEdicts((data ?? []) as Edict[]));
-    client.rpc("my_court", { p_character: characterId }).then(({ data }) => setMine(data as MyCourt | null));
-    client
-      .rpc("court_inbox", { p_character: characterId })
-      .then(({ data }) => setInbox((data ?? []) as CourtCase[]));
+    rpc(client, "my_court", { p_character: characterId }).then(({ data }) => setMine(data as MyCourt | null));
+    rpc(client, "court_inbox", { p_character: characterId }).then(({ data }) =>
+      setInbox((data ?? []) as CourtCase[]),
+    );
   }, [client, characterId, refresh]);
   return { board, edicts, mine, inbox };
 }

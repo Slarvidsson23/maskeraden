@@ -58,6 +58,7 @@ export function ClanMark({
     return (
       <span
         className="clan"
+        role="img"
         style={{ color: "var(--ink-faint)", borderStyle: "dashed" }}
         aria-label="Okänd klan"
       >
@@ -67,6 +68,7 @@ export function ClanMark({
   return (
     <span
       className={`clan c-${clan}`}
+      role="img"
       style={certainty === "claimed" ? { borderStyle: "dashed" } : undefined}
       aria-label={certainty === "claimed" ? `Påstår sig vara ${CLAN_NAME[clan]}` : CLAN_NAME[clan]}
       title={CLAN_NAME[clan]}

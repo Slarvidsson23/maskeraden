@@ -313,6 +313,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(desk).toContainText(tipText);
     await expect(desk).toContainText("utan avsändare");
     await expect(desk).not.toContainText("Bo Ek");
+    await a11y(pSiv, "Sheriffen", issues);
 
     await pSiv.getByLabel("Vem", { exact: true }).selectOption({ label: "Ada Lund" });
     answerNextDialog(pSiv, "Filmen från kaj 4.");
@@ -411,6 +412,36 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await reloadTo(pAda, "I natt");
     await expect(pAda.getByText(/Vittnet från kaj 4 är avgjort/)).toBeVisible();
     await a11y(pAda, "I natt", issues);
+  });
+
+  await test.step("En rundtur genom resten av vyerna, för tillgänglighetens skull", async () => {
+    await reloadTo(pBo, "Hov");
+    for (const t of ["Hovet", "Ställning", "Tjänster", "Domäner"]) {
+      await tab(pBo, t).click();
+      await a11y(pBo, `Hov: ${t}`, issues);
+    }
+    for (const v of ["Tillhåll", "Kontakter", "Rollblad"]) {
+      await go(pBo, v);
+      await a11y(pBo, v, issues);
+    }
+    await go(pBo, "Inkorg");
+    for (const t of ["Brev", "Rykten", "Grupper", "Kalender", "Referat", "Utanför roll", "Sök"]) {
+      await tab(pBo, t).click();
+      await a11y(pBo, `Inkorg: ${t}`, issues);
+    }
+    await reloadTo(pTor, "Personal");
+    for (const t of [
+      "Bedömningskö",
+      "Scenarier",
+      "Bifigurer",
+      "Scener och insyn",
+      "Påbud",
+      "Områden",
+      "Moderering",
+    ]) {
+      await tab(pTor, t).click();
+      await a11y(pTor, `Personal: ${t}`, issues);
+    }
   });
 
   await test.step("Tillgänglighet enligt WCAG 2.2 AA (axe)", async () => {

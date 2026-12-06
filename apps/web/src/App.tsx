@@ -42,6 +42,7 @@ import { LoginView } from "./views/LoginView.tsx";
 import { OnboardingView } from "./views/OnboardingView.tsx";
 import { PlacesView, SceneView } from "./views/SceneView.tsx";
 import { TonightView } from "./views/TonightView.tsx";
+import { rpc } from "./lib/rpc.ts";
 
 const CLANS: readonly Clan[] = [
   "brujah",
@@ -126,7 +127,7 @@ export function App() {
   useEffect(() => {
     // Inkorgen räknas som läst när man öppnar den.
     if (view === "inbox" && active && supabase)
-      void supabase.rpc("mark_read", { p_character: active.id, p_channels: ["inbox"] });
+      void rpc(supabase, "mark_read", { p_character: active.id, p_channels: ["inbox"] });
   }, [view, active]);
   const havenData = useHaven(supabase, view === "haven" ? (active?.id ?? null) : null, tick);
   const inbox = useInbox(

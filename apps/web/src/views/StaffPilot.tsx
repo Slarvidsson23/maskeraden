@@ -547,6 +547,7 @@ export function OfficesTab({ call }: { call: Call }) {
                 <select
                   className="field"
                   value=""
+                  aria-label={`Tillsätt ${o.name}`}
                   onChange={async (e) => {
                     const reason = window.prompt("Anledning (loggas)");
                     if (!reason) return;

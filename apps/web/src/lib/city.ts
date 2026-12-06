@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
 import { callFn } from "./api.ts";
 import { Q } from "./queries.ts";
+import { rpc } from "./rpc.ts";
 
 export interface Haven {
   id: string;
@@ -117,15 +118,15 @@ export function useInbox(client: SupabaseClient | null, characterId: string | nu
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   useEffect(() => {
     if (!client || !characterId) return;
-    client
-      .rpc("my_letters", { p_character: characterId })
-      .then(({ data }) => setLetters((data ?? []) as Letter[]));
-    client
-      .rpc("my_rumors", { p_character: characterId })
-      .then(({ data }) => setRumors((data ?? []) as Rumor[]));
-    client
-      .rpc("calendar", { p_character: characterId })
-      .then(({ data }) => setEvents((data ?? []) as CalendarEvent[]));
+    rpc(client, "my_letters", { p_character: characterId }).then(({ data }) =>
+      setLetters((data ?? []) as Letter[]),
+    );
+    rpc(client, "my_rumors", { p_character: characterId }).then(({ data }) =>
+      setRumors((data ?? []) as Rumor[]),
+    );
+    rpc(client, "calendar", { p_character: characterId }).then(({ data }) =>
+      setEvents((data ?? []) as CalendarEvent[]),
+    );
   }, [client, characterId, refresh]);
   return { letters, rumors, events };
 }

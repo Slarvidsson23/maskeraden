@@ -511,19 +511,21 @@ export function SceneView(props: {
           <div ref={logEnd} />
         </div>
         <form className="scene-input" onSubmit={send}>
-          <div className="mk-row" role="tablist" style={{ gap: 4, marginBottom: 8 }}>
-            {(Object.keys(MODE_LABEL) as Mode[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="tab"
-                aria-selected={mode === m}
-                className={`mode${mode === m ? " on" : ""}`}
-                onClick={() => setMode(m)}
-              >
-                {MODE_LABEL[m]}
-              </button>
-            ))}
+          <div className="mk-row" style={{ gap: 4, marginBottom: 8 }}>
+            <div className="mk-row" role="tablist" aria-label="Sätt att tala" style={{ gap: 4 }}>
+              {(Object.keys(MODE_LABEL) as Mode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === m}
+                  className={`mode${mode === m ? " on" : ""}`}
+                  onClick={() => setMode(m)}
+                >
+                  {MODE_LABEL[m]}
+                </button>
+              ))}
+            </div>
             <span style={{ flex: 1 }} />
             <button
               type="button"

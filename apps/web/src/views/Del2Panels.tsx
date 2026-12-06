@@ -313,6 +313,7 @@ export function CourtAccess(props: {
         <div className="t-ui-label">Ett tips till sheriffen</div>
         <textarea
           className="field"
+          aria-label="Tipset"
           rows={2}
           maxLength={2000}
           value={tip.body}
@@ -340,6 +341,7 @@ export function CourtAccess(props: {
         <div className="t-ui-label">Begär audiens hos fursten</div>
         <textarea
           className="field"
+          aria-label="Ditt ärende till fursten"
           rows={2}
           maxLength={2000}
           value={audience}
