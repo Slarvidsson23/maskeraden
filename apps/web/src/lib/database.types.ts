@@ -279,14 +279,14 @@ isOneToOne: false
                   ]
                 },"character": {
                   Row: {
-                    "account_id": string | null,"active_persona_id": string | null,"age_tier": string,"ambition": string | null,"chronicle_id": string,"concept": string | null,"consequence_from": string | null,"consequence_level": number,"consequence_pending": number | null,"content_limits": NonNullable<Json>,"court_standing": string,"created_at": string,"domitor_character_id": string | null,"guest_until": string | null,"id": string,"is_npc": boolean,"kind": string,"status": string,"temp_generation": number | null,"temp_generation_until": string | null,"tie_name": string | null,"tie_relation": string | null,"tie_state": string | null,"true_clan": string | null,"true_generation": number | null,"true_sect": string | null,"updated_at": string
+                    "account_id": string | null,"active_persona_id": string | null,"age_tier": string,"ambition": string | null,"chronicle_id": string,"concept": string | null,"consequence_from": string | null,"consequence_level": number,"consequence_pending": number | null,"content_limits": NonNullable<Json>,"court_standing": string,"created_at": string,"domitor_character_id": string | null,"guest_until": string | null,"id": string,"is_npc": boolean,"kind": string,"status": string,"temp_generation": number | null,"temp_generation_until": string | null,"tie_name": string | null,"tie_relation": string | null,"tie_state": string | null,"true_clan": string | null,"true_generation": number | null,"true_sect": string | null,"updated_at": string,"vows_chosen_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id"?: string | null,"active_persona_id"?: string | null,"age_tier"?: string,"ambition"?: string | null,"chronicle_id": string,"concept"?: string | null,"consequence_from"?: string | null,"consequence_level"?: number,"consequence_pending"?: number | null,"content_limits"?: NonNullable<Json>,"court_standing"?: string,"created_at"?: string,"domitor_character_id"?: string | null,"guest_until"?: string | null,"id"?: string,"is_npc"?: boolean,"kind": string,"status"?: string,"temp_generation"?: number | null,"temp_generation_until"?: string | null,"tie_name"?: string | null,"tie_relation"?: string | null,"tie_state"?: string | null,"true_clan"?: string | null,"true_generation"?: number | null,"true_sect"?: string | null,"updated_at"?: string
+                    "account_id"?: string | null,"active_persona_id"?: string | null,"age_tier"?: string,"ambition"?: string | null,"chronicle_id": string,"concept"?: string | null,"consequence_from"?: string | null,"consequence_level"?: number,"consequence_pending"?: number | null,"content_limits"?: NonNullable<Json>,"court_standing"?: string,"created_at"?: string,"domitor_character_id"?: string | null,"guest_until"?: string | null,"id"?: string,"is_npc"?: boolean,"kind": string,"status"?: string,"temp_generation"?: number | null,"temp_generation_until"?: string | null,"tie_name"?: string | null,"tie_relation"?: string | null,"tie_state"?: string | null,"true_clan"?: string | null,"true_generation"?: number | null,"true_sect"?: string | null,"updated_at"?: string,"vows_chosen_at"?: string | null
                   }
                   Update: {
-                    "account_id"?: string | null,"active_persona_id"?: string | null,"age_tier"?: string,"ambition"?: string | null,"chronicle_id"?: string,"concept"?: string | null,"consequence_from"?: string | null,"consequence_level"?: number,"consequence_pending"?: number | null,"content_limits"?: NonNullable<Json>,"court_standing"?: string,"created_at"?: string,"domitor_character_id"?: string | null,"guest_until"?: string | null,"id"?: string,"is_npc"?: boolean,"kind"?: string,"status"?: string,"temp_generation"?: number | null,"temp_generation_until"?: string | null,"tie_name"?: string | null,"tie_relation"?: string | null,"tie_state"?: string | null,"true_clan"?: string | null,"true_generation"?: number | null,"true_sect"?: string | null,"updated_at"?: string
+                    "account_id"?: string | null,"active_persona_id"?: string | null,"age_tier"?: string,"ambition"?: string | null,"chronicle_id"?: string,"concept"?: string | null,"consequence_from"?: string | null,"consequence_level"?: number,"consequence_pending"?: number | null,"content_limits"?: NonNullable<Json>,"court_standing"?: string,"created_at"?: string,"domitor_character_id"?: string | null,"guest_until"?: string | null,"id"?: string,"is_npc"?: boolean,"kind"?: string,"status"?: string,"temp_generation"?: number | null,"temp_generation_until"?: string | null,"tie_name"?: string | null,"tie_relation"?: string | null,"tie_state"?: string | null,"true_clan"?: string | null,"true_generation"?: number | null,"true_sect"?: string | null,"updated_at"?: string,"vows_chosen_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -2511,6 +2511,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"vow": {
+                  Row: {
+                    "broken_at": string | null,"broken_line": string | null,"character_id": string,"key": string,"made_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "broken_at"?: string | null,"broken_line"?: string | null,"character_id": string,"key": string,"made_at"?: string
+                  }
+                  Update: {
+                    "broken_at"?: string | null,"broken_line"?: string | null,"character_id"?: string,"key"?: string,"made_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vow_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"wanted": {
                   Row: {
                     "chronicle_id": string,"created_at": string,"id": string,"issued_by_label": string,"level": number,"lifted_at": string | null,"persona_id": string,"reason": string
@@ -2668,6 +2688,9 @@ isOneToOne: false
                            },
 "choose_ambition":
 { Args: { "p_ambition": string,"p_character": string,"p_tie_name": string,"p_tie_relation": string }; Returns: undefined
+                           },
+"choose_vows":
+{ Args: { "p_character": string,"p_keys": (string)[] }; Returns: undefined
                            },
 "city_hour":
 { Args: { "p_at"?: string }; Returns: number
