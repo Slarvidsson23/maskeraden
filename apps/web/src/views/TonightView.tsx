@@ -5,7 +5,7 @@ import type { Clue, PublicScenario, Sanction } from "../lib/pilot.ts";
 import { SanctionBanner, ScenarioCards } from "./PilotPanels.tsx";
 import type { NewsItem } from "../lib/del2.ts";
 import { NewsFeed } from "./Del2Panels.tsx";
-import { render, when, type Observation } from "../lib/templates.ts";
+import { when, type Observation } from "../lib/templates.ts";
 import { roman, type Season } from "../lib/staden.ts";
 import { HOURS_PER_NIGHT, untilNextNightText } from "../lib/natten.ts";
 import type { ViewId } from "../shell/AppShell.tsx";
@@ -25,6 +25,8 @@ export function TonightView(props: {
   paper?: NewsItem[];
   /** Öppningar: någon i staden behöver något. Visas direkt under nattens timmar. */
   openings?: React.ReactNode;
+  /** Sedan sist: vad rollen satte i rörelse, vem som har svarat och stadens version. Står först. */
+  sinceLast?: React.ReactNode;
   /** Det som kräver svar: kallelser, tjänster, svarsfönster och inbjudningar. Står överst. */
   attention?: React.ReactNode;
   /** Det som väntar på spelaren: en påbörjad story eller nästa steg i hennes tråd. */
@@ -100,6 +102,7 @@ export function TonightView(props: {
           )}
           {props.lotsInvite}
           {props.ambitionCard}
+          {props.sinceLast}
           {props.attention}
           {props.hoursLeft === 0 && <NightSpent onNavigate={props.onNavigate} />}
           {props.waiting}
@@ -117,23 +120,6 @@ export function TonightView(props: {
           {props.openings}
           <div className="tonight-columns">
             <div className="tonight-col">
-              {props.news && props.news.length > 0 && (
-                <>
-                  <div className="overline" style={{ marginTop: 32 }}>
-                    Sedan sist
-                  </div>
-                  <div className="mk-col" style={{ marginTop: 8 }}>
-                    {props.news.slice(0, 7).map((o) => (
-                      <div
-                        key={o.id}
-                        className={`mk-card t-prose-small${o.channel === "notice" ? " notice-card" : ""}`}
-                      >
-                        {render(o).text}
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
               <NewsFeed news={props.paper ?? []} />
             </div>
             <div className="tonight-col">

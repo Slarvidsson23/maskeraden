@@ -662,6 +662,11 @@ export const FE_FARJAN: Story = {
           intent: "Han stannar i staden under ditt namn. Hovet ser vem som tar ansvar.",
           risk: "Du svarar för allt han säger och gör härefter.",
           requires: [{ type: "ambition", ambitions: ["hovet"] }],
+          binding: {
+            confirm: "Gå i borgen för Viktor inför hovet",
+            witnesses:
+              "Hovets sekreterare protokollför det. Hela hovet kan läsa det, och Viktor hör dig säga det.",
+          },
           outcomes: {
             auto: {
               next: "END",
