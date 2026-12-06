@@ -175,6 +175,8 @@ export interface StoryChoice {
   risk: string | null;
   /** Varför valet är låst, när kravet är känt. */
   locked: string | null;
+  /** En förvarning när valet kan kosta rollen hennes mänsklighet. */
+  sin?: string | null;
 }
 
 export interface StoryView {

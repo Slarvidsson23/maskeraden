@@ -1,3 +1,4 @@
+import { AmbitionCard, HumanityCard } from "./views/Manniskan.tsx";
 import { useCallback, useEffect, useState } from "react";
 import { generationLimits } from "@maskeraden/rules-engine";
 import type { Clan } from "@maskeraden/ui";
@@ -280,6 +281,11 @@ export function App() {
           )
         }
         onNavigate={setView}
+        ambitionCard={
+          active && active.kind === "vampire" && !active.ambition ? (
+            <AmbitionCard client={client} character={active} onDone={reloadCharacters} />
+          ) : null
+        }
         lotsInvite={
           active &&
           !lotsSeen(active.id) &&
@@ -429,6 +435,7 @@ export function App() {
           ledger={ledger}
           onChanged={refresh}
         />
+        <HumanityCard client={client} character={active} humanity={fullSheet?.humanity ?? 7} />
         <PersonasPanel
           client={client}
           characterId={active.id}

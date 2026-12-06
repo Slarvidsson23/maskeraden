@@ -221,6 +221,7 @@ export function StoriesPanel(props: {
                   )}
                   {ch.ends && <span className="muted"> · Avslutar berättelsen</span>}
                   {ch.risk && <span className="t-amber"> · Risk: {ch.risk}</span>}
+                  {ch.sin && <span className="sin-warning t-blood"> · {ch.sin}</span>}
                 </div>
               </li>
             ))}

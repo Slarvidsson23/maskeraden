@@ -68,6 +68,7 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
   RATE_LIMITED: ["DENIED", "Vänta en stund innan du skriver igen."],
   HAVEN_EXISTS: ["DENIED", "Du har redan ett tillhåll."],
   EXPIRED: ["DENIED", "Inbjudan gäller inte längre."],
+  ALREADY_CHOSEN: ["DENIED", "Det är redan valt."],
   ELYSIUM: ["DENIED", "I Elysium är våld förbjudet. Den som bryter freden möter fursten."],
   NPC_CONFLICT: ["DENIED", "Det går inte att slåss med bifigurer än."],
   IN_CONFLICT: ["DENIED", "Någon av er är redan mitt i en strid."],

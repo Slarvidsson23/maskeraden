@@ -33,6 +33,8 @@ export function TonightView(props: {
   nextMoves?: React.ReactNode;
   /** Erbjudandet att låta lotsen visa vägen, för den som är ny. */
   lotsInvite?: React.ReactNode;
+  /** Första natten: ambitionen och människan rollen inte vill förlora. */
+  ambitionCard?: React.ReactNode;
   /** Finns ett nästa drag? Då är det huvudknappen, och "Gå ut i natten" blir ett alternativ. */
   hasNextMove?: boolean;
   blood?: { current: number; max: number } | null;
@@ -97,6 +99,7 @@ export function TonightView(props: {
             </div>
           )}
           {props.lotsInvite}
+          {props.ambitionCard}
           {props.attention}
           {props.hoursLeft === 0 && <NightSpent onNavigate={props.onNavigate} />}
           {props.waiting}

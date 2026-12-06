@@ -1065,6 +1065,27 @@ async function main() {
     official.data,
   );
   check(!JSON.stringify(official.data).includes("Sabbat"), "den sanna gör det inte");
+  // Mänskligheten: ambitionen och bandet väljs en gång, och berättelserna talar om människan vid namn.
+  const amb = await fn(
+    b,
+    "characters/ambition",
+    { ambition: "skydda", tieName: "Elin", tieRelation: "syster" },
+    { characterId: B },
+  );
+  check(amb.status === 200, "Mira väljer ambition och en människa hon inte vill förlora", amb.data);
+  const ambitionAgain = await fn(b, "characters/ambition", { ambition: "hovet" }, { characterId: B });
+  check(ambitionAgain.status === 422, "ambitionen väljs en gång", ambitionAgain.data);
+  const personal = await fn<{ stories: { id: string; teaser: string }[] }>(
+    b,
+    "stories/list",
+    {},
+    { characterId: B },
+  );
+  check(
+    (personal.data.stories ?? []).some((s) => s.id === "fodelsedagen" && s.teaser.startsWith("Elin")),
+    "Födelsedagen erbjuds, med Elins namn",
+    personal.data,
+  );
   const cons = await fn<{ pending?: number }>(b, "characters/consequence", { level: 2 }, { characterId: B });
   check(cons.status === 200, "konsekvensnivån höjs", cons.data);
   const blockR = await fn(
