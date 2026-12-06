@@ -142,6 +142,8 @@ export interface StoryListItem {
   /** Ett samtal med en bifigur, och om hen står där rollen står just nu. */
   conversation?: { npc: string; here: boolean } | null;
   status: "open" | "resting" | "active" | "paused";
+  /** Kategorier: plot, humanity, conversation och berättelsens typ. Den första är den viktigaste. */
+  categories?: string[];
 }
 
 /** En sida i dagboken: en story rollpersonen har upplevt, och det som hände. */

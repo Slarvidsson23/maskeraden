@@ -10,6 +10,8 @@ import {
 } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
+import { Tag } from "@maskeraden/ui";
+import { CLAN_NAME, clanTone } from "../lib/taggar.ts";
 import { callFn } from "../lib/api.ts";
 import { rpc } from "../lib/rpc.ts";
 
@@ -78,6 +80,48 @@ function yieldLine(b: Business, extraction: ExtractionLevel, clanFit: boolean, l
     b.blood ? `${b.blood} blodpåsar` : null,
   ].filter(Boolean);
   return parts.length ? parts.join(", ") : "Inget som går att räkna. Värdet är resursen.";
+}
+
+/** Taggarna: vad verksamheten är, vilka klaner den passar, vad den ger och vad du vet. */
+function BusinessTags(props: { b: Business; row: Row }) {
+  const { b, row } = props;
+  return (
+    <div className="tags">
+      {row.mine && (
+        <Tag tone="brass" icon="key">
+          Din
+        </Tag>
+      )}
+      <Tag tone="sage" icon="business">
+        {ASSETS[b.kind].name}
+      </Tag>
+      {b.blood ? (
+        <Tag tone="blood" icon="blood">
+          Blod
+        </Tag>
+      ) : null}
+      {b.hunt ? (
+        <Tag tone="blood" icon="hunt">
+          Jakt
+        </Tag>
+      ) : null}
+      {ASSETS[b.kind].sphere && (
+        <Tag tone="frost" icon="seal">
+          {SPHERE_NAMES[ASSETS[b.kind].sphere!] ?? ASSETS[b.kind].sphere}
+        </Tag>
+      )}
+      {b.clans.map((c) => (
+        <Tag key={c} tone={clanTone(c)}>
+          {CLAN_NAME[c] ?? c}
+        </Tag>
+      ))}
+      {!row.mine && row.knowledge ? (
+        <Tag tone="amber" icon="eye">
+          {KNOWLEDGE[row.knowledge]}
+        </Tag>
+      ) : null}
+    </div>
+  );
 }
 
 /** Det staden ser av en verksamhet: utseende, historia och människan som driver den. */
@@ -156,7 +200,12 @@ function MyBusiness(props: { client: SupabaseClient; characterId: string; row: R
 
   const sin = EXTRACTION[level].sin;
   return (
-    <article className="mk-card mk-col" style={{ gap: 8 }} aria-labelledby={`b-${row.slug}`}>
+    <article
+      className="mk-card mk-col edge accent-brass"
+      style={{ gap: 8 }}
+      aria-labelledby={`b-${row.slug}`}
+    >
+      <BusinessTags b={b} row={row} />
       <div className="overline">
         {AREA_NAMES[row.area] ?? row.area} · {ASSETS[b.kind].name} · nivå {row.level}
         {row.clan_fit ? " · passar din klan" : ""}
@@ -299,7 +348,11 @@ function CityBusiness(props: {
     props.onChanged();
   };
   return (
-    <li className="mk-col" style={{ gap: 4, padding: "8px 0", borderTop: "1px solid var(--line)" }}>
+    <li
+      className={`mk-col business-row lift edge accent-${row.knowledge ? "amber" : "sage"}`}
+      style={{ gap: 4 }}
+    >
+      <BusinessTags b={b} row={row} />
       <button
         className="btn btn-quiet t-ui-body"
         aria-expanded={open}

@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
+import { Tag } from "@maskeraden/ui";
+import { STORY } from "../lib/taggar.ts";
 import type { JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
 import { when } from "../lib/templates.ts";
 
@@ -34,6 +36,7 @@ export function StoriesPanel(props: {
   const scope = props.scope ?? "city";
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [filter, setFilter] = useState<string>("all");
   const [error, setError] = useState<string | null>(null);
   const [echo, setEcho] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
@@ -149,6 +152,9 @@ export function StoriesPanel(props: {
         Number(!!b.thread && b.status === "open") - Number(!!a.thread && a.status === "open") ||
         (a.thread?.step ?? 0) - (b.thread?.step ?? 0),
     );
+  // Kategorierna som finns i listan just nu, i den ordning de är definierade.
+  const kinds = Object.keys(STORY).filter((k) => list.some((s) => s.categories?.includes(k)));
+  const shown = filter === "all" ? list : list.filter((s) => s.categories?.includes(filter));
   if (scope === "here" && !c && list.length === 0 && !echo) return null;
   // En annan berättelse pågår: samtalen får vänta.
   if (scope === "here" && !c && props.current) return null;
@@ -267,39 +273,78 @@ export function StoriesPanel(props: {
           </button>
         </article>
       ) : (
-        <div className="card-grid" style={{ marginTop: 12 }}>
-          {props.stories === null && <p className="muted">Hämtar…</p>}
-          {list.map((s) => (
-            <div key={s.id} className="mk-card mk-col">
-              <div className="t-ui-caption muted">
-                {s.thread ? `${s.thread.title}, del ${s.thread.step} · ` : ""}
-                {s.area} · {s.hours} {s.hours === 1 ? "timme" : "timmar"}
-              </div>
-              <div className="t-title" style={{ fontSize: 20 }}>
-                {s.title}
-              </div>
-              <p className="t-prose-small">{s.teaser}</p>
-              {s.status === "open" && props.hoursLeft != null && props.hoursLeft < s.hours ? (
-                <span className="t-ui-caption muted">
-                  Kostar {s.hours} {s.hours === 1 ? "timme" : "timmar"}. Du har {props.hoursLeft} kvar i natt.
-                  Nya timmar kl. 06.00.
-                </span>
-              ) : s.status === "paused" ? (
-                <button className="btn" disabled={busy} onClick={() => start(s.id)}>
-                  Fortsätt där du slutade
+        <>
+          {scope === "city" && kinds.length > 2 && (
+            <div
+              className="tags story-filter"
+              role="group"
+              aria-label="Visa berättelser"
+              style={{ marginTop: 12 }}
+            >
+              {["all", ...kinds].map((k) => (
+                <button
+                  key={k}
+                  className={`btn btn-quiet filter-chip${filter === k ? " on" : ""}`}
+                  aria-pressed={filter === k}
+                  onClick={() => setFilter(k)}
+                >
+                  {k === "all" ? (
+                    "Alla"
+                  ) : (
+                    <Tag tone={STORY[k]!.tone} icon={STORY[k]!.icon}>
+                      {STORY[k]!.label}
+                    </Tag>
+                  )}
                 </button>
-              ) : s.status === "open" ? (
-                <button className="btn" disabled={busy} onClick={() => start(s.id)}>
-                  {s.conversation ? `Tala med ${s.conversation.npc}` : "Gå dit"}
-                </button>
-              ) : (
-                <span className="t-ui-caption muted">
-                  {s.status === "resting" ? "Du har redan varit där." : "Pågår."}
-                </span>
-              )}
+              ))}
             </div>
-          ))}
-        </div>
+          )}
+          <div className="card-grid" style={{ marginTop: 12 }}>
+            {props.stories === null && <p className="muted">Hämtar…</p>}
+            {shown.map((s) => (
+              <div
+                key={s.id}
+                className={`mk-card mk-col lift edge accent-${STORY[s.categories?.[0] ?? ""]?.tone ?? "muted"}`}
+              >
+                <div className="tags">
+                  {(s.categories ?? [])
+                    .filter((k) => STORY[k])
+                    .map((k) => (
+                      <Tag key={k} tone={STORY[k]!.tone} icon={STORY[k]!.icon}>
+                        {STORY[k]!.label}
+                      </Tag>
+                    ))}
+                </div>
+                <div className="t-ui-caption muted">
+                  {s.thread ? `${s.thread.title}, del ${s.thread.step} · ` : ""}
+                  {s.area} · {s.hours} {s.hours === 1 ? "timme" : "timmar"}
+                </div>
+                <div className="t-title" style={{ fontSize: 20 }}>
+                  {s.title}
+                </div>
+                <p className="t-prose-small">{s.teaser}</p>
+                {s.status === "open" && props.hoursLeft != null && props.hoursLeft < s.hours ? (
+                  <span className="t-ui-caption muted">
+                    Kostar {s.hours} {s.hours === 1 ? "timme" : "timmar"}. Du har {props.hoursLeft} kvar i
+                    natt. Nya timmar kl. 06.00.
+                  </span>
+                ) : s.status === "paused" ? (
+                  <button className="btn" disabled={busy} onClick={() => start(s.id)}>
+                    Fortsätt där du slutade
+                  </button>
+                ) : s.status === "open" ? (
+                  <button className="btn" disabled={busy} onClick={() => start(s.id)}>
+                    {s.conversation ? `Tala med ${s.conversation.npc}` : "Gå dit"}
+                  </button>
+                ) : (
+                  <span className="t-ui-caption muted">
+                    {s.status === "resting" ? "Du har redan varit där." : "Pågår."}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
       )}
       {scope === "city" && !c && journal && journal.length > 0 && (
         <section aria-labelledby="dagbok-heading" style={{ marginTop: 32, maxWidth: 640 }}>

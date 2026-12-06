@@ -201,7 +201,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await reloadTo(pHedda, "I natt");
     const since = sectionWith(pHedda, "Sedan sist");
     await expect(since).toContainText("med ett motkrav");
-    await since.getByRole("button", { name: "Till erbjudandena" }).click();
+    await since.getByRole("button", { name: "Öppna i Kontakter" }).first().click();
     const offers = sectionWith(pHedda, "Erbjudanden");
     await expect(offers).toContainText("Om du inte nämner mig för Ruth.");
     await offers.getByRole("button", { name: "Godta motkravet och lämna över det" }).click();

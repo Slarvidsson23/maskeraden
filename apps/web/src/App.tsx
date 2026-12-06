@@ -268,8 +268,10 @@ export function App() {
               characterId={active.id}
               paper={paper}
               tick={tick}
-              onOpenContacts={() => setView("contacts")}
-              onOpenInbox={() => setView("inbox")}
+              onOpen={(v, t) => {
+                if (v === "inbox" && t) setInboxTab(t as InboxTab);
+                setView(v as ViewId);
+              }}
             />
           )
         }

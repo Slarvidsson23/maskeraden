@@ -159,6 +159,33 @@
   color: var(--ink);
   cursor: pointer;
 }
+.btn {
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 140ms ease;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--brass);
+}
+.btn-quiet:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: transparent;
+  background: var(--surface-2);
+}
+.btn-primary:hover:not(:disabled) {
+  border-color: var(--blood-text);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn .ico {
+  transition: transform 160ms ease;
+}
+.btn:hover:not(:disabled) .ico {
+  transform: translateX(2px);
+}
 .btn:focus-visible {
   outline: 2px solid var(--frost);
   outline-offset: 2px;
@@ -207,6 +234,126 @@
   border-color: var(--frost);
   color: var(--frost);
 }
+/*
+ * Taggar: kategori med färg och ikon. Färgen hjälper ögat att skilja saker åt; texten bär alltid betydelsen.
+ * Bakgrunden är en svag ton av samma färg, så att kontrasten mot texten håller i både natt och pergament.
+ */
+.tag {
+  --tag: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 12px/16px var(--font-ui);
+  letter-spacing: 0.01em;
+  padding: 2px 8px 2px 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--tag) 55%, transparent);
+  background: color-mix(in srgb, var(--tag) 12%, transparent);
+  color: var(--tag);
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    transform 140ms ease;
+}
+.tag .ico {
+  width: 14px;
+  height: 14px;
+}
+.tag-brass {
+  --tag: var(--brass);
+}
+.tag-amber {
+  --tag: var(--amber);
+}
+.tag-blood {
+  --tag: var(--blood-text);
+}
+.tag-frost {
+  --tag: var(--frost);
+}
+.tag-sage {
+  --tag: var(--sage);
+}
+.tag-moon {
+  --tag: var(--moon);
+}
+.tag-muted {
+  --tag: var(--ink-muted);
+}
+.tag-clan-brujah {
+  --tag: var(--clan-brujah);
+}
+.tag-clan-toreador {
+  --tag: var(--clan-toreador);
+}
+.tag-clan-ventrue {
+  --tag: var(--clan-ventrue);
+}
+.tag-clan-nosferatu {
+  --tag: var(--clan-nosferatu);
+}
+.tag-clan-gangrel {
+  --tag: var(--clan-gangrel);
+}
+.tag-clan-malkavian {
+  --tag: var(--clan-malkavian);
+}
+.tag-clan-tremere {
+  --tag: var(--clan-tremere);
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+}
+
+/*
+ * Det som går att klicka på lyfter sig lite när musen är över det, och visar sin kategorifärg i kanten.
+ * Samma rörelse överallt, så att man lär sig vad den betyder.
+ */
+.lift {
+  --accent: var(--line-strong);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+.lift:hover,
+.lift:focus-within {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-float);
+  border-color: var(--accent);
+}
+.lift:hover .tag {
+  background: color-mix(in srgb, var(--tag) 20%, transparent);
+}
+.accent-brass {
+  --accent: var(--brass);
+}
+.accent-amber {
+  --accent: var(--amber);
+}
+.accent-blood {
+  --accent: var(--blood-text);
+}
+.accent-frost {
+  --accent: var(--frost);
+}
+.accent-sage {
+  --accent: var(--sage);
+}
+.accent-moon {
+  --accent: var(--moon);
+}
+.accent-muted {
+  --accent: var(--ink-muted);
+}
+/* En tunn färgkant till vänster visar kategorin även utan att musen är där. */
+.edge {
+  border-left: 3px solid var(--accent, var(--line-strong));
+}
+
 .pill {
   display: inline-flex;
   align-items: center;
@@ -359,6 +506,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lift:hover,
+  .lift:focus-within,
+  .btn:active:not(:disabled),
+  .btn:hover:not(:disabled) .ico {
+    transform: none;
+  }
   .mk * {
     animation: none !important;
     transition: none !important;

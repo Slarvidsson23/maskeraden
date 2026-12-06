@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 import type { NewsItem } from "../lib/del2.ts";
 import { Q } from "../lib/queries.ts";
 import { render, when, type Observation } from "../lib/templates.ts";
+import { Icon, Tag } from "@maskeraden/ui";
+import { SINCE, sinceCategory, sinceTarget } from "../lib/taggar.ts";
 
 /** Följder av det rollen själv har gjort. */
 const MINE = [
@@ -65,8 +67,8 @@ export function SedanSist(props: {
   characterId: string;
   paper: NewsItem[];
   tick: unknown;
-  onOpenContacts: () => void;
-  onOpenInbox: () => void;
+  /** Gå till vyn där notisen kan följas upp. */
+  onOpen: (view: string, tab?: string) => void;
 }) {
   const [seen, setSeen] = useState<string | null>(() => readSeen(props.characterId));
   const [obs, setObs] = useState<Observation[] | null>(null);
@@ -99,12 +101,27 @@ export function SedanSist(props: {
     }
     setSeen(now);
   };
-  const line = (o: Observation) => (
-    <li key={o.id} className="t-prose-small">
-      <span className="t-ui-caption muted">{when(o.observed_at)}: </span>
-      {render(o).text}
-    </li>
-  );
+  const line = (o: Observation) => {
+    const c = SINCE[sinceCategory(o.template)]!;
+    const to = sinceTarget(o.template);
+    return (
+      <li key={o.id} className={`sedan-sist-row lift edge accent-${c.tone}`}>
+        <div className="tags">
+          <Tag tone={c.tone} icon={c.icon}>
+            {c.label}
+          </Tag>
+          <span className="t-ui-caption muted">{when(o.observed_at)}</span>
+        </div>
+        <span className="t-prose-small">{render(o).text}</span>
+        {to && to.label && (
+          <button className="btn btn-quiet sedan-sist-go" onClick={() => props.onOpen(to.view, to.tab)}>
+            {to.label}
+            <Icon name="arrow" />
+          </button>
+        )}
+      </li>
+    );
+  };
   return (
     <section
       className="mk-card mk-col sedan-sist"
@@ -113,6 +130,7 @@ export function SedanSist(props: {
     >
       <div className="mk-row" style={{ justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
         <h2 id="sedan-sist" className="overline" style={{ margin: 0 }}>
+          <Icon name="moon" className="heading-icon" />
           Sedan sist
         </h2>
         <button className="btn btn-quiet" onClick={done}>
@@ -133,18 +151,6 @@ export function SedanSist(props: {
             Andra har svarat, eller vill något
           </h3>
           <ul className="sedan-sist-list">{others.map(line)}</ul>
-          <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }}>
-            {others.some((o) => o.template.startsWith("offer.") || o.template === "evidence.received") && (
-              <button className="btn btn-quiet" onClick={props.onOpenContacts}>
-                Till erbjudandena
-              </button>
-            )}
-            {others.some((o) => o.template === "letter.received" || o.template === "rumor.heard") && (
-              <button className="btn btn-quiet" onClick={props.onOpenInbox}>
-                Till inkorgen
-              </button>
-            )}
-          </div>
         </div>
       )}
       {rest.length > 0 && (

@@ -1,6 +1,6 @@
 import { RECOGNITION_HELP, RECOGNITION_LEVELS } from "@maskeraden/rules-engine";
 import { Term } from "../shell/Term.tsx";
-import { RecognitionEye } from "@maskeraden/ui";
+import { RecognitionEye, Tag } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import { callFn } from "../lib/api.ts";
@@ -26,9 +26,19 @@ export function ContactsView(props: {
   // Med många kontakter: sök och ordning. Sökningen gäller bara det du själv ser och har skrivit.
   const [query, setQuery] = useState("");
   const [order, setOrder] = useState<"recent" | "known">("recent");
+  const [kind, setKind] = useState<"all" | "named" | "face" | "noted">("all");
   const q = query.trim().toLowerCase();
+  const KINDS = [
+    { id: "all", label: "Alla" },
+    { id: "named", label: "Vet namnet" },
+    { id: "face", label: "Bara ansiktet" },
+    { id: "noted", label: "Med anteckning" },
+  ] as const;
   const shown = props.contacts
-    ?.filter(
+    ?.filter((c) =>
+      kind === "named" ? c.name_known : kind === "face" ? !c.name_known : kind === "noted" ? !!c.note : true,
+    )
+    .filter(
       (c) =>
         !q ||
         [c.name_known ? c.display_name : "", c.short_desc, c.nickname ?? "", c.note ?? "", c.epithet ?? ""]
@@ -90,13 +100,53 @@ export function ContactsView(props: {
           </select>
         </div>
       )}
+      {(props.contacts?.length ?? 0) > 0 && (
+        <div className="tags" role="group" aria-label="Visa kontakter" style={{ marginBottom: 12 }}>
+          {KINDS.map((k) => (
+            <button
+              key={k.id}
+              className={`btn btn-quiet filter-chip${kind === k.id ? " on" : ""}`}
+              aria-pressed={kind === k.id}
+              onClick={() => setKind(k.id)}
+            >
+              {k.label}
+            </button>
+          ))}
+        </div>
+      )}
       <ul className="contacts">
         {shown?.map((c) => {
           const name = c.name_known ? c.display_name : null;
           return (
-            <li key={c.persona_id} className="mk-card">
+            <li key={c.persona_id} className={`mk-card lift edge accent-${c.name_known ? "brass" : "muted"}`}>
               <div className="mk-row" style={{ justifyContent: "space-between" }}>
                 <div>
+                  <div className="tags" style={{ marginBottom: 4 }}>
+                    {c.name_known ? (
+                      <Tag tone="brass" icon="epithet">
+                        Vet namnet
+                      </Tag>
+                    ) : (
+                      <Tag tone="muted" icon="eye">
+                        Bara ansiktet
+                      </Tag>
+                    )}
+                    {c.level >= 4 && (
+                      <Tag tone="frost" icon="handshake">
+                        Ni har gjort saker ihop
+                      </Tag>
+                    )}
+                    {c.note && (
+                      <Tag tone="moon" icon="lore">
+                        Din anteckning
+                      </Tag>
+                    )}
+                    {(props.entries ?? []).some((e) => e.persona_id === c.persona_id) && (
+                      <Tag tone="amber" icon="rumor">
+                        Du vet något
+                      </Tag>
+                    )}
+                  </div>
                   <div className="t-title" style={{ fontSize: 22 }}>
                     {c.nickname ? `${c.nickname}` : (name ?? cap(c.short_desc))}
                   </div>
