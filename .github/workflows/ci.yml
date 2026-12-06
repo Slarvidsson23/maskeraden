@@ -126,6 +126,9 @@ jobs:
           pnpm --filter @maskeraden/e2e e2e
       - if: failure()
         run: tail -n 200 functions.log
+      - name: Sidan när provet stannade
+        if: failure()
+        run: find apps/e2e/test-results -name error-context.md -exec cat {} \;
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

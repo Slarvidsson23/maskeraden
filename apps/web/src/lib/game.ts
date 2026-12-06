@@ -164,8 +164,14 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
             void loadNews();
             return;
           }
-          // Scenbyten, nya deltagare och svarsfönster: läs om scenen. Annars: lägg till raden.
-          if (o.template.startsWith("scene.") || o.params.window_id || o.template.startsWith("response."))
+          // Scenbyten, nya deltagare, någon som presenterar sig och svarsfönster: läs om scenen, så att
+          // namnen i listan över de närvarande stämmer. Annars: lägg till raden.
+          if (
+            o.template.startsWith("scene.") ||
+            o.template === "post.introduce" ||
+            o.params.window_id ||
+            o.template.startsWith("response.")
+          )
             void loadScene();
           else setFeed((f) => [...f, o]);
         })
