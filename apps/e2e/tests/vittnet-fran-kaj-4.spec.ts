@@ -50,6 +50,8 @@ test("Vittnet från kaj 4: en intrig genom hela piloten", async ({ browser }) =>
 
 async function play(browser: Browser, pages: [string, Page][]) {
   const run = crypto.randomUUID().slice(0, 6);
+  // Människorna på platserna prövas i röktestet. Här skulle de stå i varje scen och svara.
+  await admin.from("npc_presence").delete().gte("from_hour", 0);
 
   // ---------- Uppsättning ----------
   const ada = await account(`ada-${run}@example.com`);

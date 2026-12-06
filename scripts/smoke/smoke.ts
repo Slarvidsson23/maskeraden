@@ -62,6 +62,9 @@ async function main() {
   const run = crypto.randomUUID().slice(0, 8);
   const a = await player(`a-${run}@example.com`);
   const b = await player(`b-${run}@example.com`);
+  // Människorna på platserna står annars i scenerna och räknas med. De prövas för sig sist.
+  const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
+  await admin.from("npc_presence").delete().gte("from_hour", 0);
 
   // Konto och onboarding
   const acc = await a.from("account").select(Q.account).maybeSingle();
@@ -304,7 +307,6 @@ async function main() {
   // ---------- Spelledning ----------
   const st = await player(`s-${run}@example.com`);
   const stId = (await st.auth.getUser()).data.user!.id;
-  const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
   await admin.from("platform_role").insert({ account_id: stId, role: "storyteller" });
   const notStaff = await fn(a, "staff/queue", {});
   check(notStaff.status === 404, "en spelare når inte spelledarens verktyg", notStaff);
@@ -960,6 +962,67 @@ async function main() {
     !settingsR.error && settingsR.data?.blocked?.length === 1,
     "inställningarna går att läsa",
     settingsR.error ?? settingsR.data,
+  );
+
+  // ---------- Människorna på platserna ----------
+  const skiftet = places.data!.find((p) => p.slug === "sista-skiftet")!;
+  const nadjaNpc = await admin.from("npc").select("id").eq("slug", "nadja").single();
+  await admin
+    .from("npc_presence")
+    .insert({ npc_id: nadjaNpc.data!.id, place_id: skiftet.id, from_hour: 0, to_hour: 23 });
+  const atSkiftet = await fn<{ sceneId: string }>(
+    a,
+    "scenes/join",
+    { placeId: skiftet.id },
+    { characterId: A },
+  );
+  check(atSkiftet.status === 200, "A går in på Sista Skiftet", atSkiftet.data);
+  const there = (await a.rpc("my_scene", { p_character: A })).data.participants as {
+    persona_id: string;
+    is_me: boolean;
+    label: string;
+  }[];
+  const nadja = there.find((p) => !p.is_me);
+  check(nadja?.label.includes("baren"), "Nadja står redan bakom baren när A kommer in", there);
+  await fn(
+    a,
+    "scenes/post",
+    {
+      sceneId: atSkiftet.data.sceneId,
+      mode: "say",
+      body: "Var kan man jaga?",
+      toPersonaId: nadja!.persona_id,
+    },
+    { characterId: A },
+  );
+  const answer = await a
+    .from("observation")
+    .select(Q.observation)
+    .eq("recipient_character_id", A)
+    .eq("scene_id", atSkiftet.data.sceneId)
+    .eq("template", "post.say");
+  check(
+    (answer.data ?? []).some((o) => (o.params as { author?: string }).author === nadja!.persona_id),
+    "Nadja svarar när A talar till henne",
+    answer.data,
+  );
+  const stories = await fn<{ stories: { id: string; conversation: { here: boolean } | null }[] }>(
+    a,
+    "stories/list",
+    {},
+    { characterId: A },
+  );
+  check(
+    stories.data.stories.find((x) => x.id === "samtal-nadja")?.conversation?.here === true,
+    "samtalet med Nadja går att börja där hon står",
+    stories.data,
+  );
+  await fn(a, "scenes/leave", { sceneId: atSkiftet.data.sceneId }, { characterId: A });
+  const closed = await admin.from("scene").select("status").eq("id", atSkiftet.data.sceneId).single();
+  check(
+    closed.data?.status === "closed",
+    "Nadja går när den sista spelaren har gått, och scenen stängs",
+    closed.data,
   );
 
   console.log(failures === 0 ? "\nAllt gick igenom." : `\n${failures} kontroller misslyckades.`);

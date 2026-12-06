@@ -14,6 +14,8 @@ import { describe } from "../../../packages/rules-engine/src/index.ts";
 import { runDetections, runRecognitions } from "../_shared/perception.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 import { touchNight } from "../_shared/night.ts";
+import { npcRespond, populatePlace, settleNpcs } from "../_shared/bifigurer.ts";
+import { situationOf } from "../../../packages/rules-engine/src/index.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 
 const MODES = ["say", "emote", "whisper", "introduce"] as const;
@@ -36,6 +38,8 @@ Deno.serve(async (req) => {
   switch (subpath(req, "scenes")) {
     case "/join": {
       if (!isId(b.placeId)) return problem("BAD_REQUEST", "placeId saknas.");
+      // Människorna på platsen kommer in först, så att de redan är där när rollen kliver in.
+      await populatePlace(db, b.placeId);
       const { data, error } = await db.rpc("join_scene", {
         p_character: characterId,
         p_place: b.placeId,
@@ -65,6 +69,15 @@ Deno.serve(async (req) => {
         p_to_persona: to,
       });
       if (error) return dbError(error);
+      // En bifigur som någon talar till svarar. Gestaltningar och rykten lämnar hon åt rollen.
+      if (mode !== "emote")
+        await npcRespond(db, {
+          sceneId: b.sceneId,
+          actorCharacterId: characterId,
+          targetPersonaId: to,
+          situation: situationOf(mode, body),
+          said: body,
+        });
       return json({ postId: data });
     }
     case "/hide": {
@@ -126,6 +139,7 @@ Deno.serve(async (req) => {
       if (!isId(b.sceneId)) return problem("BAD_REQUEST", "sceneId saknas.");
       const { error } = await db.rpc("leave_scene", { p_character: characterId, p_scene: b.sceneId });
       if (error) return dbError(error);
+      await settleNpcs(db, b.sceneId);
       return json({ ok: true });
     }
   }

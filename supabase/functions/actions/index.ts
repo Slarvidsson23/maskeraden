@@ -14,6 +14,7 @@ import {
   isDenied,
   type HuntMethodId,
 } from "../../../packages/rules-engine/src/index.ts";
+import { npcRespond } from "../_shared/bifigurer.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
@@ -248,6 +249,22 @@ Deno.serve(async (req) => {
       },
     });
     if (error) return dbError(error);
+    // En bifigur som en förmåga användes på reagerar. Aurasyn märker hon inte.
+    if (intent.powerId !== "auspex.aura_perception" && !(data as { replayed?: boolean } | null)?.replayed) {
+      const situation = !out.took
+        ? "resisted"
+        : intent.powerId.startsWith("dominate.")
+          ? "obeys"
+          : intent.powerId === "presence.dread_gaze"
+            ? "terrified"
+            : "awed";
+      await npcRespond(serviceClient(), {
+        sceneId: intent.sceneId,
+        actorCharacterId: characterId,
+        targetPersonaId: intent.targetPersonaId,
+        situation,
+      });
+    }
     // Aurasyn ger osäkerhet, inte fakta: det som syns blir en misstanke i kontaktboken.
     if (intent.powerId === "auspex.aura_perception" && out.took) {
       const being = out.observations.find((o) => o.recipientCharacterId === characterId)?.params.being;

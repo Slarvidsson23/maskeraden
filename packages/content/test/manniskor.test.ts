@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { isPresent, npcReply, profileProblems } from "../../rules-engine/src/index.ts";
+import { NPCS, PEOPLE, SAMTAL, STORIES } from "../src/index.ts";
+
+const PLACES = ["kaj-4", "sista-skiftet", "stadsmuseet"];
+const seed = readFileSync(new URL("../../../supabase/seed.sql", import.meta.url), "utf8");
+
+describe("människorna på platserna", () => {
+  it("varje bifigur har svar för det spelaren kan göra, drag och en plats", () => {
+    for (const p of PEOPLE) expect(profileProblems(p)).toEqual([]);
+  });
+
+  it("varje bifigur finns i registret och i startdatan, med en rollperson att använda förmågor på", () => {
+    const slugs = new Set(NPCS.map((n) => n.slug));
+    for (const p of PEOPLE) {
+      expect(slugs.has(p.slug), p.slug).toBe(true);
+      expect(seed).toContain(`'${p.slug}'`);
+      for (const r of p.relations) expect(slugs.has(r.npc), `${p.slug} → ${r.npc}`).toBe(true);
+    }
+    expect(seed).toMatch(/insert into public\.npc_presence/);
+  });
+
+  it("någon finns alltid att tala med på Kaj 4, Sista Skiftet och Stadsmuseet", () => {
+    for (const place of PLACES)
+      for (let h = 0; h < 24; h++)
+        expect(
+          PEOPLE.some((p) => isPresent(p, place, h)),
+          `${place} kl ${h}`,
+        ).toBe(true);
+  });
+
+  it("varje samtal förs med någon som faktiskt finns på platsen, och ligger i platsens område", () => {
+    const areaOf: Record<string, string> = {
+      "sista-skiftet": "soderport",
+      "kaj-4": "kajerna",
+      stadsmuseet: "gamla-stan",
+    };
+    for (const s of SAMTAL) {
+      const c = s.conversation!;
+      const p = PEOPLE.find((x) => x.slug === c.npc);
+      expect(p, s.id).toBeDefined();
+      expect(
+        p!.presence.some((x) => x.place === c.place),
+        s.id,
+      ).toBe(true);
+      expect(s.area).toBe(areaOf[c.place]);
+      expect(STORIES).toContain(s);
+    }
+  });
+
+  it("en fråga om ett ämne hon kan något om ger ett riktigt svar och ett minne", () => {
+    const bo = PEOPLE.find((p) => p.slug === "bo-vik")!;
+    const r = npcReply(
+      bo,
+      "question",
+      { attitude: 0, marks: ["träffat"] },
+      {
+        said: "Var är ditt passerkort?",
+        gameDate: "2026-12-06",
+        seed: 1,
+      },
+    );
+    expect(r?.mark).toBe("frågade om kortet");
+  });
+
+  it("det hon bara säger till den hon litar på får andra inte höra", () => {
+    const bo = PEOPLE.find((p) => p.slug === "bo-vik")!;
+    const r = npcReply(
+      bo,
+      "question",
+      { attitude: 0, marks: ["träffat"] },
+      {
+        said: "Vem var mannen i grå rock?",
+        gameDate: "2026-12-06",
+        seed: 2,
+      },
+    );
+    expect(r?.text).not.toContain("luktade gammalt");
+  });
+});

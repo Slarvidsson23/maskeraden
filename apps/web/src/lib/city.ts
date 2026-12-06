@@ -139,6 +139,8 @@ export interface StoryListItem {
   hours: number;
   /** Steget i en tråd som bär spelaren genom flera nätter. */
   thread: { id: string; title: string; step: number; invitation: string } | null;
+  /** Ett samtal med en bifigur, och om hen står där rollen står just nu. */
+  conversation?: { npc: string; here: boolean } | null;
   status: "open" | "resting" | "active" | "paused";
 }
 
