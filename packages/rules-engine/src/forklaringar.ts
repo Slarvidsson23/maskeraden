@@ -54,7 +54,10 @@ export const TRAIT_HELP: Record<string, TraitHelp> = {
   animal_ken: { text: "Att förstå och hantera djur." },
   crafts: { text: "Att tillverka och laga saker med händerna." },
   drive: { text: "Att köra bil, båt eller annat fordon under press." },
-  etiquette: { text: "Att veta hur man beter sig, i hovet och i finrummet.", inGame: "Elysium och hovet." },
+  etiquette: {
+    text: "Att veta hur man beter sig, i hovet och i finrummet.",
+    inGame: "I Elysium blir allt socialt lättare med Etikett, och svårare utan.",
+  },
   firearms: { text: "Skjutvapen: att träffa och att sköta dem." },
   larceny: { text: "Lås, fickor och det som inte är ditt." },
   melee: { text: "Strid med kniv, påk eller annat i handen." },

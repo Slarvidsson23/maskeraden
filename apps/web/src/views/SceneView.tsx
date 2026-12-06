@@ -359,6 +359,141 @@ function Outcome(props: {
   );
 }
 
+interface ApproachView {
+  id: string;
+  label: string;
+  line: string;
+  mode: "say" | "emote";
+  why: string;
+  roll?: { pool: number; poolLabel: string; difficulty: number; chance: "Små" | "Rimliga" | "Goda" };
+  risk?: string;
+  tags: string[];
+}
+interface ApproachDone {
+  label: string;
+  success: boolean;
+  dice: number[];
+  difficulty: number | null;
+  insight: string | null;
+}
+const CHANCE_CHIP: Record<string, string> = { Små: "chip-blood", Rimliga: "chip-amber", Goda: "chip-brass" };
+
+/**
+ * Dina förslag mot den du har valt, formade av dina färdigheter och dygder. Mot en bifigur är förslaget
+ * en handling med ett slag. Mot en annan spelare är det ett utkast som hamnar i skrivfältet.
+ */
+export function Approaches(props: {
+  client: SupabaseClient;
+  characterId: string;
+  sceneId: string;
+  target: SceneParticipant;
+  onDraft: (mode: "say" | "emote", text: string) => void;
+  onDone: (r: ApproachDone) => void;
+}) {
+  const [list, setList] = useState<ApproachView[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { client, characterId, sceneId, target } = props;
+  useEffect(() => {
+    let live = true;
+    setList(null);
+    setError(null);
+    void callFn<{ approaches: ApproachView[] }>(
+      client,
+      "scenes/approaches",
+      { sceneId, personaId: target.persona_id },
+      { characterId },
+    ).then((r) => {
+      if (live && r.ok) setList(r.data.approaches);
+    });
+    return () => {
+      live = false;
+    };
+  }, [client, characterId, sceneId, target.persona_id]);
+
+  async function act(a: ApproachView) {
+    if (!a.roll) {
+      props.onDraft(a.mode, a.line);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const r = await callFn<ApproachDone>(
+      client,
+      "scenes/approach",
+      { sceneId, personaId: target.persona_id, approachId: a.id },
+      { characterId },
+    );
+    setBusy(false);
+    if (r.ok) props.onDone(r.data);
+    else setError(r.error.detail);
+  }
+
+  if (!list) return null;
+  return (
+    <div className="approaches" aria-label={`Dina förslag mot ${target.label}`} role="group">
+      <div className="t-ui-caption muted approaches-head">
+        Dina förslag mot {target.label}
+        {list[0]?.roll ? " · ett slag avgör hur hen tar det" : " · ett utkast du kan skriva om"}
+      </div>
+      <div className="approach-row">
+        {list.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            className="approach"
+            disabled={busy}
+            onClick={() => act(a)}
+            aria-describedby={`appr-${a.id}`}
+          >
+            <span className="approach-label">{a.label}</span>
+            {a.roll && <span className={`chip ${CHANCE_CHIP[a.roll.chance]}`}>{a.roll.chance}</span>}
+            <span className="approach-why" id={`appr-${a.id}`}>
+              <span className="approach-line">{a.mode === "emote" ? `(${a.line})` : a.line}</span>
+              <span>{a.why}</span>
+              {a.roll && (
+                <span className="t-mono">
+                  {a.roll.poolLabel} mot {a.roll.difficulty}
+                </span>
+              )}
+              {a.risk && <span className="t-amber">Risk: {a.risk}</span>}
+            </span>
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p role="alert" className="t-blood" style={{ margin: "6px 0 0" }}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ApproachOutcome(props: { r: ApproachDone; onClose: () => void }) {
+  return (
+    <div className={`mk-card outcome ${props.r.success ? "outcome-took" : "outcome-failed"}`} role="status">
+      <div className="mk-row" style={{ justifyContent: "space-between" }}>
+        <span className="overline">
+          {props.r.label} · {props.r.success ? "det gick" : "det gick inte"}
+        </span>
+        <button className="btn btn-quiet" onClick={props.onClose} aria-label="Stäng">
+          ×
+        </button>
+      </div>
+      {props.r.insight && (
+        <p className="t-prose" style={{ margin: "6px 0" }}>
+          {props.r.insight}
+        </p>
+      )}
+      <div className="t-mono t-ui-caption muted">
+        Tärningar: {props.r.dice.join(" · ")}
+        {props.r.difficulty ? ` mot ${props.r.difficulty}` : ""}. Svaret står i scenen.
+      </div>
+    </div>
+  );
+}
+
 /** Det du kan göra mot en person i rummet. */
 function PersonMenu(props: {
   person: SceneParticipant;
@@ -460,6 +595,7 @@ export function SceneView(props: {
   const [notice, setNotice] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<{ result: ActionResult; target: SceneParticipant } | null>(null);
+  const [approachDone, setApproachDone] = useState<ApproachDone | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const speakTo = (p: SceneParticipant, m: "say" | "whisper") => {
     setMode(m);
@@ -600,6 +736,7 @@ export function SceneView(props: {
         {props.windows.map((w) => (
           <ResponseCard key={w.id} window={w} busy={busy} onAnswer={(c) => answer(w.id, c)} />
         ))}
+        {approachDone && <ApproachOutcome r={approachDone} onClose={() => setApproachDone(null)} />}
         {outcome && (
           <Outcome
             outcome={outcome}
@@ -630,6 +767,29 @@ export function SceneView(props: {
           <div ref={logEnd} />
         </div>
         <form className="scene-input" onSubmit={send}>
+          {to && others.find((p) => p.persona_id === to) ? (
+            <Approaches
+              client={client}
+              characterId={characterId}
+              sceneId={scene.scene_id}
+              target={others.find((p) => p.persona_id === to)!}
+              onDraft={(m, line) => {
+                setMode(m);
+                setText(line);
+                input.current?.focus();
+              }}
+              onDone={(r) => {
+                setApproachDone(r);
+                props.onChanged();
+              }}
+            />
+          ) : (
+            others.length > 0 && (
+              <p className="t-ui-caption muted" style={{ margin: "0 0 8px" }}>
+                Välj vem du talar till, så ser du dina förslag. De formas av dina färdigheter och dygder.
+              </p>
+            )
+          )}
           <div className="mk-row" style={{ gap: 4, marginBottom: 8 }}>
             <div className="mk-row" role="tablist" aria-label="Sätt att tala" style={{ gap: 4 }}>
               {(Object.keys(MODE_LABEL) as Mode[]).map((m) => (
