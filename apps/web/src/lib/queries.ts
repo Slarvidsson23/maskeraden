@@ -16,7 +16,7 @@ export const Q = {
     "character_sheet (disciplines, blood_cur, willpower_cur, willpower_perm, humanity, xp_unspent)",
   sheet:
     "attributes, abilities, disciplines, backgrounds, virtues, humanity, willpower_perm, willpower_cur, " +
-    "blood_cur, nature, demeanor, xp_unspent",
+    "blood_cur, nature, demeanor, xp_unspent, health_bashing, health_lethal, health_agg",
   xpLedger: "type, amount, note, created_at",
   edicts: "id, issuer_label, title, body, effective_from",
   // area är stängd för spelare (Exponering är källdata); områdets namn kommer från hunting_grounds.

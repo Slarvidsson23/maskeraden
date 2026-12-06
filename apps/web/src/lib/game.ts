@@ -345,6 +345,10 @@ export interface FullSheet {
   nature: string | null;
   demeanor: string | null;
   xp_unspent: number;
+  /** Skada som rollpersonen bär, per typ. Läks med blod. */
+  health_bashing?: number;
+  health_lethal?: number;
+  health_agg?: number;
 }
 
 export function useSheet(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {

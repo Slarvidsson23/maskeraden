@@ -11,6 +11,9 @@
 //   POST /scenes/describe { sceneId, personaId }  Iaktta någon: det du uppfattar med dina sinnen
 //   POST /scenes/approaches { sceneId, personaId }  Svarsförslag, formade av rollens färdigheter och dygder
 //   POST /scenes/approach { sceneId, personaId, approachId }  Gör det, med ett slag. Bara mot bifigurer
+//   POST /scenes/conflict { sceneId, personaId, goal, weapon, tactic, useBlood }  Anfall någon. Inte i Elysium
+//   POST /scenes/conflict/declare { conflictId, turn, tactic, useBlood, yield?, weapon? }  Ditt val för turen
+//   POST /scenes/conflict/settle { conflictId, turn }  Avgör turen när tiden är ute
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
 import { describe } from "../../../packages/rules-engine/src/index.ts";
@@ -33,6 +36,12 @@ import {
 } from "../../../packages/rules-engine/src/index.ts";
 import { personBySlug } from "../../../packages/content/src/index.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
+import { advanceConflict, startConflict, weaponKey } from "../_shared/konflikt.ts";
+import {
+  CONFLICT_GOALS,
+  isDeclaration,
+  type ConflictGoal,
+} from "../../../packages/rules-engine/src/index.ts";
 
 const MODES = ["say", "emote", "whisper", "introduce"] as const;
 const isId = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
@@ -46,7 +55,11 @@ Deno.serve(async (req) => {
   if (!b) return problem("BAD_REQUEST", "Ogiltig JSON.");
   const db = serviceClient();
   // Första aktiviteten under natten kostar 1 blod.
-  if (!["/leave", "/summary", "/describe", "/approaches"].includes(subpath(req, "scenes"))) {
+  if (
+    !["/leave", "/summary", "/describe", "/approaches", "/conflict/declare", "/conflict/settle"].includes(
+      subpath(req, "scenes"),
+    )
+  ) {
     const e = await touchNight(db, characterId);
     if (e) return e;
   }
@@ -221,6 +234,36 @@ Deno.serve(async (req) => {
       const { error } = await db.rpc("reveal_in_scene", { p_character: characterId, p_scene: b.sceneId });
       if (error) return dbError(error);
       return json({ ok: true });
+    }
+    case "/conflict": {
+      if (!isId(b.sceneId) || !isId(b.personaId))
+        return problem("BAD_REQUEST", "sceneId och personaId saknas.");
+      if (typeof b.goal !== "string" || !(b.goal in CONFLICT_GOALS))
+        return problem("BAD_REQUEST", "Välj ett mål.");
+      const declaration = { tactic: b.tactic, useBlood: b.useBlood === true };
+      if (!isDeclaration(declaration)) return problem("BAD_REQUEST", "Välj hur du slåss.");
+      return await startConflict(db, characterId, {
+        sceneId: b.sceneId,
+        personaId: b.personaId,
+        goal: b.goal as ConflictGoal,
+        weapon: weaponKey(b.weapon),
+        declaration,
+      });
+    }
+    case "/conflict/declare": {
+      if (!isId(b.conflictId) || typeof b.turn !== "number")
+        return problem("BAD_REQUEST", "conflictId och turn saknas.");
+      const declaration = { tactic: b.tactic, useBlood: b.useBlood === true, yield: b.yield === true };
+      if (!isDeclaration(declaration)) return problem("BAD_REQUEST", "Välj hur du slåss.");
+      return await advanceConflict(db, characterId, b.conflictId, b.turn, {
+        ...declaration,
+        weapon: weaponKey(b.weapon),
+      });
+    }
+    case "/conflict/settle": {
+      if (!isId(b.conflictId) || typeof b.turn !== "number")
+        return problem("BAD_REQUEST", "conflictId och turn saknas.");
+      return await advanceConflict(db, characterId, b.conflictId, b.turn, null);
     }
     case "/leave": {
       if (!isId(b.sceneId)) return problem("BAD_REQUEST", "sceneId saknas.");

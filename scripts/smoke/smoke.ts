@@ -936,6 +936,108 @@ async function main() {
   const bScene = await b.rpc("my_scene", { p_character: B });
   check(bScene.data?.scene_id === side.data.sceneId, "Mira är i sidorummet", bScene.data);
 
+  // Strid mellan spelare: inte i Elysium, en tur i taget, och den som ger upp lämnar platsen.
+  const inElysium = await fn<{ reason?: string }>(
+    a,
+    "scenes/conflict",
+    {
+      sceneId: side.data.sceneId,
+      personaId: miraId,
+      goal: "retirera",
+      weapon: "hand",
+      tactic: "anfall",
+      useBlood: true,
+    },
+    { characterId: A },
+  );
+  check(
+    inElysium.status === 403 && inElysium.data.reason === "ELYSIUM",
+    "ingen strid i Elysium",
+    inElysium.data,
+  );
+  const kaj = places.data!.find((p) => p.slug === "kaj-4")!;
+  const atKaj = await fn<{ sceneId: string }>(a, "scenes/join", { placeId: kaj.id }, { characterId: A });
+  await fn(b, "scenes/join", { placeId: kaj.id }, { characterId: B });
+  const attack = await fn<{ conflictId: string }>(
+    a,
+    "scenes/conflict",
+    {
+      sceneId: atKaj.data.sceneId,
+      personaId: miraId,
+      goal: "retirera",
+      weapon: "kniv",
+      tactic: "anfall",
+      useBlood: true,
+    },
+    { characterId: A },
+  );
+  check(attack.status === 201, "Henrik anfaller Mira på kajen", attack.data);
+  const miraSees = await b.rpc("my_conflict", { p_character: B });
+  check(
+    !miraSees.error && miraSees.data?.turn === 1 && miraSees.data?.other_ready === true,
+    "Mira ser striden och att Henrik har valt",
+    miraSees.error ?? miraSees.data,
+  );
+  check(
+    !JSON.stringify(miraSees.data).includes(A) && !JSON.stringify(miraSees.data).includes("anfall"),
+    "men inte Henriks rollperson-id eller val",
+    miraSees.data,
+  );
+  const t1 = await fn<{ resolved: boolean }>(
+    b,
+    "scenes/conflict/declare",
+    { conflictId: attack.data.conflictId, turn: 1, tactic: "forsvar", useBlood: false },
+    { characterId: B },
+  );
+  check(t1.status === 200 && t1.data.resolved, "när båda har valt avgörs turen", t1.data);
+  const turnSeen = await b
+    .from("observation")
+    .select(Q.observation)
+    .eq("recipient_character_id", B)
+    .eq("template", "conflict.turn");
+  check(
+    (turnSeen.data ?? []).length === 1,
+    "Mira läser turen i scenens logg",
+    turnSeen.error ?? turnSeen.data,
+  );
+  const still = await b.rpc("my_conflict", { p_character: B });
+  if (still.data) {
+    const giveUp = await fn<{ resolved: boolean }>(
+      b,
+      "scenes/conflict/declare",
+      {
+        conflictId: attack.data.conflictId,
+        turn: still.data.turn,
+        tactic: "forsvar",
+        useBlood: false,
+        yield: true,
+      },
+      { characterId: B },
+    );
+    check(giveUp.status === 202, "Mira ger upp och väntar på att turen avgörs", giveUp.data);
+    const t2 = await fn(
+      a,
+      "scenes/conflict/declare",
+      { conflictId: attack.data.conflictId, turn: still.data.turn, tactic: "anfall", useBlood: true },
+      { characterId: A },
+    );
+    check(t2.status === 200, "Henrik väljer och turen avgörs", t2.data);
+  }
+  const over = await b.rpc("my_conflict", { p_character: B });
+  check(!over.error && over.data === null, "striden är slut", over.error ?? over.data);
+  const miraWhere = await b.rpc("my_scene", { p_character: B });
+  check(!miraWhere.data, "den som förlorar har lämnat kajen", miraWhere.data);
+  const wounds = await b
+    .from("character_sheet")
+    .select("health_bashing, health_lethal")
+    .eq("character_id", B)
+    .single();
+  check(!wounds.error, "skadan står på Miras rollblad", wounds.error);
+  if ((wounds.data?.health_lethal ?? 0) + (wounds.data?.health_bashing ?? 0) > 0) {
+    const healR = await fn<{ healed: number }>(b, "characters/heal", { levels: 7 }, { characterId: B });
+    check(healR.status === 200 && healR.data.healed > 0, "Mira läker med blod", healR.data);
+  }
+
   // Ensamspel, notiser och inställningar.
   const bizz = await fn(
     b,

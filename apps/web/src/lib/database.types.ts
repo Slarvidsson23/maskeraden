@@ -2826,6 +2826,9 @@ isOneToOne: false
               "body": string,"found_at": string,"place": string,"scenario": string,"title": string
             }[]
                            },
+"my_conflict":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_contacts":
 { Args: { "p_character_id": string }; Returns: {
               "display_name": string,"epithet": string,"last_seen_at": string,"level": number,"name_known": boolean,"nickname": string,"note": string,"persona_id": string,"short_desc": string

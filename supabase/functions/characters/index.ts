@@ -7,6 +7,7 @@
 //   POST /characters/knowledge { personaId, field, value, certainty }  Egen anteckning i kontaktboken
 //   POST /characters/story     { official, trueStory }  Officiell och sann berättelse
 //   POST /characters/consequence { level }          Konsekvensnivå 1–3. En sänkning gäller från nästa kapitel
+//   POST /characters/heal      { levels }  Läk slag- och dödlig skada med blod, en nivå per blodpoäng
 //   POST /characters/block     { personaId, block }  Blockera kontot bakom en persona (alla dess personas)
 //   POST /characters/evidence/give { evidenceId, personaId }  Lämna ett bevis till någon man vet namnet på
 //   POST /characters/facts/share   { factId, personaId }      Berätta något man vet; mottagaren får lägre säkerhet
@@ -55,6 +56,7 @@ Deno.serve(async (req) => {
       "/knowledge",
       "/story",
       "/consequence",
+      "/heal",
       "/block",
       "/evidence/give",
       "/facts/share",
@@ -225,6 +227,14 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     });
     if (error) return dbError(error);
     return json({ ok: true });
+  }
+  if (path === "/heal") {
+    const levels = Number(b.levels);
+    if (!Number.isInteger(levels) || levels < 1 || levels > 7)
+      return problem("BAD_REQUEST", "Hur många nivåer?");
+    const { data, error } = await db.rpc("heal_wounds", { p_character: characterId, p_levels: levels });
+    if (error) return dbError(error);
+    return json(data);
   }
   if (path === "/consequence") {
     const level = Number(b.level);
