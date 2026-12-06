@@ -4,7 +4,7 @@
  */
 import type { Story } from "../../rules-engine/src/index.ts";
 import { MORE_STORIES } from "./stories2.ts";
-import { TRILOGI_STORIES } from "./trilogi.ts";
+import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
 
 export const MANNEN_PA_POLLAREN: Story = {
   id: "mannen-pa-pollaren",
@@ -431,6 +431,7 @@ export const STORIES: readonly Story[] = [
   KRYPTAN,
   ...MORE_STORIES,
   ...TRILOGI_STORIES,
+  ...TRILOGI_S2_STORIES,
 ];
 
 export function storyById(id: string): Story | undefined {

@@ -448,6 +448,55 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(cleoGrounds.getByRole("button", { name: /Kajerna/ })).toContainText("Ingen jakträtt");
   });
 
+  await test.step("Ada och Bo talar med reportern var för sig. Vid nattbytet står det i tidningen", async () => {
+    for (const p of [pAda, pBo]) {
+      await reloadTo(p, "Karta");
+      const stories = sectionWith(p, "I staden i natt");
+      await card(p, ".mk-card", "Två källor").getByRole("button", { name: "Gå dit", exact: true }).click();
+      await stories
+        .getByRole("button", { name: "Berätta vad du vet om natten vid kaj 4.", exact: true })
+        .click();
+      await expect(stories.getByRole("status")).toContainText("Lea skriver snabbt");
+    }
+    // Ingenting syns i staden förrän vid nattbytet, så att ingen kan se på tidpunkten vem som låg bakom.
+    await reloadTo(pCleo, "I natt");
+    await expect(pCleo.getByText("Nattarbetare: ”Jag såg henne resa sig”")).toHaveCount(0);
+    const { data: fired } = await admin.rpc("run_ripples");
+    expect(fired).toBe(1);
+
+    await reloadTo(pCleo, "I natt");
+    await expect(pCleo.getByText("Nattarbetare: ”Jag såg henne resa sig”")).toBeVisible();
+    await expect(pCleo.getByText(/Lea Nordin fick sin andra källa/)).toHaveCount(0);
+    await reloadTo(pAda, "I natt");
+    await expect(pAda.getByText(/Lea Nordin fick sin andra källa/)).toBeVisible();
+  });
+
+  await test.step("Maskeradkrisen når tre. Vändpunkten öppnar en möjlighet för alla", async () => {
+    const { data: clock } = await admin
+      .from("scenario_clock")
+      .select("value")
+      .eq("scenario_id", "01938000-0000-7000-8000-000000000701")
+      .eq("key", "maskeradkris")
+      .single();
+    expect(clock!.value).toBeLessThan(3);
+    await reloadTo(pTor, "Personal");
+    await tab(pTor, "Scenarier").click();
+    await card(pTor, "tr", "Vittnet från kaj 4").getByRole("button", { name: "Öppna", exact: true }).click();
+    for (let v = clock!.value + 1; v <= 3; v++) {
+      await card(pTor, ".mk-row", /Maskeradkris/)
+        .getByRole("button", { name: "+", exact: true })
+        .click();
+      await expect(card(pTor, ".mk-row", /Maskeradkris/)).toContainText(`${v}/6`);
+    }
+    await expect(card(pTor, "section", "Vändpunkter")).toContainText("Filmen syns på fler ställen · ");
+    await expect(card(pTor, "section", "Vändpunkter")).toContainText("(har inträffat)");
+    await a11y(pTor, "Personal: scenario med vändpunkter", issues);
+
+    await reloadTo(pCleo, "I natt");
+    await expect(pCleo.getByText(/Filmen från kaj 4 går inte längre att tysta ner/)).toBeVisible();
+    await expect(card(pCleo, "article", "Någon måste förvara filmen")).toContainText("Tove Svarte");
+  });
+
   await test.step("Spelledningen avgör scenariot: sheriffens mandat dras in", async () => {
     await reloadTo(pTor, "Personal");
     await tab(pTor, "Scenarier").click();
@@ -477,6 +526,31 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await a11y(pAda, "I natt", issues);
   });
 
+  await test.step("Spelledningen avslutar säsong I. Säsong II börjar i det kaj 4 lämnade efter sig", async () => {
+    await reloadTo(pTor, "Personal");
+    await tab(pTor, "Säsonger").click();
+    await pTor
+      .getByLabel("Epilog", { exact: true })
+      .fill("Hamnen tystnade, men ingen glömde natten vid kaj 4.");
+    answerNextDialog(pTor);
+    await pTor.getByRole("button", { name: "Avsluta säsongen", exact: true }).click();
+    await expect(pTor.getByRole("status")).toContainText("Säsong 1 är avslutad. Säsong 2 har börjat.");
+    await a11y(pTor, "Personal: Säsonger", issues);
+
+    await reloadTo(pAda, "I natt");
+    await expect(pAda.getByText("Säsong II · Staden till salu · kapitel 1")).toBeVisible();
+    await expect(pAda.getByText(/Säsong I, Natten som saknas, är slut/)).toContainText(
+      "Du var med i Vittnet från kaj 4.",
+    );
+    await reloadTo(pCleo, "I natt");
+    await expect(pCleo.getByText(/Säsong I, Natten som saknas, är slut/)).not.toContainText("Du var med i");
+
+    // Kaj 4 slutade med att mandatet drogs in. Den kroken når alla, de andra utfallens krokar ingen.
+    await go(pAda, "Inkorg");
+    await expect(pAda.getByText(/Jag har inget mandat längre, men jag har en akt/)).toBeVisible();
+    await expect(pAda.getByText(/Jag står i skuld till den som skyddade mig/)).toHaveCount(0);
+  });
+
   await test.step("En rundtur genom resten av vyerna, för tillgänglighetens skull", async () => {
     await reloadTo(pBo, "Hov");
     for (const t of ["Hovet", "Ställning", "Tjänster", "Domäner"]) {
@@ -496,6 +570,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     for (const t of [
       "Bedömningskö",
       "Scenarier",
+      "Säsonger",
       "Bifigurer",
       "Scener och insyn",
       "Påbud",

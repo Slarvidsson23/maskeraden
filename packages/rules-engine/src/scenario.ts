@@ -8,6 +8,7 @@ import type { Rng } from "./rng.ts";
 import type { Attribute, Discipline, Sheet } from "./sheet.ts";
 import { disciplineLevel } from "./sheet.ts";
 import { traitPool } from "./physical.ts";
+import { DECIDING_EFFECTS } from "./effects.ts";
 
 export interface Clock {
   key: string;
@@ -84,4 +85,39 @@ const NEXT: Record<ScenarioStatus, ScenarioStatus | null> = {
 /** Livscykeln: Utkast → Planerat → Aktivt → Upplösning → Epilog → Arkiverat. */
 export function nextStatus(s: ScenarioStatus): ScenarioStatus | null {
   return NEXT[s];
+}
+
+/**
+ * En vändpunkt: när en klocka passerar ett värde händer något i staden. Den inträffar en gång, både när
+ * klockan når värdet och när den hoppar förbi det.
+ */
+export interface Turn {
+  key: string;
+  clock: string;
+  at: number;
+  direction: "up" | "down";
+  fired: boolean;
+}
+
+/** Vilka vändpunkter inträffar när klockan går från `before` till `after`? */
+export function turnsCrossed(turns: readonly Turn[], clock: string, before: number, after: number): Turn[] {
+  return turns
+    .filter(
+      (t) =>
+        !t.fired &&
+        t.clock === clock &&
+        (t.direction === "up" ? before < t.at && after >= t.at : before > t.at && after <= t.at),
+    )
+    .sort((a, b) => a.at - b.at || a.key.localeCompare(b.key));
+}
+
+/** Når ringen staden i natt? Den räknar olika rollpersoner och når staden en gång. */
+export function rippleDue(marks: number, threshold: number, fired: boolean): boolean {
+  return !fired && marks >= threshold;
+}
+
+/** En vändpunkt eller ring öppnar möjligheter men avgör aldrig själv en persons skuld. */
+export function turnProblem(effects: readonly { type: string }[]): string | null {
+  const bad = effects.find((e) => DECIDING_EFFECTS.includes(e.type));
+  return bad ? "En vändpunkt avgör aldrig själv. Lägg ett förslag hos spelledningen i stället." : null;
 }

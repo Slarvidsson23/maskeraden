@@ -34,7 +34,14 @@ export type Condition =
       scenario: string;
       status?: readonly string[];
       clock?: { key: string; min?: number; max?: number };
+      /** En vändpunkt i scenariot har inträffat. */
+      turned?: string;
     }
+  /**
+   * Vilken säsong det är, och vad som ärvdes från tidigare säsonger: utfall ('slug:nyckel'),
+   * vändpunkter ('slug:turn:nyckel') och ringar ('slug:ripple:nyckel').
+   */
+  | { type: "season"; min?: number; max?: number; legacy?: string }
   /** Ett områdes status och Exponering. */
   | { type: "area"; area: string; status?: readonly string[]; exposureMin?: number; exposureMax?: number }
   /** Vem som har ett ämbete: ledigt, en bifigur, en spelare eller rollen själv. */
@@ -46,9 +53,13 @@ export interface StoryWorld {
   evidence: readonly string[];
   npc: Readonly<Record<string, { attitude: number; marks: readonly string[] }>>;
   vouched: readonly string[];
-  scenarios: Readonly<Record<string, { status: string; clocks: Readonly<Record<string, number>> }>>;
+  scenarios: Readonly<
+    Record<string, { status: string; clocks: Readonly<Record<string, number>>; turns?: readonly string[] }>
+  >;
   areas: Readonly<Record<string, { status: string; exposure: number }>>;
   offices: Readonly<Record<string, "vacant" | "npc" | "player" | "me">>;
+  /** Säsongens nummer (0 om ingen pågår) och arvet från avslutade säsonger. */
+  season?: { number: number; legacy: readonly string[] };
 }
 
 export const EMPTY_WORLD: StoryWorld = {
@@ -101,6 +112,11 @@ export type Effect =
   | { type: "contribution"; scenario: string; note: string }
   /** Flytta en klocka i ett scenario, högst ett steg åt gången. */
   | { type: "clock"; scenario: string; key: string; by: -1 | 1 }
+  /**
+   * En ring på vattnet: syns i staden först när tillräckligt många rollpersoner har gjort samma sak, och då
+   * vid nattbytet. Ringens nyhet, rykte och följd står i scenariot.
+   */
+  | { type: "ripple"; scenario: string; key: string; note?: string }
   /** En öppning till andra spelare: någon behöver något. Den som satte igång den får ett kvitto när någon svarar. */
   | {
       type: "opening";
@@ -222,6 +238,14 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
         if (c.clock.min !== undefined && v < c.clock.min) return false;
         if (c.clock.max !== undefined && v > c.clock.max) return false;
       }
+      if (c.turned !== undefined && !(sc.turns ?? []).includes(c.turned)) return false;
+      return true;
+    }
+    case "season": {
+      const se = world(ctx).season ?? { number: 0, legacy: [] };
+      if (c.min !== undefined && se.number < c.min) return false;
+      if (c.max !== undefined && se.number > c.max) return false;
+      if (c.legacy !== undefined && !se.legacy.includes(c.legacy)) return false;
       return true;
     }
     case "area": {
@@ -421,7 +445,10 @@ export function validateStory(story: Story): string[] {
 }
 
 const hidden = (c: Condition) =>
-  (c.type === "scenario" && c.clock !== undefined) || c.type === "office" || c.type === "npc_vouched";
+  (c.type === "scenario" && (c.clock !== undefined || c.turned !== undefined)) ||
+  (c.type === "season" && c.legacy !== undefined) ||
+  c.type === "office" ||
+  c.type === "npc_vouched";
 
 /** Kontroll av en enskild effekt mot effektkatalogens gränser. */
 export function effectProblem(e: Effect): string | null {
@@ -440,6 +467,10 @@ export function effectProblem(e: Effect): string | null {
     }
     case "evidence":
       if (!e.copy.text.trim()) return "ett bevis behöver en text för den som kommer efter.";
+      return null;
+    case "ripple":
+      if (!/^[a-z0-9_.-]{2,60}$/.test(e.key))
+        return "en rings nyckel får bara ha små bokstäver, siffror, punkt och streck.";
       return null;
     default:
       return null;

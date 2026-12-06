@@ -1463,6 +1463,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ripple_mark": {
+                  Row: {
+                    "character_id": string,"marked_at": string,"note": string,"ripple_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"marked_at"?: string,"note"?: string,"ripple_id": string
+                  }
+                  Update: {
+                    "character_id"?: string,"marked_at"?: string,"note"?: string,"ripple_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ripple_mark_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ripple_mark_ripple_id_fkey"
+      columns: ["ripple_id"]
+isOneToOne: false
+      referencedRelation: "scenario_ripple"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"roll": {
                   Row: {
                     "action_id": string,"created_at": string,"dice": (number)[],"difficulty": number | null,"id": string,"pool": number,"result": NonNullable<Json>,"rng_ref": string,"roller_character_id": string,"specialty": boolean,"willpower": boolean
@@ -1653,14 +1679,14 @@ isOneToOne: false
                   ]
                 },"scenario": {
                   Row: {
-                    "chapters_run": number,"chronicle_id": string,"created_at": string,"end_proposal": string | null,"ended_at": string | null,"id": string,"is_public": boolean,"kind": string,"max_chapters": number,"outcome_id": string | null,"phase": number,"premise": string,"public_summary": string,"question": string,"resolution_text": string | null,"slug": string,"started_at": string | null,"status": string,"title": string,"updated_at": string
+                    "chapters_run": number,"chronicle_id": string,"created_at": string,"end_proposal": string | null,"ended_at": string | null,"fallback_outcome": string | null,"id": string,"is_public": boolean,"kind": string,"max_chapters": number,"outcome_id": string | null,"phase": number,"premise": string,"public_summary": string,"question": string,"resolution_text": string | null,"season_id": string | null,"slug": string,"started_at": string | null,"status": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "chapters_run"?: number,"chronicle_id": string,"created_at"?: string,"end_proposal"?: string | null,"ended_at"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: string,"max_chapters"?: number,"outcome_id"?: string | null,"phase"?: number,"premise"?: string,"public_summary"?: string,"question"?: string,"resolution_text"?: string | null,"slug": string,"started_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string
+                    "chapters_run"?: number,"chronicle_id": string,"created_at"?: string,"end_proposal"?: string | null,"ended_at"?: string | null,"fallback_outcome"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: string,"max_chapters"?: number,"outcome_id"?: string | null,"phase"?: number,"premise"?: string,"public_summary"?: string,"question"?: string,"resolution_text"?: string | null,"season_id"?: string | null,"slug": string,"started_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "chapters_run"?: number,"chronicle_id"?: string,"created_at"?: string,"end_proposal"?: string | null,"ended_at"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: string,"max_chapters"?: number,"outcome_id"?: string | null,"phase"?: number,"premise"?: string,"public_summary"?: string,"question"?: string,"resolution_text"?: string | null,"slug"?: string,"started_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
+                    "chapters_run"?: number,"chronicle_id"?: string,"created_at"?: string,"end_proposal"?: string | null,"ended_at"?: string | null,"fallback_outcome"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: string,"max_chapters"?: number,"outcome_id"?: string | null,"phase"?: number,"premise"?: string,"public_summary"?: string,"question"?: string,"resolution_text"?: string | null,"season_id"?: string | null,"slug"?: string,"started_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1668,6 +1694,12 @@ isOneToOne: false
       columns: ["chronicle_id"]
 isOneToOne: false
       referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scenario_season_id_fkey"
+      columns: ["season_id"]
+isOneToOne: false
+      referencedRelation: "season"
       referencedColumns: ["id"]
     }
                   ]
@@ -1791,14 +1823,14 @@ isOneToOne: false
                   ]
                 },"scenario_hook": {
                   Row: {
-                    "body": string,"from_label": string,"id": string,"phase": number,"scenario_id": string,"sent_at": string | null,"target_kind": string,"target_value": string
+                    "body": string,"from_label": string,"id": string,"legacy_when": string | null,"phase": number,"scenario_id": string,"sent_at": string | null,"target_kind": string,"target_value": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"from_label": string,"id"?: string,"phase"?: number,"scenario_id": string,"sent_at"?: string | null,"target_kind": string,"target_value"?: string
+                    "body": string,"from_label": string,"id"?: string,"legacy_when"?: string | null,"phase"?: number,"scenario_id": string,"sent_at"?: string | null,"target_kind": string,"target_value"?: string
                   }
                   Update: {
-                    "body"?: string,"from_label"?: string,"id"?: string,"phase"?: number,"scenario_id"?: string,"sent_at"?: string | null,"target_kind"?: string,"target_value"?: string
+                    "body"?: string,"from_label"?: string,"id"?: string,"legacy_when"?: string | null,"phase"?: number,"scenario_id"?: string,"sent_at"?: string | null,"target_kind"?: string,"target_value"?: string
                   }
                   Relationships: [
                     {
@@ -1823,6 +1855,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "scenario_outcome_scenario_id_fkey"
+      columns: ["scenario_id"]
+isOneToOne: false
+      referencedRelation: "scenario"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scenario_ripple": {
+                  Row: {
+                    "area_slug": string | null,"body": string,"effects": NonNullable<Json>,"fired_at": string | null,"headline": string | null,"id": string,"key": string,"medium": string,"receipt": string,"rumor_claim": string | null,"rumor_reach": number,"rumor_teller": string | null,"scenario_id": string,"threshold": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area_slug"?: string | null,"body"?: string,"effects"?: NonNullable<Json>,"fired_at"?: string | null,"headline"?: string | null,"id"?: string,"key": string,"medium"?: string,"receipt": string,"rumor_claim"?: string | null,"rumor_reach"?: number,"rumor_teller"?: string | null,"scenario_id": string,"threshold"?: number
+                  }
+                  Update: {
+                    "area_slug"?: string | null,"body"?: string,"effects"?: NonNullable<Json>,"fired_at"?: string | null,"headline"?: string | null,"id"?: string,"key"?: string,"medium"?: string,"receipt"?: string,"rumor_claim"?: string | null,"rumor_reach"?: number,"rumor_teller"?: string | null,"scenario_id"?: string,"threshold"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scenario_ripple_scenario_id_fkey"
       columns: ["scenario_id"]
 isOneToOne: false
       referencedRelation: "scenario"
@@ -1858,6 +1910,26 @@ isOneToOne: false
       columns: ["night_id"]
 isOneToOne: false
       referencedRelation: "night"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"scenario_turn": {
+                  Row: {
+                    "at": number,"clock_key": string,"direction": string,"effects": NonNullable<Json>,"fired_at": string | null,"id": string,"key": string,"public_text": string,"scenario_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at": number,"clock_key": string,"direction"?: string,"effects"?: NonNullable<Json>,"fired_at"?: string | null,"id"?: string,"key": string,"public_text"?: string,"scenario_id": string,"title": string
+                  }
+                  Update: {
+                    "at"?: number,"clock_key"?: string,"direction"?: string,"effects"?: NonNullable<Json>,"fired_at"?: string | null,"id"?: string,"key"?: string,"public_text"?: string,"scenario_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scenario_turn_scenario_id_fkey"
+      columns: ["scenario_id"]
+isOneToOne: false
+      referencedRelation: "scenario"
       referencedColumns: ["id"]
     }
                   ]
@@ -1998,6 +2070,26 @@ isOneToOne: false
       columns: ["scene_id"]
 isOneToOne: false
       referencedRelation: "scene"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"season": {
+                  Row: {
+                    "chronicle_id": string,"ended_at": string | null,"epilogue": string | null,"id": string,"legacy": NonNullable<Json>,"number": number,"public_summary": string,"started_at": string | null,"status": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"ended_at"?: string | null,"epilogue"?: string | null,"id"?: string,"legacy"?: NonNullable<Json>,"number": number,"public_summary"?: string,"started_at"?: string | null,"status"?: string,"title": string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"ended_at"?: string | null,"epilogue"?: string | null,"id"?: string,"legacy"?: NonNullable<Json>,"number"?: number,"public_summary"?: string,"started_at"?: string | null,"status"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "season_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
       referencedColumns: ["id"]
     }
                   ]
@@ -2418,6 +2510,9 @@ isOneToOne: false
 "close_meetings":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"close_season":
+{ Args: { "p_chronicle": string,"p_epilogue": string }; Returns: Json
+                           },
 "complete_onboarding":
 { Args: { "p_account": string,"p_signum": string }; Returns: undefined
                            },
@@ -2469,6 +2564,11 @@ isOneToOne: false
                            },
 "current_night":
 { Args: { "p_chronicle": string }; Returns: string
+                           },
+"current_season":
+{ Args: { "p_character": string }; Returns: {
+              "chapter": number,"number": number,"summary": string,"title": string
+            }[]
                            },
 "decide_case":
 { Args: { "p_by_label": string,"p_case": string,"p_decision": string,"p_note": string }; Returns: undefined
@@ -2613,6 +2713,9 @@ isOneToOne: false
                            },
 "leave_scene":
 { Args: { "p_character": string,"p_scene": string }; Returns: undefined
+                           },
+"legacy_keys":
+{ Args: { "p_chronicle": string }; Returns: Json
                            },
 "lift_wanted":
 { Args: { "p_sheriff": string,"p_wanted": string }; Returns: undefined
@@ -2860,6 +2963,9 @@ isOneToOne: false
 "run_delayed_consequences":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"run_ripples":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "run_scenario_agendas":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -2892,6 +2998,12 @@ isOneToOne: false
 { Args: { "p_character": string,"p_query": string }; Returns: {
               "at": string,"kind": string,"snippet": string,"title": string
             }[]
+                           },
+"season_legacy":
+{ Args: { "p_season": string }; Returns: Json
+                           },
+"seed_rumor":
+{ Args: { "p_chronicle": string,"p_claim": string,"p_reach": number,"p_skip": string,"p_teller": string }; Returns: number
                            },
 "seekable_clues":
 { Args: { "p_character": string,"p_place": string }; Returns: {

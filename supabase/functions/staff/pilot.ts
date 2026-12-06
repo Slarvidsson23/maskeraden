@@ -11,6 +11,8 @@
 //   POST /staff/scenario/resolve  { id, outcomeId, text }   Avgörandet
 //   POST /staff/scenario/agenda   { agendaId, status }      Hindra en agenda (prevented) eller släpp den igen
 //   POST /staff/scenario/credit   { id, personaId, note }   Räkna någon som bidragande
+//   POST /staff/seasons                                     Säsonger, med arvet från de avslutade
+//   POST /staff/season/close      { epilogue }              Avsluta säsongen och börja nästa
 //   POST /staff/offices                                     Ämbeten med innehavare
 //   POST /staff/appoint           { officeId, personaId|null, reason }
 //   POST /staff/marker            { personaId, positive, label, event, issuerLabel }   Ett yttrande i hovets namn
@@ -25,6 +27,7 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
 import { json, problem, UUID_RE } from "../_shared/http.ts";
 import { audit } from "../_shared/staff.ts";
 import { dbError } from "../_shared/supabase.ts";
+import { turnProblem } from "../../../packages/rules-engine/src/scenario.ts";
 
 const isId = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -36,9 +39,33 @@ const PARTS: Record<string, readonly string[]> = {
   scenario_clue: ["phase", "place_id", "title", "body", "requirement", "hint"],
   scenario_agenda: ["actor_label", "intent", "after_nights", "due_at", "effects"],
   scenario_outcome: ["key", "title", "description", "effects"],
+  scenario_turn: ["key", "clock_key", "at", "direction", "title", "public_text", "effects"],
+  scenario_ripple: [
+    "key",
+    "threshold",
+    "medium",
+    "headline",
+    "body",
+    "area_slug",
+    "rumor_claim",
+    "rumor_teller",
+    "rumor_reach",
+    "effects",
+    "receipt",
+  ],
 };
 
-const EFFECT_TYPES = ["clock", "exposure", "revoke_mandate", "edict", "news"];
+const EFFECT_TYPES = [
+  "clock",
+  "exposure",
+  "revoke_mandate",
+  "edict",
+  "news",
+  "phase",
+  "propose",
+  "opening",
+  "rumor",
+];
 
 function validEffects(v: unknown): boolean {
   return (
@@ -81,7 +108,7 @@ export async function pilotRoutes(
       const { data } = await db
         .from("scenario")
         .select(
-          "*, scenario_clock (*), scenario_hook (*), scenario_clue (*, scenario_clue_found (character_id)), scenario_agenda (*), scenario_outcome (*), scenario_contribution (kind, note, character:character_id (persona!persona_character_id_fkey (display_name, is_primary)))",
+          "*, scenario_clock (*), scenario_hook (*), scenario_clue (*, scenario_clue_found (character_id)), scenario_agenda (*), scenario_outcome (*), scenario_turn (*), scenario_ripple (*, ripple_mark (count)), scenario_contribution (kind, note, character:character_id (persona!persona_character_id_fkey (display_name, is_primary)))",
         )
         .eq("id", b.id)
         .single();
@@ -123,6 +150,11 @@ export async function pilotRoutes(
       const clean: Record<string, unknown> = { scenario_id: row.scenario_id };
       for (const f of fields) if (row[f] !== undefined) clean[f] = row[f];
       if ("effects" in clean && !validEffects(clean.effects)) return problem("BAD_REQUEST", "Okänd följd.");
+      if (
+        (table === "scenario_turn" || table === "scenario_ripple") &&
+        turnProblem(clean.effects as { type: string }[])
+      )
+        return problem("BAD_REQUEST", turnProblem(clean.effects as { type: string }[])!);
       const q = isId(row.id)
         ? db
             .from(table)
@@ -199,6 +231,22 @@ export async function pilotRoutes(
         .upsert({ scenario_id: b.id, character_id: p?.character_id, kind: "staff", note: str(b.note, 300) });
       if (error) return dbError(error);
       return json({ ok: true });
+    }
+    case "/seasons": {
+      const { data } = await db
+        .from("season")
+        .select("id, number, title, public_summary, status, started_at, ended_at, epilogue, legacy")
+        .eq("chronicle_id", chronicleId)
+        .order("number");
+      return json(data ?? []);
+    }
+    case "/season/close": {
+      const words = str(b.epilogue, 2000);
+      if (words.length < 3) return problem("BAD_REQUEST", "Skriv en epilog.");
+      const { data, error } = await db.rpc("close_season", { p_chronicle: chronicleId, p_epilogue: words });
+      if (error) return dbError(error);
+      await audit(db, staff.accountId, "season.close", words, data as Record<string, unknown>);
+      return json(data);
     }
     case "/offices": {
       const [{ data: offices }, { data: people }] = await Promise.all([

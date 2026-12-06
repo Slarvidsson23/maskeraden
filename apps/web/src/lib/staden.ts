@@ -69,3 +69,25 @@ export function useCityKnowledge(
   }, [client, characterId, refresh]);
   return { facts, evidence, npcs };
 }
+
+export interface Season {
+  number: number;
+  title: string;
+  summary: string;
+  chapter: number;
+}
+
+const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+export const roman = (n: number) => ROMAN[n] ?? String(n);
+
+/** Säsongen som pågår, med kapitlet i säsongen. Null om ingen säsong pågår. */
+export function useSeason(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
+  const [season, setSeason] = useState<Season | null>(null);
+  useEffect(() => {
+    if (!client || !characterId) return;
+    rpc(client, "current_season", { p_character: characterId }).then(({ data }) =>
+      setSeason(((data ?? [])[0] as Season | undefined) ?? null),
+    );
+  }, [client, characterId, refresh]);
+  return season;
+}

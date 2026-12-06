@@ -16,7 +16,8 @@ export function OpeningsPanel(props: {
   onChanged: () => void;
 }) {
   const [msg, setMsg] = useState<string | null>(null);
-  if (props.openings.length === 0) return null;
+  // Beskedet efter ett svar ska synas även när det var den sista öppningen.
+  if (props.openings.length === 0 && !msg) return null;
   const call = async (path: string, body: unknown, ok: string) => {
     const r = await callFn(props.client, path, body, { characterId: props.characterId });
     setMsg(r.ok ? ok : r.error.detail);

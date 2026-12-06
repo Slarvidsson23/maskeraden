@@ -238,6 +238,106 @@ insert into public.scenario_outcome (scenario_id, key, title, description, effec
    '[{"type": "news", "text": "Fursten låter Sheriffen behålla sitt mandat."}]')
 on conflict do nothing;
 
+-- Säsonger (Vinterhamnstrilogin). Säsong I pågår; II och III börjar när spelledningen avslutar den föregående.
+insert into public.season (id, chronicle_id, number, title, public_summary, status, started_at) values
+  ('01938000-0000-7000-8000-000000000801', '01938000-0000-7000-8000-000000000001', 1, 'Natten som saknas',
+   'En film från kaj 4, ett vittne som vill bort och ett avtal som ingen minns. Vem talar för natten?', 'active', now()),
+  ('01938000-0000-7000-8000-000000000802', '01938000-0000-7000-8000-000000000001', 2, 'Staden till salu',
+   'Hamnens arrende ska säljas. Tre anbud, ett tionde, och någon måste gå i borgen för den som vinner.', 'planned', null),
+  ('01938000-0000-7000-8000-000000000803', '01938000-0000-7000-8000-000000000001', 3, 'Vem äger natten?',
+   'Camarillan skickar någon utifrån. Vem kan företräda Vinterhamn?', 'planned', null)
+on conflict (id) do nothing;
+
+update public.scenario set season_id = '01938000-0000-7000-8000-000000000801', fallback_outcome = 'nobody'
+ where id = '01938000-0000-7000-8000-000000000701';
+
+insert into public.scenario_outcome (scenario_id, key, title, description, effects) values
+  ('01938000-0000-7000-8000-000000000701', 'nobody', 'Ingen avgjorde frågan',
+   'Viktor Ed reste till sin syster utanför staden, och Vinterhamns Tidning publicerade en snävare text om kaj 4.',
+   '[{"type": "news", "text": "Nattarbetaren från kaj 4 har lämnat staden. Tidningen skriver om en olycka som aldrig utreddes."}]')
+on conflict do nothing;
+
+-- Vändpunkter. En vändpunkt öppnar en möjlighet eller lägger en åtgärd hos spelledningen; den avgör aldrig själv.
+insert into public.scenario_turn (scenario_id, key, clock_key, at, direction, title, public_text, effects) values
+  ('01938000-0000-7000-8000-000000000701', 'oro', 'maskeradkris', 3, 'up', 'Filmen syns på fler ställen',
+   'Filmen från kaj 4 går inte längre att tysta ner. Elysiums väktare söker någon som kan förvara den.',
+   '[{"type": "phase", "phase": 2},
+     {"type": "opening", "key": "kaj4.forvaltare", "from": "Tove Svarte, Elysiums väktare",
+      "title": "Någon måste förvara filmen",
+      "text": "Hovet behöver en förvaltare för filmen från kaj 4, någon som varken sheriffen eller seneschalen äger. Svara om du kan ta på dig det.",
+      "audience": "everyone", "nights": 7, "thanks": "Tove Svarte har fått ett svar. Filmen har en möjlig förvaltare."}]'),
+  ('01938000-0000-7000-8000-000000000701', 'kris', 'maskeradkris', 5, 'up', 'Polisen efterlyser tips',
+   'Polisen ber allmänheten om tips om händelsen vid kaj 4. Kajerna är fulla av folk som inte borde vara där.',
+   '[{"type": "exposure", "area": "kajerna", "amount": 2}, {"type": "propose", "outcome": "revoke"}]'),
+  ('01938000-0000-7000-8000-000000000701', 'svag', 'sheriffen', 1, 'down', 'Sheriffen har tappat hovets förtroende', '',
+   '[{"type": "propose", "outcome": "revoke"},
+     {"type": "rumor", "teller": "en tjänare på Stadsmuseet", "claim": "Fursten har slutat ta emot Sheriffen.", "reach": 4}]'),
+  ('01938000-0000-7000-8000-000000000701', 'stark', 'sheriffen', 5, 'up', 'Sheriffen har stöd', '',
+   '[{"type": "propose", "outcome": "keep"}]')
+on conflict do nothing;
+
+-- Ringar på vattnet: det spelarna gör i stories syns i staden när tillräckligt många har gjort det.
+insert into public.scenario_ripple (scenario_id, key, threshold, medium, headline, body, area_slug, rumor_claim, rumor_teller,
+                                    rumor_reach, effects, receipt) values
+  ('01938000-0000-7000-8000-000000000701', 'kaj4.lea-tva-kallor', 2, 'Vinterhamns Tidning',
+   'Nattarbetare: ”Jag såg henne resa sig”',
+   'Två oberoende källor beskriver samma natt vid kaj 4. Polisen säger att de inte har fått in någon anmälan.',
+   'kajerna', 'Det finns fler som har sett filmen än hovet tror.', 'en bartender på Sista Skiftet', 3,
+   '[{"type": "clock", "key": "maskeradkris", "by": 1}]',
+   'Lea Nordin fick sin andra källa. Artikeln om kaj 4 står i tidningen.'),
+  ('01938000-0000-7000-8000-000000000701', 'kaj4.lea-tappar-sparet', 2, 'Vinterhamns Tidning',
+   'Filmen från kaj 4 var en reklamkampanj, uppger källor',
+   'Enligt flera källor spelades filmen in för en kampanj som aldrig lanserades. Tidningen lägger ner granskningen.',
+   'kajerna', null, null, 0,
+   '[{"type": "clock", "key": "maskeradkris", "by": -1}]',
+   'Leas redaktör har lagt ner historien om kaj 4. Det du sa vägde in.'),
+  ('01938000-0000-7000-8000-000000000701', 'kaj4.minnesstunden', 2, 'Vinterhamns Tidning',
+   'Fackets minnesstund vid kaj 4 samlade fler än väntat',
+   'Hamnarbetare och anhöriga tände ljus för dem som dött i hamnen. Kassören Marit Berg kräver svar om en ersättning från 2009.',
+   'kajerna', 'Någon har lovat facket svar om 2009. Det är inte kommunen.', 'en hamnarbetare vid reservporten', 3,
+   '[]',
+   'Minnesstunden vid kaj 4 syns i tidningen. Marit Berg vet att hon inte stod ensam.')
+on conflict do nothing;
+
+-- Säsong II, akt 1: Budgivningen. Startar när säsong I avslutas. Krokarna beror på hur kaj 4 slutade.
+insert into public.scenario (id, chronicle_id, slug, title, premise, question, kind, status, is_public, public_summary,
+                             max_chapters, season_id)
+values ('01938000-0000-7000-8000-000000000741', '01938000-0000-7000-8000-000000000001', 'budgivningen', 'Budgivningen',
+        'Hamnens arrende och tiondet ska säljas. Tre anbud ligger hos fursten, och varje anbud kräver en garant vid hovet. '
+        'Följebrevet till 2009 års ersättning finns i Gamla arkivet.',
+        'Vem är garant?', 'main', 'planned', true,
+        'Tre anbud på hamnens arrende ligger hos fursten. Den som vinner behöver någon som går i borgen.', 2,
+        '01938000-0000-7000-8000-000000000802')
+on conflict (id) do nothing;
+
+insert into public.scenario_clock (scenario_id, key, label, steps, value, per_chapter, is_public) values
+  ('01938000-0000-7000-8000-000000000741', 'brist', 'Brist', 6, 1, 1, true)
+on conflict do nothing;
+
+insert into public.scenario_hook (id, scenario_id, phase, target_kind, target_value, from_label, body, legacy_when) values
+  ('01938000-0000-7000-8000-000000000751', '01938000-0000-7000-8000-000000000741', 1, 'all', '', 'Hovets härold',
+   'Fursten tar emot anbud på hamnens arrende. Varje anbud behöver en garant vid hovet före kapitlets slut.', null),
+  ('01938000-0000-7000-8000-000000000752', '01938000-0000-7000-8000-000000000741', 1, 'all', '', 'Ruth',
+   'Jag har inget mandat längre, men jag har en akt. Den som vill veta vem som höll upp reservporten kan hitta mig vid kaj 4.',
+   'vittnet-fran-kaj-4:revoke'),
+  ('01938000-0000-7000-8000-000000000753', '01938000-0000-7000-8000-000000000741', 1, 'all', '', 'Ruth',
+   'Jag står i skuld till den som skyddade mig. Nu vill hamnens köpare veta vem som håller i filmen.',
+   'vittnet-fran-kaj-4:keep'),
+  ('01938000-0000-7000-8000-000000000754', '01938000-0000-7000-8000-000000000741', 1, 'all', '', 'Tove Svarte',
+   'Filmen från kaj 4 ligger hos hovets förvaltare. Två av anbudsgivarna har redan frågat efter den.',
+   'vittnet-fran-kaj-4:neutral'),
+  ('01938000-0000-7000-8000-000000000755', '01938000-0000-7000-8000-000000000741', 1, 'all', '', 'Lea Nordin',
+   'Viktor Ed ringde från färjan. Han sa att mannen i grå rock har lagt ett anbud på hamnen.',
+   'vittnet-fran-kaj-4:nobody')
+on conflict do nothing;
+
+insert into public.scenario_outcome (scenario_id, key, title, description, effects) values
+  ('01938000-0000-7000-8000-000000000741', 'court', 'Hovet går i borgen', 'Fursten själv blir garant.',
+   '[{"type": "news", "text": "Hamnens nya arrendator presenteras. Fursten har gått i borgen."}]'),
+  ('01938000-0000-7000-8000-000000000741', 'player', 'En av natten går i borgen', 'En spelare blir garant.',
+   '[{"type": "news", "text": "Hamnens nya arrendator presenteras, med en garant som ingen hade räknat med."}]')
+on conflict do nothing;
+
 -- Kartan: områden och platser på ett rutnät 0–100. Kartan visar aldrig var någon är.
 update public.area set map_x = v.x, map_y = v.y
   from (values ('gamla-stan', 30, 35), ('soderport', 22, 62), ('centralstationen', 45, 55), ('kajerna', 72, 40),

@@ -9,7 +9,7 @@ import {
   type StoryContext,
 } from "../../rules-engine/src/index.ts";
 import { readFileSync } from "node:fs";
-import { MANNEN_PA_POLLAREN, NPCS, STORIES, TRILOGI_STORIES } from "../src/index.ts";
+import { MANNEN_PA_POLLAREN, NPCS, STORIES, TRILOGI_S2_STORIES, TRILOGI_STORIES } from "../src/index.ts";
 
 const sheet = (over: Partial<Sheet> = {}): Sheet => ({
   kind: "vampire",
@@ -92,7 +92,7 @@ describe("trilogins kortberättelser", () => {
     (_id, s) => {
       expect(s.scenario).toBe("vittnet-fran-kaj-4");
       const outward = effects(s).filter((e) =>
-        ["knowledge", "evidence", "npc", "opening", "contribution"].includes(e.type),
+        ["knowledge", "evidence", "npc", "opening", "contribution", "ripple"].includes(e.type),
       );
       expect(outward.length).toBeGreaterThan(0);
     },
@@ -100,7 +100,7 @@ describe("trilogins kortberättelser", () => {
 
   it("alla bifigurer som nämns finns i registret och i startdatan", () => {
     const seed = readFileSync(new URL("../../../supabase/seed.sql", import.meta.url), "utf8");
-    for (const s of TRILOGI_STORIES)
+    for (const s of [...TRILOGI_STORIES, ...TRILOGI_S2_STORIES])
       for (const e of effects(s)) {
         const npc =
           e.type === "npc"
@@ -114,5 +114,22 @@ describe("trilogins kortberättelser", () => {
         expect(slugs.has(npc), npc).toBe(true);
         expect(seed.includes(`'${npc}'`), `${npc} i seed.sql`).toBe(true);
       }
+  });
+
+  it("varje ring som en story sätter finns i scenariot i startdatan", () => {
+    const seed = readFileSync(new URL("../../../supabase/seed.sql", import.meta.url), "utf8");
+    const keys = TRILOGI_STORIES.flatMap((s) => effects(s)).flatMap((e) =>
+      e.type === "ripple" ? [e.key] : [],
+    );
+    expect(keys.length).toBeGreaterThan(0);
+    for (const k of keys) expect(seed.includes(`'${k}'`), `${k} i seed.sql`).toBe(true);
+  });
+
+  it("säsong II:s stories kräver säsong II, och läser arvet från kaj 4", () => {
+    for (const s of TRILOGI_S2_STORIES) {
+      expect(s.requires).toContainEqual({ type: "season", min: 2 });
+      const legacy = Object.values(s.nodes).flatMap((n) => n.variants ?? []);
+      expect(legacy.length).toBeGreaterThan(0);
+    }
   });
 });

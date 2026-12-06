@@ -48,6 +48,8 @@ interface ScenarioFull extends ScenarioRow {
   scenario_clue: Part[];
   scenario_agenda: Part[];
   scenario_outcome: Part[];
+  scenario_turn: Part[];
+  scenario_ripple: Part[];
   scenario_contribution: {
     kind: string;
     note: string;
@@ -56,6 +58,18 @@ interface ScenarioFull extends ScenarioRow {
 }
 
 const asText = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v));
+
+/** Varför servern föreslår ett avslut, i spelledningens ord. */
+export function proposalText(p: string, outcomes: Part[] = []): string {
+  if (p === "max_chapters") return "maxlängden är nådd";
+  if (p.startsWith("clock:")) return `klockan ${p.slice(6)} är full`;
+  if (p.startsWith("outcome:")) {
+    const key = p.slice(8);
+    const o = outcomes.find((x) => x.key === key);
+    return `en vändpunkt föreslår ”${o ? String(o.title) : key}”`;
+  }
+  return p;
+}
 
 /* ---------- Scenarier ---------- */
 
@@ -195,11 +209,8 @@ function ScenarioEditor(props: {
       </div>
       {s.end_proposal && (
         <p className="mk-ooc">
-          Servern föreslår avslut (
-          {s.end_proposal === "max_chapters"
-            ? "maxlängden är nådd"
-            : `klockan ${s.end_proposal.slice(6)} är full`}
-          ). Välj en följd nedan.
+          Servern föreslår avslut ({proposalText(s.end_proposal, s.scenario_outcome)}). Du avgör: välj en
+          följd nedan.
         </p>
       )}
 
@@ -234,6 +245,7 @@ function ScenarioEditor(props: {
         <div className="mk-row" style={{ flexWrap: "wrap" }}>
           <select
             className="field"
+            aria-label="Slag av scenario"
             value={core.kind}
             onChange={(e) => setCore({ ...core, kind: e.target.value })}
           >
@@ -281,7 +293,7 @@ function ScenarioEditor(props: {
             <span style={{ minWidth: 180 }}>
               {c.label} {c.is_public ? "" : "(dold)"}
             </span>
-            <progress max={c.steps} value={c.value} />
+            <progress max={c.steps} value={c.value} aria-label={c.label} />
             <span>
               {c.value}/{c.steps}
             </span>
@@ -414,6 +426,67 @@ function ScenarioEditor(props: {
       />
 
       <PartList
+        title="Vändpunkter"
+        rows={s.scenario_turn ?? []}
+        describe={(t) =>
+          `${t.clock_key} ${t.direction === "down" ? "≤" : "≥"} ${t.at}: ${t.title} · ${
+            t.public_text ? `”${t.public_text}”` : "dold"
+          } · ${asText(t.effects)}${t.fired_at ? " (har inträffat)" : ""}`
+        }
+        onDelete={(id) => part("scenario_turn", { id }, "delete")}
+        onAdd={() => {
+          const clock = window.prompt(
+            `Vilken klocka: ${s.scenario_clock.map((c) => c.key).join(", ")}`,
+            s.scenario_clock[0]?.key,
+          );
+          const at = Number(window.prompt("Vid vilket värde", "3"));
+          const down = window.confirm("Gäller den när klockan går nedåt? (Avbryt = uppåt)");
+          const title = window.prompt("Vad händer, kort");
+          const text = window.prompt("Text till alla spelare (tomt = dold vändpunkt)", "") ?? "";
+          const propose = window.prompt(
+            `Föreslå ett utfall för spelledningen (tomt = inget): ${s.scenario_outcome.map((o) => o.key).join(", ")}`,
+            "",
+          );
+          if (!clock || !title || Number.isNaN(at)) return;
+          void part("scenario_turn", {
+            key:
+              title
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "")
+                .slice(0, 40) || `v${Date.now()}`,
+            clock_key: clock,
+            at,
+            direction: down ? "down" : "up",
+            title,
+            public_text: text,
+            effects: propose ? [{ type: "propose", outcome: propose }] : [],
+          });
+        }}
+      />
+
+      <PartList
+        title="Ringar på vattnet"
+        rows={s.scenario_ripple ?? []}
+        describe={(r) => {
+          const marks = (r.ripple_mark as { count: number }[] | undefined)?.[0]?.count ?? 0;
+          return `${r.key}: ${marks} av ${r.threshold} · ${r.headline ?? "ingen nyhet"}${
+            r.rumor_claim ? ` · rykte: ”${r.rumor_claim}”` : ""
+          } · kvitto: ”${r.receipt}”${r.fired_at ? " (har nått staden)" : ""}`;
+        }}
+        onDelete={(id) => part("scenario_ripple", { id }, "delete")}
+        onAdd={() => {
+          const key = window.prompt("Nyckel som stories använder, till exempel kaj4.minnesstunden");
+          const threshold = Number(window.prompt("Hur många rollpersoner innan staden märker det", "2"));
+          const headline = window.prompt("Rubriken i tidningen (tomt = ingen nyhet)", "") || null;
+          const receipt = window.prompt("Vad de som bidrog får veta");
+          if (!key || !receipt) return;
+          void part("scenario_ripple", { key, threshold: threshold || 2, headline, receipt });
+        }}
+      />
+
+      <PartList
         title="Möjliga följder"
         rows={s.scenario_outcome}
         describe={(o) => `${o.title}: ${o.description} · ${asText(o.effects)}`}
@@ -438,7 +511,12 @@ function ScenarioEditor(props: {
       {(s.status === "active" || s.status === "resolution") && (
         <section className="mk-card mk-col">
           <div className="t-ui-label">Avgörandet</div>
-          <select className="field" value={outcome} onChange={(e) => setOutcome(e.target.value)}>
+          <select
+            className="field"
+            aria-label="Följd"
+            value={outcome}
+            onChange={(e) => setOutcome(e.target.value)}
+          >
             <option value="">Välj följd …</option>
             {s.scenario_outcome.map((o) => (
               <option key={o.id} value={o.id}>
@@ -511,6 +589,98 @@ function PartList(props: {
         Lägg till
       </button>
     </section>
+  );
+}
+
+/* ---------- Säsonger ---------- */
+
+interface SeasonRow {
+  id: string;
+  number: number;
+  title: string;
+  public_summary: string;
+  status: "planned" | "active" | "closed";
+  started_at: string | null;
+  ended_at: string | null;
+  epilogue: string | null;
+  legacy: { outcomes?: string[]; turns?: string[]; ripples?: string[] };
+}
+
+const SEASON_STATUS = { planned: "Kommande", active: "Pågår", closed: "Avslutad" } as const;
+
+export function SeasonsTab({ call }: { call: Call }) {
+  const [seasons, setSeasons] = useState<SeasonRow[]>([]);
+  const [epilogue, setEpilogue] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const load = useCallback(() => void call<SeasonRow[]>("seasons").then((d) => setSeasons(d ?? [])), [call]);
+  useEffect(load, [load]);
+  const active = seasons.find((x) => x.status === "active");
+  return (
+    <div className="mk-col" style={{ gap: 12 }}>
+      {msg && (
+        <p className="t-prose-small" role="status">
+          {msg}
+        </p>
+      )}
+      {seasons.map((x) => (
+        <section key={x.id} className="mk-card mk-col" aria-label={`Säsong ${x.number}`}>
+          <div className="t-ui-label">
+            Säsong {x.number}: {x.title} · {SEASON_STATUS[x.status]}
+          </div>
+          <p className="t-prose-small">{x.public_summary}</p>
+          {x.epilogue && <p className="t-prose-small">Epilog: {x.epilogue}</p>}
+          {x.status === "closed" && (
+            <p className="t-ui-caption muted">
+              Arv:{" "}
+              {[...(x.legacy.outcomes ?? []), ...(x.legacy.turns ?? []), ...(x.legacy.ripples ?? [])].join(
+                ", ",
+              ) || "inget"}
+            </p>
+          )}
+        </section>
+      ))}
+      {active && (
+        <section className="mk-card mk-col">
+          <div className="t-ui-label">Avsluta säsong {active.number}</div>
+          <p className="t-prose-small muted">
+            Scenarier som ingen avgjort får sitt förberedda utfall. Stadens läge sparas som arv, alla får
+            epilogen, och nästa säsong börjar med sina huvudscenarier.
+          </p>
+          <textarea
+            className="field"
+            rows={3}
+            aria-label="Epilog"
+            placeholder="Epilogen, i spelets ord. Går till alla spelare."
+            value={epilogue}
+            onChange={(e) => setEpilogue(e.target.value)}
+          />
+          <button
+            className="btn"
+            disabled={epilogue.trim().length < 3}
+            onClick={async () => {
+              if (!window.confirm(`Avsluta säsong ${active.number}? Det går inte att ångra.`)) return;
+              const r = await call<{ closed: number; opened: number | null; fallback: number }>(
+                "season/close",
+                {
+                  epilogue,
+                },
+              );
+              if (r) {
+                setMsg(
+                  `Säsong ${r.closed} är avslutad.${r.opened ? ` Säsong ${r.opened} har börjat.` : ""}${
+                    r.fallback ? ` ${r.fallback} scenario fick sitt förberedda utfall.` : ""
+                  }`,
+                );
+                setEpilogue("");
+                load();
+              }
+            }}
+          >
+            Avsluta säsongen
+          </button>
+        </section>
+      )}
+    </div>
   );
 }
 
