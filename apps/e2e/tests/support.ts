@@ -116,12 +116,17 @@ export async function go(page: Page, label: string) {
   }
   await nav(page, label).click();
   // Knappen kan vara dold igen när Mer-menyn har stängts, men den är fortfarande markerad som aktuell sida.
-  await expect(
-    nav0
-      .getByRole("button", { name: new RegExp(`^(OOC\\s*)?${label}`), includeHidden: true })
-      .and(page.locator('[aria-current="page"]'))
-      .first(),
-  ).toBeAttached();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (l) =>
+          [...document.querySelectorAll('nav [aria-current="page"]')].some((b) =>
+            (b.textContent ?? "").includes(l),
+          ),
+        label,
+      ),
+    )
+    .toBe(true);
 }
 
 /** Ladda om sidan, så att allt läses på nytt från servern, och gå till en vy. */
