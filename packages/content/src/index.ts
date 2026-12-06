@@ -11,3 +11,4 @@ export * from "./verksamheter.ts";
 export * from "./lagarna.ts";
 export * from "./veckan.ts";
 export * from "./hovet-sammantrader.ts";
+export * from "./kaj4-kapitlet.ts";

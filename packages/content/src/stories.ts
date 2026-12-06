@@ -9,6 +9,7 @@ import { MORE_STORIES } from "./stories2.ts";
 import { EFTER_HAMNENS_HUND, FE_FARJAN_LIGGER_KVAR } from "./efter-hamnens-hund.ts";
 import { LAGARNA_I_TRAPPHALLEN } from "./lagarna.ts";
 import { HOVET_SAMMANTRADER } from "./hovet-sammantrader.ts";
+import { KAJ4_KAPITLET } from "./kaj4-kapitlet.ts";
 import { FORSTA_NATTEN } from "./forsta-natten.ts";
 import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
 
@@ -442,6 +443,7 @@ export const STORIES: readonly Story[] = [
   FE_FARJAN_LIGGER_KVAR,
   LAGARNA_I_TRAPPHALLEN,
   HOVET_SAMMANTRADER,
+  ...KAJ4_KAPITLET,
   ...TRILOGI_STORIES,
   ...TRILOGI_S2_STORIES,
   ...SAMTAL,
