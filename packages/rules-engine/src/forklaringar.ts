@@ -292,7 +292,7 @@ export function willpowerWord(v: number): string {
 }
 
 export const HUMANITY_HELP =
-  "Mänsklighet är hur mycket av människan som finns kvar i dig. Den sjunker när du gör det som ligger under din nivå på syndernas skala, om samvetet inte håller emot. Den som har låg Mänsklighet jagar sämre och står närmare odjuret.";
+  "Mänsklighet är hur mycket av människan som finns kvar i dig. Den sjunker när du gör något som din nivå fortfarande räknar som en synd, om samvetet inte håller emot. Den går aldrig att köpa tillbaka. Den som har låg Mänsklighet jagar sämre och står närmare odjuret.";
 
 /** Vad värdet för Mänsklighet säger, och vad som skulle sänka det. V20:s syndaskala. */
 export function humanityWord(v: number): { word: string; sin: string } {

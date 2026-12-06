@@ -169,10 +169,8 @@ async function buyXp(req: Request, b: Record<string, unknown>): Promise<Response
       maxTrait = 5;
       break;
     case "humanity":
-      current = s.humanity;
-      kind = "humanityOrPath";
-      maxTrait = 10;
-      break;
+      // Mänskligheten går inte att köpa tillbaka. Fallet är rollens (Björns beslut 6 december 2026).
+      return problem("DENIED", "Mänskligheten går inte att köpa tillbaka.");
     case "willpower":
       current = s.willpower_perm;
       kind = "willpower";

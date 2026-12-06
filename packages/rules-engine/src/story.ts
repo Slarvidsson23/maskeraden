@@ -105,7 +105,10 @@ export type Effect =
   | { type: "humanity"; amount: number; conscience?: number; reason: string }
   /** Det mänskliga bandet får ett nytt läge. */
   | { type: "tie"; state: TieState; note: string }
-  /** En insikt: rollen valde det mänskliga när det kostade. Två insikter gör Humanity möjlig att köpa med XP. */
+  /**
+   * En insikt: rollen valde det mänskliga när det kostade. Insikter ger aldrig tillbaka Humanity. De är det rollen
+   * håller fast vid, och Minnet talar om dem.
+   */
   | { type: "insight"; key: string; title: string; text: string }
   /** Ett löfte från första natten bryts. `line` står i dagboken: det hon sa, och det hon gjorde. */
   | { type: "vow"; vow: string; line: string }

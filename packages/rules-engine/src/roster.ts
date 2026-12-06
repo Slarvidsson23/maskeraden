@@ -65,13 +65,19 @@ const VOICES: Readonly<Record<string, VoiceDef>> = {
   },
   minnet: {
     name: "Minnet",
-    weight: (c) => (c.tie && c.tie.state !== "forlorat" ? 4 : 0) + (c.sheet.humanity >= 6 ? 1 : 0),
+    weight: (c) =>
+      (c.tie && c.tie.state !== "forlorat" ? 4 : 0) +
+      (c.sheet.humanity >= 6 ? 1 : 0) +
+      Math.min(2, (c.insights ?? []).length),
     lines: (c) => [
       tieName(c)
         ? `${tieName(c)} brukade ringa på söndagar. Du svarade alltid förut.`
         : "Du minns doften av kaffe på morgonen. Inte smaken.",
       "Det fanns en tid när solen inte var en fiende.",
       "Du hade ett jobb. Kollegor. En säng du sov i på natten.",
+      (c.insights ?? []).length > 0
+        ? "Du har valt det mänskliga förut, när det kostade. Du minns hur det kändes."
+        : "Det du gör i natt är det enda som blir kvar av dig.",
     ],
   },
   klanen: {
