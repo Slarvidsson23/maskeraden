@@ -24,4 +24,6 @@ export const Q = {
   routines: "id, kind, params, active, paused_reason",
   training: "ability, target_level, progress, threshold, met_at",
   lore: "lore_id, title, body, learned_at",
+  purse: "capital, influence, intel, home_sphere, upkeep_warned",
+  economyLedger: "kind, capital, influence, sphere, intel, note, created_at",
 } as const;

@@ -1,4 +1,5 @@
 import { meritInfo } from "@maskeraden/rules-engine";
+import { ModerationTab, OfficesTab, ScenariosTab } from "./StaffPilot.tsx";
 import { playableClans } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
@@ -6,17 +7,31 @@ import { callFn } from "../lib/api.ts";
 import type { Place } from "../lib/game.ts";
 import { render, type Observation } from "../lib/templates.ts";
 
-type Tab = "queue" | "npcs" | "scenes" | "edicts" | "areas";
+type Tab = "queue" | "scenarios" | "npcs" | "scenes" | "offices" | "edicts" | "areas" | "moderation";
 const TABS: [Tab, string][] = [
   ["queue", "Bedömningskö"],
+  ["scenarios", "Scenarier"],
   ["npcs", "Bifigurer"],
   ["scenes", "Scener och insyn"],
+  ["offices", "Ämbeten"],
   ["edicts", "Påbud"],
   ["areas", "Områden"],
+  ["moderation", "Moderering"],
 ];
 
 interface Queue {
   merits: { character_id: string; name: string; id: string; kind: "merit" | "flaw" }[];
+  scenarios?: { id: string; title: string; proposal: string }[];
+  contests?: { id: string; subject: string; issuer: string; label: string; event: string; reason: string }[];
+  boons?: {
+    id: string;
+    creditor: string;
+    debtor: string;
+    level: string;
+    terms: string;
+    request: string;
+    response: string;
+  }[];
   presentations: {
     id: string;
     name: string;
@@ -109,6 +124,9 @@ export function StaffView(props: { client: SupabaseClient; places: Place[] }) {
       {tab === "scenes" && <ScenesTab call={call} />}
       {tab === "edicts" && <EdictTab call={call} />}
       {tab === "areas" && <AreasTab call={call} />}
+      {tab === "scenarios" && <ScenariosTab call={call} places={props.places} />}
+      {tab === "offices" && <OfficesTab call={call} />}
+      {tab === "moderation" && <ModerationTab call={call} />}
     </section>
   );
 }
@@ -152,6 +170,99 @@ function QueueTab({ call }: { call: Call }) {
   return (
     <div className="mk-col" style={{ gap: 20 }}>
       {empty && <p className="t-prose muted">Kön är tom.</p>}
+      {(q.scenarios ?? []).length > 0 && (
+        <div>
+          <h2 className="t-ui-heading">Scenarier som föreslås avslutas</h2>
+          {q.scenarios!.map((sc) => (
+            <div key={sc.id} className="mk-ooc staff-item">
+              {sc.title}:{" "}
+              {sc.proposal === "max_chapters"
+                ? "maxlängden är nådd"
+                : `klockan ${sc.proposal.slice(6)} är full`}
+              . Avgör under Scenarier.
+            </div>
+          ))}
+        </div>
+      )}
+      {(q.contests ?? []).length > 0 && (
+        <div>
+          <h2 className="t-ui-heading">Bestridda statusmarkörer</h2>
+          {q.contests!.map((m) => (
+            <div key={m.id} className="mk-ooc staff-item">
+              <p style={{ margin: "4px 0" }}>
+                {m.issuer} kallade {m.subject} {m.label.toLowerCase()}: {m.event}
+              </p>
+              <p className="t-prose-small">Bestridd: ”{m.reason}”</p>
+              <div className="mk-row">
+                {note(m.id)}
+                <button
+                  className="btn"
+                  onClick={async () =>
+                    (await call("marker/decide", {
+                      markerId: m.id,
+                      uphold: true,
+                      reason: notes[m.id] ?? "",
+                    })) !== null && load()
+                  }
+                >
+                  Står fast
+                </button>
+                <button
+                  className="btn btn-quiet"
+                  onClick={async () =>
+                    (await call("marker/decide", {
+                      markerId: m.id,
+                      uphold: false,
+                      reason: notes[m.id] ?? "",
+                    })) !== null && load()
+                  }
+                >
+                  Stryk
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {(q.boons ?? []).length > 0 && (
+        <div>
+          <h2 className="t-ui-heading">Utestående tjänsteskulder</h2>
+          {q.boons!.map((bn) => (
+            <div key={bn.id} className="mk-ooc staff-item">
+              <p style={{ margin: "4px 0" }}>
+                {bn.debtor} är skyldig {bn.creditor} ({bn.level}): {bn.terms}
+              </p>
+              {bn.request && <p className="t-prose-small">Begäran: ”{bn.request}”</p>}
+              {bn.response && <p className="t-prose-small">Svar: ”{bn.response}”</p>}
+              <div className="mk-row" style={{ flexWrap: "wrap" }}>
+                {note(bn.id)}
+                {(
+                  [
+                    ["paid", "Betald"],
+                    ["settled", "Förlikt"],
+                    ["forgiven", "Efterskänkt"],
+                    ["broken", "Bruten"],
+                  ] as const
+                ).map(([st, l]) => (
+                  <button
+                    key={st}
+                    className="btn btn-quiet"
+                    onClick={async () =>
+                      (await call("boon/decide", {
+                        boonId: bn.id,
+                        status: st,
+                        reason: notes[bn.id] ?? "",
+                      })) !== null && load()
+                    }
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {(q.merits ?? []).length > 0 && (
         <div>
           <h2 className="t-ui-heading">Merits och Flaws</h2>

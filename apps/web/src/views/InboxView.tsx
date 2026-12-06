@@ -3,13 +3,19 @@ import { useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { CalendarEvent, Letter, Rumor } from "../lib/city.ts";
 import type { Contact, Place } from "../lib/game.ts";
+import type { RecentScene, Thread } from "../lib/pilot.ts";
 import { when } from "../lib/templates.ts";
+import { MeetingForm, OocTab, SearchTab, SummariesTab, ThreadsTab } from "./MessagesTabs.tsx";
 
-type Tab = "letters" | "rumors" | "calendar";
+type Tab = "letters" | "rumors" | "calendar" | "groups" | "scenes" | "ooc" | "search";
 const TABS: { id: Tab; label: string }[] = [
   { id: "letters", label: "Brev" },
   { id: "rumors", label: "Rykten" },
+  { id: "groups", label: "Grupper" },
   { id: "calendar", label: "Kalender" },
+  { id: "scenes", label: "Referat" },
+  { id: "ooc", label: "Utanför roll" },
+  { id: "search", label: "Sök" },
 ];
 
 /** Inkorgen: brev, rykten och nattens kalender. */
@@ -21,6 +27,8 @@ export function InboxView(props: {
   events: CalendarEvent[] | null;
   contacts: Contact[] | null;
   places: Place[];
+  threads: Thread[];
+  recent: RecentScene[];
   onChanged: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("letters");
@@ -52,8 +60,33 @@ export function InboxView(props: {
       {tab === "letters" && <Letters letters={props.letters} known={known} call={call} />}
       {tab === "rumors" && <Rumors rumors={props.rumors} known={known} call={call} />}
       {tab === "calendar" && (
-        <Calendar events={props.events} known={known} places={props.places} call={call} />
+        <>
+          <Calendar events={props.events} known={known} places={props.places} call={call} />
+          <div style={{ marginTop: 16 }}>
+            <MeetingForm
+              client={props.client}
+              characterId={props.characterId}
+              places={props.places}
+              contacts={props.contacts ?? []}
+              onDone={props.onChanged}
+            />
+          </div>
+        </>
       )}
+      {tab === "groups" && (
+        <ThreadsTab
+          client={props.client}
+          characterId={props.characterId}
+          threads={props.threads}
+          contacts={props.contacts ?? []}
+          onChanged={props.onChanged}
+        />
+      )}
+      {tab === "scenes" && (
+        <SummariesTab client={props.client} characterId={props.characterId} recent={props.recent} />
+      )}
+      {tab === "ooc" && <OocTab client={props.client} />}
+      {tab === "search" && <SearchTab client={props.client} characterId={props.characterId} />}
     </section>
   );
 }
@@ -223,11 +256,19 @@ function Rumors(props: { rumors: Rumor[] | null; known: Contact[]; call: Call })
   );
 }
 
-const RSVP: { id: "yes" | "maybe" | "no"; label: string }[] = [
+const RSVP: { id: "yes" | "maybe" | "no" | "proxy"; label: string }[] = [
   { id: "yes", label: "Kommer" },
   { id: "maybe", label: "Kanske" },
   { id: "no", label: "Kommer inte" },
+  { id: "proxy", label: "Skickar ombud" },
 ];
+const ANSWER: Record<string, string> = {
+  yes: "kommer",
+  maybe: "kanske",
+  no: "kommer inte",
+  proxy: "skickar ombud",
+  propose: "föreslår en annan tid",
+};
 
 function Calendar(props: { events: CalendarEvent[] | null; known: Contact[]; places: Place[]; call: Call }) {
   const [open, setOpen] = useState(false);
@@ -289,7 +330,36 @@ function Calendar(props: { events: CalendarEvent[] | null; known: Contact[]; pla
                   {r.label}
                 </button>
               ))}
+              <button
+                className={`mode${e.my_status === "propose" ? " on" : ""}`}
+                onClick={async () => {
+                  const t = window.prompt("Vilken tid föreslår du? (ÅÅÅÅ-MM-DD TT:MM)");
+                  if (!t) return;
+                  const d = new Date(t.replace(" ", "T"));
+                  if (Number.isNaN(d.getTime())) return setMsg("Tiden gick inte att läsa.");
+                  setMsg(
+                    await props.call("city/events/rsvp", {
+                      eventId: e.id,
+                      status: "propose",
+                      proposedAt: d.toISOString(),
+                    }),
+                  );
+                }}
+              >
+                Föreslå annan tid
+              </button>
             </div>
+          )}
+          {e.is_host && e.answers && e.answers.length > 0 && (
+            <ul className="t-prose-small">
+              {e.answers.map((a, i) => (
+                <li key={i}>
+                  {a.who}: {ANSWER[a.status] ?? a.status}
+                  {a.proposed_at && ` (${when(a.proposed_at)})`}
+                  {a.note && ` ”${a.note}”`}
+                </li>
+              ))}
+            </ul>
           )}
         </article>
       ))}

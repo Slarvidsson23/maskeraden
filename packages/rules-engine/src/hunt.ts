@@ -8,7 +8,7 @@ import type { Denied } from "./result.ts";
 import { deny } from "./result.ts";
 import type { Rng } from "./rng.ts";
 import type { Sheet } from "./sheet.ts";
-import { ability } from "./sheet.ts";
+import { traitPool } from "./physical.ts";
 
 export type HuntMethodId = "streetwise" | "siren" | "sandman" | "alleycat";
 
@@ -131,8 +131,7 @@ export function hunt(input: HuntInput, rng: Rng): HuntOutcome | Denied {
   if (!m) return deny("INVALID", "Okänt sätt att jaga.");
 
   const difficulty = huntDifficulty(input);
-  const pool =
-    input.sheet.attributes[m.pool[0]] + ability(input.sheet, m.pool[1]) + (input.backgrounds?.herd ?? 0);
+  const pool = traitPool(input.sheet, m.pool[0], m.pool[1]) + (input.backgrounds?.herd ?? 0);
   const r = roll({ pool, difficulty, willpower: input.willpower ?? false }, rng);
 
   const out: HuntOutcome = {

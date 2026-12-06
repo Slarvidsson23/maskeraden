@@ -159,8 +159,10 @@ export function CourtView(props: {
                 <div className="t-title" style={{ fontSize: 22 }}>
                   {c.name}
                 </div>
-                <div className="t-prose-small muted">{c.short_desc}</div>
-                <p className="t-prose">”{c.claim.text}”</p>
+                <div className="t-prose-small muted">
+                  {c.kind === "domain" ? `Söker domän: ${c.claim.area ?? ""}` : c.short_desc}
+                </div>
+                {c.claim.text && <p className="t-prose">”{c.claim.text}”</p>}
                 <input
                   className="field"
                   placeholder="Villkor eller kommentar (visas för personen)"

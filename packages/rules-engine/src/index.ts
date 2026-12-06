@@ -14,3 +14,8 @@ export * from "./perception.ts";
 export * from "./merits.ts";
 export * from "./training.ts";
 export * from "./story.ts";
+export * from "./physical.ts";
+export * from "./recognition.ts";
+export * from "./economy.ts";
+export * from "./status.ts";
+export * from "./scenario.ts";

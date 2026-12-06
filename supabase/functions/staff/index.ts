@@ -16,11 +16,13 @@
 //   POST /staff/edict        { title, body }              Kungör ett påbud i furstens namn
 //   POST /staff/areas                                     Områden med exakta värden
 //   POST /staff/areas/update { areaId, exposure?, capacityLeft? }
+//   Scenarier, ämbeten, status, tjänsteskulder och sanktioner: se pilot.ts.
 import { quickstart, validateCreation, type ClanId } from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { runDetections } from "../_shared/perception.ts";
 import { audit, requireStaff } from "../_shared/staff.ts";
 import { dbError, serviceClient } from "../_shared/supabase.ts";
+import { pilotRoutes } from "./pilot.ts";
 
 const isId = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
 
@@ -277,7 +279,7 @@ Deno.serve(async (req) => {
         .maybeSingle();
       const h = holder as unknown as { office: { name: string }; persona: { display_name: string } } | null;
       const label = h ? `${h.persona.display_name}, ${h.office.name}` : "Hovet";
-      const { error } = await db.rpc("decide_presentation", {
+      const { error } = await db.rpc("decide_case", {
         p_case: b.caseId,
         p_decision: b.decision,
         p_note: typeof b.note === "string" ? b.note.trim() : "",
@@ -355,5 +357,7 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
   }
+  const pilot = await pilotRoutes(path, b, db, staff, chronicleId);
+  if (pilot) return pilot;
   return problem("NOT_FOUND", "Okänd väg.");
 });

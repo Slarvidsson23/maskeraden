@@ -521,6 +521,267 @@ async function main() {
   const q3 = await fn<{ merits: unknown[] }>(st, "staff/queue", {});
   check(Array.isArray(q3.data.merits), "spelledningens kö har Merits och Flaws", q3.data);
 
+  // ---------- Pilot A ----------
+  const kaj4 = places.data!.find((p) => p.slug === "kaj-4")!;
+  const scenarioId = "01938000-0000-7000-8000-000000000701";
+  const started = await fn(st, "staff/scenario/status", { id: scenarioId, status: "active" });
+  check(started.status === 200, "spelledaren startar Vittnet från kaj 4", started.data);
+  const hookObs = await a
+    .from("observation")
+    .select(Q.observation)
+    .eq("recipient_character_id", A)
+    .eq("template", "scenario.hook");
+  check(
+    !hookObs.error && (hookObs.data?.length ?? 0) === 1,
+    "kroken når en nykomling",
+    hookObs.error ?? hookObs.data,
+  );
+  const pub = await a.rpc("scenarios_public", { p_character: A });
+  check(
+    !pub.error && pub.data?.[0]?.clocks?.length === 1,
+    "scenariot syns med bara den offentliga klockan",
+    pub.error ?? pub.data,
+  );
+  const atKaj = await fn<{ sceneId: string }>(a, "scenes/join", { placeId: kaj4.id }, { characterId: A });
+  const hints = await a.rpc("place_hints", { p_character: A, p_place: kaj4.id });
+  check(
+    !hints.error && (hints.data?.length ?? 0) >= 1,
+    "platsen antyder att något finns att undersöka",
+    hints.error,
+  );
+  const search = await fn<{ searched: number }>(
+    a,
+    "city/search",
+    { sceneId: atKaj.data.sceneId },
+    { characterId: A },
+  );
+  check(search.status === 200 && search.data.searched >= 1, "A undersöker kaj 4", search.data);
+  check((await a.rpc("my_clues", { p_character: A })).error === null, "ledtrådarna går att läsa");
+  const editor = await fn<{ scenario_clue: unknown[] }>(st, "staff/scenario", { id: scenarioId });
+  check(
+    editor.status === 200 && editor.data.scenario_clue.length === 3,
+    "scenarioredigeraren visar alla ledtrådar",
+    editor.data,
+  );
+
+  // Ämbeten, status och tjänsteskulder: Mira blir Harpya.
+  const offices = await fn<{ offices: { id: string; kind: string }[] }>(st, "staff/offices", {});
+  const harpyOffice = offices.data.offices.find((o) => o.kind === "harpy")!;
+  const appoint = await fn(st, "staff/appoint", {
+    officeId: harpyOffice.id,
+    personaId: miraId,
+    reason: "Röktest",
+  });
+  check(appoint.status === 200, "Mira tillsätts som Harpya", appoint.data);
+  const marker = await fn(
+    b,
+    "social/marker",
+    {
+      personaId: henrik.persona_id,
+      positive: true,
+      label: "Hedervärd",
+      event: "Bjöd in till salong i röktestet.",
+    },
+    { characterId: B },
+  );
+  check(marker.status === 201, "Harpyan uttalar sig om Henrik", marker.data);
+  const notHarpy = await fn(
+    a,
+    "social/marker",
+    { personaId: miraId, positive: false, label: "Feg", event: "Något i röktestet." },
+    { characterId: A },
+  );
+  check(notHarpy.status === 422, "den som inte är Harpya kan inte ge markörer", notHarpy.data);
+  const aStanding = await a.rpc("my_standing", { p_character: A });
+  check(
+    !aStanding.error && aStanding.data?.markers?.length === 1,
+    "Henrik ser sin markör",
+    aStanding.error ?? aStanding.data,
+  );
+  const boon = await fn<{ boonId: string }>(
+    a,
+    "social/boon/propose",
+    {
+      personaId: miraId,
+      myRole: "debtor",
+      level: "minor",
+      terms: "En introduktion vid nästa Elysium.",
+      witnessPersonaId: null,
+    },
+    { characterId: A },
+  );
+  check(boon.status === 201, "Henrik föreslår en tjänsteskuld", boon.data);
+  const accept = await fn(
+    b,
+    "social/boon/act",
+    { boonId: boon.data.boonId, action: "accept" },
+    { characterId: B },
+  );
+  check(accept.status === 200, "Mira bekräftar", accept.data);
+  const wrong = await fn(
+    a,
+    "social/boon/act",
+    { boonId: boon.data.boonId, action: "invoke", text: "Nu" },
+    { characterId: A },
+  );
+  check(wrong.status === 422, "den som är skyldig kan inte åberopa", wrong.data);
+  const bBoons = await b.rpc("my_boons", { p_character: B });
+  check(
+    !bBoons.error && bBoons.data?.[0]?.status === "active",
+    "skulden gäller",
+    bBoons.error ?? bBoons.data,
+  );
+  check(!JSON.stringify(bBoons.data).includes(A), "skulderna innehåller inga rollperson-id");
+  const ledgerH = await b.rpc("harpy_ledger", { p_character: B });
+  check(!ledgerH.error && ledgerH.data !== null, "Harpyan ser registret", ledgerH.error);
+
+  // Ekonomi och domäner.
+  const purse = await b.from("purse").select(Q.purse).eq("character_id", B).maybeSingle();
+  check(!purse.error && purse.data !== null, "plånboken går att läsa", purse.error);
+  const ecoLedger = await b.from("economy_ledger").select(Q.economyLedger).eq("character_id", B);
+  check(!ecoLedger.error, "kapitalrörelserna går att läsa", ecoLedger.error);
+  const register = await b.rpc("domain_register", { p_character: B });
+  const vacant = (register.data as { area_id: string; status: string }[] | null)?.find(
+    (d) => d.status === "vacant",
+  );
+  check(!register.error && !!vacant, "domänregistret visar ett ledigt område", register.error);
+  const claim = await fn<{ caseId: string }>(
+    b,
+    "economy/domain",
+    { areaId: vacant!.area_id, text: "Röktest" },
+    { characterId: B },
+  );
+  check(claim.status === 201, "Mira söker domän", claim.data);
+  const princeOffice = offices.data.offices.find((o) => o.kind === "prince")!;
+  const grant = await fn(st, "staff/decide", {
+    caseId: claim.data.caseId,
+    decision: "recognized",
+    note: "",
+    office: princeOffice.id,
+  });
+  check(grant.status === 200, "fursten erkänner domänen", grant.data);
+  const mine2 = await b.rpc("domain_register", { p_character: B });
+  check(
+    (mine2.data as { mine: boolean }[] | null)?.some((d) => d.mine) === true,
+    "domänen är Miras",
+    mine2.data,
+  );
+
+  // Meddelanden och sökning.
+  const coterie = await fn<{ threadId: string }>(
+    b,
+    "messages/thread/create",
+    { name: "Röktestarna" },
+    { characterId: B },
+  );
+  check(coterie.status === 201, "Mira bildar ett kotteri", coterie.data);
+  await fn(
+    b,
+    "messages/thread/invite",
+    { threadId: coterie.data.threadId, personaId: henrik.persona_id },
+    { characterId: B },
+  );
+  await fn(
+    a,
+    "messages/thread/answer",
+    { threadId: coterie.data.threadId, action: "accept" },
+    { characterId: A },
+  );
+  const tpost = await fn(
+    a,
+    "messages/thread/post",
+    { threadId: coterie.data.threadId, body: "Ses vid fyrtornet." },
+    { characterId: A },
+  );
+  check(tpost.status === 201, "Henrik skriver i kotteriet", tpost.data);
+  const tposts = await b.rpc("thread_posts", { p_character: B, p_thread: coterie.data.threadId });
+  check(
+    !tposts.error && tposts.data?.[0]?.author === "Henrik Saar",
+    "Mira läser inlägget under Henriks namn",
+    tposts.error ?? tposts.data,
+  );
+  const found = await b.rpc("search_mine", { p_character: B, p_query: "fyrtornet" });
+  check(!found.error && (found.data?.length ?? 0) >= 1, "sökningen hittar det", found.error);
+  const ooc = await fn(a, "messages/ooc", { channel: "allmant", body: "Hej från röktestet" });
+  check(ooc.status === 201, "ett inlägg utanför roll", ooc.data);
+  const oocFeed = await b.rpc("ooc_feed", { p_channel: "allmant" });
+  check(
+    !oocFeed.error && oocFeed.data?.[0]?.signum === `a_${run}`,
+    "utanför roll syns signum, inte rollpersonens namn",
+    oocFeed.error ?? oocFeed.data,
+  );
+  const boardPost = await fn(
+    b,
+    "messages/board/post",
+    { placeId: museum.id, body: "Söker sällskap." },
+    { characterId: B },
+  );
+  check(boardPost.status === 201, "en lapp på anslagstavlan", boardPost.data);
+  const boardRows = await a.rpc("board", { p_character: A, p_place: museum.id });
+  check(
+    !boardRows.error && boardRows.data?.[0]?.author === "Mira Lind",
+    "anslagstavlan visar avsändaren som läsaren känner henne",
+    boardRows.error ?? boardRows.data,
+  );
+
+  // Personas, kunskap och möten.
+  await fn(a, "scenes/leave", { sceneId: atKaj.data.sceneId }, { characterId: A });
+  const alias = await fn<{ personaId: string }>(
+    a,
+    "characters/alias",
+    { name: "Herr Grå", shortDesc: "en man i grå rock", cover: "none" },
+    { characterId: A },
+  );
+  check(alias.status === 201, "Henrik skaffar ett alias", alias.data);
+  const personas = await a.rpc("my_personas", { p_character: A });
+  check(!personas.error && personas.data?.length === 2, "aliasen går att läsa", personas.error);
+  const know = await b.rpc("my_knowledge", { p_character: B });
+  check(!know.error && Array.isArray(know.data?.entries), "kontaktbokens uppgifter går att läsa", know.error);
+  const meeting = await fn<{ place_id: string }>(
+    b,
+    "city/meeting",
+    {
+      title: "Röktestets möte",
+      newPlace: "Taket över garaget",
+      mood: "Vinden tar i.",
+      startsAt: new Date().toISOString(),
+      hours: 2,
+      visibility: "invite",
+      invite: [henrik.persona_id],
+    },
+    { characterId: B },
+  );
+  check(meeting.status === 201, "Mira bjuder in till ett möte på en ny plats", meeting.data);
+  const priv = await a.rpc("my_private_places", { p_character: A });
+  check(!priv.error && priv.data?.length === 1, "Henrik ser mötesplatsen", priv.error ?? priv.data);
+  const cPriv = await c.rpc("my_private_places", { p_character: C });
+  check(!cPriv.error && cPriv.data?.length === 0, "den som inte är bjuden ser den inte", cPriv.error);
+  const cJoin = await fn(c, "scenes/join", { placeId: meeting.data.place_id }, { characterId: C });
+  check(cJoin.status === 404, "och kan inte gå dit", cJoin);
+  const recent = await b.rpc("recent_scenes", { p_character: B });
+  check(!recent.error && (recent.data?.length ?? 0) >= 1, "nyliga scener för referat", recent.error);
+
+  // Sanktioner.
+  const sanction = await fn(st, "staff/sanction", {
+    signum: `c_${run}`,
+    kind: "suspension",
+    reason: "Röktest",
+    days: 1,
+  });
+  check(sanction.status === 201, "spelledningen stänger av ett konto", sanction.data);
+  const blocked = await fn(c, "city/train", { ability: "brawl" }, { characterId: C });
+  check(
+    blocked.status === 422 && (blocked.data as { reason?: string }).reason === "SUSPENDED",
+    "ett avstängt konto kan inte spela",
+    blocked.data,
+  );
+  const mySanctions = await c.rpc("my_sanctions");
+  check(
+    !mySanctions.error && mySanctions.data?.length === 1,
+    "spelaren ser sin avstängning",
+    mySanctions.error,
+  );
+
   console.log(failures === 0 ? "\nAllt gick igenom." : `\n${failures} kontroller misslyckades.`);
   process.exit(failures === 0 ? 0 : 1);
 }

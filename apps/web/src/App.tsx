@@ -15,6 +15,17 @@ import {
 } from "./lib/game.ts";
 import { supabase } from "./lib/supabase.ts";
 import { useHaven, useInbox, useStories } from "./lib/city.ts";
+import {
+  useKnowledge,
+  useMessages,
+  usePersonas,
+  usePrivatePlaces,
+  useSanctions,
+  useScenarios,
+  useStanding,
+} from "./lib/pilot.ts";
+import { PersonasPanel, ScenePanel } from "./views/PilotPanels.tsx";
+import { BoonsTab, DomainsTab, StandingTab } from "./views/StandingView.tsx";
 import { useMyCharacters, useSession } from "./lib/session.ts";
 import { ContactsView } from "./views/ContactsView.tsx";
 import { CourtView } from "./views/CourtView.tsx";
@@ -55,9 +66,13 @@ export function App() {
   const [view, setView] = useState<ViewId>("tonight");
   const [creating, setCreating] = useState(false);
   const [entering, setEntering] = useState(false);
-  const places = usePlaces(signedIn ? supabase : null);
+  const [courtTab, setCourtTab] = useState<"court" | "standing" | "boons" | "domains">("court");
+  const publicPlaces = usePlaces(signedIn ? supabase : null);
 
   const active = characters?.find((c) => c.status === "active") ?? null;
+  const [pilotTick, setPilotTick] = useState(0);
+  const privatePlaces = usePrivatePlaces(signedIn ? supabase : null, active?.id ?? null, pilotTick);
+  const places = [...publicPlaces, ...privatePlaces];
   const {
     scene,
     feed,
@@ -80,8 +95,16 @@ export function App() {
   );
   const { contacts, reload: reloadContacts } = useContacts(
     supabase,
-    view === "contacts" || view === "inbox" ? (active?.id ?? null) : null,
+    view === "contacts" || view === "inbox" || view === "court" || view === "scenes"
+      ? (active?.id ?? null)
+      : null,
   );
+  const social = useStanding(supabase, view === "court" ? (active?.id ?? null) : null, pilotTick);
+  const scenarios = useScenarios(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick);
+  const messages = useMessages(supabase, view === "inbox" ? (active?.id ?? null) : null, pilotTick);
+  const knowledge = useKnowledge(supabase, view === "contacts" ? (active?.id ?? null) : null, pilotTick);
+  const personas = usePersonas(supabase, view === "sheet" ? (active?.id ?? null) : null, pilotTick);
+  const sanctions = useSanctions(supabase, signedIn);
   const havenData = useHaven(supabase, view === "haven" ? (active?.id ?? null) : null, tick);
   const inbox = useInbox(
     supabase,
@@ -93,6 +116,7 @@ export function App() {
   const staffRoles = useStaffRoles(supabase, signedIn);
   const refresh = () => {
     setTick((t) => t + 1);
+    setPilotTick((t) => t + 1);
     reloadCharacters();
     void reloadNews();
   };
@@ -152,6 +176,9 @@ export function App() {
         hoursLeft={night?.hours_left ?? null}
         events={inbox.events ?? []}
         onCalendar={() => setView("inbox")}
+        scenarios={scenarios.scenarios}
+        clues={scenarios.clues}
+        sanctions={sanctions}
         onCreate={() => setCreating(true)}
         onGo={() => setView(scene ? "scenes" : "map")}
       />
@@ -209,6 +236,8 @@ export function App() {
         {...inbox}
         contacts={contacts}
         places={places}
+        threads={messages.threads}
+        recent={messages.recent}
         onChanged={refresh}
       />
     );
@@ -227,28 +256,119 @@ export function App() {
         onChanged={refresh}
       />
     );
+  if (view === "sheet" && active && persona)
+    content = (
+      <>
+        {content}
+        <PersonasPanel
+          client={client}
+          characterId={active.id}
+          personas={personas}
+          canMask={(sheet?.disciplines?.obfuscate ?? 0) >= 3}
+          onChanged={refresh}
+        />
+      </>
+    );
   else if (view === "court" && active)
-    content = <CourtView client={client} characterId={active.id} {...court} onChanged={refresh} />;
+    content = (
+      <>
+        <nav className="mk-row staff-tabs" role="tablist">
+          {(
+            [
+              ["court", "Hovet"],
+              ["standing", "Ställning"],
+              ["boons", "Tjänster"],
+              ["domains", "Domäner"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={courtTab === id}
+              className={`mode${courtTab === id ? " on" : ""}`}
+              onClick={() => setCourtTab(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        {courtTab === "court" && (
+          <CourtView client={client} characterId={active.id} {...court} onChanged={refresh} />
+        )}
+        {courtTab === "standing" && (
+          <StandingTab
+            client={client}
+            characterId={active.id}
+            standing={social.standing}
+            ledger={social.ledger}
+            clan={social.clan}
+            contacts={contacts ?? []}
+            places={publicPlaces}
+            onChanged={refresh}
+          />
+        )}
+        {courtTab === "boons" && (
+          <BoonsTab
+            client={client}
+            characterId={active.id}
+            boons={social.boons}
+            contacts={contacts ?? []}
+            onChanged={refresh}
+          />
+        )}
+        {courtTab === "domains" && (
+          <DomainsTab
+            client={client}
+            characterId={active.id}
+            domains={social.domains}
+            purse={social.purse}
+            economy={social.economy}
+            contacts={contacts ?? []}
+            onChanged={refresh}
+          />
+        )}
+      </>
+    );
   else if (view === "staff" && staffRoles.length > 0) content = <StaffView client={client} places={places} />;
   else if (view === "contacts" && active)
     content = (
-      <ContactsView client={client} characterId={active.id} contacts={contacts} onChanged={reloadContacts} />
+      <ContactsView
+        client={client}
+        characterId={active.id}
+        contacts={contacts}
+        entries={knowledge.entries}
+        links={knowledge.links}
+        onChanged={() => {
+          reloadContacts();
+          setPilotTick((t) => t + 1);
+        }}
+      />
     );
   else if (view === "scenes")
     content =
       scene && active ? (
-        <SceneView
-          client={client}
-          characterId={active.id}
-          scene={scene}
-          feed={feed}
-          windows={windows}
-          disciplines={sheet?.disciplines ?? {}}
-          onChanged={() => {
-            void reloadScene();
-            reloadCharacters();
-          }}
-        />
+        <>
+          <SceneView
+            client={client}
+            characterId={active.id}
+            scene={scene}
+            feed={feed}
+            windows={windows}
+            disciplines={sheet?.disciplines ?? {}}
+            onChanged={() => {
+              void reloadScene();
+              reloadCharacters();
+            }}
+          />
+          <ScenePanel
+            client={client}
+            characterId={active.id}
+            sceneId={scene.scene_id}
+            placeId={scene.place.id}
+            contacts={contacts ?? []}
+            onChanged={refresh}
+          />
+        </>
       ) : (
         <section>
           <p className="t-prose">Du är inte på någon plats just nu.</p>

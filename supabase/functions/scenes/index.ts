@@ -4,8 +4,10 @@
 //   POST /scenes/leave  { sceneId }
 //   POST /scenes/hide   { sceneId }   Göm dig med Obfuscate (bara när ingen ser dig)
 //   POST /scenes/reveal { sceneId }   Träd fram
+//   POST /scenes/invite { sceneId, personaId }  Bjud in någon man känner hit
+//   POST /scenes/summary { sceneId, body }      Skriv ett referat till dem som var med
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
-import { runDetections } from "../_shared/perception.ts";
+import { runDetections, runRecognitions } from "../_shared/perception.ts";
 import { touchNight } from "../_shared/night.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 
@@ -21,7 +23,7 @@ Deno.serve(async (req) => {
   if (!b) return problem("BAD_REQUEST", "Ogiltig JSON.");
   const db = serviceClient();
   // Första aktiviteten under natten kostar 1 blod.
-  if (subpath(req, "scenes") !== "/leave") {
+  if (!["/leave", "/summary"].includes(subpath(req, "scenes"))) {
     const e = await touchNight(db, characterId);
     if (e) return e;
   }
@@ -36,6 +38,7 @@ Deno.serve(async (req) => {
       });
       if (error) return dbError(error);
       await runDetections(db, data as string);
+      await runRecognitions(db, data as string);
       return json({ sceneId: data });
     }
     case "/post": {
@@ -65,6 +68,28 @@ Deno.serve(async (req) => {
       if (error) return dbError(error);
       await runDetections(db, b.sceneId);
       return json({ ok: true });
+    }
+    case "/invite": {
+      if (!isId(b.sceneId) || !isId(b.personaId)) return problem("BAD_REQUEST", "Välj vem du bjuder in.");
+      const { error } = await db.rpc("invite_to_scene", {
+        p_character: characterId,
+        p_scene: b.sceneId,
+        p_persona: b.personaId,
+      });
+      if (error) return dbError(error);
+      return json({ ok: true });
+    }
+    case "/summary": {
+      const body = typeof b.body === "string" ? b.body.trim() : "";
+      if (!isId(b.sceneId) || body.length < 10 || body.length > 4000)
+        return problem("BAD_REQUEST", "Ett referat är 10–4000 tecken.");
+      const { data, error } = await db.rpc("write_summary", {
+        p_character: characterId,
+        p_scene: b.sceneId,
+        p_body: body,
+      });
+      if (error) return dbError(error);
+      return json({ summaryId: data }, 201);
     }
     case "/reveal": {
       if (!isId(b.sceneId)) return problem("BAD_REQUEST", "sceneId saknas.");

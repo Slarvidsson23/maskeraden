@@ -29,7 +29,9 @@ export interface Line {
 
 const POWER_NAME: Record<string, string> = {
   "dominate.command": "Befallning",
+  "dominate.mesmerize": "Hypnos",
   "presence.awe": "Vördnad",
+  "presence.dread_gaze": "Skräckblick",
   "auspex.aura_perception": "Aurasyn",
 };
 
@@ -224,6 +226,172 @@ export function render(o: Observation): Line {
           ? `Spelledningen har godkänt ${meritName(s(p.id))}.`
           : `Spelledningen godkände inte ${meritName(s(p.id))}. Hör av dig om du vill byta.`,
       };
+    case "discipline.mesmerize.took":
+      return {
+        kind: "power",
+        text: `${cap(firstLabel(o))} ser in i dina ögon och tar emot orden. Det kommer att ske.`,
+      };
+    case "discipline.mesmerize.failed":
+      return { kind: "power", text: `Orden når inte fram. ${cap(firstLabel(o))} blinkar och ser bort.` };
+    case "discipline.mesmerize.felt":
+      return {
+        kind: "notice",
+        text: `${cap(firstLabel(o))} talar lågt och dina tankar blir stilla: ”${s(p.text)}” Det känns som din egen vilja.`,
+      };
+    case "discipline.mesmerize.resisted":
+      return {
+        kind: "notice",
+        text: `${cap(firstLabel(o))} ser dig i ögonen lite för länge. Något glider förbi.`,
+      };
+    case "discipline.mesmerize.witnessed":
+      return {
+        kind: "system",
+        text: `${cap(nthLabel(o, 0))} och ${nthLabel(o, 1)} ser varandra i ögonen, alldeles stilla.`,
+      };
+    case "discipline.dread.took":
+      return { kind: "power", text: `${cap(firstLabel(o))} viker undan för din blick.` };
+    case "discipline.dread.failed":
+      return { kind: "power", text: `${cap(firstLabel(o))} möter din blick utan att vika.` };
+    case "discipline.dread.felt":
+      return { kind: "notice", text: `Något i ${firstLabel(o)}s blick får dig att vilja backa undan.` };
+    case "discipline.dread.resisted":
+      return { kind: "notice", text: `${cap(firstLabel(o))} ser hårt på dig. Du står kvar.` };
+    case "discipline.dread.witnessed":
+      return {
+        kind: "system",
+        text: `${cap(nthLabel(o, 1))} tvekar och tar ett steg bakåt inför ${nthLabel(o, 0)}.`,
+      };
+    case "scenario.hook":
+      return { kind: "notice", text: `${s(p.from)}: ${s(p.body)}` };
+    case "scenario.started":
+      return { kind: "notice", text: `${s(p.title)}. ${s(p.summary)}` };
+    case "scenario.news":
+      return { kind: "notice", text: s(p.text) };
+    case "scenario.resolved":
+      return {
+        kind: "notice",
+        text: `${s(p.title)} är avgjort. ${s(p.text)}${p.xp ? " Du bidrog och får 1 XP för berättelseavslut." : ""}`,
+      };
+    case "scenario.searched": {
+      const found = Array.isArray(p.found) ? (p.found as { title?: string }[]) : [];
+      return {
+        kind: "notice",
+        text: found.length
+          ? `Du hittar något: ${found.map((f) => s(f.title)).join(", ")}. Det står under Tillhåll, Det du vet.`
+          : "Du letar en timme utan att hitta något.",
+      };
+    }
+    case "status.marker":
+      return {
+        kind: "notice",
+        text: `${s(p.issuer)} kallar ${label(o, "subject")} ${p.positive ? "" : "för "}${s(p.label).toLowerCase()}: ${s(p.event)}`,
+      };
+    case "status.marker_you": {
+      const change = Number(p.change);
+      return {
+        kind: "notice",
+        text: `${s(p.issuer)} kallar dig ${s(p.label).toLowerCase()} inför hovet: ${s(p.event)}${
+          change > 0 ? " Din Status stiger." : change < 0 ? " Din Status sjunker." : ""
+        }`,
+      };
+    }
+    case "status.prestige":
+      return {
+        kind: "notice",
+        text:
+          Number(p.delta) > 0
+            ? "Din klans primogen ger dig sitt förtroende."
+            : "Din klans primogen drar tillbaka sitt förtroende.",
+      };
+    case "court.appointed":
+      return { kind: "notice", text: `Du har tillsatts som ${s(p.office)}.` };
+    case "court.domain_decided":
+      return {
+        kind: "notice",
+        text:
+          p.decision === "denied"
+            ? `${s(p.by)} avslår din begäran om ${s(p.area)}.${s(p.note) ? ` ”${s(p.note)}”` : ""}`
+            : `${s(p.by)} erkänner ${s(p.area)} som din domän.${s(p.note) ? ` ”${s(p.note)}”` : ""}`,
+      };
+    case "boon.proposed":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} föreslår en tjänsteskuld (${BOON[s(p.level)] ?? ""}): ${s(p.terms)} ${
+          p.you_owe ? "Du skulle stå i skuld." : "Du skulle ha den till godo."
+        }`,
+      };
+    case "boon.changed":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} ${BOON_ACTION[s(p.action)] ?? "svarar"}: ${s(p.terms)}${s(p.text) ? ` ”${s(p.text)}”` : ""}`,
+      };
+    case "boon.transferred":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} överlåter en tjänsteskuld till dig: ${s(p.terms)}`,
+      };
+    case "boon.witnessed":
+      return {
+        kind: "notice",
+        text: p.accept
+          ? `${cap(label(o, "harpy"))} bevittnar avtalet. Hovet erkänner det nu: ${s(p.terms)}`
+          : `${cap(label(o, "harpy"))} avböjer att bevittna avtalet.`,
+      };
+    case "boon.timeout":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "other"))} har inte svarat. Skulden är nu en fråga för hovet: ${s(p.terms)}`,
+      };
+    case "boon.timeout_you":
+      return {
+        kind: "notice",
+        text: `Du svarade inte i tid. Skulden till ${label(o, "other")} är nu en fråga för hovet.`,
+      };
+    case "economy.upkeep_warning":
+      return {
+        kind: "notice",
+        text: `Pengarna räcker inte till underhållet (${money(p.needed)} K, du har ${money(p.have)} K). Nästa kapitel börjar förvaltningen förfalla.`,
+      };
+    case "economy.upkeep_lapse":
+      return {
+        kind: "notice",
+        text: "Underhållet uteblev igen. Dina domäner förfaller och kontrollen glider dig ur händerna.",
+      };
+    case "economy.gift":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} ger dig ${Number(p.amount)} K.${s(p.note) ? ` ”${s(p.note)}”` : ""}`,
+      };
+    case "recognition.face":
+      return {
+        kind: "notice",
+        text: `Du känner igen ansiktet. ${cap(label(o, "persona"))} kan vara samma person som ${label(o, "linked")}.`,
+      };
+    case "recognition.through_mask":
+      return { kind: "notice", text: `Ansiktet är en mask. Bakom den anar du ${label(o, "linked")}.` };
+    case "thread.invited":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} bjuder in dig till ${s(p.name)}. Svara under Inkorg, Grupper.`,
+      };
+    case "thread.post":
+      return { kind: "notice", text: `${cap(label(o, "author"))} skriver i ${s(p.name)}.` };
+    case "event.answer":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} svarar på ${s(p.title)}: ${
+          p.status === "proxy" ? "skickar ett ombud" : `föreslår ${when(s(p.proposed_at))}`
+        }.${s(p.note) ? ` ”${s(p.note)}”` : ""}`,
+      };
+    case "scene.invited":
+      return { kind: "notice", text: `${cap(label(o, "from"))} vill att du kommer till ${s(p.place)}.` };
+    case "scene.summary":
+      return { kind: "notice", text: `Referat från ${s(p.place)}, av ${label(o, "author")}: ${s(p.body)}` };
+    case "meeting.closed":
+      return {
+        kind: "notice",
+        text: `Mötet på ${s(p.place)} är över. Skriv gärna ett referat till dem som var där.`,
+      };
   }
   return { kind: "system", text: "Något händer." };
 }
@@ -322,4 +490,29 @@ export function when(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+const BOON: Record<string, string> = {
+  trivial: "trivial",
+  minor: "mindre",
+  major: "större",
+  life: "livstjänst",
+};
+const BOON_ACTION: Record<string, string> = {
+  accept: "bekräftar avtalet",
+  decline: "avböjer avtalet",
+  invoke: "åberopar skulden",
+  fulfil: "infriar skulden",
+  offer_equivalent: "föreslår en likvärdig tjänst",
+  dispute: "bestrider skulden",
+  refuse: "vägrar infria skulden",
+  confirm_paid: "bekräftar att skulden är betald",
+  forgive: "efterskänker skulden",
+  transfer: "överlåter skulden",
+};
+
+/** Hundradelar som kronor med en decimal, till exempel 540 → "5,4". */
+export function money(v: unknown): string {
+  const n = Number(v) / 100;
+  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ",");
 }

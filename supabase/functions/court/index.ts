@@ -1,6 +1,6 @@
 // Hovet. Alla anrop görs som en rollperson (X-Character-Id).
 //   POST /court/present  { text }                          Begär presentation. Ger gästpass i tre nätter.
-//   POST /court/decide   { caseId, decision, note }        Furste eller seneschal avgör en presentation.
+//   POST /court/decide   { caseId, decision, note }        Furste eller seneschal avgör ett ärende (presentation eller domän).
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
         )
         .find((x) => x.office.kind === "prince" || x.office.kind === "seneschal");
       if (!office) return problem("DENIED", "Det kräver mandat som furste eller seneschal.");
-      const { error } = await db.rpc("decide_presentation", {
+      const { error } = await db.rpc("decide_case", {
         p_case: b.caseId,
         p_decision: decision,
         p_note: note,

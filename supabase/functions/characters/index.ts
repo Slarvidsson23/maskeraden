@@ -2,10 +2,16 @@
 //   POST /characters/validate  { draft }                       Kontrollera ett utkast (samma regler som klienten visar)
 //   POST /characters           { draft, concept, persona, contentLimits }  Skapa rollpersonen
 //   POST /characters/xp        { group, key }  Köp en punkt för XP (X-Character-Id)
+//   POST /characters/alias     { name, shortDesc, description?, cover: "none"|"disguise"|"mask" }  Nytt alias
+//   POST /characters/persona   { personaId|null }  Bär ett alias (null = det egna namnet)
+//   POST /characters/knowledge { personaId, field, value, certainty }  Egen anteckning i kontaktboken
 //
 // Regelmotorn validerar allt. Klienten bestämmer aldrig värden själv.
 import {
   CLANS,
+  cryptoRng,
+  disguise,
+  mask,
   generationLimits,
   isDenied,
   purchase,
@@ -14,7 +20,8 @@ import {
   type CreationDraft,
   type TraitKind,
 } from "../../../packages/rules-engine/src/index.ts";
-import { corsHeaders, json, problem, readJson, subpath } from "../_shared/http.ts";
+import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
+import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 import { dbError, requireOwnCharacter, requireUser, serviceClient } from "../_shared/supabase.ts";
 
 const CONTENT_THEMES = ["compulsion", "blood_bond", "body_horror", "torture"] as const;
@@ -33,6 +40,8 @@ Deno.serve(async (req) => {
   if (!accountId) return problem("UNAUTHENTICATED", "Logga in först.");
   const b = await readJson(req);
   if (b && subpath(req, "characters") === "/xp") return await buyXp(req, b);
+  if (b && ["/alias", "/persona", "/knowledge"].includes(subpath(req, "characters")))
+    return await personas(req, subpath(req, "characters"), b);
   if (!b || typeof b.draft !== "object" || b.draft === null) return problem("BAD_REQUEST", "Utkast saknas.");
   const draft = b.draft as CreationDraft;
 
@@ -170,4 +179,80 @@ async function buyXp(req: Request, b: Record<string, unknown>): Promise<Response
   });
   if (error) return dbError(error);
   return json(data);
+}
+
+const FIELDS = ["klan", "sekt", "ämbete", "tillhåll", "sire", "generation", "väsen", "alias", "övrigt"];
+
+/** Personas och kontaktbok. Förklädnad och mask slås av regelmotorn; styrkan sparas som källdata. */
+async function personas(req: Request, path: string, b: Record<string, unknown>): Promise<Response> {
+  const characterId = await requireOwnCharacter(req);
+  if (!characterId) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+  const db = serviceClient();
+  if (path === "/persona") {
+    const id = b.personaId === null ? null : b.personaId;
+    if (id !== null && (typeof id !== "string" || !UUID_RE.test(id)))
+      return problem("BAD_REQUEST", "Ogiltig persona.");
+    const { data, error } = await db.rpc("switch_persona", { p_character: characterId, p_persona: id });
+    if (error) return dbError(error);
+    return json({ activePersonaId: data });
+  }
+  if (path === "/knowledge") {
+    const value = str(b.value, 1, 200);
+    if (
+      typeof b.personaId !== "string" ||
+      !UUID_RE.test(b.personaId) ||
+      !value ||
+      !FIELDS.includes(String(b.field))
+    )
+      return problem("BAD_REQUEST", "Ange vem, vad och värdet.");
+    const { error } = await db.rpc("note_knowledge", {
+      p_character: characterId,
+      p_persona: b.personaId,
+      p_field: b.field,
+      p_value: value,
+      p_certainty: b.certainty === "claimed" ? "claimed" : "suspicion",
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  const name = str(b.name, 2, 60);
+  const shortDesc = str(b.shortDesc, 3, 140);
+  if (!name || !shortDesc) return problem("BAD_REQUEST", "Ge aliaset ett namn och en kort beskrivning.");
+  const cover = b.cover === "disguise" || b.cover === "mask" ? b.cover : "none";
+  const [{ data: c }, { data: s }] = await Promise.all([
+    db
+      .from("character")
+      .select("id, kind, true_clan, true_generation, temp_generation, domitor_character_id")
+      .eq("id", characterId)
+      .single(),
+    db.from("character_sheet").select("*").eq("character_id", characterId).single(),
+  ]);
+  if (!c || !s) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+  const sheet = toSheet(c as CharacterRow, s as SheetRow);
+  let kind = "base";
+  let strength = 0;
+  let rollView: { dice: number[]; result: string } | null = null;
+  if (cover !== "none") {
+    const r = cover === "mask" ? mask(sheet, cryptoRng()) : disguise(sheet, c.true_clan ?? "", cryptoRng());
+    if (!r)
+      return problem(
+        "DENIED",
+        cover === "mask" ? "Det kräver Obfuscate 3." : "Ditt utseende går inte att dölja med vanliga medel.",
+      );
+    kind = cover === "mask" ? "obfuscate_mask" : "mundane_disguise";
+    strength = r.strength;
+    rollView = { dice: r.roll.dice, result: r.roll.result };
+  }
+  const { data, error } = await db.rpc("create_alias", {
+    p_character: characterId,
+    p_name: name,
+    p_short_desc: shortDesc,
+    p_description: str(b.description, 0, 1000) ?? "",
+    p_kind: kind,
+    p_strength: strength,
+  });
+  if (error) return dbError(error);
+  // Hur väl förklädnaden sitter vet spelaren bara ungefär.
+  const quality = cover === "none" ? null : strength === 0 ? "tunn" : strength <= 2 ? "god" : "mycket god";
+  return json({ personaId: data, roll: rollView, quality }, 201);
 }

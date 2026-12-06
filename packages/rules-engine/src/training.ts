@@ -7,6 +7,7 @@ import { roll } from "./dice.ts";
 import type { Rng } from "./rng.ts";
 import type { Attribute, Sheet } from "./sheet.ts";
 import { ABILITY_GROUPS } from "./catalog.ts";
+import { traitPool } from "./physical.ts";
 
 /** Den Attribute som tränas tillsammans med en Ability. */
 const PARTNER: Record<string, Attribute> = {
@@ -59,8 +60,8 @@ export function train(
   rng: Rng,
 ): TrainingResult {
   const attr = trainingPartner(ability);
-  const pool =
-    sheet.attributes[attr] + (sheet.abilities[ability] ?? 0) + (opts.teacher ? 2 : 0) + (opts.room ? 1 : 0);
+  // Celerity och Potence ger tärningar även när man övar.
+  const pool = traitPool(sheet, attr, ability) + (opts.teacher ? 2 : 0) + (opts.room ? 1 : 0);
   const r = roll({ pool, difficulty: 6 }, rng);
   return { roll: r, gained: r.result === "success" ? r.total : 0, hours: 2 };
 }

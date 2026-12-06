@@ -140,3 +140,100 @@ select ('01938000-0000-7000-8000-0000000005' || lpad(n::text, 2, '0'))::uuid, '0
   cross join lateral (select date '2026-12-05' + n * 7 as d) dd
   join public.place p on p.chronicle_id = '01938000-0000-7000-8000-000000000001' and p.slug = 'stadsmuseet'
 on conflict (id) do nothing;
+
+-- Ett ledigt område till, så att fler än en kan söka domän.
+insert into public.area (district_id, slug, name, description, status, hunt_difficulty, hunt_capacity, capacity_left)
+values ('01938000-0000-7000-8000-000000000202', 'farjelaget', 'Färjeläget',
+        'Terminalen, långtradarna och de sista färjorna. Fursten har ännu inte gett någon domän här.', 'vacant', 6, 12, 12)
+on conflict (district_id, slug) do nothing;
+
+-- Tillgångarna i områdena.
+insert into public.asset (id, area_id, kind, level, name)
+select v.id::uuid, a.id, v.kind, v.level, v.name
+  from (values
+    ('01938000-0000-7000-8000-000000000601', 'gamla-stan', 'city_hall', 2, 'Stadshuset'),
+    ('01938000-0000-7000-8000-000000000602', 'gamla-stan', 'university', 1, 'Hamnstadens högskola'),
+    ('01938000-0000-7000-8000-000000000603', 'soderport', 'nightlife', 2, 'Klubbarna vid Södra torget'),
+    ('01938000-0000-7000-8000-000000000604', 'soderport', 'residential', 3, 'Hyreshusen'),
+    ('01938000-0000-7000-8000-000000000605', 'centralstationen', 'mall', 2, 'Stationsgallerian'),
+    ('01938000-0000-7000-8000-000000000606', 'centralstationen', 'crime', 1, 'Biljetthallens nätter'),
+    ('01938000-0000-7000-8000-000000000607', 'kajerna', 'harbour', 3, 'Containerterminalen'),
+    ('01938000-0000-7000-8000-000000000608', 'kajerna', 'industry', 2, 'Varvet'),
+    ('01938000-0000-7000-8000-000000000609', 'farjelaget', 'harbour', 2, 'Färjerederiet'),
+    ('01938000-0000-7000-8000-000000000610', 'farjelaget', 'hospital', 1, 'Nattkliniken vid terminalen')
+  ) v(id, area, kind, level, name)
+  join public.area a on a.slug = v.area
+  join public.district d on d.id = a.district_id and d.chronicle_id = '01938000-0000-7000-8000-000000000001'
+on conflict (id) do nothing;
+
+-- Klanernas trådar.
+insert into public.thread (chronicle_id, kind, name, clan)
+select '01938000-0000-7000-8000-000000000001', 'clan', 'Klanen ' || initcap(k), k
+  from unnest(array['brujah', 'nosferatu', 'toreador', 'ventrue', 'malkavian', 'tremere', 'gangrel']) k
+on conflict do nothing;
+
+-- Pilotens scenario: Vittnet från kaj 4. Planerat; spelledaren startar det.
+insert into public.scenario (id, chronicle_id, slug, title, premise, question, kind, status, is_public, public_summary,
+                             max_chapters)
+values ('01938000-0000-7000-8000-000000000701', '01938000-0000-7000-8000-000000000001', 'vittnet-fran-kaj-4',
+        'Vittnet från kaj 4',
+        'En film verkar visa en vampyr som överlever en dödlig skada vid kajen. Filmen är tagen av hamnbolagets kamera fyra '
+        'natten mot tisdag. Den som föll var Sheriffen Ruth, skjuten av en främling i grå rock under en jakt på en '
+        'tjuvjägare. Ruth rapporterade det aldrig. Någon har kopierat filmen och sprider den, och en journalist är nära.',
+        'Får Sheriffen behålla sitt mandat?', 'main', 'planned', true,
+        'En film går runt bland stadens odöda. Den sägs visa någon som reser sig efter ett skott vid kaj 4.', 4)
+on conflict (id) do nothing;
+
+insert into public.scenario_clock (scenario_id, key, label, steps, value, per_chapter, is_public) values
+  ('01938000-0000-7000-8000-000000000701', 'maskeradkris', 'Maskeradkris', 6, 0, 1, true),
+  ('01938000-0000-7000-8000-000000000701', 'sheriffen', 'Sheriffens ställning', 6, 3, 0, false)
+on conflict do nothing;
+
+insert into public.scenario_hook (id, scenario_id, phase, target_kind, target_value, from_label, body) values
+  ('01938000-0000-7000-8000-000000000711', '01938000-0000-7000-8000-000000000701', 1, 'age', 'fledgling',
+   'En okänd avsändare',
+   'Ett USB-minne i ett kuvert utan frimärke. På det en film, fyrtio sekunder, kaj 4 i regn: ett skott, en kropp som '
+   'faller och som reser sig igen. Någon vill att du ska ha sett den.'),
+  ('01938000-0000-7000-8000-000000000712', '01938000-0000-7000-8000-000000000701', 1, 'office', 'harpy',
+   'Ett anonymt brev',
+   'Fråga Sheriffen vad som hände vid kaj 4 natten mot tisdag. Fråga henne varför hon inte rapporterade det.')
+on conflict do nothing;
+
+insert into public.scenario_clue (id, scenario_id, phase, place_id, title, body, requirement, hint)
+select v.id::uuid, '01938000-0000-7000-8000-000000000701', 1, p.id, v.title, v.body, v.req::jsonb, v.hint
+  from (values
+    ('01938000-0000-7000-8000-000000000721', 'kaj-4', 'Väktaren såg mer',
+     'Väktaren heter Leif och har gått nattskift vid kaj 4 i tjugo år. Han såg skytten: inte en kvinna, utan en lång man i '
+     'grå rock som gick därifrån mot Gamla stan. Det var kvinnan som föll. Hon låg stilla i en minut och reste sig sedan.',
+     '{"pool": ["perception", "investigation"], "difficulty": 7}',
+     'En nattväktare röker vid grinden och ser ut att vilja prata med någon.'),
+    ('01938000-0000-7000-8000-000000000722', 'stadsmuseet', 'Filmens ursprung',
+     'I museets arkiv finns hamnbolagets band sedan nittiotalet. Bandet från kamera fyra är lånat. På lånekortet står en '
+     'signatur som liknar C. Holm, och ett datum två nätter efter skottet.',
+     '{"pool": ["intelligence", "investigation"], "difficulty": 6}',
+     'Hamnbolagets gamla övervakningsband förvaras i museets arkiv.'),
+    ('01938000-0000-7000-8000-000000000723', 'kaj-4', 'Pollarens minne',
+     'Stenen minns rädsla, inte smärta. Den som föll var rädd för att bli sedd, inte för att dö.',
+     '{"pool": ["perception", "empathy"], "difficulty": 7, "discipline": {"name": "auspex", "min": 3}}', '')
+  ) v(id, place, title, body, req, hint)
+  join public.place p on p.slug = v.place and p.chronicle_id = '01938000-0000-7000-8000-000000000001'
+on conflict (id) do nothing;
+
+insert into public.scenario_agenda (id, scenario_id, actor_label, intent, after_nights, effects) values
+  ('01938000-0000-7000-8000-000000000731', '01938000-0000-7000-8000-000000000701', 'Journalisten på Vinterhamns Tidning',
+   'Publicerar en artikel om filmen från kaj 4 om ingen stoppar henne.', 3,
+   '[{"type": "clock", "key": "maskeradkris", "by": 2}, {"type": "exposure", "area": "kajerna", "amount": 2},
+     {"type": "news", "text": "Vinterhamns Tidning skriver om en film från kaj 4. Polisen säger att den är manipulerad."}]')
+on conflict do nothing;
+
+insert into public.scenario_outcome (scenario_id, key, title, description, effects) values
+  ('01938000-0000-7000-8000-000000000701', 'revoke', 'Mandatet dras in',
+   'Fursten drar in Sheriffens mandat. Ämbetet är ledigt.',
+   '[{"type": "revoke_mandate", "office": "sheriff"}, {"type": "news", "text": "Fursten har dragit in Sheriffens mandat."}]'),
+  ('01938000-0000-7000-8000-000000000701', 'neutral', 'Filmen hamnar hos en neutral förvaltare',
+   'Filmen lämnas till hovets förvaltare. Krisen lugnar sig.',
+   '[{"type": "clock", "key": "maskeradkris", "by": -2}, {"type": "news", "text": "Filmen från kaj 4 har lämnats till hovets förvaltare."}]'),
+  ('01938000-0000-7000-8000-000000000701', 'keep', 'Sheriffen behåller sitt mandat',
+   'Fursten låter Ruth behålla sitt mandat.',
+   '[{"type": "news", "text": "Fursten låter Sheriffen behålla sitt mandat."}]')
+on conflict do nothing;

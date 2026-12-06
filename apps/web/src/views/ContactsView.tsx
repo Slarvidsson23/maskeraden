@@ -2,6 +2,8 @@ import { RecognitionEye } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
 import type { Contact } from "../lib/game.ts";
+import type { KnowledgeEntry, Link } from "../lib/pilot.ts";
+import { KnowledgeList } from "./PilotPanels.tsx";
 
 const LEVEL_TEXT = ["Okänd", "Sedd", "Sedd igen", "Pratat", "Interagerat", "Känd"];
 
@@ -10,6 +12,8 @@ export function ContactsView(props: {
   client: SupabaseClient;
   characterId: string;
   contacts: Contact[] | null;
+  entries?: KnowledgeEntry[];
+  links?: Link[];
   onChanged: () => void;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
@@ -65,6 +69,14 @@ export function ContactsView(props: {
                 </span>
               </div>
               {c.note && editing !== c.persona_id && <p className="t-prose-small">{c.note}</p>}
+              <KnowledgeList
+                client={props.client}
+                characterId={props.characterId}
+                personaId={c.persona_id}
+                entries={props.entries ?? []}
+                links={props.links ?? []}
+                onChanged={props.onChanged}
+              />
               {editing === c.persona_id ? (
                 <div className="mk-col" style={{ marginTop: 8 }}>
                   <label className="mk-col">
