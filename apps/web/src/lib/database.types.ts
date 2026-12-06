@@ -3051,6 +3051,9 @@ isOneToOne: false
 "staff_queue":
 { Args: { "p_chronicle": string }; Returns: Json
                            },
+"staff_test_next_night":
+{ Args: { "p_account": string }; Returns: Json
+                           },
 "start_story":
 { Args: { "p_character": string,"p_cooldown": string,"p_entry": string,"p_hours": number,"p_story": string,"p_version": number }; Returns: string
                            },
