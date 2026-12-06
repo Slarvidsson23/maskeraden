@@ -259,14 +259,14 @@ isOneToOne: false
                   ]
                 },"business": {
                   Row: {
-                    "acquired_at": string | null,"area_id": string,"blood": number,"chronicle_id": string,"clans": (string)[],"extraction": string,"extraction_chapters": number,"id": string,"keeper_loyalty": number,"kind": string,"level": number,"name": string,"owner_character_id": string | null,"owner_persona_id": string | null,"rumored_level": number,"slug": string,"visibility": number
+                    "acquired_at": string | null,"area_id": string,"blood": number,"chronicle_id": string,"clans": (string)[],"extraction": string,"extraction_chapters": number,"id": string,"keeper_loyalty": number,"kind": string,"level": number,"name": string,"owner_character_id": string | null,"owner_persona_id": string | null,"rumored_level": number,"slug": string,"starved_chapter": string | null,"tended_chapter": string | null,"visibility": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "acquired_at"?: string | null,"area_id": string,"blood"?: number,"chronicle_id": string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"id"?: string,"keeper_loyalty"?: number,"kind": string,"level": number,"name": string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug": string,"visibility"?: number
+                    "acquired_at"?: string | null,"area_id": string,"blood"?: number,"chronicle_id": string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"id"?: string,"keeper_loyalty"?: number,"kind": string,"level": number,"name": string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug": string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
                   }
                   Update: {
-                    "acquired_at"?: string | null,"area_id"?: string,"blood"?: number,"chronicle_id"?: string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"id"?: string,"keeper_loyalty"?: number,"kind"?: string,"level"?: number,"name"?: string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug"?: string,"visibility"?: number
+                    "acquired_at"?: string | null,"area_id"?: string,"blood"?: number,"chronicle_id"?: string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"id"?: string,"keeper_loyalty"?: number,"kind"?: string,"level"?: number,"name"?: string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug"?: string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
                   }
                   Relationships: [
                     {
@@ -292,6 +292,62 @@ isOneToOne: false
       columns: ["owner_persona_id"]
 isOneToOne: false
       referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_starved_chapter_fkey"
+      columns: ["starved_chapter"]
+isOneToOne: false
+      referencedRelation: "chapter"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_tended_chapter_fkey"
+      columns: ["tended_chapter"]
+isOneToOne: false
+      referencedRelation: "chapter"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"business_challenge": {
+                  Row: {
+                    "attack": number,"attacker_character_id": string | null,"business_id": string,"chronicle_id": string,"defense": number,"id": string,"kind": string,"opened_at": string,"opened_chapter": string,"owner_character_id": string,"resolved_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attack": number,"attacker_character_id"?: string | null,"business_id": string,"chronicle_id": string,"defense"?: number,"id"?: string,"kind": string,"opened_at"?: string,"opened_chapter": string,"owner_character_id": string,"resolved_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "attack"?: number,"attacker_character_id"?: string | null,"business_id"?: string,"chronicle_id"?: string,"defense"?: number,"id"?: string,"kind"?: string,"opened_at"?: string,"opened_chapter"?: string,"owner_character_id"?: string,"resolved_at"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_challenge_attacker_character_id_fkey"
+      columns: ["attacker_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_challenge_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "business"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_challenge_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_challenge_opened_chapter_fkey"
+      columns: ["opened_chapter"]
+isOneToOne: false
+      referencedRelation: "chapter"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_challenge_owner_character_id_fkey"
+      columns: ["owner_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
       referencedColumns: ["id"]
     }
                   ]
@@ -407,6 +463,26 @@ isOneToOne: false
       foreignKeyName: "character_domitor_character_id_fkey"
       columns: ["domitor_character_id"]
 isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"character_empire": {
+                  Row: {
+                    "character_id": string,"heat": number,"last_pressure": NonNullable<Json>,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"heat"?: number,"last_pressure"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "character_id"?: string,"heat"?: number,"last_pressure"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "character_empire_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: true
       referencedRelation: "character"
       referencedColumns: ["id"]
     }
@@ -2813,8 +2889,19 @@ isOneToOne: false
 "business_acquire":
 { Args: { "p_character": string,"p_slug": string }; Returns: Json
                            },
+"business_attack":
+{ Args: { "p_character": string,"p_kind": string,"p_points": number,"p_slug": string }; Returns: Json
+                           },
 "business_boast":
 { Args: { "p_body": string,"p_character": string,"p_slug": string }; Returns: Json
+                           },
+"business_chains":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "a": string,"b": string,"key": string,"label": string
+            }[]
+                           },
+"business_defend":
+{ Args: { "p_challenge": string,"p_character": string,"p_points": number }; Returns: Json
                            },
 "business_learn":
 { Args: { "p_business": string,"p_character": string,"p_level": number,"p_persona": string,"p_source": string }; Returns: undefined
@@ -2827,6 +2914,9 @@ isOneToOne: false
                            },
 "business_set_extraction":
 { Args: { "p_character": string,"p_level": string,"p_slug": string }; Returns: string
+                           },
+"business_tend":
+{ Args: { "p_action": string,"p_character": string,"p_slug": string }; Returns: Json
                            },
 "buy_trait":
 { Args: { "p_character": string,"p_cost": number,"p_from": number,"p_group": string,"p_key": string,"p_to": number }; Returns: Json
@@ -2991,6 +3081,17 @@ isOneToOne: false
 "emit":
 { Args: { "p_channel"?: string,"p_event": number,"p_params": Json,"p_recipient": string,"p_scene": string,"p_shown"?: (string)[],"p_template": string }; Returns: string
                            },
+"empire_bump":
+{ Args: { "p_character": string,"p_n": number }; Returns: undefined
+                           },
+"empire_chains":
+{ Args: { "p_character": string }; Returns: {
+              "a": string,"b": string,"key": string,"label": string
+            }[]
+                           },
+"empire_pressure":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "enqueue_night_work":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -3136,6 +3237,9 @@ isOneToOne: false
             }[]
                            },
 "my_court":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_empire":
 { Args: { "p_character": string }; Returns: Json
                            },
 "my_evidence":
@@ -3362,6 +3466,9 @@ isOneToOne: false
 "request_presentation":
 { Args: { "p_character": string,"p_claim": Json }; Returns: string
                            },
+"resolve_business_challenges":
+{ Args: { "p_chapter": string }; Returns: number
+                           },
 "resolve_conflict_turn":
 { Args: { "p_a_state": Json,"p_a_weapon": string,"p_b_state": Json,"p_b_weapon": string,"p_conflict": string,"p_lines": Json,"p_reason": string,"p_turn": number,"p_winner": string }; Returns: undefined
                            },
@@ -3462,6 +3569,9 @@ isOneToOne: false
                            },
 "settle_economy":
 { Args: { "p_chapter": string,"p_chronicle": string }; Returns: number
+                           },
+"settle_empire":
+{ Args: { "p_chapter": string }; Returns: number
                            },
 "settle_npcs":
 { Args: { "p_scene": string }; Returns: undefined

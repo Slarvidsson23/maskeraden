@@ -5,6 +5,7 @@ import {
   businessYield,
   EXTRACTION,
   EXTRACTION_LEVELS,
+  inChain,
   KNOWLEDGE,
   type ExtractionLevel,
 } from "@maskeraden/rules-engine";
@@ -14,6 +15,7 @@ import { Icon, Tag } from "@maskeraden/ui";
 import { CLAN_NAME, clanTone } from "../lib/taggar.ts";
 import { callFn } from "../lib/api.ts";
 import { rpc } from "../lib/rpc.ts";
+import { AttackForm, CareAndDefense, EmpirePanel, type Empire } from "./Uppmarksamhet.tsx";
 
 /** En rad ur business_list: det rollen själv vet. Ägaren syns bara för ägaren. */
 interface Row {
@@ -73,8 +75,14 @@ const SPHERE_NAMES: Record<string, string> = {
   gatan: "gatan",
 };
 
-function yieldLine(b: Business, extraction: ExtractionLevel, clanFit: boolean, loyalty: number) {
-  const y = businessYield(b.kind, b.level, extraction, clanFit, loyalty);
+function yieldLine(
+  b: Business,
+  extraction: ExtractionLevel,
+  clanFit: boolean,
+  loyalty: number,
+  level: number = b.level,
+) {
+  const y = businessYield(b.kind, level, extraction, clanFit, loyalty);
   const parts = [
     y.capital ? `${k(y.capital)} K kapital` : null,
     y.influence && y.sphere ? `${k(y.influence)} inflytande i ${SPHERE_NAMES[y.sphere] ?? y.sphere}` : null,
@@ -142,7 +150,14 @@ function Catalog(props: { b: Business }) {
   );
 }
 
-function MyBusiness(props: { client: SupabaseClient; characterId: string; row: Row; onChanged: () => void }) {
+function MyBusiness(props: {
+  client: SupabaseClient;
+  characterId: string;
+  row: Row;
+  chained: boolean;
+  empire: Empire | null;
+  onChanged: () => void;
+}) {
   const { row } = props;
   const b = businessBySlug(row.slug);
   const [level, setLevel] = useState<ExtractionLevel>(row.extraction ?? "normalt");
@@ -263,7 +278,9 @@ function MyBusiness(props: { client: SupabaseClient; characterId: string; row: R
         ))}
       </fieldset>
       <p className="t-ui-caption" style={{ margin: 0 }}>
-        Varje kapitel: {yieldLine(b, level, !!row.clan_fit, row.loyalty ?? 3)}.
+        Varje kapitel:{" "}
+        {yieldLine(b, level, !!row.clan_fit, row.loyalty ?? 3, row.level + (props.chained ? 1 : 0))}
+        {props.chained ? " (med kedjan)" : ""}.
         {row.extraction === "utsugning" && (row.extraction_chapters ?? 0) >= 1
           ? " Ett kapitel till av utsugning, och något går sönder."
           : ""}
@@ -314,6 +331,18 @@ function MyBusiness(props: { client: SupabaseClient; characterId: string; row: R
         <p className="t-ui-caption" role="alert" style={{ margin: 0 }}>
           {error}
         </p>
+      )}
+      {props.empire && (
+        <CareAndDefense
+          client={props.client}
+          characterId={props.characterId}
+          slug={row.slug}
+          name={row.name}
+          level={row.level}
+          loyalty={row.loyalty ?? 3}
+          empire={props.empire}
+          onChanged={props.onChanged}
+        />
       )}
     </article>
   );
@@ -413,9 +442,14 @@ function CityBusiness(props: {
  */
 export function RorelserView(props: { client: SupabaseClient; characterId: string }) {
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [empire, setEmpire] = useState<Empire | null>(null);
   const load = useCallback(async () => {
-    const { data } = await rpc(props.client, "business_list", { p_character: props.characterId });
-    setRows((data as Row[] | null) ?? []);
+    const [list, emp] = await Promise.all([
+      rpc(props.client, "business_list", { p_character: props.characterId }),
+      rpc(props.client, "my_empire", { p_character: props.characterId }),
+    ]);
+    setRows((list.data as Row[] | null) ?? []);
+    setEmpire((emp.data as Empire | null) ?? null);
   }, [props.client, props.characterId]);
   useEffect(() => {
     void load();
@@ -423,6 +457,10 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
 
   if (!rows) return <p className="muted">Hämtar …</p>;
   const mine = rows.filter((r) => r.mine);
+  const holdings = mine.flatMap((r) => {
+    const b = businessBySlug(r.slug);
+    return b ? [{ kind: b.kind }] : [];
+  });
   const known = rows.filter((r) => !r.mine && r.knowledge);
   const inCatalog = new Set(BUSINESSES.map((b) => b.slug));
   const others = rows.filter((r) => !r.mine && inCatalog.has(r.slug));
@@ -438,7 +476,13 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
           berättar det, och det du tar ut märks hos människorna som arbetar där. Avkastningen kommer vid
           kapitelskiftet. Fursten tar inget tionde av det han inte vet om.
         </p>
+        <p className="t-prose-small muted" style={{ margin: 0, maxWidth: 640 }}>
+          Men ju mer du håller och ju hårdare du tar, desto fler tittar. Den som syns blir utmanad, och den
+          som syns för mycket får hovet på sig.
+        </p>
       </header>
+
+      {empire && (mine.length > 0 || empire.heat > 0) && <EmpirePanel empire={empire} />}
 
       <section className="mk-col" style={{ gap: 10 }} aria-labelledby="mina-rorelser">
         <h2 id="mina-rorelser" className="t-ui-label">
@@ -455,6 +499,11 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
               client={props.client}
               characterId={props.characterId}
               row={r}
+              chained={(() => {
+                const b = businessBySlug(r.slug);
+                return !!b && inChain(b.kind, holdings);
+              })()}
+              empire={empire}
               onChanged={load}
             />
           ))
@@ -468,9 +517,24 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
           </h2>
           <ul className="mk-col" style={{ gap: 4, listStyle: "none", padding: 0, margin: 0 }}>
             {known.map((r) => (
-              <li key={r.slug} className="t-ui-caption">
-                <span className="t-ui-body">{r.name}.</span> {KNOWLEDGE[r.knowledge!]}:{" "}
-                {r.suspect ?? "någon står bakom den"}.
+              <li key={r.slug} className="t-ui-caption mk-col" style={{ gap: 4 }}>
+                <span>
+                  <span className="t-ui-body">{r.name}.</span> {KNOWLEDGE[r.knowledge!]}:{" "}
+                  {r.suspect ?? "någon står bakom den"}.
+                </span>
+                {empire && (r.knowledge ?? 0) >= 2 && (
+                  <details>
+                    <summary className="t-ui-caption">Gör något åt det</summary>
+                    <AttackForm
+                      client={props.client}
+                      characterId={props.characterId}
+                      slug={r.slug}
+                      name={r.name}
+                      empire={empire}
+                      onChanged={load}
+                    />
+                  </details>
+                )}
               </li>
             ))}
           </ul>

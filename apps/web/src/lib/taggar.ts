@@ -56,7 +56,8 @@ export function sinceCategory(template: string): keyof typeof SINCE {
   if (template.startsWith("scenario.") || template === "opening.new") return "city";
   if (template.startsWith("trace.") || template.startsWith("conflict.") || template === "night.hungry")
     return "danger";
-  if (template.startsWith("economy.") || template.startsWith("business.")) return "money";
+  if (template.startsWith("economy.") || template.startsWith("business.") || template.startsWith("empire."))
+    return "money";
   if (template.startsWith("story.") || template === "receipt") return "mine";
   if (template.startsWith("boon.")) return "answer";
   return "other";
@@ -70,7 +71,8 @@ export function sinceTarget(template: string): { view: string; tab?: string; lab
   if (template.startsWith("rumor.")) return { view: "inbox", tab: "rumors", label: "Läs ryktet" };
   if (template.startsWith("court.") || template.startsWith("boon.") || template.startsWith("status."))
     return { view: "court", label: "Till hovet" };
-  if (template.startsWith("business.")) return { view: "businesses", label: "Till Rörelser" };
+  if (template.startsWith("business.") || template.startsWith("empire."))
+    return { view: "businesses", label: "Till Rörelser" };
   if (template.startsWith("economy.")) return { view: "haven", label: "Till Tillhåll" };
   if (template.startsWith("story.") || template === "opening.new")
     return { view: "map", label: "Till staden" };
