@@ -259,14 +259,14 @@ isOneToOne: false
                   ]
                 },"business": {
                   Row: {
-                    "acquired_at": string | null,"area_id": string,"blood": number,"chronicle_id": string,"clans": (string)[],"extraction": string,"extraction_chapters": number,"id": string,"keeper_loyalty": number,"kind": string,"level": number,"name": string,"owner_character_id": string | null,"owner_persona_id": string | null,"rumored_level": number,"slug": string,"starved_chapter": string | null,"tended_chapter": string | null,"visibility": number
+                    "acquired_at": string | null,"area_id": string,"blood": number,"chronicle_id": string,"clans": (string)[],"extraction": string,"extraction_chapters": number,"hunt": number,"hunted_night": string | null,"id": string,"keeper_loyalty": number,"kind": string,"level": number,"name": string,"owner_character_id": string | null,"owner_persona_id": string | null,"rumored_level": number,"slug": string,"starved_chapter": string | null,"tended_chapter": string | null,"visibility": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "acquired_at"?: string | null,"area_id": string,"blood"?: number,"chronicle_id": string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"id"?: string,"keeper_loyalty"?: number,"kind": string,"level": number,"name": string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug": string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
+                    "acquired_at"?: string | null,"area_id": string,"blood"?: number,"chronicle_id": string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"hunt"?: number,"hunted_night"?: string | null,"id"?: string,"keeper_loyalty"?: number,"kind": string,"level": number,"name": string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug": string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
                   }
                   Update: {
-                    "acquired_at"?: string | null,"area_id"?: string,"blood"?: number,"chronicle_id"?: string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"id"?: string,"keeper_loyalty"?: number,"kind"?: string,"level"?: number,"name"?: string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug"?: string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
+                    "acquired_at"?: string | null,"area_id"?: string,"blood"?: number,"chronicle_id"?: string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"hunt"?: number,"hunted_night"?: string | null,"id"?: string,"keeper_loyalty"?: number,"kind"?: string,"level"?: number,"name"?: string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug"?: string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
                   }
                   Relationships: [
                     {
@@ -280,6 +280,12 @@ isOneToOne: false
       columns: ["chronicle_id"]
 isOneToOne: false
       referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_hunted_night_fkey"
+      columns: ["hunted_night"]
+isOneToOne: false
+      referencedRelation: "night"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "business_owner_character_id_fkey"
@@ -3110,6 +3116,9 @@ isOneToOne: false
 "block_persona":
 { Args: { "p_block": boolean,"p_character": string,"p_persona": string }; Returns: undefined
                            },
+"blood_pool_max":
+{ Args: { "p_character": string }; Returns: number
+                           },
 "board":
 { Args: { "p_character": string,"p_place": string }; Returns: {
               "author": string,"body": string,"created_at": string,"id": string,"mine": boolean
@@ -3134,6 +3143,9 @@ isOneToOne: false
                            },
 "business_defend":
 { Args: { "p_challenge": string,"p_character": string,"p_points": number }; Returns: Json
+                           },
+"business_hunt":
+{ Args: { "p_character": string,"p_slug": string }; Returns: Json
                            },
 "business_learn":
 { Args: { "p_business": string,"p_character": string,"p_level": number,"p_persona": string,"p_source": string }; Returns: undefined
