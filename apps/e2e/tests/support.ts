@@ -164,7 +164,12 @@ export interface A11yIssue {
 }
 
 /** Tillgänglighet enligt WCAG 2.2 AA med axe. Brister samlas och redovisas i slutet av provet. */
+/** En skärmbild av varje vy som provas, för granskning av utseendet. Laddas upp som artefakt i CI. */
+let shot = 0;
 export async function a11y(page: Page, where: string, found: A11yIssue[]) {
+  shot += 1;
+  const name = `${String(shot).padStart(2, "0")} ${where}`.replace(/[^\p{L}\p{N} _-]/gu, "");
+  await page.screenshot({ path: `skarmbilder/${name}.png`, fullPage: true }).catch(() => undefined);
   const r = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();

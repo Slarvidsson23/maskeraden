@@ -145,6 +145,13 @@ jobs:
           pnpm --filter @maskeraden/e2e e2e
       - if: failure()
         run: tail -n 200 functions.log
+      - name: Skärmbilder av vyerna
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skarmbilder
+          path: apps/e2e/skarmbilder
+          retention-days: 7
       - name: Sidan när provet stannade
         if: failure()
         run: find apps/e2e/test-results -name error-context.md -exec cat {} \;
