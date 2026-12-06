@@ -1,0 +1,22 @@
+/**
+ * Bifigurer som stories och öppningar kan referera till med nyckel. Samma nycklar finns i databasens
+ * npc-tabell (supabase/seed.sql); ett test håller dem i takt.
+ */
+export interface NpcInfo {
+  slug: string;
+  name: string;
+  kind: "human" | "vampire" | "ghoul";
+}
+
+export const NPCS: readonly NpcInfo[] = [
+  { slug: "agnes-wrede", name: "Agnes Wrede", kind: "vampire" },
+  { slug: "carl-holm", name: "Carl Holm", kind: "vampire" },
+  { slug: "ruth", name: "Ruth", kind: "vampire" },
+  { slug: "nadja", name: "Nadja Ryd", kind: "vampire" },
+  { slug: "viktor", name: "Viktor Ed", kind: "human" },
+  { slug: "disa", name: "Disa West", kind: "human" },
+  { slug: "marit-berg", name: "Marit Berg", kind: "human" },
+  { slug: "annika-salo", name: "Annika Salo", kind: "human" },
+  { slug: "lea-nordin", name: "Lea Nordin", kind: "human" },
+  { slug: "bo-vik", name: "Bo Vik", kind: "human" },
+];

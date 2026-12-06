@@ -26,5 +26,4 @@ export const Q = {
   lore: "lore_id, title, body, learned_at",
   purse: "capital, influence, intel, home_sphere, upkeep_warned",
   economyLedger: "kind, capital, influence, sphere, intel, note, created_at",
-  evidence: "id, summary, source, created_at",
 } as const;

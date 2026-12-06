@@ -8,6 +8,10 @@
 //   POST /characters/story     { official, trueStory }  Officiell och sann berättelse
 //   POST /characters/consequence { level }          Konsekvensnivå 1–3. En sänkning gäller från nästa kapitel
 //   POST /characters/block     { personaId, block }  Blockera kontot bakom en persona (alla dess personas)
+//   POST /characters/evidence/give { evidenceId, personaId }  Lämna ett bevis till någon man vet namnet på
+//   POST /characters/facts/share   { factId, personaId }      Berätta något man vet; mottagaren får lägre säkerhet
+//   POST /characters/openings/answer  { openingId, text }     Svara på en öppning
+//   POST /characters/openings/decline { openingId }           Tacka nej, utan att någon får veta det
 //
 // Regelmotorn validerar allt. Klienten bestämmer aldrig värden själv.
 import {
@@ -45,9 +49,18 @@ Deno.serve(async (req) => {
   if (b && subpath(req, "characters") === "/xp") return await buyXp(req, b);
   if (
     b &&
-    ["/alias", "/persona", "/knowledge", "/story", "/consequence", "/block"].includes(
-      subpath(req, "characters"),
-    )
+    [
+      "/alias",
+      "/persona",
+      "/knowledge",
+      "/story",
+      "/consequence",
+      "/block",
+      "/evidence/give",
+      "/facts/share",
+      "/openings/answer",
+      "/openings/decline",
+    ].includes(subpath(req, "characters"))
   )
     return await personas(req, subpath(req, "characters"), b);
   if (!b || typeof b.draft !== "object" || b.draft === null) return problem("BAD_REQUEST", "Utkast saknas.");
@@ -222,6 +235,45 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     });
     if (error) return dbError(error);
     return json(data);
+  }
+  const isId = (x: unknown): x is string => typeof x === "string" && UUID_RE.test(x);
+  if (path === "/evidence/give") {
+    if (!isId(b.evidenceId) || !isId(b.personaId))
+      return problem("BAD_REQUEST", "Vilket bevis, och till vem?");
+    const { error } = await db.rpc("give_evidence", {
+      p_character: characterId,
+      p_evidence: b.evidenceId,
+      p_persona: b.personaId,
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  if (path === "/facts/share") {
+    if (!isId(b.factId) || !isId(b.personaId)) return problem("BAD_REQUEST", "Vad, och till vem?");
+    const { error } = await db.rpc("share_knowledge", {
+      p_character: characterId,
+      p_item: b.factId,
+      p_persona: b.personaId,
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  if (path === "/openings/answer") {
+    const text = str(b.text, 2, 1000);
+    if (!isId(b.openingId) || !text) return problem("BAD_REQUEST", "Skriv ett svar.");
+    const { error } = await db.rpc("answer_opening", {
+      p_character: characterId,
+      p_opening: b.openingId,
+      p_text: text,
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  if (path === "/openings/decline") {
+    if (!isId(b.openingId)) return problem("BAD_REQUEST", "Vilken öppning?");
+    const { error } = await db.rpc("decline_opening", { p_character: characterId, p_opening: b.openingId });
+    if (error) return dbError(error);
+    return json({ ok: true });
   }
   if (path === "/block") {
     if (typeof b.personaId !== "string" || !UUID_RE.test(b.personaId)) return problem("BAD_REQUEST", "Vem?");

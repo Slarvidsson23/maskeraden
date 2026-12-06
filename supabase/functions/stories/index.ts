@@ -8,10 +8,13 @@ import {
   choose,
   cryptoRng,
   generationLimits,
+  EMPTY_WORLD,
   isDenied,
+  storyAvailable,
   viewNode,
   type Story,
   type StoryContext,
+  type StoryWorld,
 } from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
@@ -27,7 +30,7 @@ interface Loaded {
 }
 
 async function load(db: SupabaseClient, characterId: string): Promise<Loaded | null> {
-  const [{ data: c }, { data: s }, { data: flags }] = await Promise.all([
+  const [{ data: c }, { data: s }, { data: flags }, { data: world }] = await Promise.all([
     db
       .from("character")
       .select(
@@ -37,6 +40,8 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       .single(),
     db.from("character_sheet").select("*").eq("character_id", characterId).single(),
     db.rpc("my_flags", { p_character: characterId }),
+    // Stadens läge: kunskap, bevis, bifigurernas minne, scenarier, områden och ämbeten. Stannar på servern.
+    db.rpc("story_world", { p_character: characterId }),
   ]);
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;
@@ -47,6 +52,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       selfControl: Number(virtues.self_control ?? 1),
       virtues,
       flags: (flags ?? {}) as Record<string, boolean>,
+      world: { ...EMPTY_WORLD, ...((world ?? {}) as Partial<StoryWorld>) },
     },
     bloodMax: generationLimits(c.temp_generation ?? c.true_generation ?? 13).maxBlood,
     chronicleId: c.chronicle_id,
@@ -97,7 +103,10 @@ Deno.serve(async (req) => {
     const { data: areas } = await db.from("area").select("slug, name");
     const areaName = new Map((areas ?? []).map((a) => [a.slug as string, a.name as string]));
     return json({
-      stories: STORIES.filter((s) => allowed(s, L.limits)).map((s) => {
+      // En story knuten till ett scenario visas bara medan det pågår, och bara om dess villkor är uppfyllda.
+      stories: STORIES.filter(
+        (s) => allowed(s, L.limits) && (storyAvailable(s, L.ctx) || active?.story_id === s.id),
+      ).map((s) => {
         const mine = (runs ?? []).filter((r) => r.story_id === s.id);
         const resting =
           s.cooldown === "once"
@@ -123,7 +132,8 @@ Deno.serve(async (req) => {
 
   if (path === "/start") {
     const story = typeof b.storyId === "string" ? storyById(b.storyId) : undefined;
-    if (!story || !allowed(story, L.limits)) return problem("NOT_FOUND", "Den storyn finns inte.");
+    if (!story || !allowed(story, L.limits) || !storyAvailable(story, L.ctx))
+      return problem("NOT_FOUND", "Den storyn finns inte.");
     const { data, error } = await db.rpc("start_story", {
       p_character: characterId,
       p_story: story.id,
@@ -157,6 +167,7 @@ Deno.serve(async (req) => {
       p_area_slug: story.area,
       p_blood_max: L.bloodMax,
       p_title: story.title,
+      p_from: active.node_id,
     });
     if (error) return dbError(error);
     const done = step.next === "END";

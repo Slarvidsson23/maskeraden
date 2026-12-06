@@ -58,6 +58,13 @@ Deno.serve(async (req) => {
       return json(data ?? []);
     }
 
+    case "/npcs/memory": {
+      // Vad varje bifigur minns av rollpersonerna, så att den som spelar bifiguren gör det i takt med vad som hänt.
+      const { data, error } = await db.rpc("npc_memories", { p_chronicle: chronicleId });
+      if (error) return dbError(error);
+      return json(data ?? []);
+    }
+
     case "/npcs/create": {
       const name = typeof b.name === "string" ? b.name.trim() : "";
       const shortDesc = typeof b.shortDesc === "string" ? b.shortDesc.trim() : "";

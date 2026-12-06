@@ -68,6 +68,9 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
   ROUTINE_LIMIT: ["DENIED", "Du kan ha högst tre rutiner."],
   NO_AUDIENCE: ["DENIED", "Ingen är där för att höra."],
   STORY_ACTIVE: ["DENIED", "Gör klart den story du redan är i först."],
+  STORY_STALE: ["CONFLICT", "Det valet är redan gjort."],
+  NOT_KNOWN: ["DENIED", "Du vet inte vem det är."],
+  OPENING_CLOSED: ["DENIED", "Det erbjudandet gäller inte längre."],
   STORY_COOLDOWN: ["DENIED", "Den storyn har du redan upplevt för den här gången."],
 };
 

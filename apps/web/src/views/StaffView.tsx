@@ -120,7 +120,12 @@ export function StaffView(props: { client: SupabaseClient; places: Place[] }) {
         </p>
       )}
       {tab === "queue" && <QueueTab call={call} />}
-      {tab === "npcs" && <NpcTab call={call} places={props.places} />}
+      {tab === "npcs" && (
+        <>
+          <NpcTab call={call} places={props.places} />
+          <NpcMemory call={call} />
+        </>
+      )}
       {tab === "scenes" && <ScenesTab call={call} />}
       {tab === "edicts" && <EdictTab call={call} />}
       {tab === "areas" && <AreasTab call={call} />}
@@ -407,6 +412,38 @@ function QueueTab({ call }: { call: Call }) {
         </div>
       )}
     </div>
+  );
+}
+
+interface NpcMemoryRow {
+  npc: string;
+  slug: string;
+  kind: string;
+  memories: { who: string; attitude: number; marks: string[]; history: { at: string; note: string }[] }[];
+}
+
+/** Vad bifigurerna minns av rollpersonerna. Den som spelar en bifigur gör det i takt med vad som hänt. */
+function NpcMemory({ call }: { call: Call }) {
+  const [rows, setRows] = useState<NpcMemoryRow[]>([]);
+  useEffect(() => void call<NpcMemoryRow[]>("npcs/memory").then((d) => setRows(d ?? [])), [call]);
+  const met = rows.filter((r) => r.memories.length > 0);
+  return (
+    <section style={{ marginTop: 24 }}>
+      <h2 className="t-ui-heading">Vad bifigurerna minns</h2>
+      {met.length === 0 && <p className="muted">Ingen bifigur har mött någon rollperson ännu.</p>}
+      {met.map((r) => (
+        <div key={r.slug} className="mk-card" style={{ marginBottom: 8 }}>
+          <div className="t-ui-label">{r.npc}</div>
+          {r.memories.map((m) => (
+            <p key={m.who} className="t-prose-small" style={{ margin: "4px 0" }}>
+              <b>{m.who}</b> ({m.attitude > 0 ? "+" : ""}
+              {m.attitude}){m.marks.length > 0 && ` · ${m.marks.join(", ")}`}:{" "}
+              {m.history.map((h) => h.note).join(" ")}
+            </p>
+          ))}
+        </div>
+      ))}
+    </section>
   );
 }
 

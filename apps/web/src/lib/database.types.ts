@@ -709,14 +709,14 @@ isOneToOne: false
                   ]
                 },"evidence": {
                   Row: {
-                    "area_id": string | null,"chronicle_id": string,"created_at": string,"holder_character_id": string,"id": string,"points_to_persona_id": string | null,"source": string,"summary": string,"trace_id": string | null
+                    "area_id": string | null,"body": string | null,"chronicle_id": string,"created_at": string,"found_by_character_id": string | null,"holder_character_id": string,"id": string,"points_to_persona_id": string | null,"source": string,"story_key": string | null,"summary": string,"trace_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "area_id"?: string | null,"chronicle_id": string,"created_at"?: string,"holder_character_id": string,"id"?: string,"points_to_persona_id"?: string | null,"source": string,"summary": string,"trace_id"?: string | null
+                    "area_id"?: string | null,"body"?: string | null,"chronicle_id": string,"created_at"?: string,"found_by_character_id"?: string | null,"holder_character_id": string,"id"?: string,"points_to_persona_id"?: string | null,"source": string,"story_key"?: string | null,"summary": string,"trace_id"?: string | null
                   }
                   Update: {
-                    "area_id"?: string | null,"chronicle_id"?: string,"created_at"?: string,"holder_character_id"?: string,"id"?: string,"points_to_persona_id"?: string | null,"source"?: string,"summary"?: string,"trace_id"?: string | null
+                    "area_id"?: string | null,"body"?: string | null,"chronicle_id"?: string,"created_at"?: string,"found_by_character_id"?: string | null,"holder_character_id"?: string,"id"?: string,"points_to_persona_id"?: string | null,"source"?: string,"story_key"?: string | null,"summary"?: string,"trace_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -730,6 +730,12 @@ isOneToOne: false
       columns: ["chronicle_id"]
 isOneToOne: false
       referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_found_by_character_id_fkey"
+      columns: ["found_by_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "evidence_holder_character_id_fkey"
@@ -826,6 +832,26 @@ isOneToOne: false
       columns: ["persona_id"]
 isOneToOne: false
       referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"knowledge_item": {
+                  Row: {
+                    "body": string,"certainty": string,"character_id": string,"created_at": string,"id": string,"key": string,"source_label": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"certainty"?: string,"character_id": string,"created_at"?: string,"id"?: string,"key": string,"source_label"?: string,"title": string
+                  }
+                  Update: {
+                    "body"?: string,"certainty"?: string,"character_id"?: string,"created_at"?: string,"id"?: string,"key"?: string,"source_label"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "knowledge_item_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
       referencedColumns: ["id"]
     }
                   ]
@@ -977,6 +1003,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"npc": {
+                  Row: {
+                    "chronicle_id": string,"id": string,"kind": string,"name": string,"persona_id": string | null,"short_desc": string,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"id"?: string,"kind": string,"name": string,"persona_id"?: string | null,"short_desc"?: string,"slug": string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"id"?: string,"kind"?: string,"name"?: string,"persona_id"?: string | null,"short_desc"?: string,"slug"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "npc_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "npc_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"npc_memory": {
+                  Row: {
+                    "attitude": number,"character_id": string,"first_met_at": string,"history": NonNullable<Json>,"marks": (string)[],"npc_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attitude"?: number,"character_id": string,"first_met_at"?: string,"history"?: NonNullable<Json>,"marks"?: (string)[],"npc_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "attitude"?: number,"character_id"?: string,"first_met_at"?: string,"history"?: NonNullable<Json>,"marks"?: (string)[],"npc_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "npc_memory_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "npc_memory_npc_id_fkey"
+      columns: ["npc_id"]
+isOneToOne: false
+      referencedRelation: "npc"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"observation": {
                   Row: {
                     "channel": string,"event_id": number,"id": string,"learned_at": string,"observed_at": string,"params": NonNullable<Json>,"read_at": string | null,"recipient_character_id": string,"scene_id": string | null,"shown_persona_ids": (string)[],"template": string
@@ -1046,6 +1124,76 @@ isOneToOne: false
       columns: ["account_id"]
 isOneToOne: false
       referencedRelation: "account"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"opening": {
+                  Row: {
+                    "body": string,"chronicle_id": string,"cost_hours": number,"created_at": string,"created_by_character_id": string | null,"deadline": string,"from_label": string,"id": string,"key": string,"npc_id": string | null,"place_id": string | null,"scenario_id": string | null,"source": string,"thanks": string | null,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"chronicle_id": string,"cost_hours"?: number,"created_at"?: string,"created_by_character_id"?: string | null,"deadline": string,"from_label": string,"id"?: string,"key": string,"npc_id"?: string | null,"place_id"?: string | null,"scenario_id"?: string | null,"source": string,"thanks"?: string | null,"title": string
+                  }
+                  Update: {
+                    "body"?: string,"chronicle_id"?: string,"cost_hours"?: number,"created_at"?: string,"created_by_character_id"?: string | null,"deadline"?: string,"from_label"?: string,"id"?: string,"key"?: string,"npc_id"?: string | null,"place_id"?: string | null,"scenario_id"?: string | null,"source"?: string,"thanks"?: string | null,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "opening_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opening_created_by_character_id_fkey"
+      columns: ["created_by_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opening_npc_id_fkey"
+      columns: ["npc_id"]
+isOneToOne: false
+      referencedRelation: "npc"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opening_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opening_scenario_id_fkey"
+      columns: ["scenario_id"]
+isOneToOne: false
+      referencedRelation: "scenario"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"opening_recipient": {
+                  Row: {
+                    "answer": string | null,"answered_at": string | null,"character_id": string,"created_at": string,"opening_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer"?: string | null,"answered_at"?: string | null,"character_id": string,"created_at"?: string,"opening_id": string,"status"?: string
+                  }
+                  Update: {
+                    "answer"?: string | null,"answered_at"?: string | null,"character_id"?: string,"created_at"?: string,"opening_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "opening_recipient_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "opening_recipient_opening_id_fkey"
+      columns: ["opening_id"]
+isOneToOne: false
+      referencedRelation: "opening"
       referencedColumns: ["id"]
     }
                   ]
@@ -2189,6 +2337,9 @@ isOneToOne: false
 "advance_time_all":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"answer_opening":
+{ Args: { "p_character": string,"p_opening": string,"p_text": string }; Returns: undefined
+                           },
 "answer_response_window":
 { Args: { "p_character": string,"p_resolution": Json,"p_window": string }; Returns: undefined
                            },
@@ -2307,6 +2458,9 @@ isOneToOne: false
 "create_meeting":
 { Args: { "p_character": string,"p_description": string,"p_hours": number,"p_invite": (string)[],"p_mood": string,"p_new_place": string,"p_place": string,"p_starts": string,"p_title": string,"p_visibility": string }; Returns: Json
                            },
+"create_opening":
+{ Args: { "p_audience": string,"p_body": string,"p_chronicle": string,"p_creator": string,"p_deadline": string,"p_from": string,"p_key": string,"p_npc_slug": string,"p_place": string,"p_scenario_slug": string,"p_source": string,"p_thanks": string,"p_title": string }; Returns: string
+                           },
 "create_side_room":
 { Args: { "p_character": string,"p_name": string,"p_personas": (string)[],"p_scene": string }; Returns: string
                            },
@@ -2334,6 +2488,9 @@ isOneToOne: false
 "decide_presentation":
 { Args: { "p_by_label": string,"p_case": string,"p_decision": string,"p_note": string }; Returns: undefined
                            },
+"decline_opening":
+{ Args: { "p_character": string,"p_opening": string }; Returns: undefined
+                           },
 "delete_routine":
 { Args: { "p_character": string,"p_routine": string }; Returns: undefined
                            },
@@ -2360,6 +2517,9 @@ isOneToOne: false
 "expire_boon_invocations":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"expire_openings":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "expire_response_windows":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -2380,6 +2540,12 @@ isOneToOne: false
                            },
 "give_capital":
 { Args: { "p_amount": number,"p_character": string,"p_note": string,"p_to_persona": string }; Returns: undefined
+                           },
+"give_evidence":
+{ Args: { "p_character": string,"p_evidence": string,"p_persona": string }; Returns: undefined
+                           },
+"give_receipt":
+{ Args: { "p_character": string,"p_chronicle"?: string,"p_text": string }; Returns: undefined
                            },
 "give_status_marker":
 { Args: { "p_circle": string,"p_event_key": string,"p_event_text": string,"p_issuer": string,"p_issuer_label": string,"p_label": string,"p_positive": boolean,"p_subject_persona": string }; Returns: string
@@ -2434,6 +2600,11 @@ isOneToOne: false
 "kick_night_worker":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"known_facts":
+{ Args: { "p_character": string }; Returns: {
+              "body": string,"certainty": string,"created_at": string,"id": string,"source": string,"title": string
+            }[]
+                           },
 "labels_for":
 { Args: { "p_observer": string,"p_personas": (string)[] }; Returns: Json
                            },
@@ -2469,7 +2640,7 @@ isOneToOne: false
                            },
 "my_evidence":
 { Args: { "p_character": string }; Returns: {
-              "created_at": string,"id": string,"points_to": string,"source": string,"summary": string
+              "body": string,"created_at": string,"id": string,"points_to": string,"source": string,"summary": string
             }[]
                            },
 "my_flags":
@@ -2481,6 +2652,16 @@ isOneToOne: false
 "my_letters":
 { Args: { "p_character": string }; Returns: {
               "body": string,"delivered_at": string,"direction": string,"id": string,"other_label": string,"other_persona_id": string,"sent_at": string
+            }[]
+                           },
+"my_npcs":
+{ Args: { "p_character": string }; Returns: {
+              "attitude": number,"history": Json,"name": string,"short_desc": string,"updated_at": string,"word": string
+            }[]
+                           },
+"my_openings":
+{ Args: { "p_character": string }; Returns: {
+              "body": string,"cost_hours": number,"deadline": string,"from_label": string,"id": string,"place": string,"title": string
             }[]
                            },
 "my_personas":
@@ -2532,6 +2713,9 @@ isOneToOne: false
                            },
 "note_knowledge":
 { Args: { "p_certainty": string,"p_character": string,"p_field": string,"p_persona": string,"p_value": string }; Returns: undefined
+                           },
+"npc_memories":
+{ Args: { "p_chronicle": string }; Returns: Json
                            },
 "ooc_feed":
 { Args: { "p_channel": string }; Returns: {
@@ -2634,6 +2818,9 @@ isOneToOne: false
 "record_training":
 { Args: { "p_ability": string,"p_character": string,"p_gained": number,"p_hours": number,"p_roll": Json,"p_target": number,"p_threshold": number,"p_via_routine": boolean }; Returns: Json
                            },
+"remember":
+{ Args: { "p_character": string,"p_delta": number,"p_mark": string,"p_note": string,"p_npc": string }; Returns: undefined
+                           },
 "remove_board_post":
 { Args: { "p_character": string,"p_post": string }; Returns: undefined
                            },
@@ -2732,6 +2919,9 @@ isOneToOne: false
 "settle_economy":
 { Args: { "p_chapter": string,"p_chronicle": string }; Returns: number
                            },
+"share_knowledge":
+{ Args: { "p_character": string,"p_item": string,"p_persona": string }; Returns: undefined
+                           },
 "sheriff_desk":
 { Args: { "p_character": string }; Returns: Json
                            },
@@ -2753,7 +2943,10 @@ isOneToOne: false
 { Args: { "p_character": string,"p_cooldown": string,"p_entry": string,"p_hours": number,"p_story": string,"p_version": number }; Returns: string
                            },
 "story_step":
-{ Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_next": string,"p_roll": Json,"p_run": string,"p_text": string,"p_title": string }; Returns: Json
+{ Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_from"?: string,"p_next": string,"p_roll": Json,"p_run": string,"p_text": string,"p_title": string }; Returns: Json
+                           },
+"story_world":
+{ Args: { "p_character": string }; Returns: Json
                            },
 "summon":
 { Args: { "p_by": string,"p_persona": string,"p_reason": string }; Returns: string

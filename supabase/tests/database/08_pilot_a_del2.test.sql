@@ -98,7 +98,7 @@ select is((select kind from public.court_case where id = (select id from au)), '
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a8';
 select is(public.sheriff_desk('00000000-0000-7000-8000-00000000a008'), null, 'bara sheriffen ser skrivbordet');
-select is((select count(*)::int from public.evidence), 0, 'A ser inte sheriffens bevis');
+select throws_ok('select * from public.evidence', '42501', null, 'bevisen läses inte direkt');
 select is((select label from public.wanted_list('00000000-0000-7000-8000-00000000a008')), 'Ada', 'efterlysningen är offentlig');
 select throws_ok('select * from public.tip', '42501', null, 'tipsen är stängda');
 reset role;

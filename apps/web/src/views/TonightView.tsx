@@ -1,3 +1,4 @@
+import type React from "react";
 import type { MyCharacter } from "../lib/session.ts";
 import type { CalendarEvent } from "../lib/city.ts";
 import type { Clue, PublicScenario, Sanction } from "../lib/pilot.ts";
@@ -19,6 +20,8 @@ export function TonightView(props: {
   clues?: Clue[];
   sanctions?: Sanction[];
   paper?: NewsItem[];
+  /** Öppningar: någon i staden behöver något. Visas direkt under nattens timmar. */
+  openings?: React.ReactNode;
   onCreate: () => void;
   onGo: () => void;
 }) {
@@ -50,6 +53,7 @@ export function TonightView(props: {
               {props.hoursLeft} timmar kvar före gryningen
             </p>
           )}
+          {props.openings}
           {props.news && props.news.length > 0 && (
             <>
               <div className="overline" style={{ marginTop: 32 }}>
