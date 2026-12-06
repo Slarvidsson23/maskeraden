@@ -10,7 +10,7 @@ import {
 } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
-import { Tag } from "@maskeraden/ui";
+import { Icon, Tag } from "@maskeraden/ui";
 import { CLAN_NAME, clanTone } from "../lib/taggar.ts";
 import { callFn } from "../lib/api.ts";
 import { rpc } from "../lib/rpc.ts";
@@ -31,6 +31,8 @@ interface Row {
   knowledge?: 1 | 2 | 3 | null;
   suspect?: string | null;
   source?: string | null;
+  /** Var rollen såg verksamheten, om hon har sett den. */
+  seen?: string | null;
 }
 
 const AREA_NAMES: Record<string, string> = {
@@ -371,6 +373,12 @@ function CityBusiness(props: {
       {open && (
         <div className="mk-col" style={{ gap: 6 }}>
           <Catalog b={b} />
+          {row.seen && (
+            <p className="t-ui-caption muted" style={{ margin: 0 }}>
+              <Icon name="eye" className="heading-icon" />
+              {row.seen}.
+            </p>
+          )}
           <p className="t-ui-caption muted" style={{ margin: 0 }}>
             Ger varje kapitel: {yieldLine(b, "normalt", false, 3)}. Resurs: {b.resource.name.toLowerCase()}.
           </p>
@@ -425,7 +433,8 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
           Rörelser
         </h1>
         <p className="t-prose-small muted" style={{ margin: 0, maxWidth: 640 }}>
-          Människornas verksamheter, och den hand du har över några av dem. Ingen vet vad du äger om du inte
+          Människornas verksamheter, och den hand du har över några av dem. Du ser bara de du har varit nära
+          eller hört talas om; fler hittar du när du rör dig i staden. Ingen vet vad du äger om du inte
           berättar det, och det du tar ut märks hos människorna som arbetar där. Avkastningen kommer vid
           kapitelskiftet. Fursten tar inget tionde av det han inte vet om.
         </p>
@@ -472,6 +481,10 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
         <h2 id="stadens-rorelser" className="t-ui-label">
           Staden
         </h2>
+        <p className="t-ui-caption muted" style={{ margin: 0 }}>
+          Du har sett {rows.length} av stadens {BUSINESSES.length} rörelser.
+          {rows.length < BUSINESSES.length ? " Resten väntar där du inte har varit än." : ""}
+        </p>
         {AREA_ORDER.map((area) => {
           const list = others.filter((r) => r.area === area);
           if (list.length === 0) return null;
