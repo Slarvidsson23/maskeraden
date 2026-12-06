@@ -12,6 +12,8 @@ export interface MapArea {
   y: number | null;
   holder: string | null;
   mine: boolean;
+  /** Jakträtten, beräknad på samma sätt som för jaktmarkerna och jakten. */
+  rights?: "commons" | "domain" | "none" | "forbidden";
 }
 
 export interface CityMapData {

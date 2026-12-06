@@ -117,11 +117,34 @@ describe("Dominate ● Befallning", () => {
     expect(out.internalReason).toBe("generation_shield");
     expect(out.responseWindows).toHaveLength(0);
     const mine = out.observations.find((o) => o.recipientCharacterId === "c-mira");
-    expect(mine?.template).toBe("discipline.dominate.slides_off");
+    expect(mine?.template).toBe("discipline.dominate.failed");
     expect(JSON.stringify(mine)).not.toContain("generation");
     expect(out.observations.find((o) => o.recipientCharacterId === "c-henrik")?.template).toBe(
       "discipline.dominate.attempt_felt",
     );
+  });
+
+  it("T43: ett generationsskydd ser för utövaren, målet och en åskådare exakt ut som ett vanligt misslyckande", () => {
+    // Samma tärningar som misslyckas: 2:or mot svårighet 6. Enda skillnaden är målets generation.
+    const dice = [2, 2, 2, 2, 2, 2, 2, 2];
+    const ordinary = state();
+    const shielded = state();
+    shielded.target = { ...shielded.target, sheet: sheet({ generation: 9 }) };
+    const a = ok(resolve(ordinary, { powerId: "dominate.command", text: "Stanna" }, sequenceRng(dice)));
+    const b = ok(resolve(shielded, { powerId: "dominate.command", text: "Stanna" }, sequenceRng(dice)));
+    expect(a.internalReason).toBe("failure");
+    expect(b.internalReason).toBe("generation_shield");
+    expect(b.observations).toEqual(a.observations);
+    expect(b.observations.map((o) => o.recipientCharacterId).sort()).toEqual(
+      a.observations.map((o) => o.recipientCharacterId).sort(),
+    );
+    expect(b.cost).toEqual(a.cost);
+  });
+
+  it("ögonkontakt kräver att båda ser varandra", () => {
+    expect(disciplines.hasEyeContact(true, true)).toBe(true);
+    expect(disciplines.hasEyeContact(true, false)).toBe(false);
+    expect(disciplines.hasEyeContact(false, true)).toBe(false);
   });
 
   it("en ghoul går alltid att påverka, oavsett generation", () => {

@@ -29,7 +29,7 @@ async function fn<T = Record<string, unknown>>(
   c: SupabaseClient,
   path: string,
   body: unknown,
-  opts: { characterId?: string; key?: boolean } = {},
+  opts: { characterId?: string; key?: boolean | string } = {},
 ): Promise<{ status: number; data: T }> {
   const { data } = await c.auth.getSession();
   const headers: Record<string, string> = {
@@ -38,7 +38,7 @@ async function fn<T = Record<string, unknown>>(
     Authorization: `Bearer ${data.session?.access_token}`,
   };
   if (opts.characterId) headers["X-Character-Id"] = opts.characterId;
-  if (opts.key) headers["Idempotency-Key"] = crypto.randomUUID();
+  if (opts.key) headers["Idempotency-Key"] = typeof opts.key === "string" ? opts.key : crypto.randomUUID();
   const res = await fetch(`${URL}/functions/v1/${path}`, {
     method: "POST",
     headers,
@@ -216,11 +216,12 @@ async function main() {
     grounds.error,
   );
   const commons = grounds.data.find((g: { rights: string }) => g.rights === "commons");
+  const huntKey = crypto.randomUUID();
   const hunt = await fn<{ result: { blood_now: number } }>(
     b,
     "actions/hunt",
     { areaId: commons.area_id, method: "streetwise", desired: 1 },
-    { characterId: B, key: true },
+    { characterId: B, key: huntKey },
   );
   check(hunt.status === 200 && typeof hunt.data.result?.blood_now === "number", "jakt", hunt.data);
   const night = await b.from("character_night").select(Q.characterNight).eq("character_id", B).maybeSingle();
@@ -229,6 +230,26 @@ async function main() {
     "en timme av natten gick åt",
     night.error ?? night.data,
   );
+  // Svaret tappas och klienten skickar samma nyckel igen: samma jakt, ingen ny timme.
+  const huntAgain = await fn<{ result: { blood_now: number }; replayed?: boolean }>(
+    b,
+    "actions/hunt",
+    { areaId: commons.area_id, method: "streetwise", desired: 1 },
+    { characterId: B, key: huntKey },
+  );
+  check(
+    huntAgain.status === 200 &&
+      huntAgain.data.replayed === true &&
+      huntAgain.data.result?.blood_now === hunt.data.result?.blood_now,
+    "en omsänd jakt ger samma utfall",
+    huntAgain.data,
+  );
+  const nightAgain = await b
+    .from("character_night")
+    .select(Q.characterNight)
+    .eq("character_id", B)
+    .maybeSingle();
+  check(nightAgain.data?.hours_left === 5, "och kostar ingen ny timme", nightAgain.data);
   const news = await b
     .from("observation")
     .select(Q.observation)
@@ -856,6 +877,27 @@ async function main() {
     { characterId: A },
   );
   check(regR.status === 200 && Array.isArray(regR.data.seen), "korsreferera register", regR.data);
+
+  // Granskningen: kartan och jaktmarkerna är överens om jakträtten, och nattens arbetare svarar.
+  const mapRights = await a.rpc("city_map", { p_character: A });
+  const groundsA = await a.rpc("hunting_grounds", { p_character: A });
+  const disagree = ((mapRights.data?.areas ?? []) as { id: string; rights: string }[]).filter(
+    (ar) =>
+      (groundsA.data as { area_id: string; rights: string }[]).find((g) => g.area_id === ar.id)?.rights !==
+      ar.rights,
+  );
+  check(
+    !mapRights.error && !groundsA.error && disagree.length === 0,
+    "kartan och jakten har samma jakträtt",
+    disagree,
+  );
+  const worker = await fetch(`${URL}/functions/v1/night`, { method: "POST", headers: { apikey: ANON } });
+  const workerBody = await worker.json().catch(() => ({}));
+  check(
+    worker.status === 200 && JSON.stringify(workerBody) === '{"ok":true}',
+    "nattens arbetare svarar utan att säga något om spelarna",
+    workerBody,
+  );
 
   // Scen: iaktta och sidorum.
   const ja2 = await fn<{ sceneId: string }>(a, "scenes/join", { placeId: museum.id }, { characterId: A });

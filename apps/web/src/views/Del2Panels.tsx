@@ -29,6 +29,13 @@ const STATUS_TEXT: Record<string, string> = {
 };
 
 /** Stadens karta. Den visar platser och områden, aldrig var någon befinner sig. */
+const RIGHTS_TEXT: Record<string, string> = {
+  commons: "fri jakt",
+  domain: "du jagar här",
+  none: "ingen jakträtt",
+  forbidden: "jakt förbjuden",
+};
+
 export function CityMap(props: {
   map: CityMapData | null;
   places: Place[];
@@ -150,6 +157,7 @@ export function CityMap(props: {
           <div className="t-ui-caption muted">
             {STATUS_TEXT[area.status] ?? area.status}
             {area.mine ? " · din domän" : area.holder ? ` · ${area.holder}` : ""}
+            {area.rights && ` · ${RIGHTS_TEXT[area.rights]}`}
             {ground && ` · jakt: ${ground.plenty}, ${ground.calm}`}
           </div>
           <p className="t-prose-small">{area.description}</p>

@@ -318,6 +318,14 @@ export interface UseOutcome {
   cost: { blood: number; willpower: number };
 }
 
+/**
+ * Ögonkontakt kräver att båda ser varandra. Den som är dold kan inte möta någons blick, och ingen kan möta
+ * blicken hos den hon inte uppfattar.
+ */
+export function hasEyeContact(actorPerceivesTarget: boolean, targetPerceivesActor: boolean): boolean {
+  return actorPerceivesTarget && targetPerceivesActor;
+}
+
 function witnessTemplate(id: PowerId, visible: boolean): string {
   switch (id) {
     case "dominate.command":
@@ -374,26 +382,17 @@ export function resolve(state: UseState, intent: UseIntent, rng: Rng): UseOutcom
     return out;
   }
 
-  /* Dominate och generation: dolt skydd, användaren ser ett misslyckande, målet märker försöket (T43). */
-  if (def.discipline === "dominate" && target.sheet.kind === "vampire" && actor.sheet.generation != null) {
-    const actorGen = effectiveGeneration(actor.sheet.generation, actor.sheet.tempGeneration);
-    const targetGen = effectiveGeneration(target.sheet.generation ?? 13, target.sheet.tempGeneration);
-    if (targetGen < actorGen) {
-      out.internalReason = "generation_shield";
-      obs(actor.characterId, "discipline.dominate.slides_off", {}, [target.personaId]);
-      obs(target.characterId, "discipline.dominate.attempt_felt", { text: intent.text ?? "" }, [
-        actor.personaId,
-      ]);
-      for (const o of state.observers)
-        if (o.perceivesActor)
-          obs(o.characterId, "discipline.dominate.words_heard", { text: intent.text ?? "" }, [
-            actor.personaId,
-          ]);
-      return out;
-    }
-  }
+  /* Dominate och generation: ett dolt skydd. Kraften verkar inte, och alla får exakt samma utfall som vid ett
+     vanligt misslyckande, så att ingen kan sluta sig till målets generation (T43). */
+  const shielded =
+    def.discipline === "dominate" &&
+    target.sheet.kind === "vampire" &&
+    actor.sheet.generation != null &&
+    effectiveGeneration(target.sheet.generation ?? 13, target.sheet.tempGeneration) <
+      effectiveGeneration(actor.sheet.generation, actor.sheet.tempGeneration);
+  if (shielded) out.internalReason = "generation_shield";
 
-  const success = r.result === "success";
+  const success = !shielded && r.result === "success";
   out.took = success;
   const window = state.profile.responseWindowSeconds[state.scene.pace];
 

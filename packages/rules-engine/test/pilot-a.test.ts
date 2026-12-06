@@ -119,7 +119,7 @@ describe("Dominate ●● Hypnos och Presence ●● Skräckblick", () => {
     expect(out.took).toBe(false);
     expect(out.internalReason).toBe("generation_shield");
     expect(out.observations.find((o) => o.recipientCharacterId === "a")!.template).toBe(
-      "discipline.dominate.slides_off",
+      "discipline.mesmerize.failed",
     );
   });
 

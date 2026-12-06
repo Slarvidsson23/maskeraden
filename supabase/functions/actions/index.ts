@@ -130,8 +130,11 @@ async function loadState(
     actor,
     target,
     actorPerceivesTarget: perceives(actor.characterId, target.characterId),
-    // Blickar modelleras inte än. Ögonkontakt antas i samma scen.
-    eyeContact: true,
+    // Ögonkontakt kräver att båda ser varandra: en dold kan varken ge eller möta en blick.
+    eyeContact: disciplines.hasEyeContact(
+      perceives(actor.characterId, target.characterId),
+      perceives(target.characterId, actor.characterId),
+    ),
     observers,
     scene: { sceneId: scene.id, pace: scene.pace, isElysium: place?.is_elysium ?? false },
     profile: DEFAULT_PROFILE,

@@ -32,3 +32,9 @@ jobs:
         run: supabase db push --remote --include-seed --yes
       - if: inputs.what != 'migrationer'
         run: supabase functions deploy --use-api --yes
+      # Nattens arbetare: databasens cron väcker functions/night när rutiner och spårupptäckt väntar.
+      # Adressen är offentlig (samma som klienten använder); inga hemligheter behövs.
+      - if: inputs.what != 'funktioner'
+        run: >-
+          supabase db query --remote --yes
+          "select public.configure_night_worker('https://${SUPABASE_PROJECT_ID}.supabase.co/functions/v1/night')"
