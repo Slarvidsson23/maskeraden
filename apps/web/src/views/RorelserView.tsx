@@ -225,6 +225,24 @@ function MyBusiness(props: {
     props.onChanged();
   };
 
+  const huntHere = async () => {
+    setBusy(true);
+    setError(null);
+    setNote(null);
+    const r = await callFn<{ blood: number }>(
+      props.client,
+      "economy/business/hunt",
+      { slug: row.slug },
+      { characterId: props.characterId },
+    );
+    setBusy(false);
+    if (!r.ok) return setError(r.error.detail);
+    setNote(
+      `Du tog det du behövde bland människorna där: ${r.data.blood} blod. Någon kommer att minnas en blek gäst.`,
+    );
+    props.onChanged();
+  };
+
   const sin = EXTRACTION[level].sin;
   return (
     <article
@@ -341,6 +359,17 @@ function MyBusiness(props: {
         <p className="t-ui-caption" role="alert" style={{ margin: 0 }}>
           {error}
         </p>
+      )}
+      {(b.hunt ?? 0) > 0 && (
+        <div className="mk-row" style={{ gap: 6, alignItems: "baseline", flexWrap: "wrap" }}>
+          <button className="btn btn-quiet" disabled={busy} onClick={() => void huntHere()}>
+            Jaga här (1 timme)
+          </button>
+          <span className="t-ui-caption muted">
+            Egen jakt bland dina egna människor, utanför allmänningen. Ger {b.hunt} blod, mer om du tar hårt.
+            Det syns, och en människa som redan pressas litar mindre på dig. En gång per natt.
+          </span>
+        </div>
       )}
       {props.empire && (
         <CareAndDefense

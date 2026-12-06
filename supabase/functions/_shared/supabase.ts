@@ -66,6 +66,7 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
   ALREADY_TENDED: ["DENIED", "Du har redan skött den här rörelsen det här kapitlet."],
   MAX_LEVEL: ["DENIED", "Den kan inte växa mer."],
   LOYALTY_TOO_LOW: ["DENIED", "Människan som driver den bryr sig inte tillräckligt för att bygga vidare."],
+  ALREADY_HUNTED: ["DENIED", "Du har redan jagat där i natt. Människorna märker om du kommer tillbaka."],
   HUNT_OVER: ["DENIED", "Någon har redan lämnat fram det."],
   HUNT_INCOMPLETE: ["DENIED", "Du har inte hittat allt än."],
   ALREADY_HOSTING: ["DENIED", "Du har redan en salong på gång."],
