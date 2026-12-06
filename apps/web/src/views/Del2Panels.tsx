@@ -1,3 +1,4 @@
+import { KartBild } from "./KartBild.tsx";
 import { layoutMap } from "../lib/kartlayout.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
@@ -78,77 +79,76 @@ export function CityMap(props: {
       <div className="map-frame">
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          role="img"
+          role="group"
           aria-label="Karta över Vinterhamn"
           style={{ width: "100%" }}
+          className="kart-svg"
         >
+          <KartBild />
           {districts.map(
             (d) =>
               d && (
-                <g key={d.id}>
-                  <rect
-                    x={d.x}
-                    y={d.y}
-                    width={d.w}
-                    height={d.h}
-                    rx={24}
-                    fill="none"
-                    stroke="var(--line-strong)"
-                    strokeDasharray="4 6"
-                  />
-                  <text
-                    x={d.x + 16}
-                    y={d.y + 28}
-                    fill="var(--ink-muted)"
-                    fontFamily="var(--font-ui)"
-                    fontSize={17}
-                    letterSpacing={3}
-                  >
-                    {d.name.toUpperCase()}
-                  </text>
-                </g>
+                <text key={d.id} x={d.x + d.w / 2} y={d.y + 22} textAnchor="middle" className="kart-stadsdel">
+                  {d.name.toUpperCase()}
+                </text>
               ),
           )}
           {areas.map((a) => (
-            <g key={a.id} onClick={() => setSelected(a.id)} style={{ cursor: "pointer" }}>
+            <g
+              key={a.id}
+              className={`kart-omrade${selected === a.id ? " on" : ""}`}
+              onClick={() => setSelected(a.id)}
+              role="button"
+              tabIndex={0}
+              aria-label={`${a.name}, ${STATUS_TEXT[a.status] ?? a.status}`}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setSelected(a.id);
+                }
+              }}
+            >
               <circle
                 cx={sx(a.x!)}
                 cy={sy(a.y!)}
-                r={selected === a.id ? 46 : 38}
+                r={40}
                 fill={STATUS_FILL[a.status] ?? "var(--surface-2)"}
-                fillOpacity={0.35}
-                stroke={a.mine ? "var(--brass)" : "var(--line)"}
-                strokeWidth={a.mine ? 3 : 1}
+                fillOpacity={0.22}
+                stroke={a.mine ? "var(--brass)" : (STATUS_FILL[a.status] ?? "var(--line)")}
+                strokeWidth={a.mine ? 3 : 1.4}
+                strokeDasharray={a.status === "vacant" ? "5 4" : undefined}
               />
-              <text
-                x={sx(a.x!)}
-                y={sy(a.y!) + 64}
-                textAnchor="middle"
-                fill="var(--ink)"
-                fontFamily="var(--font-ui)"
-                fontSize={20}
-              >
+              <text x={sx(a.x!)} y={sy(a.y!) + 58} textAnchor="middle" className="kart-namn">
                 {a.name}
               </text>
             </g>
           ))}
           {shownPlaces.map((p) => (
-            <g key={p.id} onClick={() => !props.busy && props.onEnter(p.id)} style={{ cursor: "pointer" }}>
-              <rect
-                x={sx(p.map_x!) - 8}
-                y={sy(p.map_y!) - 8}
-                width={16}
-                height={16}
-                fill="var(--ink)"
-                transform={`rotate(45 ${sx(p.map_x!)} ${sy(p.map_y!)})`}
-              />
-              <text
-                x={sx(p.map_x!) + 16}
-                y={sy(p.map_y!) + 6}
-                fill="var(--ink)"
-                fontFamily="var(--font-prose)"
-                fontSize={19}
-              >
+            <g
+              key={p.id}
+              className="kart-plats"
+              onClick={() => !props.busy && props.onEnter(p.id)}
+              role="button"
+              tabIndex={0}
+              aria-label={`Gå till ${p.name}`}
+              onKeyDown={(e) => {
+                if ((e.key === "Enter" || e.key === " ") && !props.busy) {
+                  e.preventDefault();
+                  props.onEnter(p.id);
+                }
+              }}
+            >
+              <g transform={`translate(${sx(p.map_x!)} ${sy(p.map_y!)})`}>
+                <rect
+                  x={-7}
+                  y={-7}
+                  width={14}
+                  height={14}
+                  transform="rotate(45)"
+                  className="kart-plats-markor"
+                />
+              </g>
+              <text x={sx(p.map_x!) + 14} y={sy(p.map_y!) + 5} className="kart-platsnamn">
                 {p.name}
               </text>
             </g>
