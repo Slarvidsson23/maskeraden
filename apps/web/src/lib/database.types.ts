@@ -1781,6 +1781,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"player_request": {
+                  Row: {
+                    "chronicle_id": string,"counter_text": string | null,"created_at": string,"decided_at": string | null,"expiry_noticed": boolean,"from_character_id": string,"from_persona_id": string,"id": string,"kind": string,"respond_by": string,"status": string,"text": string,"to_character_id": string,"to_persona_id": string,"vouch_called": boolean,"vouch_until": string | null,"witness_key": string | null,"request_state": string | null
+                  }
+                  ComputedFields: "request_state"
+                  Insert: {
+                    "chronicle_id": string,"counter_text"?: string | null,"created_at"?: string,"decided_at"?: string | null,"expiry_noticed"?: boolean,"from_character_id": string,"from_persona_id": string,"id"?: string,"kind": string,"respond_by": string,"status"?: string,"text": string,"to_character_id": string,"to_persona_id": string,"vouch_called"?: boolean,"vouch_until"?: string | null,"witness_key"?: string | null
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"counter_text"?: string | null,"created_at"?: string,"decided_at"?: string | null,"expiry_noticed"?: boolean,"from_character_id"?: string,"from_persona_id"?: string,"id"?: string,"kind"?: string,"respond_by"?: string,"status"?: string,"text"?: string,"to_character_id"?: string,"to_persona_id"?: string,"vouch_called"?: boolean,"vouch_until"?: string | null,"witness_key"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "player_request_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_request_from_character_id_fkey"
+      columns: ["from_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_request_from_persona_id_fkey"
+      columns: ["from_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_request_to_character_id_fkey"
+      columns: ["to_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "player_request_to_persona_id_fkey"
+      columns: ["to_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"post": {
                   Row: {
                     "addressed_to": (string)[] | null,"author_character_id": string,"author_persona_id": string,"body": string,"created_at": string,"edited_at": string | null,"id": string,"mode": string,"scene_id": string
@@ -3342,6 +3386,9 @@ isOneToOne: false
 "enter_side_room":
 { Args: { "p_character": string,"p_name": string,"p_room_scene": string,"p_scene": string }; Returns: undefined
                            },
+"evidence_betray":
+{ Args: { "p_character": string,"p_offer": string,"p_persona": string }; Returns: undefined
+                           },
 "expire_boon_invocations":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -3728,6 +3775,9 @@ isOneToOne: false
 "remove_board_post":
 { Args: { "p_character": string,"p_post": string }; Returns: undefined
                            },
+"request_answer":
+{ Args: { "p_answer": string,"p_character": string,"p_knowledge": string,"p_request": string,"p_text": string }; Returns: string
+                           },
 "request_audience":
 { Args: { "p_character": string,"p_text": string }; Returns: string
                            },
@@ -3736,6 +3786,12 @@ isOneToOne: false
                            },
 "request_presentation":
 { Args: { "p_character": string,"p_claim": Json }; Returns: string
+                           },
+"request_send":
+{ Args: { "p_character": string,"p_hours": number,"p_kind": string,"p_persona": string,"p_text": string }; Returns: string
+                           },
+"request_state":
+{ Args: { "r": Omit<Database["public"]['Tables']["player_request"]['Row'], Database["public"]['Tables']["player_request"]['ComputedFields']> }; Returns: string
                            },
 "resolve_business_challenges":
 { Args: { "p_chapter": string }; Returns: number
