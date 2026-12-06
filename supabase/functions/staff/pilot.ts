@@ -20,6 +20,7 @@
 //   POST /staff/sanction          { signum, kind, reason, days? }
 //   POST /staff/sanction/lift     { id, reason }
 //   POST /staff/ooc/remove        { postId, reason }
+//   POST /staff/tip/handled       { tipId, note }           Ett tips som en bifigurs sheriff har tagit hand om
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
 import { json, problem, UUID_RE } from "../_shared/http.ts";
 import { audit } from "../_shared/staff.ts";
@@ -342,6 +343,16 @@ export async function pilotRoutes(
         .eq("id", b.id);
       if (error) return dbError(error);
       await audit(db, staff.accountId, "moderation.lift", str(b.reason, 300), { sanction: b.id });
+      return json({ ok: true });
+    }
+    case "/tip/handled": {
+      if (!isId(b.tipId)) return problem("BAD_REQUEST", "tipId saknas.");
+      const { error } = await db
+        .from("tip")
+        .update({ handled_at: new Date().toISOString() })
+        .eq("id", b.tipId);
+      if (error) return dbError(error);
+      await audit(db, staff.accountId, "sheriff.tip", str(b.note, 300), { tip: b.tipId });
       return json({ ok: true });
     }
     case "/ooc/remove": {

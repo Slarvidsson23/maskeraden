@@ -782,6 +782,144 @@ async function main() {
     mySanctions.error,
   );
 
+  // ---------- Pilot A, del 2 ----------
+  const map = await a.rpc("city_map", { p_character: A });
+  check(!map.error && (map.data?.areas?.length ?? 0) >= 4, "kartan visar områdena", map.error ?? map.data);
+  check(!JSON.stringify(map.data).includes(B), "kartan innehåller inga rollperson-id");
+  const sheriffOffice = offices.data.offices.find((o) => o.kind === "sheriff")!;
+  const appS = await fn(st, "staff/appoint", {
+    officeId: sheriffOffice.id,
+    personaId: henrik.persona_id,
+    reason: "Röktest",
+  });
+  check(appS.status === 200, "Henrik tillsätts som sheriff", appS.data);
+  const districts = (map.data?.districts ?? []) as { id: string }[];
+  const hound = await fn(a, "sheriff/hound", { districtId: districts[0]!.id }, { characterId: A });
+  check(hound.status === 200, "sheriffen placerar en hund", hound.data);
+  const desk = await a.rpc("sheriff_desk", { p_character: A });
+  check(!desk.error && desk.data?.hounds?.length === 1, "sheriffens skrivbord", desk.error ?? desk.data);
+  const notSheriff = await fn(b, "sheriff/hound", { districtId: districts[0]!.id }, { characterId: B });
+  check(notSheriff.status === 422, "bara sheriffen har hundar", notSheriff.data);
+  const tipR = await fn(
+    b,
+    "court/tip",
+    { body: "Någon jagar vid varvet.", anonymous: true },
+    { characterId: B },
+  );
+  check(tipR.status === 201, "ett anonymt tips", tipR.data);
+  const deskTips = await a.rpc("sheriff_desk", { p_character: A });
+  check(deskTips.data?.tips?.[0]?.from === null, "tipset har ingen avsändare", deskTips.data);
+  const summonR = await fn<{ caseId: string }>(
+    a,
+    "sheriff/summon",
+    { personaId: miraId, reason: "Förhör om kajen." },
+    { characterId: A },
+  );
+  check(summonR.status === 201, "sheriffen kallar Mira", summonR.data);
+  const bSummons = await b.rpc("my_summons", { p_character: B });
+  check(!bSummons.error && bSummons.data?.length === 1, "Mira ser kallelsen", bSummons.error);
+  const answerR = await fn(
+    b,
+    "court/answer",
+    { caseId: summonR.data.caseId, text: "Jag var inte där." },
+    { characterId: B },
+  );
+  check(answerR.status === 200, "Mira inställer sig", answerR.data);
+  const wantedR = await fn(
+    a,
+    "sheriff/wanted",
+    { personaId: miraId, level: 1, reason: "Röktest" },
+    { characterId: A },
+  );
+  check(wantedR.status === 201, "sheriffen efterlyser", wantedR.data);
+  const wantedL = await b.rpc("wanted_list", { p_character: B });
+  check(!wantedL.error && wantedL.data?.length === 1, "efterlysningen är offentlig", wantedL.error);
+  const audienceR = await fn<{ caseId: string }>(
+    b,
+    "court/audience",
+    { text: "Jag vill tala om efterlysningen." },
+    { characterId: B },
+  );
+  check(audienceR.status === 201, "Mira begär audiens", audienceR.data);
+  const audDecide = await fn(st, "staff/decide", {
+    caseId: audienceR.data.caseId,
+    decision: "recognized",
+    note: "I natt.",
+  });
+  check(audDecide.status === 200, "fursten tar emot", audDecide.data);
+  const evid = await a.rpc("my_evidence", { p_character: A });
+  check(!evid.error, "bevisarkivet går att läsa", evid.error);
+  const regR = await fn<{ seen: unknown[] }>(
+    a,
+    "sheriff/register",
+    { placeId: museum.id },
+    { characterId: A },
+  );
+  check(regR.status === 200 && Array.isArray(regR.data.seen), "korsreferera register", regR.data);
+
+  // Scen: iaktta och sidorum.
+  const ja2 = await fn<{ sceneId: string }>(a, "scenes/join", { placeId: museum.id }, { characterId: A });
+  await fn(b, "scenes/join", { placeId: museum.id }, { characterId: B });
+  const look = await fn<{ short: { text: string }[] }>(
+    a,
+    "scenes/describe",
+    { sceneId: ja2.data.sceneId, personaId: miraId },
+    { characterId: A },
+  );
+  check(look.status === 200 && look.data.short.length === 2, "Henrik iakttar Mira", look.data);
+  const side = await fn<{ sceneId: string }>(
+    a,
+    "scenes/side-room",
+    { sceneId: ja2.data.sceneId, name: "Bakrummet", personaIds: [miraId] },
+    { characterId: A },
+  );
+  check(side.status === 201, "de drar sig undan till ett sidorum", side.data);
+  const bScene = await b.rpc("my_scene", { p_character: B });
+  check(bScene.data?.scene_id === side.data.sceneId, "Mira är i sidorummet", bScene.data);
+
+  // Ensamspel, notiser och inställningar.
+  const bizz = await fn(
+    b,
+    "city/routines/save",
+    { kind: "business", params: { style: "intelligence" } },
+    { characterId: B },
+  );
+  check(bizz.status === 201, "en affärsrutin", bizz.data);
+  check((await a.rpc("news_feed", { p_character: A })).error === null, "nyhetsflödet går att läsa");
+  const unreadR = await b.rpc("unread_counts", { p_character: B });
+  check(!unreadR.error && (unreadR.data?.inbox ?? 0) >= 1, "olästa räknas", unreadR.error ?? unreadR.data);
+  const markR = await b.rpc("mark_read", { p_character: B, p_channels: ["inbox"] });
+  check(!markR.error && (markR.data ?? 0) >= 1, "inkorgen markeras som läst", markR.error);
+  const storyR = await fn(
+    b,
+    "characters/story",
+    { official: "Konstnär från Göteborg.", trueStory: "Flydde från Sabbat." },
+    { characterId: B },
+  );
+  check(storyR.status === 200, "officiell och sann berättelse", storyR.data);
+  const official = await a.rpc("persona_official", { p_character: A, p_persona: miraId });
+  check(
+    official.data === "Konstnär från Göteborg.",
+    "den officiella berättelsen syns för den som vet namnet",
+    official.data,
+  );
+  check(!JSON.stringify(official.data).includes("Sabbat"), "den sanna gör det inte");
+  const cons = await fn<{ pending?: number }>(b, "characters/consequence", { level: 2 }, { characterId: B });
+  check(cons.status === 200, "konsekvensnivån höjs", cons.data);
+  const blockR = await fn(
+    b,
+    "characters/block",
+    { personaId: henrik.persona_id, block: true },
+    { characterId: B },
+  );
+  check(blockR.status === 200, "Mira blockerar Henrik", blockR.data);
+  const settingsR = await b.rpc("my_settings", { p_character: B });
+  check(
+    !settingsR.error && settingsR.data?.blocked?.length === 1,
+    "inställningarna går att läsa",
+    settingsR.error ?? settingsR.data,
+  );
+
   console.log(failures === 0 ? "\nAllt gick igenom." : `\n${failures} kontroller misslyckades.`);
   process.exit(failures === 0 ? 0 : 1);
 }

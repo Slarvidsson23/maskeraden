@@ -5,6 +5,9 @@
 //   POST /characters/alias     { name, shortDesc, description?, cover: "none"|"disguise"|"mask" }  Nytt alias
 //   POST /characters/persona   { personaId|null }  Bär ett alias (null = det egna namnet)
 //   POST /characters/knowledge { personaId, field, value, certainty }  Egen anteckning i kontaktboken
+//   POST /characters/story     { official, trueStory }  Officiell och sann berättelse
+//   POST /characters/consequence { level }          Konsekvensnivå 1–3. En sänkning gäller från nästa kapitel
+//   POST /characters/block     { personaId, block }  Blockera kontot bakom en persona (alla dess personas)
 //
 // Regelmotorn validerar allt. Klienten bestämmer aldrig värden själv.
 import {
@@ -40,7 +43,12 @@ Deno.serve(async (req) => {
   if (!accountId) return problem("UNAUTHENTICATED", "Logga in först.");
   const b = await readJson(req);
   if (b && subpath(req, "characters") === "/xp") return await buyXp(req, b);
-  if (b && ["/alias", "/persona", "/knowledge"].includes(subpath(req, "characters")))
+  if (
+    b &&
+    ["/alias", "/persona", "/knowledge", "/story", "/consequence", "/block"].includes(
+      subpath(req, "characters"),
+    )
+  )
     return await personas(req, subpath(req, "characters"), b);
   if (!b || typeof b.draft !== "object" || b.draft === null) return problem("BAD_REQUEST", "Utkast saknas.");
   const draft = b.draft as CreationDraft;
@@ -195,6 +203,35 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     const { data, error } = await db.rpc("switch_persona", { p_character: characterId, p_persona: id });
     if (error) return dbError(error);
     return json({ activePersonaId: data });
+  }
+  if (path === "/story") {
+    const { error } = await db.rpc("set_character_story", {
+      p_character: characterId,
+      p_official: str(b.official, 0, 4000) ?? "",
+      p_true: str(b.trueStory, 0, 8000) ?? "",
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  if (path === "/consequence") {
+    const level = Number(b.level);
+    if (![1, 2, 3].includes(level)) return problem("BAD_REQUEST", "Välj nivå 1, 2 eller 3.");
+    const { data, error } = await db.rpc("set_consequence_level", {
+      p_character: characterId,
+      p_level: level,
+    });
+    if (error) return dbError(error);
+    return json(data);
+  }
+  if (path === "/block") {
+    if (typeof b.personaId !== "string" || !UUID_RE.test(b.personaId)) return problem("BAD_REQUEST", "Vem?");
+    const { error } = await db.rpc("block_persona", {
+      p_character: characterId,
+      p_persona: b.personaId,
+      p_block: b.block !== false,
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
   }
   if (path === "/knowledge") {
     const value = str(b.value, 1, 200);

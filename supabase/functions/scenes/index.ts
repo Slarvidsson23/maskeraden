@@ -6,8 +6,13 @@
 //   POST /scenes/reveal { sceneId }   Träd fram
 //   POST /scenes/invite { sceneId, personaId }  Bjud in någon man känner hit
 //   POST /scenes/summary { sceneId, body }      Skriv ett referat till dem som var med
+//   POST /scenes/side-room { sceneId, name, personaIds }  Dra er undan till ett sidorum
+//   POST /scenes/describe { sceneId, personaId }  Iaktta någon: det du uppfattar med dina sinnen
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
+import { describe } from "../../../packages/rules-engine/src/index.ts";
 import { runDetections, runRecognitions } from "../_shared/perception.ts";
+import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 import { touchNight } from "../_shared/night.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 
@@ -23,7 +28,7 @@ Deno.serve(async (req) => {
   if (!b) return problem("BAD_REQUEST", "Ogiltig JSON.");
   const db = serviceClient();
   // Första aktiviteten under natten kostar 1 blod.
-  if (!["/leave", "/summary"].includes(subpath(req, "scenes"))) {
+  if (!["/leave", "/summary", "/describe"].includes(subpath(req, "scenes"))) {
     const e = await touchNight(db, characterId);
     if (e) return e;
   }
@@ -69,6 +74,26 @@ Deno.serve(async (req) => {
       await runDetections(db, b.sceneId);
       return json({ ok: true });
     }
+    case "/side-room": {
+      const name = typeof b.name === "string" ? b.name.trim() : "";
+      const ids = Array.isArray(b.personaIds) ? b.personaIds.filter(isId) : [];
+      if (!isId(b.sceneId) || name.length < 2 || name.length > 60 || ids.length === 0)
+        return problem("BAD_REQUEST", "Ge rummet ett namn och välj vilka som följer med.");
+      const { data, error } = await db.rpc("create_side_room", {
+        p_character: characterId,
+        p_scene: b.sceneId,
+        p_name: name,
+        p_personas: ids,
+      });
+      if (error) return dbError(error);
+      return json({ sceneId: data }, 201);
+    }
+    case "/describe": {
+      if (!isId(b.sceneId) || !isId(b.personaId)) return problem("BAD_REQUEST", "Vem?");
+      const d = await describePersona(db, characterId, b.sceneId, b.personaId);
+      if (!d) return problem("NOT_FOUND", "Du ser ingen sådan här.");
+      return json(d);
+    }
     case "/invite": {
       if (!isId(b.sceneId) || !isId(b.personaId)) return problem("BAD_REQUEST", "Välj vem du bjuder in.");
       const { error } = await db.rpc("invite_to_scene", {
@@ -106,3 +131,51 @@ Deno.serve(async (req) => {
   }
   return problem("NOT_FOUND", "Okänd väg.");
 });
+
+/** Sinnesbeskrivning av en annan persona i scenen, så som den här rollpersonen uppfattar henne. */
+async function describePersona(db: SupabaseClient, me: string, sceneId: string, personaId: string) {
+  const { data: rows } = await db
+    .from("scene_participant")
+    .select("character_id, persona_id, hidden_level, seen_by")
+    .eq("scene_id", sceneId)
+    .is("left_at", null);
+  const mine = rows?.find((r) => r.character_id === me);
+  const target = rows?.find((r) => r.persona_id === personaId);
+  if (!mine || !target || target.character_id === me) return null;
+  const detected = (target.seen_by as string[] | null)?.includes(me) ?? false;
+  const obfuscated = target.hidden_level === 0 ? "no" : detected ? "detected" : "unseen";
+  const ids = [me, target.character_id as string];
+  const [{ data: chars }, { data: sheets }, { data: persona }] = await Promise.all([
+    db
+      .from("character")
+      .select("id, kind, true_generation, temp_generation, domitor_character_id")
+      .in("id", ids),
+    db.from("character_sheet").select("*").in("character_id", ids),
+    db
+      .from("persona")
+      .select("short_desc, appearance:appearance_id (description)")
+      .eq("id", personaId)
+      .single(),
+  ]);
+  const sheetOf = (id: string) => {
+    const c = chars?.find((x) => x.id === id) as CharacterRow | undefined;
+    const s = sheets?.find((x) => x.character_id === id) as SheetRow | undefined;
+    return c && s
+      ? {
+          sheet: toSheet(c, s),
+          merits: (s as SheetRow & { merits?: { id: string; approved: boolean | null }[] }).merits ?? [],
+        }
+      : null;
+  };
+  const o = sheetOf(me);
+  const t = sheetOf(target.character_id as string);
+  if (!o || !t || !persona) return null;
+  return describe(o.sheet, {
+    shortDesc: persona.short_desc as string,
+    appearance: ((persona.appearance as unknown as { description: string } | null)?.description ?? "").trim(),
+    sheet: t.sheet,
+    blush: t.merits.some((m) => m.id === "blush_of_health" && m.approved !== false),
+    obfuscated,
+    presenceActive: false,
+  });
+}

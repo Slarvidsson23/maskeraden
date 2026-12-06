@@ -3,6 +3,7 @@
  * Följderna (blod, spår, Exponering, lore, rykten) blir verkliga i staden.
  */
 import type { Story } from "../../rules-engine/src/index.ts";
+import { MORE_STORIES } from "./stories2.ts";
 
 export const MANNEN_PA_POLLAREN: Story = {
   id: "mannen-pa-pollaren",
@@ -423,7 +424,7 @@ export const KRYPTAN: Story = {
   },
 };
 
-export const STORIES: readonly Story[] = [MANNEN_PA_POLLAREN, ATELJEN, KRYPTAN];
+export const STORIES: readonly Story[] = [MANNEN_PA_POLLAREN, ATELJEN, KRYPTAN, ...MORE_STORIES];
 
 export function storyById(id: string): Story | undefined {
   return STORIES.find((s) => s.id === id);

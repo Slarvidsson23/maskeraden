@@ -28,7 +28,11 @@ export type Effect =
   | { type: "flag"; key: string; value: boolean }
   | { type: "lore"; id: string; title: string; text: string }
   | { type: "rumor"; claim: string; source: string; teller: string }
-  | { type: "humanity_check"; reason: string };
+  | { type: "humanity_check"; reason: string }
+  /** En nyhet i stadens nyhetsflöde. Mediet ger alltid en vardaglig förklaring. */
+  | { type: "news"; medium: string; headline: string; body: string }
+  /** En fördröjd följd: effekterna verkställs efter ett antal nätter. */
+  | { type: "later"; nights: number; effects: readonly Effect[]; note: string };
 
 export interface Outcome {
   next: string | "END";
@@ -210,5 +214,14 @@ export function validateStory(story: Story): string[] {
   }
   for (const id of Object.keys(story.nodes))
     if (!reached.has(id)) problems.push(`Noden ${id} går inte att nå.`);
+  for (const node of Object.values(story.nodes))
+    for (const c of node.choices)
+      for (const o of Object.values(c.outcomes))
+        for (const e of o?.effects ?? [])
+          if (
+            e.type === "later" &&
+            (e.nights < 1 || e.nights > 28 || e.effects.some((x) => x.type === "later"))
+          )
+            problems.push(`Valet ${node.id}/${c.id} har en fördröjd följd som inte går att schemalägga.`);
   return problems;
 }

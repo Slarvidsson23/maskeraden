@@ -165,6 +165,8 @@ Deno.serve(async (req) => {
         if (!isId(p.areaId) || !(String(p.method) in HUNT_METHODS))
           return problem("BAD_REQUEST", "Välj område och sätt att jaga.");
         params = { areaId: p.areaId, method: p.method };
+      } else if (kind === "business") {
+        params = { style: p.style === "manipulation" ? "manipulation" : "intelligence" };
       } else if (kind === "train") {
         if (!ABILITIES.includes(String(p.ability))) return problem("BAD_REQUEST", "Okänd förmåga.");
         params = { ability: p.ability };

@@ -392,6 +392,62 @@ export function render(o: Observation): Line {
         kind: "notice",
         text: `Mötet på ${s(p.place)} är över. Skriv gärna ett referat till dem som var där.`,
       };
+    case "trace.discovered":
+      return {
+        kind: "notice",
+        text: `${p.hound ? "En av dina hundar" : "Dina vakter"} har sett tecken på ${TRACE[s(p.kind)] ?? "något"} i ${s(p.area)}. Det finns i ditt bevisarkiv.`,
+      };
+    case "court.wanted":
+      return {
+        kind: "notice",
+        text: `${s(p.by)} efterlyser ${label(o, "persona")} (nivå ${Number(p.level)}): ${s(p.reason)}`,
+      };
+    case "sheriff.tip":
+      return {
+        kind: "notice",
+        text: `Ett tips${p.from ? ` från ${label(o, "from")}` : ", utan avsändare"}: ${s(p.body)}`,
+      };
+    case "court.summons":
+      return {
+        kind: "notice",
+        text: `${s(p.by)} kallar dig till förhör: ${s(p.reason)} Svara under Hov inom två nätter.`,
+      };
+    case "court.summons_answered":
+      return { kind: "notice", text: `${cap(label(o, "who"))} har svarat på din kallelse: ”${s(p.text)}”` };
+    case "court.summons_ignored":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "who"))} infann sig inte. Uteblivandet är ett brott i sig.`,
+      };
+    case "court.summons_missed":
+      return { kind: "notice", text: "Du svarade inte på kallelsen i tid. Hovet ser det som ett brott." };
+    case "court.audience_decided":
+      return {
+        kind: "notice",
+        text: `${s(p.by)} ${p.decision === "denied" ? "avböjer din begäran om audiens" : "tar emot dig i audiens"}.${s(p.note) ? ` ”${s(p.note)}”` : ""}`,
+      };
+    case "court.accusation_decided":
+      return {
+        kind: "notice",
+        text: `${s(p.by)} har prövat anklagelsen mot dig: ${p.decision === "denied" ? "den ogillas" : "du fälls"}.${s(p.note) ? ` ”${s(p.note)}”` : ""}`,
+      };
+    case "court.accusation_outcome":
+      return {
+        kind: "notice",
+        text: `${s(p.by)} har prövat din anklagelse mot ${label(o, "who")}: ${p.decision === "denied" ? "ogillad" : "fälld"}.${s(p.note) ? ` ”${s(p.note)}”` : ""}`,
+      };
+    case "scene.withdrew":
+      return {
+        kind: "system",
+        text: `${o.shown_persona_ids.map((_, i) => nthLabel(o, i)).join(", ")} drar sig undan till ${s(p.room)}.`,
+      };
+    case "scene.in_side_room":
+      return {
+        kind: "system",
+        text: `Ni är i ${s(p.room)}. Det som sägs här hörs inte i rummet ni lämnade.`,
+      };
+    case "story.later":
+      return { kind: "notice", text: `${s(p.title)}: ${s(p.text)}` };
   }
   return { kind: "system", text: "Något händer." };
 }
@@ -516,3 +572,14 @@ export function money(v: unknown): string {
   const n = Number(v) / 100;
   return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ",");
 }
+
+const TRACE: Record<string, string> = {
+  witness: "ett vittne",
+  recording: "en inspelning",
+  poaching: "tjuvjakt",
+  vessel_harmed: "ett skadat byte",
+  vessel_dead: "ett dött byte",
+  elysium_peace_breach: "brott mot Elysiums frid",
+  seal_broken: "ett brutet sigill",
+  summons_ignored: "en kallelse som inte besvarats",
+};

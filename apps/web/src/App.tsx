@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { generationLimits } from "@maskeraden/rules-engine";
 import type { Clan } from "@maskeraden/ui";
 import { AppShell, type ViewId } from "./shell/AppShell.tsx";
@@ -25,6 +25,8 @@ import {
   useStanding,
 } from "./lib/pilot.ts";
 import { PersonasPanel, ScenePanel } from "./views/PilotPanels.tsx";
+import { useCityMap, useNews, useSettings, useSheriff, useUnread } from "./lib/del2.ts";
+import { CityMap, CourtAccess, ObservePanel, SettingsPanel, SheriffTab } from "./views/Del2Panels.tsx";
 import { BoonsTab, DomainsTab, StandingTab } from "./views/StandingView.tsx";
 import { useMyCharacters, useSession } from "./lib/session.ts";
 import { ContactsView } from "./views/ContactsView.tsx";
@@ -66,7 +68,7 @@ export function App() {
   const [view, setView] = useState<ViewId>("tonight");
   const [creating, setCreating] = useState(false);
   const [entering, setEntering] = useState(false);
-  const [courtTab, setCourtTab] = useState<"court" | "standing" | "boons" | "domains">("court");
+  const [courtTab, setCourtTab] = useState<"court" | "standing" | "boons" | "domains" | "sheriff">("court");
   const publicPlaces = usePlaces(signedIn ? supabase : null);
 
   const active = characters?.find((c) => c.status === "active") ?? null;
@@ -105,6 +107,20 @@ export function App() {
   const knowledge = useKnowledge(supabase, view === "contacts" ? (active?.id ?? null) : null, pilotTick);
   const personas = usePersonas(supabase, view === "sheet" ? (active?.id ?? null) : null, pilotTick);
   const sanctions = useSanctions(supabase, signedIn);
+  const cityMap = useCityMap(
+    supabase,
+    view === "map" || view === "court" ? (active?.id ?? null) : null,
+    pilotTick,
+  );
+  const sheriff = useSheriff(supabase, view === "court" ? (active?.id ?? null) : null, pilotTick);
+  const paper = useNews(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick);
+  const settings = useSettings(supabase, view === "sheet" ? (active?.id ?? null) : null, pilotTick);
+  const unread = useUnread(supabase, active?.id ?? null, `${pilotTick}-${view}-${paper.length}`);
+  useEffect(() => {
+    // Inkorgen räknas som läst när man öppnar den.
+    if (view === "inbox" && active && supabase)
+      void supabase.rpc("mark_read", { p_character: active.id, p_channels: ["inbox"] });
+  }, [view, active]);
   const havenData = useHaven(supabase, view === "haven" ? (active?.id ?? null) : null, tick);
   const inbox = useInbox(
     supabase,
@@ -179,6 +195,7 @@ export function App() {
         scenarios={scenarios.scenarios}
         clues={scenarios.clues}
         sanctions={sanctions}
+        paper={paper}
         onCreate={() => setCreating(true)}
         onGo={() => setView(scene ? "scenes" : "map")}
       />
@@ -186,6 +203,13 @@ export function App() {
   else if (view === "map")
     content = (
       <>
+        <CityMap
+          map={cityMap}
+          places={places}
+          grounds={grounds}
+          onEnter={(id) => void enter(id)}
+          busy={entering}
+        />
         <PlacesView
           places={places}
           onEnter={enter}
@@ -267,6 +291,7 @@ export function App() {
           canMask={(sheet?.disciplines?.obfuscate ?? 0) >= 3}
           onChanged={refresh}
         />
+        <SettingsPanel client={client} characterId={active.id} settings={settings} onChanged={refresh} />
       </>
     );
   else if (view === "court" && active)
@@ -279,6 +304,7 @@ export function App() {
               ["standing", "Ställning"],
               ["boons", "Tjänster"],
               ["domains", "Domäner"],
+              ...(sheriff.desk ? ([["sheriff", "Sheriff"]] as const) : []),
             ] as const
           ).map(([id, label]) => (
             <button
@@ -293,7 +319,28 @@ export function App() {
           ))}
         </nav>
         {courtTab === "court" && (
-          <CourtView client={client} characterId={active.id} {...court} onChanged={refresh} />
+          <>
+            <CourtView client={client} characterId={active.id} {...court} onChanged={refresh} />
+            <CourtAccess
+              client={client}
+              characterId={active.id}
+              summons={sheriff.summons}
+              wanted={sheriff.wanted}
+              onChanged={refresh}
+            />
+          </>
+        )}
+        {courtTab === "sheriff" && sheriff.desk && (
+          <SheriffTab
+            client={client}
+            characterId={active.id}
+            desk={sheriff.desk}
+            evidence={sheriff.evidence}
+            map={cityMap}
+            places={places}
+            contacts={contacts ?? []}
+            onChanged={refresh}
+          />
         )}
         {courtTab === "standing" && (
           <StandingTab
@@ -360,6 +407,13 @@ export function App() {
               reloadCharacters();
             }}
           />
+          <ObservePanel
+            client={client}
+            characterId={active.id}
+            sceneId={scene.scene_id}
+            others={scene.participants.filter((p) => !p.is_me)}
+            onMoved={() => void reloadScene()}
+          />
           <ScenePanel
             client={client}
             characterId={active.id}
@@ -394,7 +448,7 @@ export function App() {
       onNavigate={setView}
       onSignOut={() => void client.auth.signOut()}
       nightProgress={nightProgress(new Date())}
-      badges={{ scenes: windows.length }}
+      badges={{ scenes: windows.length, inbox: view === "inbox" ? 0 : (unread.inbox ?? 0) }}
       staff={staffRoles.length > 0}
     >
       {content}

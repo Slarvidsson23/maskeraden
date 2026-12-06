@@ -19,3 +19,6 @@ export * from "./recognition.ts";
 export * from "./economy.ts";
 export * from "./status.ts";
 export * from "./scenario.ts";
+export * from "./investigation.ts";
+export * from "./senses.ts";
+export * from "./business.ts";

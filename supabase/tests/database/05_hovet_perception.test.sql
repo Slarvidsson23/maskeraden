@@ -47,7 +47,7 @@ set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a5';
 select is((select count(*)::int from public.court_board() where kind = 'prince' and holder_name = 'Agnes'), 1,
   'hovets bräde visar fursten');
-select unalike((select json_agg(b)::text from public.court_board() b), '%e005%', 'hovets bräde innehåller inga rollperson-id');
+select unalike((select json_agg(b)::text from public.court_board() b), '%00000000-0000-7000-8000-00000000e005%', 'hovets bräde innehåller inga rollperson-id');
 select is(public.my_court('00000000-0000-7000-8000-00000000a005') ->> 'standing', 'guest', 'A ser sin ställning');
 select is(public.my_court('00000000-0000-7000-8000-00000000b005'), null, 'A ser inte B:s ställning');
 select is((select count(*)::int from public.court_inbox('00000000-0000-7000-8000-00000000a005')), 0,

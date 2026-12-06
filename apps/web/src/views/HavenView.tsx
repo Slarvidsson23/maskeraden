@@ -251,7 +251,7 @@ function Train(props: { training: Training[]; busy: boolean; call: Call }) {
 }
 
 function Routines(props: { routines: Routine[]; grounds: HuntingGround[]; busy: boolean; call: Call }) {
-  const [kind, setKind] = useState<"hunt" | "train">("hunt");
+  const [kind, setKind] = useState<"hunt" | "train" | "business">("hunt");
   const [areaId, setAreaId] = useState("");
   const [method, setMethod] = useState<HuntMethodId>("streetwise");
   const [ability, setAbility] = useState("");
@@ -259,7 +259,9 @@ function Routines(props: { routines: Routine[]; grounds: HuntingGround[]; busy: 
   const describe = (r: Routine) =>
     r.kind === "hunt"
       ? `Jaga i ${areaName(r.params.areaId)} (${HUNT_METHODS[r.params.method as HuntMethodId]?.name ?? ""})`
-      : `Öva ${name(r.params.ability ?? "")}`;
+      : r.kind === "business"
+        ? "Sköta affärer"
+        : `Öva ${name(r.params.ability ?? "")}`;
   return (
     <>
       <h2 className="t-display-l" style={{ fontSize: 28, marginTop: 40 }}>
@@ -306,11 +308,12 @@ function Routines(props: { routines: Routine[]; grounds: HuntingGround[]; busy: 
           <select
             className="field"
             value={kind}
-            onChange={(e) => setKind(e.target.value as "hunt" | "train")}
+            onChange={(e) => setKind(e.target.value as "hunt" | "train" | "business")}
             aria-label="Rutin"
           >
             <option value="hunt">Jaga (1 timme)</option>
             <option value="train">Öva (2 timmar)</option>
+            <option value="business">Affärer (2 timmar)</option>
           </select>
           {kind === "hunt" ? (
             <>
@@ -359,11 +362,16 @@ function Routines(props: { routines: Routine[]; grounds: HuntingGround[]; busy: 
           )}
           <button
             className="btn"
-            disabled={props.busy || (kind === "hunt" ? !areaId : !ability)}
+            disabled={props.busy || (kind === "hunt" ? !areaId : kind === "train" ? !ability : false)}
             onClick={() =>
               props.call("city/routines/save", {
                 kind,
-                params: kind === "hunt" ? { areaId, method } : { ability },
+                params:
+                  kind === "hunt"
+                    ? { areaId, method }
+                    : kind === "business"
+                      ? { style: "intelligence" }
+                      : { ability },
               })
             }
           >

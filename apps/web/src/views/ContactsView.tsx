@@ -1,6 +1,7 @@
 import { RecognitionEye } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
+import { callFn } from "../lib/api.ts";
 import type { Contact } from "../lib/game.ts";
 import type { KnowledgeEntry, Link } from "../lib/pilot.ts";
 import { KnowledgeList } from "./PilotPanels.tsx";
@@ -113,16 +114,39 @@ export function ContactsView(props: {
                   </div>
                 </div>
               ) : (
-                <button
-                  className="btn btn-quiet"
-                  onClick={() => {
-                    setEditing(c.persona_id);
-                    setNickname(c.nickname ?? "");
-                    setNote(c.note ?? "");
-                  }}
-                >
-                  Anteckna
-                </button>
+                <span className="mk-row">
+                  <button
+                    className="btn btn-quiet"
+                    onClick={async () => {
+                      if (
+                        !window.confirm(
+                          "Blockera? Det gäller alla rollpersoner på samma konto, utan att avslöja vilka.",
+                        )
+                      )
+                        return;
+                      const r = await callFn(
+                        props.client,
+                        "characters/block",
+                        { personaId: c.persona_id, block: true },
+                        { characterId: props.characterId },
+                      );
+                      setError(r.ok ? null : r.error.detail);
+                      if (r.ok) props.onChanged();
+                    }}
+                  >
+                    Blockera
+                  </button>
+                  <button
+                    className="btn btn-quiet"
+                    onClick={() => {
+                      setEditing(c.persona_id);
+                      setNickname(c.nickname ?? "");
+                      setNote(c.note ?? "");
+                    }}
+                  >
+                    Anteckna
+                  </button>
+                </span>
               )}
             </li>
           );

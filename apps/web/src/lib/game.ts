@@ -35,6 +35,9 @@ export interface Place {
   is_elysium: boolean;
   mood: string;
   rules: Record<string, unknown>;
+  area_id?: string | null;
+  map_x?: number | null;
+  map_y?: number | null;
 }
 
 export function usePlaces(client: SupabaseClient | null) {

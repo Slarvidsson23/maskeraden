@@ -17,8 +17,8 @@ export interface Haven {
 
 export interface Routine {
   id: string;
-  kind: "hunt" | "train";
-  params: { areaId?: string; method?: string; ability?: string };
+  kind: "hunt" | "train" | "business";
+  params: { areaId?: string; method?: string; ability?: string; style?: string };
   active: boolean;
   paused_reason: string | null;
 }

@@ -3,7 +3,11 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
 import {
   cryptoRng,
   HUNT_METHODS,
+  business,
+  discoverTrace,
+  HOUND_POOL,
   isKnowledge,
+  watcherPool,
   TRAIT_LABEL,
   train,
   trainingThreshold,
@@ -22,11 +26,11 @@ interface Touch {
 
 interface RoutineRow {
   id: string;
-  kind: "hunt" | "train";
+  kind: "hunt" | "train" | "business";
   params: Record<string, unknown>;
 }
 
-export const ROUTINE_HOURS = { hunt: 1, train: 2 } as const;
+export const ROUTINE_HOURS = { hunt: 1, train: 2, business: 2 } as const;
 
 const label = (key: string) => (TRAIT_LABEL as Record<string, string>)[key] ?? key;
 
@@ -35,6 +39,13 @@ export async function touchNight(db: SupabaseClient, characterId: string): Promi
   const { data, error } = await db.rpc("touch_night", { p_character: characterId });
   if (error) return dbError(error);
   const t = data as Touch;
+  if (t.charged) {
+    try {
+      await runTraceChecks(db, characterId);
+    } catch (e) {
+      console.error("traces", e);
+    }
+  }
   if (t.charged && t.prev_night_id && (t.prev_hours_left ?? 0) > 0) {
     try {
       await runRoutines(db, characterId, t.night_id, t.prev_hours_left ?? 0);
@@ -106,6 +117,42 @@ export async function runRoutines(db: SupabaseClient, characterId: string, night
         pause.push({ id: r.id, reason: why });
         lines.push({ kind: "hunt", text: `${why} Rutinen är pausad tills du har sett över den.` });
       }
+    } else if (r.kind === "business") {
+      const [{ data: c }, { data: s }] = await Promise.all([
+        db
+          .from("character")
+          .select("id, kind, true_generation, temp_generation, domitor_character_id")
+          .eq("id", characterId)
+          .single(),
+        db.from("character_sheet").select("*").eq("character_id", characterId).single(),
+      ]);
+      if (!c || !s) continue;
+      const resources = Number((s.backgrounds as Record<string, number> | null)?.resources ?? 0);
+      const out = business(
+        toSheet(c as CharacterRow, s as SheetRow),
+        resources,
+        r.params.style === "manipulation" ? "manipulation" : "intelligence",
+        cryptoRng(),
+      );
+      if (out.capital > 0)
+        await db.rpc("purse_add", {
+          p_character: characterId,
+          p_chapter: null,
+          p_kind: "income",
+          p_capital: out.capital * 100,
+          p_influence: 0,
+          p_sphere: null,
+          p_intel: 0,
+          p_note: "Affärer",
+        });
+      lines.push({
+        kind: "business",
+        text: out.capital > 0 ? `Affärerna gav ${out.capital} K.` : "Affärerna gick inte ihop i natt.",
+      });
+      if (out.roll.result === "botch") {
+        pause.push({ id: r.id, reason: "En affär gick snett." });
+        lines.push({ kind: "business", text: "En affär gick snett. Rutinen är pausad." });
+      }
     } else {
       const ability = String(r.params.ability ?? "");
       const [{ data: c }, { data: s }, { data: haven }] = await Promise.all([
@@ -155,4 +202,31 @@ export async function runRoutines(db: SupabaseClient, characterId: string, night
     p_lines: lines,
     p_pause: pause,
   });
+}
+
+/** Upptäckt av spår: domäninnehavarens vakter och sheriffens hundar, en gång per spår och natt. */
+export async function runTraceChecks(db: SupabaseClient, characterId: string) {
+  const { data } = await db.rpc("pending_trace_checks", { p_character: characterId });
+  const rows = (data ?? []) as { trace_id: string; severity: number; hound: boolean }[];
+  if (rows.length === 0) return;
+  const [{ data: c }, { data: s }] = await Promise.all([
+    db
+      .from("character")
+      .select("id, kind, true_generation, temp_generation, domitor_character_id")
+      .eq("id", characterId)
+      .single(),
+    db.from("character_sheet").select("*").eq("character_id", characterId).single(),
+  ]);
+  if (!c || !s) return;
+  const own = watcherPool(toSheet(c as CharacterRow, s as SheetRow));
+  const rng = cryptoRng();
+  for (const t of rows) {
+    const r = discoverTrace({ pool: t.hound ? HOUND_POOL : own, hound: t.hound }, t.severity, rng);
+    await db.rpc("record_trace_check", {
+      p_character: characterId,
+      p_trace: t.trace_id,
+      p_found: r.result === "success",
+      p_hound: t.hound,
+    });
+  }
 }
