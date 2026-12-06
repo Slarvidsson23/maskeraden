@@ -6,16 +6,28 @@ import { npcReply, seedOf, type NpcSituation } from "../../../packages/rules-eng
 import { personBySlug } from "../../../packages/content/src/index.ts";
 
 /**
- * Första gången en bifigur hälsar presenterar hon sig: alla i rummet får veta hennes namn, precis som när en
- * spelare trycker på Presentera dig. Citattecknen runt repliken tas bort, eftersom presentationen har egna.
+ * När en bifigur talar till någon som inte vet vad hon heter presenterar hon sig: alla i rummet får veta hennes
+ * namn, precis som när en spelare trycker på Presentera dig. Citattecknen runt repliken tas bort, eftersom
+ * presentationen har egna.
  */
-function asPost(reply: { mode: "say" | "emote"; text: string; mark?: string }): {
-  mode: string;
-  body: string;
-} {
-  if (reply.mark === "träffat" && reply.mode === "say")
+function asPost(
+  reply: { mode: "say" | "emote"; text: string },
+  introduce: boolean,
+): { mode: string; body: string } {
+  if (introduce && reply.mode === "say")
     return { mode: "introduce", body: reply.text.replace(/^”/, "").replace(/”$/, "") };
   return { mode: reply.mode, body: reply.text };
+}
+
+/** Vet rollpersonen redan vad bifiguren heter? */
+async function knowsName(db: SupabaseClient, characterId: string, personaId: string): Promise<boolean> {
+  const { data } = await db
+    .from("recognition")
+    .select("name_known")
+    .eq("observer_character_id", characterId)
+    .eq("persona_id", personaId)
+    .maybeSingle();
+  return Boolean(data?.name_known);
 }
 
 /** Ställ platsens bifigurer i ordning innan en rollperson går in. Ett fel här stoppar inte inträdet. */
@@ -131,7 +143,7 @@ export async function npcRespond(
       },
     );
     if (!reply) return;
-    const post = asPost(reply);
+    const post = asPost(reply, !(await knowsName(db, args.actorCharacterId, npc.personaId)));
     const { error } = await db.rpc("post_in_scene", {
       p_character: npc.characterId,
       p_scene: args.sceneId,
@@ -191,7 +203,7 @@ export async function npcSays(
   reply: { mode: "say" | "emote"; text: string; mark?: string; delta?: number },
   note?: string,
 ): Promise<void> {
-  const post = asPost(reply);
+  const post = asPost(reply, !(await knowsName(db, args.actorCharacterId, args.npc.personaId)));
   const { error } = await db.rpc("post_in_scene", {
     p_character: args.npc.characterId,
     p_scene: args.sceneId,

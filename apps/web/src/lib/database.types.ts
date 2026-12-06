@@ -2119,6 +2119,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"side_room_invite": {
+                  Row: {
+                    "answered_at": string | null,"created_at": string,"from_character_id": string,"from_persona_id": string,"group_id": string,"id": string,"name": string,"room_scene_id": string | null,"scene_id": string,"status": string,"to_character_id": string,"to_persona_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answered_at"?: string | null,"created_at"?: string,"from_character_id": string,"from_persona_id": string,"group_id": string,"id"?: string,"name": string,"room_scene_id"?: string | null,"scene_id": string,"status"?: string,"to_character_id": string,"to_persona_id": string
+                  }
+                  Update: {
+                    "answered_at"?: string | null,"created_at"?: string,"from_character_id"?: string,"from_persona_id"?: string,"group_id"?: string,"id"?: string,"name"?: string,"room_scene_id"?: string | null,"scene_id"?: string,"status"?: string,"to_character_id"?: string,"to_persona_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "side_room_invite_from_character_id_fkey"
+      columns: ["from_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "side_room_invite_from_persona_id_fkey"
+      columns: ["from_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "side_room_invite_room_scene_id_fkey"
+      columns: ["room_scene_id"]
+isOneToOne: false
+      referencedRelation: "scene"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "side_room_invite_scene_id_fkey"
+      columns: ["scene_id"]
+isOneToOne: false
+      referencedRelation: "scene"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "side_room_invite_to_character_id_fkey"
+      columns: ["to_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "side_room_invite_to_persona_id_fkey"
+      columns: ["to_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"staff_resolution": {
                   Row: {
                     "kind": string,"note": string,"ref_id": string,"resolved_at": string,"resolved_by": string
@@ -2461,6 +2511,9 @@ isOneToOne: false
 "answer_response_window":
 { Args: { "p_character": string,"p_resolution": Json,"p_window": string }; Returns: undefined
                            },
+"answer_side_room":
+{ Args: { "p_accept": boolean,"p_character": string,"p_invite": string }; Returns: string
+                           },
 "answer_summons":
 { Args: { "p_case": string,"p_character": string,"p_text": string }; Returns: undefined
                            },
@@ -2643,6 +2696,9 @@ isOneToOne: false
 "enqueue_night_work":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"enter_side_room":
+{ Args: { "p_character": string,"p_name": string,"p_room_scene": string,"p_scene": string }; Returns: undefined
+                           },
 "expire_boon_invocations":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -2794,11 +2850,6 @@ isOneToOne: false
               "body": string,"delivered_at": string,"direction": string,"id": string,"other_label": string,"other_persona_id": string,"sent_at": string
             }[]
                            },
-"my_side_room_invites":
-{ Args: { "p_character": string }; Returns: {
-              "created_at": string,"from_label": string,"id": string,"room": string
-            }[]
-                           },
 "my_npcs":
 { Args: { "p_character": string }; Returns: {
               "attitude": number,"history": Json,"name": string,"short_desc": string,"updated_at": string,"word": string
@@ -2834,6 +2885,11 @@ isOneToOne: false
                            },
 "my_settings":
 { Args: { "p_character": string }; Returns: Json
+                           },
+"my_side_room_invites":
+{ Args: { "p_character": string }; Returns: {
+              "created_at": string,"from_label": string,"id": string,"room": string
+            }[]
                            },
 "my_standing":
 { Args: { "p_character": string }; Returns: Json
@@ -2930,6 +2986,9 @@ isOneToOne: false
                            },
 "propose_boon":
 { Args: { "p_character": string,"p_level": string,"p_limits": string,"p_my_role": string,"p_other_persona": string,"p_secret": boolean,"p_terms": string,"p_transferable": boolean,"p_trigger": string,"p_witness_persona": string }; Returns: string
+                           },
+"propose_side_room":
+{ Args: { "p_character": string,"p_name": string,"p_personas": (string)[],"p_scene": string }; Returns: Json
                            },
 "publish_edict":
 { Args: { "p_body": string,"p_chronicle": string,"p_label": string,"p_title": string }; Returns: string
