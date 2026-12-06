@@ -186,6 +186,7 @@ export function SummariesTab(props: { client: SupabaseClient; characterId: strin
       </select>
       <textarea
         className="field"
+        aria-label="Referatet"
         rows={6}
         maxLength={4000}
         value={body}
@@ -406,6 +407,7 @@ export function MeetingForm(props: {
         <input
           className="field"
           type="datetime-local"
+          aria-label="När"
           value={f.startsAt}
           onChange={(e) => setF({ ...f, startsAt: e.target.value })}
         />
@@ -420,6 +422,7 @@ export function MeetingForm(props: {
         />
         <select
           className="field"
+          aria-label="Vilka som får komma"
           value={f.visibility}
           onChange={(e) => setF({ ...f, visibility: e.target.value as "invite" | "public" })}
         >

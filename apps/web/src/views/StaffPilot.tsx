@@ -607,7 +607,12 @@ export function ModerationTab({ call }: { call: Call }) {
             value={f.signum}
             onChange={(e) => setF({ ...f, signum: e.target.value })}
           />
-          <select className="field" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>
+          <select
+            className="field"
+            aria-label="Sanktion"
+            value={f.kind}
+            onChange={(e) => setF({ ...f, kind: e.target.value })}
+          >
             {Object.entries(KIND).map(([k, v]) => (
               <option key={k} value={k}>
                 {v}

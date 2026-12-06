@@ -634,6 +634,7 @@ export function SettingsPanel(props: {
         </p>
         <textarea
           className="field"
+          aria-label="Officiell berättelse"
           rows={4}
           maxLength={4000}
           value={current.official}
@@ -645,6 +646,7 @@ export function SettingsPanel(props: {
         </p>
         <textarea
           className="field"
+          aria-label="Sann berättelse"
           rows={4}
           maxLength={8000}
           value={current.trueStory}

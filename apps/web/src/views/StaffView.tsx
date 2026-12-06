@@ -470,6 +470,7 @@ function NpcTab({ call, places }: { call: Call; places: Place[] }) {
           />
           <select
             className="field"
+            aria-label="Klan"
             value={form.clan}
             onChange={(e) => setForm({ ...form, clan: e.target.value })}
           >
@@ -681,7 +682,13 @@ function EdictTab({ call }: { call: Call }) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
-      <textarea className="field t-prose" rows={5} value={body} onChange={(e) => setBody(e.target.value)} />
+      <textarea
+        className="field t-prose"
+        aria-label="Påbudets text"
+        rows={5}
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+      />
       <button
         className="btn btn-primary"
         disabled={title.length < 3 || body.length < 3}

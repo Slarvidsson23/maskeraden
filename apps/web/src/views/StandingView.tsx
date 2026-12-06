@@ -596,6 +596,7 @@ export function DomainsTab(props: {
         <div className="mk-row" style={{ flexWrap: "wrap" }}>
           <select
             className="field"
+            aria-label="Mottagare"
             value={gift.personaId}
             onChange={(e) => setGift({ ...gift, personaId: e.target.value })}
           >
