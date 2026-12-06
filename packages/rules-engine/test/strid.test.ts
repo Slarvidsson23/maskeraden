@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { fight, SPARRING, WEAPONS, woundPenalty, type Fighter, type Rng } from "../src/index.ts";
+import {
+  fight,
+  fightTurn,
+  initState,
+  SPARRING,
+  WEAPONS,
+  woundPenalty,
+  type Fighter,
+  type Rng,
+} from "../src/index.ts";
 
 /** En liten, stabil slumpkälla för testerna: samma frö ger samma strid. */
 function seeded(seed: number): Rng {
@@ -59,10 +68,38 @@ describe("strid", () => {
     ).toBeGreaterThan(0.6);
   });
 
-  it("Celerity ger extra handlingar mot blod", () => {
-    const r = fight(base("Snabb", { weapon: WEAPONS.kniv! }, { celerity: 2 }), base("Svag"), seeded(5));
-    expect(r.log.some((e) => e.text.includes("rör sig snabbare än ögat"))).toBe(true);
-    expect(r.after.Snabb!.blood).toBeLessThan(8);
+  it("Celerity: 1 blod ger alla punkter som extra handlingar, utanför blod per tur", () => {
+    // Generation 13 får spendera 1 blod per tur. Celerity 3 och Potence 2 kostar ändå 2 blod på en tur.
+    const a = base("Snabb", { weapon: WEAPONS.kniv! }, { celerity: 3, potence: 2 });
+    const b = base("Svag");
+    const sa = initState(a);
+    const sb = initState(b);
+    const log = fightTurn(a, b, sa, sb, 1, seeded(5), 7);
+    expect(log.some((e) => e.text.includes("(3 extra)"))).toBe(true);
+    expect(sa.blood).toBe(a.sheet.bloodCur - 2);
+  });
+
+  it("utan blod aktiveras ingenting: Celerity och Potence ger bara tärningar", () => {
+    const a = base("Snabb", { weapon: WEAPONS.kniv!, useBlood: false }, { celerity: 3, potence: 2 });
+    const sa = initState(a);
+    const log = fightTurn(a, base("Svag"), sa, initState(base("Svag")), 1, seeded(5), 7);
+    expect(log.some((e) => e.text.includes("extra"))).toBe(false);
+    expect(sa.blood).toBe(a.sheet.bloodCur);
+  });
+
+  it("Potence med blod ger mer skada än Potence som tärningar", () => {
+    const dealt = (useBlood: boolean) => {
+      let sum = 0;
+      for (let seed = 1; seed <= 400; seed++) {
+        const a = base("Stark", { weapon: WEAPONS.kniv!, useBlood }, { potence: 3 });
+        const b = base("Svag", { useBlood: false });
+        const sb = initState(b);
+        fightTurn(a, b, initState(a), sb, 1, seeded(seed), 7);
+        sum += sb.lethal + sb.bashing;
+      }
+      return sum;
+    };
+    expect(dealt(true)).toBeGreaterThan(dealt(false) * 1.3);
   });
 
   it("Fortitude skyddar mot kniven", () => {

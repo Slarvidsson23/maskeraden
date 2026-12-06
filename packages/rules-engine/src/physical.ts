@@ -6,8 +6,8 @@
  * | Potence    | +1 tärning på Strength-slag                     |
  * | Fortitude  | +1 tärning på absorption, även mot Aggravated   |
  *
- * Aktiveringarna (Celerity: extra handlingar, Potence: automatiska framgångar) hör till striden,
- * som byggs i fas 2. Fram till dess gäller de passiva tärningarna i alla slag utanför strid.
+ * Aktiveringarna (Celerity: extra handlingar, Potence: automatiska framgångar, 1 blod per tur) finns
+ * i striden (strid.ts). Utanför strid gäller de passiva tärningarna i alla slag.
  */
 import type { Attribute, Sheet } from "./sheet.ts";
 import { ability, disciplineLevel } from "./sheet.ts";
