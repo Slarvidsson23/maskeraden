@@ -851,3 +851,41 @@ export function ModerationTab({ call }: { call: Call }) {
     </div>
   );
 }
+
+/* ---------- Provspel ---------- */
+
+/** Spelledningens provspel: spola fram de egna rollpersonerna till nästa natt. Loggas. */
+export function TestTab({ call }: { call: Call }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <section className="mk-card mk-col" style={{ maxWidth: 640 }}>
+      <h2 className="t-ui-heading" style={{ margin: 0 }}>
+        Spola fram till nästa natt
+      </h2>
+      <p className="t-prose-small">
+        För att prova tråden och andra stories utan att vänta till kl. 06.00. Dina egna rollpersoner får
+        nattens sex timmar tillbaka, och följder som väntar på dem inträffar direkt. Ingen annans rollperson
+        påverkas. Det loggas att du gjorde det.
+      </p>
+      {msg && (
+        <p className="t-prose-small" role="status">
+          {msg}
+        </p>
+      )}
+      <button
+        className="btn"
+        onClick={async () => {
+          const r = await call<{ characters: number; consequences: number }>("test/next-night");
+          if (r)
+            setMsg(
+              `Klart. ${r.characters} ${r.characters === 1 ? "rollperson" : "rollpersoner"} fick nya timmar, och ${r.consequences} ${
+                r.consequences === 1 ? "följd" : "följder"
+              } inträffade.`,
+            );
+        }}
+      >
+        Spola fram mina rollpersoner
+      </button>
+    </section>
+  );
+}

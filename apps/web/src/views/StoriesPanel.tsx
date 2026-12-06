@@ -21,6 +21,8 @@ export function StoriesPanel(props: {
   characterId: string;
   stories: StoryListItem[] | null;
   current: StoryView | null;
+  /** Nattens kvarvarande timmar. En story som kostar mer går inte att börja. */
+  hoursLeft?: number | null;
   setCurrent: (v: StoryView | null) => void;
   onDone: () => void;
 }) {
@@ -185,7 +187,12 @@ export function StoriesPanel(props: {
                 {s.title}
               </div>
               <p className="t-prose-small">{s.teaser}</p>
-              {s.status === "open" ? (
+              {s.status === "open" && props.hoursLeft != null && props.hoursLeft < s.hours ? (
+                <span className="t-ui-caption muted">
+                  Kostar {s.hours} {s.hours === 1 ? "timme" : "timmar"}. Du har {props.hoursLeft} kvar i natt.
+                  Nya timmar kl. 06.00.
+                </span>
+              ) : s.status === "open" ? (
                 <button className="btn" disabled={busy} onClick={() => start(s.id)}>
                   Gå dit
                 </button>

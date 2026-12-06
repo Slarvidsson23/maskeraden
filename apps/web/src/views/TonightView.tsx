@@ -7,6 +7,8 @@ import type { NewsItem } from "../lib/del2.ts";
 import { NewsFeed } from "./Del2Panels.tsx";
 import { render, when, type Observation } from "../lib/templates.ts";
 import { roman, type Season } from "../lib/staden.ts";
+import { HOURS_PER_NIGHT, untilNextNightText } from "../lib/natten.ts";
+import type { ViewId } from "../shell/AppShell.tsx";
 
 /** Startvyn "I natt". Lugn och luftig, en primär knapp. */
 export function TonightView(props: {
@@ -27,6 +29,8 @@ export function TonightView(props: {
   waiting?: React.ReactNode;
   /** Säsongen som pågår. Utan säsong visas bara kapitlet. */
   season?: Season | null;
+  /** Gå till en annan vy, till exempel från listan över det som går att göra utan timmar. */
+  onNavigate?: (v: ViewId) => void;
   onCreate: () => void;
   onGo: () => void;
 }) {
@@ -57,11 +61,12 @@ export function TonightView(props: {
           <button className="btn btn-primary" onClick={props.onGo}>
             {props.inScene ? `Tillbaka till ${props.inScene}` : "Gå ut i natten"}
           </button>
-          {props.hoursLeft != null && (
+          {props.hoursLeft != null && props.hoursLeft > 0 && (
             <p className="t-ui-body t-amber" style={{ marginTop: 12 }}>
-              {props.hoursLeft} timmar kvar före gryningen
+              {props.hoursLeft} av {HOURS_PER_NIGHT} timmar kvar i natt · nya timmar kl. 06.00
             </p>
           )}
+          {props.hoursLeft === 0 && <NightSpent onNavigate={props.onNavigate} />}
           {props.waiting}
           {props.openings}
           {props.news && props.news.length > 0 && (
@@ -127,6 +132,49 @@ export function TonightView(props: {
           </button>
         </div>
       )}
+    </section>
+  );
+}
+
+/**
+ * Nattens timmar är slut. Rollen kan fortfarande tala, skriva och läsa, men inte göra något som kostar tid
+ * förrän nästa natt börjar.
+ */
+function NightSpent(props: { onNavigate?: (v: ViewId) => void }) {
+  const go = (v: ViewId, label: string) => (
+    <button className="btn btn-quiet" onClick={() => props.onNavigate?.(v)}>
+      {label}
+    </button>
+  );
+  return (
+    <section
+      aria-labelledby="night-spent-heading"
+      className="mk-card"
+      style={{ marginTop: 16, maxWidth: 640 }}
+    >
+      <h2 id="night-spent-heading" className="t-ui-heading" style={{ margin: 0 }}>
+        Nattens timmar är slut
+      </h2>
+      <p className="t-prose-small">
+        Du har använt nattens {HOURS_PER_NIGHT} timmar. Jakt, stories, träning och undersökningar kostar tid
+        och får vänta. Nya timmar kommer kl. 06.00, {untilNextNightText()}. Följder av det du har gjort kan
+        dyka upp under tiden.
+      </p>
+      <p className="t-prose-small" style={{ marginBottom: 4 }}>
+        Det här kostar ingen tid:
+      </p>
+      <ul className="t-prose-small" style={{ marginTop: 0 }}>
+        <li>tala med andra i en scen, och gå mellan platser;</li>
+        <li>skriva brev och berätta rykten vidare;</li>
+        <li>lämna bevis och berätta det du vet för någon du känner;</li>
+        <li>svara på det som väntar på svar, och läsa din dagbok.</li>
+      </ul>
+      <div className="mk-row" style={{ flexWrap: "wrap", gap: 8 }}>
+        {go("scenes", "Scener")}
+        {go("inbox", "Inkorg")}
+        {go("contacts", "Kontakter")}
+        {go("map", "Dagboken på kartan")}
+      </div>
     </section>
   );
 }

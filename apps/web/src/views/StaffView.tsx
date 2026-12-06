@@ -1,5 +1,5 @@
 import { meritInfo } from "@maskeraden/rules-engine";
-import { ModerationTab, OfficesTab, proposalText, ScenariosTab, SeasonsTab } from "./StaffPilot.tsx";
+import { ModerationTab, OfficesTab, proposalText, ScenariosTab, SeasonsTab, TestTab } from "./StaffPilot.tsx";
 import { playableClans } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
@@ -8,7 +8,16 @@ import type { Place } from "../lib/game.ts";
 import { render, type Observation } from "../lib/templates.ts";
 
 type Tab =
-  "queue" | "scenarios" | "seasons" | "npcs" | "scenes" | "offices" | "edicts" | "areas" | "moderation";
+  | "queue"
+  | "scenarios"
+  | "seasons"
+  | "npcs"
+  | "scenes"
+  | "offices"
+  | "edicts"
+  | "areas"
+  | "moderation"
+  | "test";
 const TABS: [Tab, string][] = [
   ["queue", "Bedömningskö"],
   ["scenarios", "Scenarier"],
@@ -19,6 +28,7 @@ const TABS: [Tab, string][] = [
   ["edicts", "Påbud"],
   ["areas", "Områden"],
   ["moderation", "Moderering"],
+  ["test", "Provspel"],
 ];
 
 interface Queue {
@@ -135,6 +145,7 @@ export function StaffView(props: { client: SupabaseClient; places: Place[] }) {
       {tab === "seasons" && <SeasonsTab call={call} />}
       {tab === "offices" && <OfficesTab call={call} />}
       {tab === "moderation" && <ModerationTab call={call} />}
+      {tab === "test" && <TestTab call={call} />}
     </section>
   );
 }
