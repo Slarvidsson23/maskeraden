@@ -327,6 +327,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"business_seen": {
+                  Row: {
+                    "business_id": string,"character_id": string,"how": string,"seen_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"character_id": string,"how"?: string,"seen_at"?: string
+                  }
+                  Update: {
+                    "business_id"?: string,"character_id"?: string,"how"?: string,"seen_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "business_seen_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "business"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "business_seen_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"chapter": {
                   Row: {
                     "chronicle_id": string,"ends_at": string,"id": string,"kind": string,"number": number,"starts_at": string,"status": string,"title": string | null
@@ -2950,6 +2976,12 @@ isOneToOne: false
                            },
 "discipline_level":
 { Args: { "p_character": string,"p_discipline": string }; Returns: number
+                           },
+"discover_area":
+{ Args: { "p_area": string,"p_character": string,"p_how": string }; Returns: number
+                           },
+"discover_area_slug":
+{ Args: { "p_area_slug": string,"p_character": string,"p_how": string }; Returns: number
                            },
 "domain_register":
 { Args: { "p_character": string }; Returns: {

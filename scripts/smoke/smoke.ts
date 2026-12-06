@@ -1134,6 +1134,12 @@ async function main() {
   );
   // Verksamheterna: ägarskapet är hemligt. Den som försöker köpa vet sedan bara att någon står bakom.
   await admin.from("purse").update({ capital: 2000 }).eq("character_id", B);
+  // Båda har varit vid Centralstationen och sett Hittegodset.
+  const hittegodset = await admin.from("business").select("id").eq("slug", "hittegodset").single();
+  await admin.from("business_seen").insert([
+    { character_id: A, business_id: hittegodset.data!.id, how: "röktest" },
+    { character_id: B, business_id: hittegodset.data!.id, how: "röktest" },
+  ]);
   const bought = await fn<{ result: string }>(
     b,
     "economy/business/buy",
