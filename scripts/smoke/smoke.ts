@@ -1081,6 +1081,57 @@ async function main() {
   check(!myVows.error && myVows.data?.length === 2, "Mira ser sina löften", myVows.error ?? myVows.data);
   const othersVows = await a.from("vow").select("key").eq("character_id", B);
   check(!othersVows.error && othersVows.data?.length === 0, "ingen annan ser dem", othersVows.data);
+  // Ett erbjudande mellan spelare: Henrik ber Mira förvara något, Mira ställer ett motkrav, Henrik godtar.
+  const henrikChar = await admin.from("character").select("chronicle_id").eq("id", A).single();
+  const copyRow = await admin
+    .from("evidence")
+    .insert({
+      chronicle_id: henrikChar.data!.chronicle_id,
+      holder_character_id: A,
+      summary: "Röktestets kopia",
+      source: "röktest",
+    })
+    .select("id")
+    .single();
+  const offerR = await fn<{ offerId: string }>(
+    a,
+    "characters/evidence/offer",
+    {
+      evidenceId: copyRow.data!.id,
+      personaId: miraId,
+      terms: "Jag står för skulden om hovet frågar.",
+      hours: 24,
+    },
+    { characterId: A },
+  );
+  check(offerR.status === 201, "Henrik ber Mira förvara kopian", offerR.data);
+  const miraOffers = await b.rpc("my_offers", { p_character: B });
+  check(
+    (miraOffers.data as { terms: string }[] | null)?.[0]?.terms === "Jag står för skulden om hovet frågar.",
+    "Mira ser villkoren med Henriks ord",
+    miraOffers.error ?? miraOffers.data,
+  );
+  const counterR = await fn(
+    b,
+    "characters/evidence/answer",
+    { offerId: offerR.data.offerId, answer: "counter", text: "Om du inte nämner mig för Ruth." },
+    { characterId: B },
+  );
+  check(counterR.status === 200, "Mira ställer ett motkrav", counterR.data);
+  const agreed = await fn(
+    a,
+    "characters/evidence/answer",
+    { offerId: offerR.data.offerId, answer: "accept" },
+    { characterId: A },
+  );
+  check(agreed.status === 200, "Henrik godtar motkravet", agreed.data);
+  const miraEvidence = await b.rpc("my_evidence", { p_character: B });
+  check(
+    (miraEvidence.data as { summary: string }[] | null)?.some((e) => e.summary === "Röktestets kopia") ===
+      true,
+    "kopian finns nu hos Mira",
+    miraEvidence.error ?? miraEvidence.data,
+  );
   // Verksamheterna: ägarskapet är hemligt. Den som försöker köpa vet sedan bara att någon står bakom.
   await admin.from("purse").update({ capital: 2000 }).eq("character_id", B);
   const bought = await fn<{ result: string }>(

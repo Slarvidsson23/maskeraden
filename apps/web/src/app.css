@@ -1399,3 +1399,19 @@ button.mk-card:hover,
 .inner-voice i {
   font-family: var(--mk-font-prose, inherit);
 }
+
+/* Erbjudanden mellan spelare: villkoren citeras som de skrevs. */
+.offer-form summary {
+  cursor: pointer;
+  min-height: 24px;
+}
+.offer-form summary:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+.offer-quote {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--brass);
+  font-family: var(--font-display);
+}

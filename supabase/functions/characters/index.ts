@@ -12,6 +12,9 @@
 //   POST /characters/heal      { levels }  Läk slag- och dödlig skada med blod, en nivå per blodpoäng
 //   POST /characters/block     { personaId, block }  Blockera kontot bakom en persona (alla dess personas)
 //   POST /characters/evidence/give { evidenceId, personaId }  Lämna ett bevis till någon man vet namnet på
+//   POST /characters/evidence/offer { evidenceId, personaId, terms, hours }  Be någon förvara ett bevis
+//   POST /characters/evidence/answer { offerId, answer, text }  accept, decline, counter eller withdraw
+//   POST /characters/evidence/fallback { offerId }  Lämna beviset hos Nadja efter ett nej eller utan svar
 //   POST /characters/facts/share   { factId, personaId }      Berätta något man vet; mottagaren får lägre säkerhet
 //   POST /characters/openings/answer  { openingId, text }     Svara på en öppning
 //   POST /characters/openings/decline { openingId }           Tacka nej, utan att någon får veta det
@@ -66,6 +69,9 @@ Deno.serve(async (req) => {
       "/vows",
       "/block",
       "/evidence/give",
+      "/evidence/offer",
+      "/evidence/answer",
+      "/evidence/fallback",
       "/facts/share",
       "/openings/answer",
       "/openings/decline",
@@ -285,6 +291,41 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       p_evidence: b.evidenceId,
       p_persona: b.personaId,
     });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  if (path === "/evidence/offer") {
+    const terms = typeof b.terms === "string" ? b.terms.trim().slice(0, 300) : "";
+    const hours = Number(b.hours);
+    if (!isId(b.evidenceId) || !isId(b.personaId) || terms.length < 3 || !Number.isInteger(hours))
+      return problem("BAD_REQUEST", "Vad, till vem, och vad lovar du?");
+    const { data, error } = await db.rpc("offer_evidence", {
+      p_character: characterId,
+      p_evidence: b.evidenceId,
+      p_persona: b.personaId,
+      p_terms: terms,
+      p_hours: Math.max(6, Math.min(48, hours)),
+    });
+    if (error?.code === "23505") return problem("CONFLICT", "Du har redan ett öppet erbjudande om det här.");
+    if (error) return dbError(error);
+    return json({ offerId: data }, 201);
+  }
+  if (path === "/evidence/answer") {
+    const answer = String(b.answer);
+    if (!isId(b.offerId) || !["accept", "decline", "counter", "withdraw"].includes(answer))
+      return problem("BAD_REQUEST", "Vilket svar?");
+    const { data, error } = await db.rpc("answer_offer", {
+      p_character: characterId,
+      p_offer: b.offerId,
+      p_answer: answer,
+      p_text: typeof b.text === "string" ? b.text.trim().slice(0, 300) : "",
+    });
+    if (error) return dbError(error);
+    return json({ status: data });
+  }
+  if (path === "/evidence/fallback") {
+    if (!isId(b.offerId)) return problem("BAD_REQUEST", "Vilket erbjudande?");
+    const { error } = await db.rpc("offer_fallback", { p_character: characterId, p_offer: b.offerId });
     if (error) return dbError(error);
     return json({ ok: true });
   }

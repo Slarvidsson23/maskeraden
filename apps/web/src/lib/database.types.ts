@@ -3089,6 +3089,9 @@ isOneToOne: false
               "closes_at": string,"id": string,"is_elysium": boolean,"kind": string,"mood": string,"name": string,"rules": Json,"slug": string
             }[]
                            },
+"my_offers":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_rumors":
 { Args: { "p_character": string }; Returns: {
               "claim": string,"happened_at": string,"rumor_id": string,"source_claim": string,"teller": string,"told_by_me": boolean,"version_id": string
