@@ -205,9 +205,31 @@ export function StoriesPanel(props: {
           >
             {c.title}
           </h3>
+          {c.present && c.present.length > 0 && (
+            <div className="tags story-present" aria-label="Närvarande">
+              <span className="t-ui-caption muted">Här är:</span>
+              {c.present.map((p) => (
+                <Tag key={p} tone="muted" icon="person">
+                  {p}
+                </Tag>
+              ))}
+            </div>
+          )}
           <p className="t-prose" style={{ maxWidth: "65ch" }}>
             {c.text}
           </p>
+          {c.notices && c.notices.length > 0 && (
+            <aside className="story-notices" aria-label="Det bara du lägger märke till">
+              {c.notices.map((n) => (
+                <p key={n} className="t-prose-small">
+                  <Tag tone="moon" icon="eye">
+                    Bara du
+                  </Tag>{" "}
+                  {n}
+                </p>
+              ))}
+            </aside>
+          )}
           {c.voice && (
             <p className={`inner-voice voice-${c.voice.id} t-prose-small`} style={{ maxWidth: "65ch" }}>
               <span className="t-ui-label">{c.voice.name}:</span> <i>{c.voice.line}</i>
@@ -239,6 +261,16 @@ export function StoriesPanel(props: {
                     )
                   ) : (
                     <span className="muted">{ch.locked ?? "Inte möjligt just nu."}</span>
+                  )}
+                  {ch.audience === "public" && (
+                    <Tag tone="brass" icon="people">
+                      Inför alla
+                    </Tag>
+                  )}
+                  {ch.audience === "private" && (
+                    <Tag tone="moon" icon="person">
+                      Enskilt
+                    </Tag>
                   )}
                   {ch.ends && <span className="muted"> · Avslutar berättelsen</span>}
                   {ch.risk && <span className="t-amber"> · Risk: {ch.risk}</span>}

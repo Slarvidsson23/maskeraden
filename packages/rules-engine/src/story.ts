@@ -36,7 +36,7 @@ export type Condition =
   /** Rollen har ett bevis med den nyckeln. */
   | { type: "holds"; key: string; value?: boolean }
   /** Bifigurens inställning till rollen, och eventuellt ett minne. */
-  | { type: "npc"; npc: string; min?: number; max?: number; mark?: string }
+  | { type: "npc"; npc: string; min?: number; max?: number; mark?: string; met?: boolean }
   /** Någon vars namn rollen vet har bifigurens förtroende (inställning 2 eller mer). */
   | { type: "npc_vouched"; npc: string }
   /** Ett scenarios läge: status och klockor. */
@@ -200,6 +200,8 @@ export interface Choice {
    * knappens egen text innan valet görs. Vanliga repliker går på ett tryck.
    */
   binding?: { confirm: string; witnesses: string };
+  /** Vem som hör valet: hela rummet, eller bara den rollen talar med. Visas vid valet. */
+  audience?: "public" | "private";
   /** Handlingen, som rollen avser den. Ett bett, en skuld eller något som inte går att ångra ska stå här. */
   label: string;
   /** Kort om avsikten och det kortsiktiga målet, till exempel "Prata med Elin utan att jaga." */
@@ -232,6 +234,13 @@ export interface StoryNode {
   text: string;
   /** Samma ögonblick för den som vet mer: den första varianten vars villkor uppfylls ersätter texten. */
   variants?: readonly { when: readonly Condition[]; text: string }[];
+  /** Vilka som är närvarande, så att spelaren vet vem som hör det hon säger. */
+  present?: readonly string[];
+  /**
+   * Det bara den här rollen lägger märke till, efter vad hon vet och vilka hon känner. Alla som uppfylls visas, i
+   * ordning, skilda från den gemensamma texten. Två spelare kan läsa samma rum olika.
+   */
+  notices?: readonly { when: readonly Condition[]; text: string }[];
   choices: readonly Choice[];
 }
 
@@ -326,6 +335,8 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       if (c.min !== undefined && attitude < c.min) return false;
       if (c.max !== undefined && attitude > c.max) return false;
       if (c.mark !== undefined && !(m?.marks ?? []).includes(c.mark)) return false;
+      // Har rollen mött bifiguren alls? Ett minne finns först när de har haft med varandra att göra.
+      if (c.met !== undefined && !!m !== c.met) return false;
       return true;
     }
     case "npc_vouched":
@@ -430,6 +441,8 @@ export interface ChoiceView {
   helps: string | null;
   /** Bindande: bekräftas med egen knapp, och spelaren ser vem som hör det. */
   binding: { confirm: string; witnesses: string } | null;
+  /** Inför alla, eller enskilt. */
+  audience: "public" | "private" | null;
 }
 
 /** En begriplig förklaring till ett känt krav. Dolda krav förklaras aldrig. */
@@ -463,7 +476,7 @@ export function viewNode(
   story: Story,
   nodeId: string,
   ctx: StoryContext,
-): { text: string; choices: ChoiceView[] } | null {
+): { text: string; choices: ChoiceView[]; present: string[]; notices: string[] } | null {
   const node = story.nodes[nodeId];
   if (!node) return null;
   const choices: ChoiceView[] = [];
@@ -487,6 +500,7 @@ export function viewNode(
         c.sin && sinReaches(c.sin.level, ctx.sheet.humanity)
           ? `Det här kan kosta dig en del av din mänsklighet: ${c.sin.act.toLowerCase()}.`
           : null,
+      audience: c.audience ?? null,
       binding: c.binding
         ? { confirm: personalize(c.binding.confirm, tie), witnesses: personalize(c.binding.witnesses, tie) }
         : null,
@@ -496,7 +510,14 @@ export function viewNode(
         : null,
     });
   }
-  return { text: nodeText(node, ctx), choices };
+  return {
+    text: nodeText(node, ctx),
+    choices,
+    present: [...(node.present ?? [])],
+    notices: (node.notices ?? [])
+      .filter((n) => n.when.every((w) => meets(ctx, w)))
+      .map((n) => personalize(n.text, ctx.tie)),
+  };
 }
 
 /** Bandets namn i allt som sparas och visas efteråt: lägen, insikter, kunskap, bevis, rykten och minnen. */

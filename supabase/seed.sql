@@ -492,3 +492,37 @@ select '01938000-0000-7000-8000-000000000001', v.slug, a.id, v.kind, v.level, v.
   join public.area a on a.slug = v.area
   join public.district d on d.id = a.district_id and d.chronicle_id = '01938000-0000-7000-8000-000000000001'
 on conflict (chronicle_id, slug) do nothing;
+
+-- Bifigurernas vecka (packages/content/src/veckan.ts): vad Ruth, Viktor och Annika gör om ingen söker upp dem.
+insert into public.scenario_agenda (scenario_id, actor_label, intent, after_nights, effects, npc_slug, quiet_nights, move_key)
+values
+  ('01938000-0000-7000-8000-000000000701', 'Ruth, sheriff',
+   'Ruth erbjuder en tjänst inför vittnen, så att ett nej blir svårt.', 2,
+   '[{"type": "paper", "headline": "Civilklädd kvinna frågar efter nattskiftet", "area": "kajerna",
+      "body": "En kvinna som inte ville säga sitt namn har frågat efter nattskiftet på kaj 4. Polisen säger att det inte är deras ärende."},
+     {"type": "opening", "key": "ruth.tjansten", "from": "Ruth, sheriff", "npc": "ruth", "audience": "knows_npc", "nights": 2,
+      "title": "En tjänst inför vittnen",
+      "text": "Ruth står vid bardisken på Sista Skiftet och säger det högt, så att alla hör: hon behöver någon som hämtar något åt henne vid kajerna i natt. Den som säger ja får en tjänst av sheriffen. Den som säger nej har sagt det inför alla.",
+      "thanks": "Ruth nickar, en gång, så att alla ser det."}]',
+   'ruth', 2, 'ruth.tjansten'),
+  ('01938000-0000-7000-8000-000000000701', 'Viktor Ed',
+   'Viktor ändrar sin berättelse när han blir rädd, och han gör det för fort.', 3,
+   '[{"type": "paper", "headline": "Hamnarbetare drar tillbaka uppgifter", "area": "kajerna",
+      "body": "En nattarbetare som tidigare sagt sig ha sett en olycka vid kaj 4 säger nu att han inte såg något."},
+     {"type": "rumor", "teller": "en hamnarbetare", "reach": 5,
+      "claim": "Vittnet från kaj 4 säger nu att han inte såg något alls. Han säger det lite för fort."}]',
+   'viktor', 2, 'viktor.andrar-sig'),
+  ('01938000-0000-7000-8000-000000000701', 'Annika Salo',
+   'Annika ställer samma fråga igen och väntar.', 2,
+   '[{"type": "paper", "headline": "Hamninspektör uteblev från sitt pass", "area": "farjelaget",
+      "body": "Färjelägets hamninspektör kom inte till sitt pass i natt. Hon har inte varit borta en enda natt på elva år."},
+     {"type": "opening", "key": "annika.samma-fraga", "from": "Annika Salo", "npc": "annika-salo", "audience": "knows_npc", "nights": 3,
+      "title": "Samma fråga igen",
+      "text": "Under din dörr ligger en lapp, i samma handstil som förra gången: ”Var är han?” Ingenting mer. Under står ett telefonnummer.",
+      "thanks": "Hon svarar inte på det du skrev. Men lappen kommer inte tillbaka."}]',
+   'annika-salo', 1, 'annika.samma-fraga')
+on conflict do nothing;
+-- Har kaj 4 redan startat räknas dragen från starten. Ett avgjort scenario gör inga drag.
+update public.scenario_agenda g set due_at = coalesce(s.started_at, now()) + make_interval(days => g.after_nights)
+  from public.scenario s
+ where s.id = g.scenario_id and s.status = 'active' and g.due_at is null and g.move_key is not null;

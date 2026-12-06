@@ -183,6 +183,8 @@ export interface StoryChoice {
   helps?: string | null;
   /** Bindande: bekräftas med egen knapp, och visar vem som hör det. */
   binding?: { confirm: string; witnesses: string } | null;
+  /** Inför alla, eller enskilt. */
+  audience?: "public" | "private" | null;
 }
 
 export interface StoryView {
@@ -200,6 +202,10 @@ export interface StoryView {
   choices: StoryChoice[];
   /** En inre röst som tar ordet i scenen: Odjuret, Samvetet, Hungern och de andra. */
   voice?: { id: string; name: string; line: string } | null;
+  /** Vilka som är närvarande. */
+  present?: string[];
+  /** Det bara den här rollen lägger märke till. */
+  notices?: string[];
 }
 
 export function useStories(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {

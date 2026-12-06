@@ -351,3 +351,31 @@ describe("lagarna i trapphallen", () => {
     if (!isDenied(early)) expect(early.effects.filter((e) => e.type === "lore")).toHaveLength(2);
   });
 });
+
+describe("hovet sammanträder", () => {
+  const hovet = STORIES.find((x) => x.id === "hovet-sammantrader")!;
+  const world = (npc: Record<string, { attitude: number; marks: string[] }>) => ({ ...EMPTY_WORLD, npc });
+  it("två spelare läser samma rum olika", () => {
+    const knowsRuth = viewNode(hovet, "start", ctx({ world: world({ ruth: { attitude: 1, marks: [] } }) }))!;
+    const knowsTove = viewNode(
+      hovet,
+      "start",
+      ctx({ world: world({ "tove-svarte": { attitude: 0, marks: [] } }) }),
+    )!;
+    const stranger = viewNode(hovet, "start", ctx())!;
+    expect(knowsRuth.text).toBe(knowsTove.text);
+    expect(knowsRuth.notices.join(" ")).toContain("fru Salo");
+    expect(knowsTove.notices.join(" ")).toContain("tjugo minuter");
+    expect(stranger.notices).toEqual([]);
+    expect(knowsRuth.choices.map((c) => c.id)).toContain("salo");
+    expect(knowsTove.choices.map((c) => c.id)).toContain("door");
+    expect(stranger.choices.map((c) => c.id)).not.toContain("salo");
+  });
+  it("valen visar vem som hör dem, och löftet är bindande med vittnen", () => {
+    const v = viewNode(hovet, "start", ctx())!;
+    expect(v.present).toContain("Ruth, sheriff");
+    expect(v.choices.find((c) => c.id === "public")?.audience).toBe("public");
+    expect(v.choices.find((c) => c.id === "private")?.audience).toBe("private");
+    expect(v.choices.find((c) => c.id === "promise")?.binding?.witnesses).toContain("Tove");
+  });
+});
