@@ -1,3 +1,5 @@
+import { RECOGNITION_HELP, RECOGNITION_LEVELS } from "@maskeraden/rules-engine";
+import { Term } from "../shell/Term.tsx";
 import { RecognitionEye } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState } from "react";
@@ -21,6 +23,24 @@ export function ContactsView(props: {
   const [nickname, setNickname] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Med många kontakter: sök och ordning. Sökningen gäller bara det du själv ser och har skrivit.
+  const [query, setQuery] = useState("");
+  const [order, setOrder] = useState<"recent" | "known">("recent");
+  const q = query.trim().toLowerCase();
+  const shown = props.contacts
+    ?.filter(
+      (c) =>
+        !q ||
+        [c.name_known ? c.display_name : "", c.short_desc, c.nickname ?? "", c.note ?? "", c.epithet ?? ""]
+          .join(" ")
+          .toLowerCase()
+          .includes(q),
+    )
+    .sort((a, b) =>
+      order === "known"
+        ? b.level - a.level
+        : String(b.last_seen_at ?? "").localeCompare(String(a.last_seen_at ?? "")),
+    );
 
   async function save(personaId: string) {
     // Den enda skrivning klienten gör själv: egna anteckningar i den egna kontaktboken (RLS släpper bara dessa kolumner).
@@ -48,8 +68,30 @@ export function ContactsView(props: {
           Ingen än. Gå ut i natten och möt någon. Den som presenterar sig blir ihågkommen.
         </p>
       )}
+      {(props.contacts?.length ?? 0) > 6 && (
+        <div className="mk-row" style={{ gap: 8, margin: "0 0 12px", flexWrap: "wrap" }}>
+          <input
+            className="field"
+            type="search"
+            placeholder="Sök på namn, beskrivning eller anteckning"
+            aria-label="Sök i kontaktboken"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            style={{ minWidth: 280 }}
+          />
+          <select
+            className="field"
+            aria-label="Ordning"
+            value={order}
+            onChange={(e) => setOrder(e.target.value as "recent" | "known")}
+          >
+            <option value="recent">Senast sedda först</option>
+            <option value="known">Bäst kända först</option>
+          </select>
+        </div>
+      )}
       <ul className="contacts">
-        {props.contacts?.map((c) => {
+        {shown?.map((c) => {
           const name = c.name_known ? c.display_name : null;
           return (
             <li key={c.persona_id} className="mk-card">
@@ -65,7 +107,13 @@ export function ContactsView(props: {
                   {name && <div className="t-prose-small muted">{c.short_desc}</div>}
                 </div>
                 <span className="mk-col" style={{ alignItems: "flex-end", gap: 4 }}>
-                  <RecognitionEye level={Math.min(5, Math.max(0, c.level)) as 0 | 1 | 2 | 3 | 4 | 5} />
+                  <Term
+                    title={`Igenkänning: ${RECOGNITION_LEVELS[Math.min(5, Math.max(0, c.level))]!.name}`}
+                    text={RECOGNITION_HELP}
+                    extra={RECOGNITION_LEVELS[Math.min(5, Math.max(0, c.level))]!.text}
+                  >
+                    <RecognitionEye level={Math.min(5, Math.max(0, c.level)) as 0 | 1 | 2 | 3 | 4 | 5} />
+                  </Term>
                   <span className="t-ui-caption muted">{LEVEL_TEXT[c.level] ?? ""}</span>
                 </span>
               </div>

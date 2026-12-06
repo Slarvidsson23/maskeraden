@@ -917,7 +917,22 @@ async function main() {
     { sceneId: ja2.data.sceneId, name: "Bakrummet", personaIds: [miraId] },
     { characterId: A },
   );
-  check(side.status === 201, "de drar sig undan till ett sidorum", side.data);
+  check(side.status === 202, "Henrik bjuder in Mira till ett sidorum", side.data);
+  const invites = await b.rpc("my_side_room_invites", { p_character: B });
+  check(
+    !invites.error && invites.data?.length === 1,
+    "Mira ser inbjudan, utan rollperson-id",
+    invites.error ?? invites.data,
+  );
+  check(!JSON.stringify(invites.data).includes(A), "inbjudan visar inte Henriks rollperson-id", invites.data);
+  const yes = await fn<{ sceneId: string }>(
+    b,
+    "scenes/side-room/answer",
+    { inviteId: invites.data![0].id, accept: true },
+    { characterId: B },
+  );
+  check(yes.status === 200, "Mira säger ja och de drar sig undan", yes.data);
+  side.data.sceneId = yes.data.sceneId;
   const bScene = await b.rpc("my_scene", { p_character: B });
   check(bScene.data?.scene_id === side.data.sceneId, "Mira är i sidorummet", bScene.data);
 
@@ -1000,11 +1015,20 @@ async function main() {
     .select(Q.observation)
     .eq("recipient_character_id", A)
     .eq("scene_id", atSkiftet.data.sceneId)
-    .eq("template", "post.say");
+    .in("template", ["post.say", "post.introduce"]);
   check(
     (answer.data ?? []).some((o) => (o.params as { author?: string }).author === nadja!.persona_id),
     "Nadja svarar när A talar till henne",
     answer.data,
+  );
+  const known = (await a.rpc("my_scene", { p_character: A })).data.participants as {
+    label: string;
+    is_me: boolean;
+  }[];
+  check(
+    known.some((p) => !p.is_me && p.label === "Nadja Ryd"),
+    "Nadja presenterar sig första gången, och A vet nu vad hon heter",
+    known,
   );
   const stories = await fn<{ stories: { id: string; conversation: { here: boolean } | null }[] }>(
     a,

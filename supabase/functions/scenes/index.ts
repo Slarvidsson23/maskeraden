@@ -6,7 +6,8 @@
 //   POST /scenes/reveal { sceneId }   Träd fram
 //   POST /scenes/invite { sceneId, personaId }  Bjud in någon man känner hit
 //   POST /scenes/summary { sceneId, body }      Skriv ett referat till dem som var med
-//   POST /scenes/side-room { sceneId, name, personaIds }  Dra er undan till ett sidorum
+//   POST /scenes/side-room { sceneId, name, personaIds }  Bjud in till ett sidorum. De andra säger ja eller nej
+//   POST /scenes/side-room/answer { inviteId, accept }  Svara på en inbjudan till ett sidorum
 //   POST /scenes/describe { sceneId, personaId }  Iaktta någon: det du uppfattar med dina sinnen
 //   POST /scenes/approaches { sceneId, personaId }  Svarsförslag, formade av rollens färdigheter och dygder
 //   POST /scenes/approach { sceneId, personaId, approachId }  Gör det, med ett slag. Bara mot bifigurer
@@ -20,6 +21,7 @@ import { npcInScene, npcMood, npcRespond, npcSays, populatePlace, settleNpcs } f
 import {
   approachesFor,
   cryptoRng,
+  generationLimits,
   hasMark,
   npcReply,
   npcTopicReply,
@@ -106,14 +108,26 @@ Deno.serve(async (req) => {
       const ids = Array.isArray(b.personaIds) ? b.personaIds.filter(isId) : [];
       if (!isId(b.sceneId) || name.length < 2 || name.length > 60 || ids.length === 0)
         return problem("BAD_REQUEST", "Ge rummet ett namn och välj vilka som följer med.");
-      const { data, error } = await db.rpc("create_side_room", {
+      // De andra får en inbjudan och säger själva ja eller nej. Bifigurer följer med direkt.
+      const { data, error } = await db.rpc("propose_side_room", {
         p_character: characterId,
         p_scene: b.sceneId,
         p_name: name,
         p_personas: ids,
       });
       if (error) return dbError(error);
-      return json({ sceneId: data }, 201);
+      const d = data as { roomSceneId: string | null; invited: number };
+      return json({ sceneId: d.roomSceneId, invited: d.invited }, d.roomSceneId ? 201 : 202);
+    }
+    case "/side-room/answer": {
+      if (!isId(b.inviteId)) return problem("BAD_REQUEST", "Vilken inbjudan?");
+      const { data, error } = await db.rpc("answer_side_room", {
+        p_character: characterId,
+        p_invite: b.inviteId,
+        p_accept: b.accept === true,
+      });
+      if (error) return dbError(error);
+      return json({ sceneId: data });
     }
     case "/approaches":
     case "/approach": {
@@ -287,7 +301,11 @@ async function approachSetup(db: SupabaseClient, me: string, sceneId: string, pe
   if (!mine || !c || !sh || !(here ?? []).some((p) => p.persona_id === personaId && p.character_id !== me))
     return null;
   const npc = await npcInScene(db, sceneId, personaId);
-  const { data: name } = await db.rpc("persona_label", { p_observer: me, p_persona: personaId });
+  const [{ data: name }, { data: known }] = await Promise.all([
+    db.rpc("persona_label", { p_observer: me, p_persona: personaId }),
+    db.from("knowledge_item").select("key").eq("character_id", me),
+  ]);
+  const bloodMax = generationLimits((c.temp_generation ?? c.true_generation ?? 13) as number).maxBlood;
   const ctx: ApproachContext = {
     sheet: toSheet(c as CharacterRow, sh as SheetRow),
     virtues: (sh.virtues ?? {}) as Record<string, number>,
@@ -295,6 +313,14 @@ async function approachSetup(db: SupabaseClient, me: string, sceneId: string, pe
     target: npc
       ? { kind: "npc", name: String(name ?? "hen"), mortal: npc.kind === "human" }
       : { kind: "player", name: String(name ?? "hen") },
+    // Läget och målen: hunger, stress, Natur och det rollen vet formar vad hon har att välja på.
+    state: {
+      blood: Number(sh.blood_cur ?? 0) / bloodMax,
+      willpowerCur: Number(sh.willpower_cur ?? 0),
+      nature: (sh.nature as string | null) ?? null,
+      knows: (known ?? []).map((k) => k.key as string),
+    },
+    topics: npc ? (personBySlug(npc.slug)?.topics ?? []) : undefined,
   };
   return { ctx, npc, actorPersonaId: mine.persona_id as string };
 }

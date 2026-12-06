@@ -460,6 +460,16 @@ export function render(o: Observation): Line {
         kind: "notice",
         text: `${s(p.by)} har prövat din anklagelse mot ${label(o, "who")}: ${p.decision === "denied" ? "ogillad" : "fälld"}.${s(p.note) ? ` ”${s(p.note)}”` : ""}`,
       };
+    case "scene.side_room_invite":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "persona_id"))} vill dra sig undan med dig till ${s(p.room)}. Svara överst i scenen.`,
+      };
+    case "scene.side_room_declined":
+      return {
+        kind: "system",
+        text: `${cap(label(o, "persona_id"))} vill inte följa med till ${s(p.room)}.`,
+      };
     case "scene.withdrew":
       return {
         kind: "system",

@@ -949,6 +949,14 @@ export const FN_ALVA: Story = {
                   mark: "skuld",
                   note: "Är skyldig henne en tjänst.",
                 },
+                {
+                  type: "boon",
+                  npc: "alva-hed",
+                  direction: "owes_npc",
+                  level: "minor",
+                  terms:
+                    "Alva presenterar dig vid hovet. I gengäld gör du henne en tjänst när hon ber om den.",
+                },
               ],
             },
           },

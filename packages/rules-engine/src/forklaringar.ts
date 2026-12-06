@@ -314,3 +314,22 @@ export function humanityWord(v: number): { word: string; sin: string } {
 
 export const BLOOD_HELP =
   "Blodet i dig. Det driver discipliner, läker skador och väcker dig om kvällen. Generationen avgör hur mycket du kan bära och hur mycket du kan använda på en gång.";
+
+/**
+ * Igenkänningsögat: prickarna vid en person i scenen och i kontaktboken. Nivån stiger av möten och
+ * presentationer och sjunker om ni inte ses på länge.
+ */
+export const RECOGNITION_HELP =
+  "Prickarna visar hur väl du känner igen personen, från ett ansikte i mängden till någon du känner väl. Fler prickar ger lättare att känna igen hen i en förklädnad, och från tre prickar fler tärningar för det.";
+
+export const RECOGNITION_LEVELS: readonly { name: string; text: string }[] = [
+  { name: "Okänd", text: "Du har aldrig sett hen förut." },
+  { name: "Sedd", text: "Ett ansikte du har sett. Du vet inte vad hen heter." },
+  {
+    name: "Sedd igen",
+    text: "Ni har setts mer än en gång, eller hen har presenterat sig. Har hen gjort det vet du namnet.",
+  },
+  { name: "Pratat", text: "Ni har talat med varandra flera nätter. Du känner igen hen lättare." },
+  { name: "Interagerat", text: "Ni har haft ett mellanhavande: en tjänst, ett avtal eller en strid." },
+  { name: "Känd", text: "Du känner hen väl. Svår att lura med en förklädnad." },
+];

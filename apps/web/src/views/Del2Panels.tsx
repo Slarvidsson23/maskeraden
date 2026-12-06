@@ -253,6 +253,14 @@ export function ObservePanel(props: {
             if (r.ok) {
               setPick([]);
               setRoom("");
+              const d = r.data as { sceneId: string | null; invited: number };
+              setMsg(
+                d.invited > 0
+                  ? d.sceneId
+                    ? "Ni har dragit er undan. De andra du bjöd in får frågan och kommer efter om de vill."
+                    : "Du har bjudit in. Den som säger ja följer med dig in i sidorummet."
+                  : null,
+              );
               props.onMoved();
             } else setMsg(r.error.detail);
           }}
@@ -260,8 +268,15 @@ export function ObservePanel(props: {
           Dra er undan
         </button>
       </div>
-      <p className="t-ui-caption muted">De som stannar ser er gå, men hör inte vad som sägs i sidorummet.</p>
-      {msg && <p className="t-blood">{msg}</p>}
+      <p className="t-ui-caption muted">
+        De du väljer får frågan och säger själva ja eller nej. De som stannar ser er gå, men hör inte vad som
+        sägs i sidorummet.
+      </p>
+      {msg && (
+        <p className="t-prose-small" role="status">
+          {msg}
+        </p>
+      )}
     </div>
   );
 }
