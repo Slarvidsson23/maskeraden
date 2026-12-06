@@ -51,7 +51,9 @@ jobs:
       # den går att köra hur många gånger som helst (on conflict do nothing och rena uppdateringar), så den
       # körs här varje gång. Annars når nya platser, bifigurer, säsonger och vändpunkter aldrig produktion.
       - if: inputs.what != 'funktioner'
-        run: supabase db query --remote --yes -f supabase/seed.sql
+        run: |
+          scripts/seed-som-en-sats.sh /tmp/seed.sql
+          supabase db query --remote --yes -f /tmp/seed.sql
       - if: inputs.what != 'migrationer'
         run: supabase functions deploy --use-api --yes
       # Nattens arbetare: databasens cron väcker functions/night när rutiner och spårupptäckt väntar.

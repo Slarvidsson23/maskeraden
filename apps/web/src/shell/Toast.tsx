@@ -19,7 +19,7 @@ export function Toast(props: { message: ToastMessage | null; onClose: () => void
     return () => window.clearTimeout(t);
   }, [message, onClose, ms]);
   return (
-    <div className="toast-region" role="status" aria-live="polite">
+    <div className="toast-region" aria-live="polite">
       {message && (
         <div key={message.key} className={`toast ${message.tone === "denied" ? "toast-denied" : ""}`}>
           <span className="t-prose-small">{message.text}</span>
