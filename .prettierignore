@@ -5,3 +5,5 @@ supabase/.temp
 *.md
 *.sql
 packages/ui/src/tokens.gen.css
+playwright-report
+test-results

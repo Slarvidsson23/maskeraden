@@ -13,3 +13,7 @@ coverage/
 # Supabase lokalt
 supabase/.branches/
 supabase/.temp/
+
+# Godkännandeprovet
+playwright-report/
+test-results/

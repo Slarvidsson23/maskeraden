@@ -84,3 +84,56 @@ jobs:
           node --experimental-strip-types scripts/smoke/smoke.ts
       - if: failure()
         run: tail -n 200 functions.log
+
+  e2e:
+    name: Godkännandeprov i webbläsaren (Vittnet från kaj 4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - run: supabase start
+      - name: Starta Edge Functions
+        run: |
+          supabase functions serve > functions.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:54321/functions/v1/health && break
+            sleep 2
+          done
+      - name: Bygg och starta appen mot den lokala Supabase
+        run: |
+          set -a
+          eval "$(supabase status -o env | grep -E '^[A-Z_]+=')"
+          set +a
+          VITE_SUPABASE_URL="$API_URL" VITE_SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" \
+            pnpm --filter @maskeraden/web build
+          (cd apps/web && npx vite preview --host 127.0.0.1 --port 4173 --strictPort > ../../preview.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+      - run: pnpm --filter @maskeraden/e2e exec playwright install --with-deps chromium
+      - name: Godkännandeprovet
+        run: |
+          set -a
+          eval "$(supabase status -o env | grep -E '^[A-Z_]+=')"
+          set +a
+          pnpm --filter @maskeraden/e2e e2e
+      - if: failure()
+        run: tail -n 200 functions.log
+      - name: Sidan när provet stannade
+        if: failure()
+        run: find apps/e2e/test-results -name error-context.md -exec cat {} \;
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godkannandeprov
+          path: |
+            apps/e2e/playwright-report
+            apps/e2e/test-results
+          retention-days: 7

@@ -164,8 +164,14 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
             void loadNews();
             return;
           }
-          // Scenbyten, nya deltagare och svarsfönster: läs om scenen. Annars: lägg till raden.
-          if (o.template.startsWith("scene.") || o.params.window_id || o.template.startsWith("response."))
+          // Scenbyten, nya deltagare, någon som presenterar sig och svarsfönster: läs om scenen, så att
+          // namnen i listan över de närvarande stämmer. Annars: lägg till raden.
+          if (
+            o.template.startsWith("scene.") ||
+            o.template === "post.introduce" ||
+            o.params.window_id ||
+            o.template.startsWith("response.")
+          )
             void loadScene();
           else setFeed((f) => [...f, o]);
         })
@@ -218,7 +224,8 @@ export interface Contact {
   last_seen_at: string | null;
 }
 
-export function useContacts(client: SupabaseClient | null, characterId: string | null) {
+/** Kontaktboken. `refresh` läser om den, till exempel när spelaren byter vy efter att ha lärt sig ett namn. */
+export function useContacts(client: SupabaseClient | null, characterId: string | null, refresh: unknown = 0) {
   const [contacts, setContacts] = useState<Contact[] | null>(null);
   const reload = useCallback(() => {
     if (!client || !characterId) return;
@@ -226,7 +233,7 @@ export function useContacts(client: SupabaseClient | null, characterId: string |
       .rpc("my_contacts", { p_character_id: characterId })
       .then(({ data }) => setContacts((data ?? []) as Contact[]));
   }, [client, characterId]);
-  useEffect(reload, [reload]);
+  useEffect(reload, [reload, refresh]);
   return { contacts, reload };
 }
 

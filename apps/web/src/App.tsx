@@ -85,10 +85,14 @@ export function App() {
     reloadNews,
   } = useScene(supabase, active?.id ?? null);
   const [tick, setTick] = useState(0);
+  // Läsningar som delas av flera vyer läses om när spelaren byter vy, så att det hon lärt sig i en vy
+  // (ett namn i en scen, ett beslut vid hovet) syns i nästa.
+  const [viewSeq, setViewSeq] = useState(0);
+  useEffect(() => setViewSeq((n) => n + 1), [view]);
   const grounds = useHuntingGrounds(
     supabase,
     view === "map" || view === "haven" ? (active?.id ?? null) : null,
-    tick,
+    tick + viewSeq,
   );
   const { sheet: fullSheet, ledger } = useSheet(
     supabase,
@@ -100,6 +104,7 @@ export function App() {
     view === "contacts" || view === "inbox" || view === "court" || view === "scenes"
       ? (active?.id ?? null)
       : null,
+    `${tick}-${viewSeq}`,
   );
   const social = useStanding(supabase, view === "court" ? (active?.id ?? null) : null, pilotTick);
   const scenarios = useScenarios(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick);
@@ -110,7 +115,7 @@ export function App() {
   const cityMap = useCityMap(
     supabase,
     view === "map" || view === "court" ? (active?.id ?? null) : null,
-    pilotTick,
+    pilotTick + viewSeq,
   );
   const sheriff = useSheriff(supabase, view === "court" ? (active?.id ?? null) : null, pilotTick);
   const paper = useNews(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick);
@@ -125,7 +130,7 @@ export function App() {
   const inbox = useInbox(
     supabase,
     view === "inbox" || view === "tonight" ? (active?.id ?? null) : null,
-    tick,
+    tick + viewSeq,
   );
   const stories = useStories(supabase, view === "map" ? (active?.id ?? null) : null, tick);
   const court = useCourt(supabase, view === "court" ? (active?.id ?? null) : null, tick);

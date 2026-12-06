@@ -1,0 +1,362 @@
+/**
+ * Pilotens godkännandeprov: Vittnet från kaj 4, från en spelares första drag till ett beslut vid hovet.
+ *
+ * Fem spelare i var sin webbläsare:
+ *   Ada   ny spelare. Gör onboarding och skapar sin rollperson i gränssnittet, får scenariots krok, jagar
+ *         (och svaret tappas), viskar om filmen, skriver ett brev, blir skyldig en tjänst och kallas till förhör.
+ *   Bo    får brevet, åberopar tjänsten, lämnar ett tips, presenterar sig vid hovet och söker en domän.
+ *   Siv   tillsätts som sheriff, läser tipset, kallar Ada och förlorar sitt mandat när scenariot avgörs.
+ *   Cleo  åskådare utan insyn: står bredvid hela tiden och får inte se något hon inte uppfattat.
+ *   Tor   spelledning: startar scenariot, tillsätter sheriffen, erkänner Bo och hans domän och avgör scenariot.
+ *
+ * Allt som spelarna gör sker i gränssnittet. Servicerollen används bara till uppsättning, till att hoppa fram
+ * i tiden när ett brev är på väg och till att kontrollera källdata som ingen spelare kan se.
+ */
+import { expect, test, type Browser, type Page } from "@playwright/test";
+import {
+  account,
+  admin,
+  answerNextDialog,
+  card,
+  go,
+  nav,
+  openAs,
+  readyPlayer,
+  reloadTo,
+  sectionWith,
+  tab,
+} from "./support.ts";
+
+test("Vittnet från kaj 4: en intrig genom hela piloten", async ({ browser }) => {
+  const pages: [string, Page][] = [];
+  try {
+    await play(browser, pages);
+  } catch (e) {
+    // Vid fel: visa vad varje spelare hade framför sig.
+    for (const [name, p] of pages) {
+      const snap = await p
+        .locator("body")
+        .ariaSnapshot()
+        .catch(() => "(ingen bild)");
+      console.log(`\n===== ${name} =====\n${snap}`);
+    }
+    throw e;
+  }
+});
+
+async function play(browser: Browser, pages: [string, Page][]) {
+  const run = crypto.randomUUID().slice(0, 6);
+
+  // ---------- Uppsättning ----------
+  const ada = await account(`ada-${run}@example.com`);
+  const bo = await account(`bo-${run}@example.com`);
+  const siv = await account(`siv-${run}@example.com`);
+  const cleo = await account(`cleo-${run}@example.com`);
+  const tor = await account(`tor-${run}@example.com`);
+  await readyPlayer(bo, `bo_${run}`, "Bo Ek", "en man i sliten skinnjacka", "brujah");
+  await readyPlayer(siv, `siv_${run}`, "Siv Berg", "en kvinna med kortklippt grått hår", "ventrue");
+  await readyPlayer(cleo, `cleo_${run}`, "Cleo Ström", "en ung kvinna med kamera", "toreador");
+  await readyPlayer(tor, `tor_${run}`, "Tor Vinge", "en äldre man i kamelhårsrock", "ventrue");
+  await admin.from("platform_role").insert({ account_id: tor.accountId, role: "storyteller" });
+
+  const pAda = await openAs(browser, ada);
+  const pBo = await openAs(browser, bo);
+  const pSiv = await openAs(browser, siv);
+  const pCleo = await openAs(browser, cleo);
+  const pTor = await openAs(browser, tor);
+  pages.push(["Ada", pAda], ["Bo", pBo], ["Siv", pSiv], ["Cleo", pCleo], ["Tor", pTor]);
+
+  await test.step("Ada går med och skapar sin rollperson", async () => {
+    await expect(pAda.getByRole("heading", { name: "Välkommen till Vinterhamn", exact: true })).toBeVisible();
+    await pAda.getByRole("textbox", { name: /^Signum/ }).fill(`ada_${run}`);
+    await pAda.getByLabel("Jag är 18 år eller äldre.", { exact: true }).check();
+    await pAda.getByLabel(/Jag följer uppförandekoden/).check();
+    await pAda.getByRole("button", { name: "Fortsätt", exact: true }).click();
+
+    await expect(pAda.getByText("Rollskaparen")).toBeVisible();
+    await pAda
+      .getByRole("button", { name: /Nosferatu/ })
+      .first()
+      .click();
+    await pAda.getByRole("button", { name: "5. Persona", exact: true }).click();
+    await pAda.getByRole("textbox", { name: "Namn", exact: true }).fill("Ada Lund");
+    await pAda.getByPlaceholder("en kvinna i grå kappa").fill("en kvinna i för stor regnrock");
+    await pAda.getByRole("button", { name: "6. Granskning", exact: true }).click();
+    await expect(pAda.getByText("Allt stämmer.")).toBeVisible();
+    await pAda.getByRole("button", { name: "Skapa rollperson", exact: true }).click();
+    // Efter skapandet öppnas kartan.
+    await expect(nav(pAda, "Karta")).toHaveAttribute("aria-current", "page");
+    await expect(pAda.getByText("Ada Lund").first()).toBeVisible();
+  });
+
+  await test.step("Spelledningen startar scenariot, och kroken når Ada i inkorgen", async () => {
+    await go(pTor, "Personal");
+    await tab(pTor, "Scenarier").click();
+    await card(pTor, "tr", "Vittnet från kaj 4").getByRole("button", { name: "Öppna", exact: true }).click();
+    await pTor.getByRole("button", { name: "Starta (krokarna skickas)", exact: true }).click();
+    await expect(pTor.getByRole("heading", { name: /Vittnet från kaj 4 · Aktivt/ })).toBeVisible();
+
+    await reloadTo(pAda, "Inkorg");
+    await expect(tab(pAda, "Meddelanden")).toHaveAttribute("aria-selected", "true");
+    await expect(pAda.getByText(/Ett USB-minne i ett kuvert utan frimärke/)).toBeVisible();
+  });
+
+  await test.step("Ada jagar, svaret tappas, och jakten räknas ändå bara en gång", async () => {
+    await go(pAda, "Karta");
+    const hunt = sectionWith(pAda, "Jaktmarker");
+    await hunt.getByRole("button", { name: /Söderport/ }).click();
+
+    // Servern hinner spara jakten, men svaret når aldrig webbläsaren.
+    let dropped = false;
+    await pAda.route("**/functions/v1/actions/hunt", async (route) => {
+      if (route.request().method() !== "POST" || dropped) return route.continue();
+      dropped = true;
+      await route.fetch();
+      await route.abort("connectionreset");
+    });
+    await hunt.getByRole("button", { name: "Jaga", exact: true }).click();
+    await expect(hunt.getByRole("alert")).toHaveText(/Ingen kontakt med servern/);
+    await pAda.unroute("**/functions/v1/actions/hunt");
+
+    // Ada försöker igen. Samma nyckel ger samma jakt.
+    await hunt.getByRole("button", { name: "Jaga", exact: true }).click();
+    await expect(hunt.getByRole("status")).toBeVisible();
+    await expect(pAda.getByText("5 timmar kvar i natt")).toBeVisible();
+
+    const { data: adaChar } = await admin
+      .from("persona")
+      .select("character_id")
+      .eq("display_name", "Ada Lund")
+      .single();
+    const { count } = await admin
+      .from("action")
+      .select("id", { count: "exact", head: true })
+      .eq("actor_character_id", adaChar!.character_id)
+      .like("card_id", "hunt.%");
+    expect(count, "en jakt, inte två").toBe(1);
+  });
+
+  await test.step("Alla möts vid kaj 4 och presenterar sig, utom Cleo", async () => {
+    for (const p of [pAda, pBo, pSiv, pCleo]) {
+      await go(p, "Karta");
+      await card(p, ".mk-card.place", "Kaj 4").getByRole("button", { name: "Gå in", exact: true }).click();
+      await expect(nav(p, "Scener")).toHaveAttribute("aria-current", "page");
+    }
+    for (const p of [pAda, pBo, pSiv]) {
+      await p.getByRole("button", { name: "Presentera dig", exact: true }).click();
+    }
+    await expect(pAda.getByLabel("Scenen", { exact: true })).toContainText("Bo Ek");
+    await expect(pAda.getByLabel("Scenen", { exact: true })).toContainText("Siv Berg");
+    await expect(pCleo.getByLabel("Scenen", { exact: true })).toContainText("Ada Lund");
+  });
+
+  const secret = "Jag har filmen från kaj 4. Säg inget.";
+  await test.step("Ada viskar till Bo. Cleo ser att någon viskar, men inte vad", async () => {
+    await pAda.getByRole("tab", { name: "Viska", exact: true }).click();
+    await pAda.locator("form.scene-input select").selectOption({ label: "Bo Ek" });
+    await pAda.getByLabel("Viska", { exact: true }).fill(secret);
+    await pAda.getByRole("button", { name: "Skicka", exact: true }).click();
+    await expect(pBo.getByLabel("Scenen", { exact: true })).toContainText(secret);
+
+    // Något alla hör, så att vi vet att Cleos flöde har hunnit ikapp.
+    await pAda.getByRole("tab", { name: "Säg", exact: true }).click();
+    await pAda.getByLabel("Säg", { exact: true }).fill("Kallt vid vattnet i natt.");
+    await pAda.getByRole("button", { name: "Skicka", exact: true }).click();
+    await expect(pCleo.getByLabel("Scenen", { exact: true })).toContainText("Kallt vid vattnet i natt.");
+    await expect(pCleo.getByLabel("Scenen", { exact: true })).toContainText(/viskar något till/);
+    await expect(pCleo.getByLabel("Scenen", { exact: true })).not.toContainText(secret);
+    await expect(pSiv.getByLabel("Scenen", { exact: true })).not.toContainText(secret);
+  });
+
+  const letter = "Kopian ligger i museets arkiv. Fråga efter bandet från kamera fyra.";
+  await test.step("Ada skriver ett brev till Bo. Det når bara honom", async () => {
+    await go(pAda, "Inkorg");
+    await tab(pAda, "Brev").click();
+    await pAda.getByLabel("Mottagare", { exact: true }).selectOption({ label: "Bo Ek" });
+    await pAda.getByLabel("Brevet", { exact: true }).fill(letter);
+    await pAda.getByRole("button", { name: "Skicka med bud", exact: true }).click();
+    await expect(pAda.getByText("Brevet är på väg.")).toBeVisible();
+
+    // Ett bud tar en kvart. Provet hoppar fram i tiden.
+    await admin
+      .from("letter")
+      .update({ deliver_at: new Date(Date.now() - 60_000).toISOString() })
+      .eq("body", letter);
+    const delivered = await admin.rpc("deliver_letters");
+    expect(delivered.error).toBeNull();
+
+    await reloadTo(pBo, "Inkorg");
+    await tab(pBo, "Brev").click();
+    await expect(pBo.getByText(letter)).toBeVisible();
+    await expect(pBo.getByText(/Från Ada Lund/)).toBeVisible();
+
+    await reloadTo(pCleo, "Inkorg");
+    await tab(pCleo, "Brev").click();
+    await expect(pCleo.getByText("Inga brev än.")).toBeVisible();
+    await expect(pCleo.getByText(letter)).toHaveCount(0);
+  });
+
+  await test.step("Ada blir skyldig Bo en tjänst, och Bo åberopar den", async () => {
+    await go(pAda, "Hov");
+    await tab(pAda, "Tjänster").click();
+    await pAda.getByLabel("Med vem", { exact: true }).selectOption({ label: "Bo Ek" });
+    await pAda.getByLabel("Vem är skyldig", { exact: true }).selectOption("debtor");
+    await pAda.getByPlaceholder("Vad tjänsten gäller").fill("Att Bo håller tyst om filmen.");
+    await pAda.getByRole("button", { name: "Föreslå", exact: true }).click();
+    await expect(card(pAda, "article", "Att Bo håller tyst om filmen.")).toContainText("föreslagen");
+
+    const { data: saved } = await admin
+      .from("boon")
+      .select(
+        "status, creditor_persona:creditor_persona_id (display_name), debtor_persona:debtor_persona_id (display_name)",
+      )
+      .eq("terms", "Att Bo håller tyst om filmen.");
+    expect(saved).toHaveLength(1);
+
+    await reloadTo(pBo, "Hov");
+    await tab(pBo, "Tjänster").click();
+    const boon = card(pBo, "article", "Att Bo håller tyst om filmen.");
+    await boon.getByRole("button", { name: "Bekräfta", exact: true }).click();
+    answerNextDialog(pBo, "Gå till sheriffen och berätta vad du såg.");
+    await boon.getByRole("button", { name: "Åberopa", exact: true }).click();
+    await expect(boon).toContainText("åberopad");
+
+    await reloadTo(pAda, "Hov");
+    await tab(pAda, "Tjänster").click();
+    const mine = card(pAda, "article", "Att Bo håller tyst om filmen.");
+    await expect(mine).toContainText("Gå till sheriffen och berätta vad du såg.");
+    answerNextDialog(pAda, "Jag går till sheriffen i morgon natt.");
+    await mine.getByRole("button", { name: "Infria", exact: true }).click();
+
+    await reloadTo(pBo, "Hov");
+    await tab(pBo, "Tjänster").click();
+    await card(pBo, "article", "Att Bo håller tyst om filmen.")
+      .getByRole("button", { name: "Skulden är betald", exact: true })
+      .click();
+    await expect(card(pBo, "article", "Att Bo håller tyst om filmen.")).toContainText("betald");
+  });
+
+  await test.step("Spelledningen tillsätter Siv som sheriff", async () => {
+    await go(pTor, "Personal");
+    await tab(pTor, "Ämbeten").click();
+    answerNextDialog(pTor, "Ruth har inte visat sig sedan kaj 4.");
+    await card(pTor, "tr", "Sheriff").getByRole("combobox").selectOption({ label: "Siv Berg" });
+    await expect(card(pTor, "tr", "Sheriff")).toContainText("Siv Berg");
+    await reloadTo(pSiv, "Hov");
+    await expect(tab(pSiv, "Sheriff")).toBeVisible();
+  });
+
+  const tipText = "Någon har lånat bandet från kamera fyra i museets arkiv.";
+  await test.step("Bo lämnar ett tips utan avsändare, och sheriffen kallar Ada till förhör", async () => {
+    await go(pBo, "Hov");
+    await tab(pBo, "Hovet").click();
+    const tipBox = card(pBo, ".mk-card", "Ett tips till sheriffen");
+    await tipBox.locator("textarea").fill(tipText);
+    await expect(tipBox.getByLabel("Utan avsändare", { exact: true })).toBeChecked();
+    await tipBox.getByRole("button", { name: "Skicka", exact: true }).click();
+    await expect(pBo.getByText("Tipset har nått sheriffen.")).toBeVisible();
+
+    await reloadTo(pSiv, "Hov");
+    await tab(pSiv, "Sheriff").click();
+    const desk = sectionWith(pSiv, "Tips och kallelser");
+    await expect(desk).toContainText(tipText);
+    await expect(desk).toContainText("utan avsändare");
+    await expect(desk).not.toContainText("Bo Ek");
+
+    await pSiv.getByLabel("Vem", { exact: true }).selectOption({ label: "Ada Lund" });
+    answerNextDialog(pSiv, "Filmen från kaj 4.");
+    await pSiv.getByRole("button", { name: "Kalla till förhör", exact: true }).click();
+    await expect(desk).toContainText("Ada Lund: Filmen från kaj 4.");
+
+    await reloadTo(pAda, "Hov");
+    const summons = card(pAda, ".mk-card", /Kallelse från/);
+    await expect(summons).toContainText("Filmen från kaj 4.");
+    answerNextDialog(pAda, "Jag var på kajen, men jag sköt ingen.");
+    await summons.getByRole("button", { name: "Inställ dig", exact: true }).click();
+    await expect(pAda.getByText("Ditt svar är lämnat.")).toBeVisible();
+
+    await reloadTo(pSiv, "Hov");
+    await tab(pSiv, "Sheriff").click();
+    await expect(sectionWith(pSiv, "Tips och kallelser")).toContainText(
+      "Jag var på kajen, men jag sköt ingen.",
+    );
+
+    // Cleo står utanför allt detta.
+    await reloadTo(pCleo, "Hov");
+    await expect(pCleo.getByText(/Kallelse från/)).toHaveCount(0);
+    await expect(tab(pCleo, "Sheriff")).toHaveCount(0);
+    await expect(pCleo.getByText(tipText)).toHaveCount(0);
+    await reloadTo(pCleo, "Inkorg");
+    await expect(pCleo.getByText(/Ett USB-minne/)).toBeVisible();
+    await expect(pCleo.getByText(/Filmen från kaj 4\./)).toHaveCount(0);
+  });
+
+  await test.step("Hovet erkänner Bo och ger honom Kajerna som domän. Jakträtten följer med", async () => {
+    await reloadTo(pBo, "Hov");
+    const present = card(pBo, ".mk-float", "Presentera dig vid hovet");
+    await present
+      .locator("textarea")
+      .fill("Bo Ek, av Brujah. Jag kom hit för hamnens skull och tänker stanna.");
+    await present.getByRole("button", { name: "Begär audiens", exact: true }).click();
+
+    await reloadTo(pTor, "Personal");
+    await tab(pTor, "Bedömningskö").click();
+    await card(pTor, ".staff-item", "Bo Ek").getByRole("button", { name: "Erkänn", exact: true }).click();
+    await expect(card(pTor, ".staff-item", "Bo Ek")).toHaveCount(0);
+
+    await reloadTo(pBo, "Hov");
+    await tab(pBo, "Domäner").click();
+    answerNextDialog(pBo, "Ingen vaktar kajerna. Jag gör det.");
+    await card(pBo, "tr", "Kajerna").getByRole("button", { name: "Sök erkännande", exact: true }).click();
+    await expect(pBo.getByText("Ärendet ligger hos hovet.")).toBeVisible();
+
+    await reloadTo(pTor, "Personal");
+    await tab(pTor, "Bedömningskö").click();
+    await card(pTor, ".staff-item", "Bo Ek").getByRole("button", { name: "Erkänn", exact: true }).click();
+    await expect(card(pTor, ".staff-item", "Bo Ek")).toHaveCount(0);
+
+    // Samma jakträtt i domänregistret, på kartan och i jaktmarkerna.
+    await reloadTo(pBo, "Hov");
+    await tab(pBo, "Domäner").click();
+    await expect(card(pBo, "tr", "Kajerna")).toContainText("du");
+    await go(pBo, "Karta");
+    const boGrounds = pBo
+      .locator("section")
+      .filter({ has: pBo.getByRole("heading", { name: "Jaktmarker", exact: true }) });
+    await expect(boGrounds.getByRole("button", { name: /Kajerna/ })).toContainText("Din domän");
+
+    await reloadTo(pCleo, "Karta");
+    const cleoGrounds = pCleo
+      .locator("section")
+      .filter({ has: pCleo.getByRole("heading", { name: "Jaktmarker", exact: true }) });
+    await expect(cleoGrounds.getByRole("button", { name: /Kajerna/ })).toContainText("Ingen jakträtt");
+  });
+
+  await test.step("Spelledningen avgör scenariot: sheriffens mandat dras in", async () => {
+    await reloadTo(pTor, "Personal");
+    await tab(pTor, "Scenarier").click();
+    await card(pTor, "tr", "Vittnet från kaj 4").getByRole("button", { name: "Öppna", exact: true }).click();
+    const decision = card(pTor, "section", "Avgörandet");
+    await decision.getByRole("combobox").selectOption({ label: "Mandatet dras in" });
+    await decision
+      .getByPlaceholder(/Hur det slutade/)
+      .fill("Fursten tar ifrån sheriffen mandatet. Filmen bränns i museets panna.");
+    answerNextDialog(pTor);
+    await decision.getByRole("button", { name: "Verkställ", exact: true }).click();
+    await expect(pTor.getByRole("heading", { name: /Vittnet från kaj 4 · Epilog/ })).toBeVisible();
+
+    await reloadTo(pSiv, "Hov");
+    await expect(tab(pSiv, "Hovet")).toBeVisible();
+    await expect(tab(pSiv, "Sheriff")).toHaveCount(0);
+
+    await reloadTo(pCleo, "Hov");
+    const seat = pCleo
+      .getByRole("list", { name: "Hovets bräde" })
+      .getByRole("listitem")
+      .filter({ hasText: "Sheriff" });
+    await expect(seat).toContainText("Vakant");
+
+    await reloadTo(pAda, "I natt");
+    await expect(pAda.getByText(/Vittnet från kaj 4 är avgjort/)).toBeVisible();
+  });
+}
