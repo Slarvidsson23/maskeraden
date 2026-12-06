@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Q } from "../lib/queries.ts";
+import type { Lore } from "../lib/city.ts";
 import { callFn } from "../lib/api.ts";
 import type { CourtCase, CourtSeat, Edict, MyCourt } from "../lib/game.ts";
 import { Icon, Tag } from "@maskeraden/ui";
@@ -97,6 +99,76 @@ export function CourtBoard(props: {
         </div>
       ))}
     </div>
+  );
+}
+
+/**
+ * Camarillans lagar, så som rollen har hört dem läsas. Den som inte har hört dem får veta var de läses.
+ * Texterna kommer från rollens egna kunskapsfragment, inte från katalogen, så att ingen läser det hon inte hört.
+ */
+// Ordningen bara, inte texterna: berättelserna stannar på servern, och rollen läser det hon själv har hört.
+const LAG_ORDER = [
+  "lag.maskeraden",
+  "lag.domanen",
+  "lag.avkomman",
+  "lag.ansvaret",
+  "lag.gastfriheten",
+  "lag.forintelsen",
+];
+
+function Lagarna(props: { client: SupabaseClient; characterId: string; onGo: (to: string) => void }) {
+  const [heard, setHeard] = useState<Lore[] | null>(null);
+  useEffect(() => {
+    void props.client
+      .from("lore_fragment")
+      .select(Q.lore)
+      .eq("character_id", props.characterId)
+      .like("lore_id", "lag.%")
+      .then(({ data }) => setHeard((data ?? []) as Lore[]));
+  }, [props.client, props.characterId]);
+  if (!heard) return null;
+  const order = (id: string) => LAG_ORDER.indexOf(id);
+  const sorted = [...heard].sort((a, b) => order(a.lore_id) - order(b.lore_id));
+  return (
+    <section aria-labelledby="lagarna-heading" className="mk-card mk-col official lagarna" style={{ gap: 8 }}>
+      <h2 id="lagarna-heading" className="t-ui-heading" style={{ margin: 0 }}>
+        <Icon name="law" className="heading-icon" />
+        Camarillans lagar
+      </h2>
+      {sorted.length === 0 ? (
+        <>
+          <p className="t-prose-small" style={{ margin: 0 }}>
+            Du har inte hört lagarna läsas. Seneschalen läser dem i trapphallen på Stadsmuseet, för den som
+            lyssnar.
+          </p>
+          <div>
+            <button className="btn" onClick={() => props.onGo("view:map")}>
+              Gå till trapphallen
+              <Icon name="arrow" />
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <ol className="lagarna-lista">
+            {sorted.map((l) => (
+              <li key={l.lore_id}>
+                <div className="t-ui-label">{l.title}</div>
+                <p className="t-prose-small" style={{ margin: "2px 0 0" }}>
+                  {l.body}
+                </p>
+              </li>
+            ))}
+          </ol>
+          {sorted.length < LAG_ORDER.length && (
+            <p className="t-ui-caption muted" style={{ margin: 0 }}>
+              Du hörde {sorted.length} av {LAG_ORDER.length}. Seneschalen läser dem igen för den som
+              återvänder.
+            </p>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 
@@ -327,6 +399,7 @@ export function CourtView(props: {
       )}
 
       <div style={{ marginTop: 32 }}>
+        <Lagarna client={props.client} characterId={props.characterId} onGo={(to) => props.onGo?.(to)} />
         <h2 id="pabud" className="t-ui-heading" tabIndex={-1}>
           Påbud
         </h2>
