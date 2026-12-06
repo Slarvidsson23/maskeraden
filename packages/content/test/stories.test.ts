@@ -379,3 +379,37 @@ describe("hovet sammanträder", () => {
     expect(v.choices.find((c) => c.id === "promise")?.binding?.witnesses).toContain("Tove");
   });
 });
+
+describe("kaj 4 som kapitel", () => {
+  const byId = (id: string) => STORIES.find((x) => x.id === id)!;
+  const endEffects = (id: string) =>
+    Object.values(byId(id).nodes).flatMap((n) =>
+      n.choices.flatMap((c) =>
+        Object.values(c.outcomes)
+          .filter((o) => o && o.next === "END")
+          .map((o) => o!.effects ?? []),
+      ),
+    );
+  it("varje väg lämnar ett motdrag till nästa natt", () => {
+    for (const [story, flag] of [
+      ["kap-fristad", "kap.a.motdrag"],
+      ["kap-tre-versioner", "kap.b.motdrag"],
+      ["kap-ett-byte", "kap.c.motdrag"],
+    ] as const)
+      for (const effects of endEffects(story)) expect(JSON.stringify(effects), story).toContain(flag);
+  });
+  it("varje motdrag har ett eget slut, också när det går dåligt", () => {
+    for (const story of ["kap-ruth-vill-ha-honom", "kap-gra-rocken-koper", "kap-harpyan-provar"])
+      for (const effects of endEffects(story)) expect(JSON.stringify(effects), story).toMatch(/kap\.slut\./);
+  });
+  it("tidigare val märks", () => {
+    const ruth = viewNode(
+      byId("kap-ruth-vill-ha-honom"),
+      "start",
+      ctx({ world: { ...EMPTY_WORLD, npc: { ruth: { attitude: 0, marks: ["ljog"] } } } }),
+    )!;
+    expect(ruth.text).toContain("Det var en lögn");
+    const fristad = viewNode(byId("kap-fristad"), "start", ctx({ flags: { "fn.viktor-glomde": true } }))!;
+    expect(fristad.text).toContain("utan att känna igen dig");
+  });
+});
