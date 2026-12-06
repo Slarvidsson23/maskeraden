@@ -1,6 +1,7 @@
 /** Berättelser i staden: öppningar i I natt, och det rollen vet, har och har mött i Kontakter. */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useId, useState } from "react";
+import { Icon } from "@maskeraden/ui";
 import { callFn } from "../lib/api.ts";
 import type { Contact } from "../lib/game.ts";
 import type { Fact, HeldEvidence, KnownNpc, Opening } from "../lib/staden.ts";
@@ -156,6 +157,7 @@ export function CityKnowledgePanel(props: {
       )}
       <section aria-labelledby="npcs-heading">
         <h2 id="npcs-heading" className="t-ui-heading">
+          <Icon name="person" className="heading-icon" />
           Människor du har mött
         </h2>
         {props.npcs.length === 0 && <p className="t-prose-small muted">Ingen i staden minns dig ännu.</p>}
@@ -184,6 +186,7 @@ export function CityKnowledgePanel(props: {
       />
       <section aria-labelledby="evidence-heading">
         <h2 id="evidence-heading" className="t-ui-heading">
+          <Icon name="seal" className="heading-icon" />
           Bevis du har
         </h2>
         {props.evidence.length === 0 && <p className="t-prose-small muted">Inga bevis.</p>}
@@ -224,6 +227,7 @@ export function CityKnowledgePanel(props: {
       </section>
       <section aria-labelledby="facts-heading">
         <h2 id="facts-heading" className="t-ui-heading">
+          <Icon name="lore" className="heading-icon" />
           Det du vet
         </h2>
         {props.facts.length === 0 && <p className="t-prose-small muted">Inget särskilt ännu.</p>}
@@ -383,6 +387,7 @@ export function AttentionPanel(props: { items: AttentionItem[]; onOpen: (i: Atte
   return (
     <section aria-labelledby="attention-heading" style={{ marginTop: 32, maxWidth: 640 }}>
       <h2 id="attention-heading" className="overline" style={{ margin: 0 }}>
+        <Icon name="bell" className="heading-icon" />
         Kräver svar · {props.items.length}
       </h2>
       <ul className="mk-col" style={{ gap: 8, padding: 0, listStyle: "none", marginTop: 8 }}>

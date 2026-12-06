@@ -4,6 +4,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useId, useState } from "react";
+import { Icon } from "@maskeraden/ui";
 import { callFn } from "../lib/api.ts";
 import type { Contact } from "../lib/game.ts";
 import { rpc } from "../lib/rpc.ts";
@@ -327,6 +328,7 @@ export function OffersPanel(props: {
   return (
     <section aria-labelledby="offers-heading" className="mk-col" style={{ gap: 8 }}>
       <h2 id="offers-heading" className="t-ui-heading">
+        <Icon name="handshake" className="heading-icon" />
         Erbjudanden
       </h2>
       {sorted.map((o) => (

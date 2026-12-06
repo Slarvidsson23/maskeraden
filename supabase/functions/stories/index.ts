@@ -189,6 +189,13 @@ Deno.serve(async (req) => {
               }
             : null,
           status: active?.story_id === s.id ? "active" : paused ? "paused" : resting ? "resting" : "open",
+          // Kategorier för spelaren att skilja berättelserna åt. Den första är den viktigaste.
+          categories: [
+            ...(s.scenario || s.thread ? ["plot"] : []),
+            ...(Object.values(s.nodes).some((n) => n.choices.some((c) => c.sin)) ? ["humanity"] : []),
+            ...(s.conversation ? ["conversation"] : []),
+            s.type,
+          ],
         };
       }),
     });
