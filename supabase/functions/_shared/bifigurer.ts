@@ -17,7 +17,7 @@ export async function settleNpcs(db: SupabaseClient, sceneId: string): Promise<v
   if (error) console.error("settle_npcs", error.message);
 }
 
-interface PresentNpc {
+export interface PresentNpc {
   npcId: string;
   slug: string;
   characterId: string;
@@ -142,4 +142,55 @@ export async function npcRespond(
     // En bifigur som inte svarar är bättre än en spelare vars ord inte kom fram.
     console.error("npcRespond", e);
   }
+}
+
+/** Bifiguren bakom en persona i scenen, om personan är en bifigur med profil. */
+export async function npcInScene(
+  db: SupabaseClient,
+  sceneId: string,
+  personaId: string,
+): Promise<(PresentNpc & { kind: string }) | null> {
+  const { npcs } = await npcsInScene(db, sceneId);
+  const n = npcs.find((x) => x.personaId === personaId);
+  if (!n) return null;
+  const { data } = await db.from("npc").select("kind").eq("id", n.npcId).single();
+  return { ...n, kind: (data?.kind as string | undefined) ?? "human" };
+}
+
+export async function npcMood(db: SupabaseClient, npcId: string, characterId: string) {
+  const { data } = await db
+    .from("npc_memory")
+    .select("attitude, marks")
+    .eq("npc_id", npcId)
+    .eq("character_id", characterId)
+    .maybeSingle();
+  return {
+    attitude: (data?.attitude as number | undefined) ?? 0,
+    marks: (data?.marks as string[] | undefined) ?? [],
+  };
+}
+
+/** Låt en bifigur säga eller göra något i scenen, och minns det som är värt att minnas. */
+export async function npcSays(
+  db: SupabaseClient,
+  args: { sceneId: string; npc: PresentNpc; actorCharacterId: string; actorPersonaId: string | null },
+  reply: { mode: "say" | "emote"; text: string; mark?: string; delta?: number },
+  note?: string,
+): Promise<void> {
+  const { error } = await db.rpc("post_in_scene", {
+    p_character: args.npc.characterId,
+    p_scene: args.sceneId,
+    p_mode: reply.mode,
+    p_body: reply.text,
+    p_to_persona: reply.mode === "say" ? args.actorPersonaId : null,
+  });
+  if (error) console.error("npc post", error.message);
+  if (!reply.mark && !reply.delta && !note) return;
+  await db.rpc("remember", {
+    p_npc: args.npc.npcId,
+    p_character: args.actorCharacterId,
+    p_delta: reply.delta ?? 0,
+    p_mark: reply.mark ?? null,
+    p_note: note ?? (reply.mark === "träffat" ? "Vi träffades." : (reply.mark ?? "Det hände något.")),
+  });
 }

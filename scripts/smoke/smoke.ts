@@ -1017,6 +1017,35 @@ async function main() {
     "samtalet med Nadja går att börja där hon står",
     stories.data,
   );
+  const appr = await fn<{ approaches: { id: string; roll?: unknown }[] }>(
+    a,
+    "scenes/approaches",
+    { sceneId: atSkiftet.data.sceneId, personaId: nadja!.persona_id },
+    { characterId: A },
+  );
+  check(
+    appr.status === 200 && appr.data.approaches.some((x) => x.id === "plain.talk" && x.roll),
+    "A får svarsförslag mot Nadja, med slag",
+    appr.data,
+  );
+  const tried = await fn<{ success: boolean; dice: number[] }>(
+    a,
+    "scenes/approach",
+    { sceneId: atSkiftet.data.sceneId, personaId: nadja!.persona_id, approachId: "plain.talk" },
+    { characterId: A },
+  );
+  check(
+    tried.status === 200 && tried.data.dice.length > 0,
+    "förslaget slås och Nadja tar emot det",
+    tried.data,
+  );
+  const again = await fn(
+    a,
+    "scenes/approach",
+    { sceneId: atSkiftet.data.sceneId, personaId: nadja!.persona_id, approachId: "plain.talk" },
+    { characterId: A },
+  );
+  check(again.status === 422, "samma förslag mot samma bifigur går inte två gånger samma natt", again);
   await fn(a, "scenes/leave", { sceneId: atSkiftet.data.sceneId }, { characterId: A });
   const closed = await admin.from("scene").select("status").eq("id", atSkiftet.data.sceneId).single();
   check(

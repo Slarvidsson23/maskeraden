@@ -229,3 +229,15 @@ export function profileProblems(p: NpcProfile): string[] {
   if (!p.traits.some((t) => t.duration === "kronisk")) out.push(`${p.slug}: saknar kroniska drag`);
   return out;
 }
+
+/**
+ * Ett ämne bifiguren tar upp när rollen har fått henne att tala (en lyckad fråga, press eller list):
+ * det första ämnet rollen inte redan har hört, oavsett inställning.
+ */
+export function npcTopicReply(p: NpcProfile, mood: NpcMood, seed: number): NpcReply | null {
+  const topics = p.topics ?? [];
+  const fresh = topics.find((t) => !t.mark || !mood.marks.includes(t.mark)) ?? topics[0];
+  if (!fresh) return null;
+  const t = pick(fresh.replies, seed);
+  return t ? { mode: "say", text: t, mark: fresh.mark } : null;
+}

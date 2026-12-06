@@ -8,14 +8,28 @@
 //   POST /scenes/summary { sceneId, body }      Skriv ett referat till dem som var med
 //   POST /scenes/side-room { sceneId, name, personaIds }  Dra er undan till ett sidorum
 //   POST /scenes/describe { sceneId, personaId }  Iaktta någon: det du uppfattar med dina sinnen
+//   POST /scenes/approaches { sceneId, personaId }  Svarsförslag, formade av rollens färdigheter och dygder
+//   POST /scenes/approach { sceneId, personaId, approachId }  Gör det, med ett slag. Bara mot bifigurer
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
 import { describe } from "../../../packages/rules-engine/src/index.ts";
 import { runDetections, runRecognitions } from "../_shared/perception.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 import { touchNight } from "../_shared/night.ts";
-import { npcRespond, populatePlace, settleNpcs } from "../_shared/bifigurer.ts";
-import { situationOf } from "../../../packages/rules-engine/src/index.ts";
+import { npcInScene, npcMood, npcRespond, npcSays, populatePlace, settleNpcs } from "../_shared/bifigurer.ts";
+import {
+  approachesFor,
+  cryptoRng,
+  hasMark,
+  npcReply,
+  npcTopicReply,
+  resolveApproach,
+  seedOf,
+  situationOf,
+  temporaryMark,
+  type ApproachContext,
+} from "../../../packages/rules-engine/src/index.ts";
+import { personBySlug } from "../../../packages/content/src/index.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 
 const MODES = ["say", "emote", "whisper", "introduce"] as const;
@@ -30,7 +44,7 @@ Deno.serve(async (req) => {
   if (!b) return problem("BAD_REQUEST", "Ogiltig JSON.");
   const db = serviceClient();
   // Första aktiviteten under natten kostar 1 blod.
-  if (!["/leave", "/summary", "/describe"].includes(subpath(req, "scenes"))) {
+  if (!["/leave", "/summary", "/describe", "/approaches"].includes(subpath(req, "scenes"))) {
     const e = await touchNight(db, characterId);
     if (e) return e;
   }
@@ -100,6 +114,65 @@ Deno.serve(async (req) => {
       });
       if (error) return dbError(error);
       return json({ sceneId: data }, 201);
+    }
+    case "/approaches":
+    case "/approach": {
+      if (!isId(b.sceneId) || !isId(b.personaId)) return problem("BAD_REQUEST", "Vem?");
+      const setup = await approachSetup(db, characterId, b.sceneId, b.personaId);
+      if (!setup) return problem("NOT_FOUND", "Hen är inte här.");
+      if (subpath(req, "scenes") === "/approaches") return json({ approaches: approachesFor(setup.ctx) });
+      if (!setup.npc)
+        return problem("DENIED", "Mot en annan spelare är förslagen utkast. Skriv repliken själv.");
+      const id = typeof b.approachId === "string" ? b.approachId : "";
+      const profile = personBySlug(setup.npc.slug);
+      const [{ data: gameDate }, mood] = await Promise.all([
+        db.rpc("game_date"),
+        npcMood(db, setup.npc.npcId, characterId),
+      ]);
+      const date = String(gameDate ?? "");
+      // Samma sak mot samma bifigur går att försöka en gång per natt.
+      if (hasMark(mood, `förslag:${id}`, date))
+        return problem("DENIED", "Det har du redan försökt med hen i natt. Försök något annat.");
+      const r = resolveApproach(id, setup.ctx, profile, cryptoRng());
+      if (!r) return problem("DENIED", "Det förslaget har du inte.");
+      // Rollens egen replik eller handling först.
+      const { error: e1 } = await db.rpc("post_in_scene", {
+        p_character: characterId,
+        p_scene: b.sceneId,
+        p_mode: r.view.mode,
+        p_body: r.view.line,
+        p_to_persona: r.view.mode === "say" ? b.personaId : null,
+      });
+      if (e1) return dbError(e1);
+      // Sedan bifigurens svar.
+      const seed = seedOf(`${b.sceneId}:${characterId}:${id}:${r.dice.join("")}`);
+      const reply =
+        r.success && r.effect.opensTopic && profile
+          ? npcTopicReply(profile, mood, seed)
+          : profile
+            ? npcReply(profile, r.effect.situation, mood, { gameDate: date, seed })
+            : null;
+      const args = {
+        sceneId: b.sceneId,
+        npc: setup.npc,
+        actorCharacterId: characterId,
+        actorPersonaId: setup.actorPersonaId,
+      };
+      if (reply) await npcSays(db, args, { ...reply, delta: (reply.delta ?? 0) + (r.effect.delta ?? 0) });
+      await db.rpc("remember", {
+        p_npc: setup.npc.npcId,
+        p_character: characterId,
+        p_delta: 0,
+        p_mark: temporaryMark(`förslag:${id}`, date),
+        p_note: `${r.view.label}: ${r.success ? "det gick" : "det gick inte"}.`,
+      });
+      return json({
+        label: r.view.label,
+        success: r.success,
+        dice: r.dice,
+        difficulty: r.view.roll?.difficulty ?? null,
+        insight: r.insight ?? null,
+      });
     }
     case "/describe": {
       if (!isId(b.sceneId) || !isId(b.personaId)) return problem("BAD_REQUEST", "Vem?");
@@ -192,4 +265,36 @@ async function describePersona(db: SupabaseClient, me: string, sceneId: string, 
     obfuscated,
     presenceActive: false,
   });
+}
+
+/** Det som behövs för svarsförslagen: rollens blad och dygder, platsen och vem målet är. */
+async function approachSetup(db: SupabaseClient, me: string, sceneId: string, personaId: string) {
+  const [{ data: here }, { data: c }, { data: sh }, { data: scene }] = await Promise.all([
+    db
+      .from("scene_participant")
+      .select("persona_id, character_id")
+      .eq("scene_id", sceneId)
+      .is("left_at", null),
+    db
+      .from("character")
+      .select("id, kind, true_generation, temp_generation, domitor_character_id")
+      .eq("id", me)
+      .single(),
+    db.from("character_sheet").select("*").eq("character_id", me).single(),
+    db.from("scene").select("place:place_id (is_elysium)").eq("id", sceneId).single(),
+  ]);
+  const mine = (here ?? []).find((p) => p.character_id === me);
+  if (!mine || !c || !sh || !(here ?? []).some((p) => p.persona_id === personaId && p.character_id !== me))
+    return null;
+  const npc = await npcInScene(db, sceneId, personaId);
+  const { data: name } = await db.rpc("persona_label", { p_observer: me, p_persona: personaId });
+  const ctx: ApproachContext = {
+    sheet: toSheet(c as CharacterRow, sh as SheetRow),
+    virtues: (sh.virtues ?? {}) as Record<string, number>,
+    elysium: Boolean((scene?.place as unknown as { is_elysium: boolean } | null)?.is_elysium),
+    target: npc
+      ? { kind: "npc", name: String(name ?? "hen"), mortal: npc.kind === "human" }
+      : { kind: "player", name: String(name ?? "hen") },
+  };
+  return { ctx, npc, actorPersonaId: mine.persona_id as string };
 }

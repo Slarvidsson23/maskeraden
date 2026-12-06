@@ -25,3 +25,4 @@ export * from "./business.ts";
 export * from "./effects.ts";
 export * from "./forklaringar.ts";
 export * from "./bifigur.ts";
+export * from "./svarsforslag.ts";

@@ -1,4 +1,4 @@
-import { TRAIT_HELP, TRAIT_LABEL, TRAIT_V20 } from "@maskeraden/rules-engine";
+import { approachesUsing, TRAIT_HELP, TRAIT_LABEL, TRAIT_V20 } from "@maskeraden/rules-engine";
 import { useId, type ReactNode } from "react";
 
 /**
@@ -23,6 +23,18 @@ export function Term(props: {
   const label = props.k ? (TRAIT_LABEL[props.k] ?? props.k) : "";
   const v20 = props.k ? TRAIT_V20[props.k] : undefined;
   const text = props.text ?? help?.text;
+  // Vad egenskapen ger i ett samtal: svarsförslagen den öppnar, och hur Elysium påverkar dem.
+  const inScenes = props.k
+    ? approachesUsing(props.k)
+        .map((a) =>
+          a.elysium === "lättare"
+            ? `${a.label} (lättare i Elysium)`
+            : a.elysium === "går inte"
+              ? `${a.label} (inte i Elysium)`
+              : a.label,
+        )
+        .join(", ")
+    : "";
   if (!text && !props.extra) return <>{props.children ?? label}</>;
   return (
     <span className="term" tabIndex={0} aria-describedby={id}>
@@ -32,6 +44,7 @@ export function Term(props: {
         {v20 && v20 !== (props.title ?? label) && <span className="term-v20"> · {v20}</span>}
         <span className="term-line">{text}</span>
         {help?.inGame && !props.text && <span className="term-line term-game">I spelet: {help.inGame}</span>}
+        {inScenes && <span className="term-line term-game">I samtal: {inScenes}.</span>}
         {props.extra && <span className="term-line term-game">{props.extra}</span>}
       </span>
     </span>
