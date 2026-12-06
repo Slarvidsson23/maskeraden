@@ -4,6 +4,7 @@
  */
 
 import { meritInfo, TRAIT_LABEL } from "@maskeraden/rules-engine";
+import { roman } from "./staden.ts";
 
 export interface Observation {
   id: string;
@@ -205,6 +206,19 @@ export function render(o: Observation): Line {
     }
     case "receipt":
       return { kind: "notice", text: s(p.text) };
+    case "scenario.turn":
+      return { kind: "notice", text: `${s(p.title)}: ${s(p.text)}` };
+    case "season.closed": {
+      const mine = Array.isArray(p.mine) ? (p.mine as string[]) : [];
+      return {
+        kind: "notice",
+        text: `Säsong ${roman(Number(p.number))}, ${s(p.title)}, är slut. ${s(p.epilogue)}${
+          mine.length ? ` Du var med i ${mine.join(", ")}.` : ""
+        }`,
+      };
+    }
+    case "season.opened":
+      return { kind: "notice", text: `Säsong ${roman(Number(p.number))}: ${s(p.title)}. ${s(p.summary)}` };
     case "opening.new":
       return { kind: "notice", text: `${s(p.from)}: ${s(p.title)}. Se I natt.` };
     case "evidence.received":

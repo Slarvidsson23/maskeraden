@@ -6,6 +6,7 @@ import { SanctionBanner, ScenarioCards } from "./PilotPanels.tsx";
 import type { NewsItem } from "../lib/del2.ts";
 import { NewsFeed } from "./Del2Panels.tsx";
 import { render, when, type Observation } from "../lib/templates.ts";
+import { roman, type Season } from "../lib/staden.ts";
 
 /** Startvyn "I natt". Lugn och luftig, en primär knapp. */
 export function TonightView(props: {
@@ -22,6 +23,8 @@ export function TonightView(props: {
   paper?: NewsItem[];
   /** Öppningar: någon i staden behöver något. Visas direkt under nattens timmar. */
   openings?: React.ReactNode;
+  /** Säsongen som pågår. Utan säsong visas bara kapitlet. */
+  season?: Season | null;
   onCreate: () => void;
   onGo: () => void;
 }) {
@@ -31,7 +34,11 @@ export function TonightView(props: {
   return (
     <section>
       <SanctionBanner sanctions={props.sanctions ?? []} />
-      <div className="overline">Kapitel 1 · Isläggning</div>
+      <div className="overline">
+        {props.season
+          ? `Säsong ${roman(props.season.number)} · ${props.season.title} · kapitel ${props.season.chapter}`
+          : "Kapitel 1 · Isläggning"}
+      </div>
       <h1 className="t-display-l" style={{ margin: "6px 0 4px" }}>
         {primary ? `God natt, ${primary.display_name.split(" ")[0]}.` : "God natt."}
       </h1>

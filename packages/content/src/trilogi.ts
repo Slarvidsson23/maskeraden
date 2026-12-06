@@ -341,4 +341,240 @@ export const FORE_FORSTA_BUSSEN: Story = {
   },
 };
 
-export const TRILOGI_STORIES: readonly Story[] = [GARDEROBSKVITTOT, TVA_KOPPAR_KVAR, FORE_FORSTA_BUSSEN];
+export const TVA_KALLOR: Story = {
+  id: "tva-kallor",
+  version: 1,
+  title: "Två källor",
+  teaser:
+    "En reporter från Vinterhamns Tidning sitter kvar i nattcaféet vid Stortorget och frågar alla om kaj 4.",
+  type: "street",
+  area: "gamla-stan",
+  themes: [],
+  hours: 1,
+  cooldown: "once",
+  scenario: SCENARIO,
+  entry: "start",
+  nodes: {
+    start: {
+      id: "start",
+      text: "Lea Nordin har en anteckningsbok full av överstrukna namn. ”Jag har en källa som säger att kvinnan på filmen reste sig. Redaktören kräver två. Såg du något vid kaj 4?”",
+      variants: [
+        {
+          when: [{ type: "scenario", scenario: SCENARIO, turned: "oro" }],
+          text: "Lea Nordin ser trött ut. Filmen finns nu på tre sajter, och redaktören vill ha texten före helgen. ”Jag har en källa. Jag behöver en till, eller någon som säger att allt är påhittat.”",
+        },
+      ],
+      choices: [
+        {
+          id: "confirm",
+          label: "Berätta vad du vet om natten vid kaj 4.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Lea skriver snabbt och frågar inte efter ditt namn. ”Det räcker om en till säger samma sak.”",
+              effects: [
+                {
+                  type: "ripple",
+                  scenario: SCENARIO,
+                  key: "kaj4.lea-tva-kallor",
+                  note: "Bekräftade för Lea.",
+                },
+                {
+                  type: "npc",
+                  npc: "lea-nordin",
+                  delta: 1,
+                  mark: "kalla",
+                  note: "Bekräftade hennes källa om kaj 4.",
+                },
+                { type: "contribution", scenario: SCENARIO, note: "Talade med reportern om kaj 4." },
+              ],
+            },
+          },
+        },
+        {
+          id: "mislead",
+          label: "Ge henne en bättre historia: filmen var en reklamkampanj.",
+          roll: { pool: ["attributes.manipulation", "abilities.subterfuge"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Lea suckar och stryker en rad. ”Det är inte första gången någon försöker sälja in sig via mig.”",
+              effects: [
+                { type: "ripple", scenario: SCENARIO, key: "kaj4.lea-tappar-sparet", note: "Ledde Lea fel." },
+                {
+                  type: "npc",
+                  npc: "lea-nordin",
+                  delta: -1,
+                  mark: "ljog",
+                  note: "Sa att filmen var en reklamkampanj.",
+                },
+                { type: "contribution", scenario: SCENARIO, note: "Försökte få reportern att släppa kaj 4." },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Lea ser på dig en stund för länge. ”Varför bryr du dig om vad jag skriver?”",
+              effects: [
+                {
+                  type: "npc",
+                  npc: "lea-nordin",
+                  delta: -1,
+                  mark: "misstanke",
+                  note: "Försökte vilseleda henne.",
+                },
+                { type: "exposure", amount: 1 },
+              ],
+            },
+          },
+        },
+        {
+          id: "leave",
+          label: "Säg att du inte vet något och gå.",
+          outcomes: { auto: { next: "END", text: "Hon nickar och vänder sig till nästa bord." } },
+        },
+      ],
+    },
+  },
+};
+
+export const MINNESSTUNDEN: Story = {
+  id: "minnesstunden",
+  version: 1,
+  title: "Minnesstunden",
+  teaser: "Facket tänder ljus vid kaj 4 för dem som dött i hamnen. Kassören har en lista med namn.",
+  type: "street",
+  area: "kajerna",
+  themes: [],
+  hours: 1,
+  cooldown: "once",
+  scenario: SCENARIO,
+  entry: "start",
+  nodes: {
+    start: {
+      id: "start",
+      text: "Ett trettiotal hamnarbetare står i blåsten vid kaj 4. Marit Berg läser namn från en lista. Ett av dem är hennes brors. ”Han dog vid reservporten 2009. Vi lovades en ersättning. Den finns inte i några papper.”",
+      choices: [
+        {
+          id: "stay",
+          label: "Stanna och lyssna till slutet.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Efteråt räcker Marit dig ett kopierat följebrev. ”Originalet ligger någonstans i Gamla arkivet. Det här är allt jag har.”",
+              effects: [
+                {
+                  type: "knowledge",
+                  key: "kaj4.ersattningen-2009",
+                  title: "Ersättningen 2009",
+                  text: "Familjen Berg lovades 2009 en ersättning efter en dödsolycka vid reservporten. Följebrevet finns kvar, men bilagan med beloppet saknas. Originalet bör ligga i Gamla arkivet.",
+                  certainty: "säker",
+                },
+                {
+                  type: "npc",
+                  npc: "marit-berg",
+                  delta: 1,
+                  mark: "stannade",
+                  note: "Stannade kvar vid minnesstunden.",
+                },
+                {
+                  type: "ripple",
+                  scenario: SCENARIO,
+                  key: "kaj4.minnesstunden",
+                  note: "Var med vid minnesstunden.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "feed",
+          label: "Smyg ut i mörkret bakom folksamlingen. Någon står ensam och fryser.",
+          requires: [{ type: "hungry" }],
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han märker knappt bettet. När ljusen blåser ut står han kvar och undrar varför han är så trött.",
+              effects: [
+                { type: "blood", amount: 2 },
+                { type: "exposure", amount: 1 },
+                { type: "trace", kind: "witness", severity: 1 },
+              ],
+            },
+          },
+        },
+      ],
+    },
+  },
+};
+
+export const TRILOGI_STORIES: readonly Story[] = [
+  GARDEROBSKVITTOT,
+  TVA_KOPPAR_KVAR,
+  FORE_FORSTA_BUSSEN,
+  TVA_KALLOR,
+  MINNESSTUNDEN,
+];
+
+/** Säsong II börjar i det kaj 4 lämnade efter sig. Storyn ser olika ut beroende på hur frågan avgjordes. */
+export const FOLJEBREVET: Story = {
+  id: "foljebrevet",
+  version: 1,
+  title: "Följebrevet",
+  teaser: "Marit Berg har fått tillgång till ett skåp i Gamla arkivet. Hon vill inte öppna det ensam.",
+  type: "street",
+  area: "gamla-stan",
+  themes: [],
+  hours: 1,
+  cooldown: "once",
+  requires: [{ type: "season", min: 2 }],
+  entry: "start",
+  nodes: {
+    start: {
+      id: "start",
+      text: "Arkivets källare luktar damm och fukt. Marit Berg håller en nyckel som någon på hamnkontoret lånat ut. ”Om bilagan finns, så finns den här.”",
+      variants: [
+        {
+          when: [{ type: "season", legacy: `${SCENARIO}:revoke` }],
+          text: "Arkivets källare luktar damm och fukt. Marit Berg håller en nyckel. ”Den förra sheriffen sa att jag skulle leta här. Hon sa att hon inte längre hade något att förlora.”",
+        },
+        {
+          when: [{ type: "season", legacy: `${SCENARIO}:nobody` }],
+          text: "Arkivets källare luktar damm och fukt. Marit Berg håller ett vykort från färjan. ”Viktor skrev att svaret finns i arkivet. Sedan slutade han svara.”",
+        },
+      ],
+      choices: [
+        {
+          id: "open",
+          label: "Öppna skåpet tillsammans med henne.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Bilagan finns där. Beloppet är överstruket, och under det står en signatur från hovet och ett datum: 1987.",
+              effects: [
+                {
+                  type: "evidence",
+                  key: "nattavtalet.bilagan",
+                  title: "Bilagan från 2009",
+                  text: "Bilagan till följebrevet om familjen Bergs ersättning. Beloppet är överstruket, och under står en signatur från hovet med hänvisning till ett avtal från 1987.",
+                  copy: {
+                    title: "Bilagan är redan hämtad",
+                    text: "Skåpet är tomt. Marit Berg säger att någon annan redan har varit här med henne.",
+                  },
+                },
+                {
+                  type: "npc",
+                  npc: "marit-berg",
+                  delta: 1,
+                  mark: "arkivet",
+                  note: "Öppnade arkivskåpet med henne.",
+                },
+              ],
+            },
+          },
+        },
+      ],
+    },
+  },
+};
+
+export const TRILOGI_S2_STORIES: readonly Story[] = [FOLJEBREVET];

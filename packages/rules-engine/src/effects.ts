@@ -32,7 +32,7 @@ export const EFFECTS: Readonly<Record<string, EffectInfo>> = {
   flag: { sources: ["story"], visibility: "Ingen. Styr senare stories.", bookkeeping: "Skrivs över." },
   lore: { sources: ["story"], visibility: "Rollen.", bookkeeping: "En gång per roll och lore." },
   rumor: {
-    sources: ["story"],
+    sources: ["story", "scenario", "agenda", "staff"],
     visibility: "Rollen, och de hon berättar för.",
     bookkeeping: "Ett rykte per steg.",
   },
@@ -87,7 +87,26 @@ export const EFFECTS: Readonly<Record<string, EffectInfo>> = {
     bookkeeping: "Ett gällande mandat dras in.",
   },
   edict: { sources: ["scenario", "staff"], visibility: "Alla, som påbud.", bookkeeping: "Ett påbud." },
+  ripple: {
+    sources: ["story"],
+    visibility:
+      "Ingen direkt. När tillräckligt många har gjort samma sak når det staden vid nattbytet som nyhet, rykte och följd. De som bidrog får kvitto utan andras namn.",
+    bookkeeping: "En gång per roll och ring. En ring når staden en gång.",
+  },
+  phase: {
+    sources: ["scenario", "agenda", "staff"],
+    visibility: "De som får nästa fas krokar.",
+    bookkeeping: "Fasen går bara framåt.",
+  },
+  propose: {
+    sources: ["scenario", "agenda", "staff"],
+    visibility: "Spelledningen.",
+    bookkeeping: "Ett förslag om avslut åt gången. Spelledningen avgör.",
+  },
 };
+
+/** Effekter som en vändpunkt eller ring aldrig får ha: de avgör en persons skuld eller ett mandat. */
+export const DECIDING_EFFECTS: readonly string[] = ["revoke_mandate"];
 
 /** Får källan använda effekten? */
 export function effectAllowed(type: string, source: EffectSource): boolean {

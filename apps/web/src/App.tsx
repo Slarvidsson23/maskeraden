@@ -31,7 +31,7 @@ import { BoonsTab, DomainsTab, StandingTab } from "./views/StandingView.tsx";
 import { useMyCharacters, useSession } from "./lib/session.ts";
 import { ContactsView } from "./views/ContactsView.tsx";
 import { CityKnowledgePanel, OpeningsPanel } from "./views/StadenPanels.tsx";
-import { useCityKnowledge, useOpenings } from "./lib/staden.ts";
+import { useCityKnowledge, useOpenings, useSeason } from "./lib/staden.ts";
 import { CourtView } from "./views/CourtView.tsx";
 import { StaffView } from "./views/StaffView.tsx";
 import { CreatorView } from "./views/CreatorView.tsx";
@@ -128,6 +128,7 @@ export function App() {
     view === "tonight" ? (active?.id ?? null) : null,
     pilotTick + viewSeq,
   );
+  const season = useSeason(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
   const city = useCityKnowledge(supabase, view === "contacts" ? (active?.id ?? null) : null, pilotTick);
   const paper = useNews(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick);
   const settings = useSettings(supabase, view === "sheet" ? (active?.id ?? null) : null, pilotTick);
@@ -212,6 +213,7 @@ export function App() {
         clues={scenarios.clues}
         sanctions={sanctions}
         paper={paper}
+        season={season}
         openings={
           active && (
             <OpeningsPanel client={client} characterId={active.id} openings={openings} onChanged={refresh} />

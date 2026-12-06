@@ -2467,6 +2467,11 @@ isOneToOne: false
 "current_chapter":
 { Args: { "p_chronicle": string }; Returns: string
                            },
+"current_season":
+{ Args: { "p_character": string }; Returns: {
+              "chapter": number,"number": number,"summary": string,"title": string
+            }[]
+                           },
 "current_night":
 { Args: { "p_chronicle": string }; Returns: string
                            },

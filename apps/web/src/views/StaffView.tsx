@@ -1,5 +1,5 @@
 import { meritInfo } from "@maskeraden/rules-engine";
-import { ModerationTab, OfficesTab, ScenariosTab } from "./StaffPilot.tsx";
+import { ModerationTab, OfficesTab, proposalText, ScenariosTab, SeasonsTab } from "./StaffPilot.tsx";
 import { playableClans } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
@@ -7,10 +7,12 @@ import { callFn } from "../lib/api.ts";
 import type { Place } from "../lib/game.ts";
 import { render, type Observation } from "../lib/templates.ts";
 
-type Tab = "queue" | "scenarios" | "npcs" | "scenes" | "offices" | "edicts" | "areas" | "moderation";
+type Tab =
+  "queue" | "scenarios" | "seasons" | "npcs" | "scenes" | "offices" | "edicts" | "areas" | "moderation";
 const TABS: [Tab, string][] = [
   ["queue", "Bedömningskö"],
   ["scenarios", "Scenarier"],
+  ["seasons", "Säsonger"],
   ["npcs", "Bifigurer"],
   ["scenes", "Scener och insyn"],
   ["offices", "Ämbeten"],
@@ -130,6 +132,7 @@ export function StaffView(props: { client: SupabaseClient; places: Place[] }) {
       {tab === "edicts" && <EdictTab call={call} />}
       {tab === "areas" && <AreasTab call={call} />}
       {tab === "scenarios" && <ScenariosTab call={call} places={props.places} />}
+      {tab === "seasons" && <SeasonsTab call={call} />}
       {tab === "offices" && <OfficesTab call={call} />}
       {tab === "moderation" && <ModerationTab call={call} />}
     </section>
@@ -180,11 +183,7 @@ function QueueTab({ call }: { call: Call }) {
           <h2 className="t-ui-heading">Scenarier som föreslås avslutas</h2>
           {q.scenarios!.map((sc) => (
             <div key={sc.id} className="mk-ooc staff-item">
-              {sc.title}:{" "}
-              {sc.proposal === "max_chapters"
-                ? "maxlängden är nådd"
-                : `klockan ${sc.proposal.slice(6)} är full`}
-              . Avgör under Scenarier.
+              {sc.title}: {proposalText(sc.proposal)}. Avgör under Scenarier.
             </div>
           ))}
         </div>
