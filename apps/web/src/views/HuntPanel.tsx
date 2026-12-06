@@ -43,8 +43,10 @@ export function HuntPanel(props: {
       { characterId: props.characterId, idempotencyKey: key.current },
     );
     setBusy(false);
-    key.current = crypto.randomUUID();
     if (r.ok) {
+      // Ny nyckel först när utfallet är känt. Efter ett tappat svar skickas samma nyckel igen, och servern
+      // svarar med den jakt som redan är gjord i stället för att jaga en gång till.
+      key.current = crypto.randomUUID();
       const o = { template: "hunt.result", params: r.data.result } as unknown as Observation;
       setResult(render(o).text);
       props.onDone();

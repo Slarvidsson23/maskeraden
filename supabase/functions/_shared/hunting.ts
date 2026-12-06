@@ -8,18 +8,11 @@ import {
   hunt,
   isDenied,
   type HuntMethodId,
-  type HuntOutcome,
   type HuntRights,
 } from "../../../packages/rules-engine/src/index.ts";
 import { problem } from "./http.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "./sheet.ts";
 import { dbError } from "./supabase.ts";
-
-const RIGHTS: Record<string, HuntRights> = {
-  commons: "commons",
-  elysium: "forbidden",
-  forbidden: "forbidden",
-};
 
 export interface HuntRequest {
   areaId: string;
@@ -32,11 +25,27 @@ export interface HuntRequest {
   viaRoutine?: boolean;
 }
 
+/** Det spelaren ser av en jakt. Samma form för en ny jakt och för en som redan var sparad under nyckeln. */
+export interface HuntView {
+  area: string;
+  blood: number;
+  result: string;
+  complication: string | null;
+  lost_control: boolean | string | null;
+  humanity_check: boolean | string | null;
+}
+
 export type HuntResult =
-  | { data: { result: unknown }; outcome: HuntOutcome; areaName: string }
-  | { response: Response; reason?: string };
+  { data: { result: HuntView; replayed?: boolean } } | { response: Response; reason?: string };
 
 export async function runHunt(db: SupabaseClient, characterId: string, r: HuntRequest): Promise<HuntResult> {
+  // Ett omsänt anrop efter ett tappat svar: samma utfall, inga nya tärningar och ingen ny timme.
+  const { data: replay, error: replayError } = await db.rpc("hunt_replay", {
+    p_character: characterId,
+    p_key: r.idempotencyKey,
+  });
+  if (replayError) return { response: dbError(replayError) };
+  if (replay) return { data: replay as { result: HuntView; replayed: boolean } };
   const [{ data: c }, { data: s }, { data: area }, { data: persona }] = await Promise.all([
     db
       .from("character")
@@ -59,9 +68,16 @@ export async function runHunt(db: SupabaseClient, characterId: string, r: HuntRe
     return { response: problem("NOT_FOUND", "Området finns inte.") };
   if (c.kind !== "vampire") return { response: problem("DENIED", "Bara vampyrer jagar blod.") };
   const { data: grounds } = await db.rpc("hunting_grounds", { p_character: characterId });
-  const ground = (grounds as { area_id: string; failures_tonight: number }[] | null)?.find(
-    (g) => g.area_id === area.id,
-  );
+  const ground = (
+    grounds as { area_id: string; rights: HuntRights; failures_tonight: number }[] | null
+  )?.find((g) => g.area_id === area.id);
+  // Jakträtten beräknas på ett enda ställe, hunt_rights() i databasen, som kartan och jaktmarkerna också använder.
+  const rights: HuntRights = ground?.rights ?? "none";
+  // Rutiner jagar bara på allmänningar och i egen domän.
+  if (r.viaRoutine && rights !== "commons" && rights !== "domain") {
+    const reason = "En rutin jagar bara på en allmänning eller i din egen domän.";
+    return { response: problem("DENIED", reason), reason };
+  }
   const sheet = toSheet(c as CharacterRow, s as SheetRow);
   const generation = c.temp_generation ?? c.true_generation ?? 13;
   const bloodMax = generationLimits(generation).maxBlood;
@@ -79,7 +95,7 @@ export async function runHunt(db: SupabaseClient, characterId: string, r: HuntRe
         capacityLeft: area.capacity_left,
         exposure: area.exposure,
       },
-      rights: RIGHTS[area.status] ?? "none",
+      rights,
       method: r.method,
       desired,
       failuresTonight: ground?.failures_tonight ?? 0,
@@ -108,5 +124,5 @@ export async function runHunt(db: SupabaseClient, characterId: string, r: HuntRe
     },
   });
   if (error) return { response: dbError(error) };
-  return { data: data as { result: unknown }, outcome: out, areaName: area.name as string };
+  return { data: data as { result: HuntView; replayed?: boolean } };
 }

@@ -81,3 +81,7 @@ verify_jwt = true
 verify_jwt = true
 [functions.sheriff]
 verify_jwt = true
+
+[functions.night]
+# Väcks av databasens cron. Tar ingen indata och gör bara redan köat arbete.
+verify_jwt = false
