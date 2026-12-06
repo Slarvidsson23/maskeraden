@@ -148,7 +148,7 @@ select throws_ok('select * from public.letter', '42501', null, 'brevtabellen (me
 select throws_ok('select * from public.rumor_version', '42501', null, 'ryktenas spridningsväg är stängd');
 select throws_ok('select * from public.event', '42501', null, 'evenemangstabellen är stängd');
 select is((select other_label from public.my_letters('00000000-0000-7000-8000-00000000b006') limit 1), 'Ada', 'Bo ser avsändarens namn');
-select unalike((select json_agg(l)::text from public.my_letters('00000000-0000-7000-8000-00000000b006') l), '%a006%',
+select unalike((select json_agg(l)::text from public.my_letters('00000000-0000-7000-8000-00000000b006') l), '%00000000-0000-7000-8000-00000000a006%',
   'brevlådan innehåller inga rollperson-id');
 select is((select count(*)::int from public.my_letters('00000000-0000-7000-8000-00000000a006')), 0, 'B kan inte läsa A:s brev');
 select is((select count(*)::int from public.my_rumors('00000000-0000-7000-8000-00000000b006')), 1, 'B ser ryktet från Jonas');

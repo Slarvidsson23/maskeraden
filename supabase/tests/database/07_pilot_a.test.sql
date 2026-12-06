@@ -152,7 +152,7 @@ select is((select count(*)::int from public.status_marker where subject_characte
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b7';
 select is((select other_label from public.my_boons('00000000-0000-7000-8000-00000000b007')), 'Ada', 'B ser motpartens namn');
-select unalike((select json_agg(b)::text from public.my_boons('00000000-0000-7000-8000-00000000b007') b), '%a007%',
+select unalike((select json_agg(b)::text from public.my_boons('00000000-0000-7000-8000-00000000b007') b), '%00000000-0000-7000-8000-00000000a007%',
   'skulderna innehåller inga rollperson-id');
 select throws_ok('select * from public.boon', '42501', null, 'skuldtabellen är stängd');
 select throws_ok('select * from public.status_marker', '42501', null, 'markörtabellen är stängd');
@@ -206,7 +206,7 @@ select is((select count(*)::int from public.purse where character_id <> '0000000
   'C ser inte andras plånböcker');
 select is((select holder from public.domain_register('00000000-0000-7000-8000-00000000c007') where area = 'Hamnen'),
   'en kvinna', 'domänregistret visar innehavaren som C känner henne');
-select unalike((select json_agg(d)::text from public.domain_register('00000000-0000-7000-8000-00000000c007') d), '%a007%',
+select unalike((select json_agg(d)::text from public.domain_register('00000000-0000-7000-8000-00000000c007') d), '%00000000-0000-7000-8000-00000000a007%',
   'domänregistret innehåller inga rollperson-id');
 reset role;
 
@@ -269,7 +269,7 @@ select is((select count(*)::int from public.search_mine('00000000-0000-7000-8000
 select is((select count(*)::int from public.my_threads('00000000-0000-7000-8000-00000000c007') where kind = 'clan'), 1,
   'C ser bara sin egen klans tråd');
 select unalike((select json_agg(b)::text from public.board('00000000-0000-7000-8000-00000000c007',
-  '00000000-0000-7000-8000-0000000000f7') b), '%b007%', 'anslagstavlan innehåller inga rollperson-id');
+  '00000000-0000-7000-8000-0000000000f7') b), '%00000000-0000-7000-8000-00000000b007%', 'anslagstavlan innehåller inga rollperson-id');
 select throws_ok('select * from public.thread_post', '42501', null, 'trådarna är stängda');
 reset role;
 

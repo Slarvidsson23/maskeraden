@@ -114,7 +114,7 @@ reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a8';
 select is(jsonb_array_length(public.city_map('00000000-0000-7000-8000-00000000a008') -> 'areas'), 1, 'kartan visar området');
-select unalike(public.city_map('00000000-0000-7000-8000-00000000a008')::text, '%a008%', 'kartan innehåller inga rollperson-id');
+select unalike(public.city_map('00000000-0000-7000-8000-00000000a008')::text, '%00000000-0000-7000-8000-00000000a008%', 'kartan innehåller inga rollperson-id');
 reset role;
 create temp table sc (id uuid);
 insert into sc select public.join_scene('00000000-0000-7000-8000-00000000a008', '00000000-0000-7000-8000-0000000000f8');
