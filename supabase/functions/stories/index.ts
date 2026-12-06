@@ -275,6 +275,12 @@ Deno.serve(async (req) => {
       p_cooldown: story.cooldown,
     });
     if (error) return dbError(error);
+    // Den som är i ett område ser rörelserna där.
+    await db.rpc("discover_area_slug", {
+      p_character: characterId,
+      p_area_slug: story.area,
+      p_how: `Du var där i ${story.title}`,
+    });
     // Läget efter väckningen: hungern kan ha ändrats av nattens kostnad.
     L = (await load(db, characterId)) ?? L;
     const { data: run } = await db

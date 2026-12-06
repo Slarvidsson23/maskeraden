@@ -29,6 +29,10 @@ insert into public.persona (id, character_id, display_name, short_desc, is_prima
   ('00000000-0000-7000-8000-0000000a0022', '00000000-0000-7000-8000-00000000a022', 'Ada', 'en kvinna', true),
   ('00000000-0000-7000-8000-0000000b0022', '00000000-0000-7000-8000-00000000b022', 'Bo', 'en man', true),
   ('00000000-0000-7000-8000-0000000c0022', '00000000-0000-7000-8000-00000000c022', 'Cleo', 'en kvinna i rött', true);
+-- Ada och Bo har varit på kajerna. Cleo har inte det.
+insert into public.business_seen (character_id, business_id, how) values
+  ('00000000-0000-7000-8000-00000000a022', '00000000-0000-7000-8000-0000000002b1', 'prov'),
+  ('00000000-0000-7000-8000-00000000b022', '00000000-0000-7000-8000-0000000002b1', 'prov');
 update public.purse set capital = 2000 where character_id = '00000000-0000-7000-8000-00000000a022';
 update public.purse set capital = 2000 where character_id = '00000000-0000-7000-8000-00000000b022';
 insert into public.place (id, chronicle_id, slug, name, kind, is_elysium) values
@@ -62,7 +66,7 @@ select ok(not (public.business_list('00000000-0000-7000-8000-00000000b022') -> 0
   'Bo ser inte synlighet eller uttag');
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000022cc';
-select is((public.business_list('00000000-0000-7000-8000-00000000c022') -> 0 ->> 'knowledge'), null, 'Cleo vet ingenting');
+select is(public.business_list('00000000-0000-7000-8000-00000000c022'), '[]'::jsonb, 'Cleo har inte sett kaféet');
 reset role;
 
 -- Skryt: de som ser Ada vet. Cleo har inte varit där.
