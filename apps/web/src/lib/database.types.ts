@@ -2067,6 +2067,76 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"salon": {
+                  Row: {
+                    "chronicle_id": string,"created_at": string,"host_character_id": string,"host_persona_id": string,"id": string,"kind": string,"night_date": string,"place_id": string,"status": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"created_at"?: string,"host_character_id": string,"host_persona_id": string,"id"?: string,"kind": string,"night_date": string,"place_id": string,"status"?: string,"title": string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"created_at"?: string,"host_character_id"?: string,"host_persona_id"?: string,"id"?: string,"kind"?: string,"night_date"?: string,"place_id"?: string,"status"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "salon_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "salon_host_character_id_fkey"
+      columns: ["host_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "salon_host_persona_id_fkey"
+      columns: ["host_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "salon_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"salon_invitation": {
+                  Row: {
+                    "answer": string,"answered_at": string | null,"guest_character_id": string,"guest_persona_id": string,"salon_id": string,"text": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer"?: string,"answered_at"?: string | null,"guest_character_id": string,"guest_persona_id": string,"salon_id": string,"text": string
+                  }
+                  Update: {
+                    "answer"?: string,"answered_at"?: string | null,"guest_character_id"?: string,"guest_persona_id"?: string,"salon_id"?: string,"text"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "salon_invitation_guest_character_id_fkey"
+      columns: ["guest_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "salon_invitation_guest_persona_id_fkey"
+      columns: ["guest_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "salon_invitation_salon_id_fkey"
+      columns: ["salon_id"]
+isOneToOne: false
+      referencedRelation: "salon"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sanction": {
                   Row: {
                     "account_id": string,"created_at": string,"created_by": string,"id": string,"kind": string,"lifted_at": string | null,"lifted_by": string | null,"reason": string,"until": string | null
@@ -3574,6 +3644,9 @@ isOneToOne: false
 "resolve_office_races":
 { Args: { "p_chronicle": string }; Returns: number
                            },
+"resolve_salons":
+{ Args: { "p_chronicle": string,"p_date": string }; Returns: number
+                           },
 "resume_routine":
 { Args: { "p_character": string,"p_routine": string }; Returns: undefined
                            },
@@ -3606,6 +3679,15 @@ isOneToOne: false
                            },
 "run_scenario_agendas":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"salon_answer":
+{ Args: { "p_answer": string,"p_character": string,"p_salon": string }; Returns: undefined
+                           },
+"salon_host":
+{ Args: { "p_character": string,"p_date": string,"p_kind": string,"p_place": string,"p_title": string }; Returns: string
+                           },
+"salon_invite":
+{ Args: { "p_character": string,"p_persona": string,"p_salon": string,"p_text": string }; Returns: undefined
                            },
 "save_routine":
 { Args: { "p_character": string,"p_kind": string,"p_params": Json }; Returns: string
