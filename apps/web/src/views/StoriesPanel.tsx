@@ -7,6 +7,7 @@ import { STORY } from "../lib/taggar.ts";
 import type { CourtBrief, JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
 import { when } from "../lib/templates.ts";
 import { PeopleText, usePeople } from "./Personakter.tsx";
+import { ArchiveSection, useEnding } from "./Slutet.tsx";
 
 const CHANCE_CLASS: Record<string, string> = {
   Goda: "chip-brass",
@@ -54,6 +55,7 @@ export function StoriesPanel(props: {
   const running = props.current?.runId ?? null;
   // Människorna rollen har mött: deras namn i texten blir länkar till akten.
   const people = usePeople(props.client, props.characterId, running);
+  const archive = useEnding(scope === "city" ? props.client : null, props.characterId, running);
   // När en story börjar, till exempel från I natt, ska den synas och få fokus på sin rubrik.
   useEffect(() => {
     if (!running) return;
@@ -503,6 +505,7 @@ export function StoriesPanel(props: {
         </section>
       )}
       {scope === "city" && !c && <Kronikan client={props.client} characterId={props.characterId} />}
+      {scope === "city" && !c && archive && <ArchiveSection archive={archive.archive} />}
     </section>
   );
 }

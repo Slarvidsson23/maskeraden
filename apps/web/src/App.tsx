@@ -44,6 +44,7 @@ import { SalonSection } from "./views/Salonger.tsx";
 import { HuntSection } from "./views/Skattjakten.tsx";
 import { ContactsView } from "./views/ContactsView.tsx";
 import { CompassHeader, useCompass } from "./views/Kompassen.tsx";
+import { EndingCard, useEnding } from "./views/Slutet.tsx";
 import { requestOpenPerson } from "./views/Personakter.tsx";
 import { AttentionPanel, CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
 import { attentionBadges, useAttention, type AttentionItem } from "./lib/attention.ts";
@@ -184,6 +185,7 @@ export function App() {
     view === "tonight" ? (active?.id ?? null) : null,
     pilotTick + viewSeq,
   );
+  const ending = useEnding(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
   const compass = useCompass(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
   const season = useSeason(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
   const city = useCityKnowledge(supabase, view === "contacts" ? (active?.id ?? null) : null, pilotTick);
@@ -353,6 +355,7 @@ export function App() {
           active && (
             <>
               <Kvittot receipt={stories.receipt} characterId={active.id} />
+              <EndingCard ending={ending?.ending ?? null} />
               <SedanSist
                 key={active.id}
                 client={client}

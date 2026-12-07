@@ -601,3 +601,75 @@ export function storyWarnings(
   }
   return warnings;
 }
+
+/** Ett tal 0..n-1 ur två tärningar. Fröat, så samma frö ger samma förlopp. */
+function pickIndex(rng: Rng, n: number): number {
+  return ((rng.d10() - 1) * 10 + (rng.d10() - 1)) % n;
+}
+
+export interface ChapterRun {
+  /** Berättelserna i den ordning de spelades. */
+  played: string[];
+  ctx: StoryContext;
+}
+
+/**
+ * Spela ett helt kapitel på måfå: av berättelserna som går att börja tas den som ligger tidigast i sin tråd, och i
+ * varje nod väljs ett av de val som går. Rollens läge följer med från berättelse till berättelse. Används för att
+ * räkna hur ofta varje slut kommer (steg 20): det goda slutet ska gå att nå, men inte av en slump.
+ */
+export function playChapter(
+  stories: readonly Story[],
+  role: TestRole,
+  seed: number,
+  opts: {
+    scenarios?: readonly string[];
+    maxStories?: number;
+    flags?: Readonly<Record<string, boolean>>;
+  } = {},
+): ChapterRun {
+  const rng = seededRng(seed);
+  const w = role.ctx.world ?? EMPTY_WORLD;
+  let ctx: StoryContext = {
+    ...role.ctx,
+    flags: { ...role.ctx.flags, ...opts.flags },
+    world: {
+      ...w,
+      scenarios: {
+        ...w.scenarios,
+        ...Object.fromEntries((opts.scenarios ?? []).map((s) => [s, { status: "active", clocks: {} }])),
+      },
+    },
+  };
+  const played: string[] = [];
+  // Det som händer senare: varje berättelse räknas som en natt.
+  let later: { nights: number; effects: readonly Effect[] }[] = [];
+  for (let n = 0; n < (opts.maxStories ?? 20); n++) {
+    const open = stories.filter((s) => !played.includes(s.id) && storyAvailable(s, ctx));
+    if (open.length === 0) break;
+    const first = Math.min(...open.map((s) => s.thread?.step ?? 99));
+    const now = open.filter((s) => (s.thread?.step ?? 99) === first);
+    const story = now[pickIndex(rng, now.length)]!;
+    played.push(story.id);
+    let node = story.entry;
+    for (let i = 0; i < 25; i++) {
+      const view = viewNode(story, node, ctx);
+      const choices = view?.choices.filter((c) => c.available) ?? [];
+      if (choices.length === 0) break;
+      const r = choose(story, node, choices[pickIndex(rng, choices.length)]!.id, ctx, rng);
+      if (isDenied(r)) break;
+      ctx = applyToContext(ctx, r.effects);
+      for (const e of r.effects) if (e.type === "later") later.push({ nights: e.nights, effects: e.effects });
+      if (r.next === "END") break;
+      node = r.next;
+    }
+    later = later.map((l) => ({ ...l, nights: l.nights - 1 }));
+    for (const l of later.filter((x) => x.nights <= 0))
+      ctx = applyToContext(
+        ctx,
+        l.effects.filter((e) => e.type !== "unless"),
+      );
+    later = later.filter((x) => x.nights > 0);
+  }
+  return { played, ctx };
+}
