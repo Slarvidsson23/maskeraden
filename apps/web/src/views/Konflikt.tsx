@@ -12,7 +12,7 @@ import { callFn } from "../lib/api.ts";
 import { rpc } from "../lib/rpc.ts";
 import type { SceneParticipant } from "../lib/game.ts";
 
-const MY_WEAPONS = ["hand", "klubba", "kniv", "svard", "yxa"] as const;
+const MY_WEAPONS = ["hand", "klubba", "kniv", "svard", "yxa", "klor"] as const;
 const TACTICS = Object.entries(CONFLICT_TACTICS) as [ConflictTactic, { label: string; help: string }][];
 const cap = (t?: string) => (t ? t[0]!.toUpperCase() + t.slice(1) : "");
 

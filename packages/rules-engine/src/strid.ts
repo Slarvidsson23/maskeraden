@@ -30,6 +30,10 @@ export interface Weapon {
   /** Läggs till Styrka i skadepotten. */
   bonus: number;
   type: DamageType;
+  /** Slås med Närkamp (Brawl) i stället för Vapen (Melee). */
+  brawl?: boolean;
+  /** Kräver en Discipline på en viss nivå. */
+  requires?: { discipline: Discipline; level: number };
 }
 
 export const WEAPONS: Record<string, Weapon> = {
@@ -38,7 +42,22 @@ export const WEAPONS: Record<string, Weapon> = {
   kniv: { name: "en kniv", bonus: 1, type: "lethal" },
   svard: { name: "ett svärd", bonus: 2, type: "lethal" },
   yxa: { name: "en yxa", bonus: 3, type: "lethal" },
+  /** Protean 2, Feral Claws: Styrka + 1, aggraverad skada, Närkamp. */
+  klor: {
+    name: "klorna",
+    bonus: 1,
+    type: "aggravated",
+    brawl: true,
+    requires: { discipline: "protean", level: 2 },
+  },
 };
+
+/** Vapnen en rollperson kan använda: klor bara med Protean 2. */
+export function weaponsFor(sheet: Sheet): string[] {
+  return Object.entries(WEAPONS)
+    .filter(([, w]) => !w.requires || (sheet.disciplines[w.requires.discipline] ?? 0) >= w.requires.level)
+    .map(([k]) => k);
+}
 
 /** Hälsonivåerna, från lindrigast. Den sjunde är utslagen. */
 export const HEALTH_LEVELS = [
@@ -137,7 +156,8 @@ interface Plan {
 const dexBonus = (f: Fighter, p: Plan) => (p.extra > 0 ? 0 : disc(f, "celerity"));
 
 function attackPool(f: Fighter, p: Plan): number {
-  const skill = f.weapon.bonus === 0 && f.weapon.type === "bashing" ? ab(f, "brawl") : ab(f, "melee");
+  const skill =
+    f.weapon.brawl || (f.weapon.bonus === 0 && f.weapon.type === "bashing") ? ab(f, "brawl") : ab(f, "melee");
   return f.sheet.attributes.dexterity + dexBonus(f, p) + skill;
 }
 

@@ -114,3 +114,31 @@ describe("strid", () => {
     expect(tough).toBeGreaterThan(soft);
   });
 });
+
+describe("klor (Protean 2)", () => {
+  it("finns bara för den som har Protean 2, och ger aggraverad skada med Närkamp", async () => {
+    const { weaponsFor, WEAPONS } = await import("../src/strid.ts");
+    const base = {
+      kind: "vampire" as const,
+      attributes: {
+        strength: 2,
+        dexterity: 2,
+        stamina: 2,
+        charisma: 2,
+        manipulation: 2,
+        appearance: 2,
+        perception: 2,
+        intelligence: 2,
+        wits: 2,
+      },
+      abilities: {},
+      willpowerPerm: 5,
+      willpowerCur: 5,
+      bloodCur: 8,
+      humanity: 7,
+    };
+    expect(weaponsFor({ ...base, disciplines: { protean: 1 } })).not.toContain("klor");
+    expect(weaponsFor({ ...base, disciplines: { protean: 2 } })).toContain("klor");
+    expect(WEAPONS.klor).toMatchObject({ type: "aggravated", brawl: true });
+  });
+});

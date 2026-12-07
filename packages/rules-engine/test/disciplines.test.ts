@@ -301,3 +301,89 @@ describe("profil och rollblad", () => {
     expect(isDenied(r) && r.reason).toBe("Du behärskar inte den förmågan.");
   });
 });
+
+describe("Säsong II: Animalism, Dementation och Thaumaturgy", () => {
+  const s2 = (disc: Partial<Sheet["disciplines"]>) =>
+    state({
+      actor: {
+        characterId: "c-mira",
+        personaId: "p-mira",
+        sheet: sheet({
+          disciplines: disc,
+          abilities: { intimidation: 2, empathy: 2, subterfuge: 2, occult: 2 },
+        }),
+      },
+    });
+
+  it("kräver förmågans nivå", () => {
+    const r = preview(s2({ dementation: 1 }), { powerId: "dementation.haunting" });
+    expect(isDenied(r) && r.code).toBe("REQUIREMENT");
+  });
+
+  it("Passion: svårigheten är målets Humanity och syns inte", () => {
+    const p = preview(s2({ dementation: 1 }), { powerId: "dementation.passion" });
+    if (isDenied(p)) throw new Error(p.reason);
+    expect(p.difficulty).toBeNull();
+    const out = ok(
+      resolve(s2({ dementation: 1 }), { powerId: "dementation.passion" }, sequenceRng([9, 9, 9, 9, 9])),
+    );
+    expect(out.took).toBe(true);
+    expect(out.responseWindows[0]?.pendingEffect.kind).toBe("passion");
+    // Åskådarna ser ingenting.
+    expect(out.observations.find((o) => o.recipientCharacterId === "c-ruth")?.template).toBe(
+      "discipline.awe.nothing",
+    );
+  });
+
+  it("Tämj odjuret: verkan för scenen, och den som ser det märker att målet blir stilla", () => {
+    const out = ok(
+      resolve(s2({ animalism: 3 }), { powerId: "animalism.quell" }, sequenceRng([9, 9, 9, 9, 9])),
+    );
+    expect(out.responseWindows[0]?.pendingEffect).toMatchObject({ kind: "quelled", duration: "scene" });
+    expect(out.observations.find((o) => o.recipientCharacterId === "c-ruth")?.template).toBe(
+      "discipline.quell.witnessed",
+    );
+  });
+
+  it("Kaosets ögon visar målets Nature, och märks inte", () => {
+    const st = s2({ dementation: 3 });
+    const out = ok(
+      resolve(
+        { ...st, target: { ...st.target, nature: "Martyr" } },
+        { powerId: "dementation.eyes_of_chaos" },
+        sequenceRng([9, 9, 9, 9, 9]),
+      ),
+    );
+    expect(out.observations).toHaveLength(1);
+    expect(out.observations[0]?.params.nature).toBe("Martyr");
+  });
+
+  it("Blodets smak: potten är Vilja, kostar blod, och fler framgångar säger mer", () => {
+    const st = s2({ thaumaturgy: 1 });
+    const p = preview(st, { powerId: "thaumaturgy.taste" });
+    if (isDenied(p)) throw new Error(p.reason);
+    expect(p.pool).toBe(5);
+    expect(p.cost.blood).toBe(1);
+    const out = ok(resolve(st, { powerId: "thaumaturgy.taste" }, sequenceRng([9, 9, 9, 2, 2])));
+    expect(out.observations[0]?.params).toMatchObject({ blood: 8, generation: "ungt", diablerie: true });
+  });
+
+  it("Blodets vrede tvingar målet att spendera ett blod per framgång", () => {
+    const out = ok(
+      resolve(s2({ thaumaturgy: 2 }), { powerId: "thaumaturgy.blood_rage" }, sequenceRng([9, 9, 2, 2, 2])),
+    );
+    expect(out.drain).toEqual([{ characterId: "c-henrik", amount: 2 }]);
+    expect(out.cost.blood).toBe(1);
+  });
+
+  it("utan blod går Thaumaturgy inte", () => {
+    const st = s2({ thaumaturgy: 1 });
+    const r = preview(
+      { ...st, actor: { ...st.actor, sheet: { ...st.actor.sheet, bloodCur: 0 } } },
+      {
+        powerId: "thaumaturgy.taste",
+      },
+    );
+    expect(isDenied(r) && r.code).toBe("INSUFFICIENT_BLOOD");
+  });
+});

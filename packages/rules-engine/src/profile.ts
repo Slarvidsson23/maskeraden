@@ -28,7 +28,19 @@ export const DEFAULT_PROFILE: RuleProfile = {
   responseWindowSeconds: { live: 60, short_async: 600, async: 600 },
   dominate: { commandMaxWords: 3, mesmerizeMaxWords: 40 },
   bondedResistanceModifier: 2,
-  enabledPowers: ["dominate:1", "dominate:2", "presence:1", "presence:2", "auspex:2"],
+  enabledPowers: [
+    "dominate:1",
+    "dominate:2",
+    "presence:1",
+    "presence:2",
+    "auspex:2",
+    "animalism:3",
+    "dementation:1",
+    "dementation:2",
+    "dementation:3",
+    "thaumaturgy:1",
+    "thaumaturgy:2",
+  ],
 };
 
 export const ENGINE_VERSION = "0.1.0";

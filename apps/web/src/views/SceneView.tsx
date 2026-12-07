@@ -135,7 +135,7 @@ interface PreviewData {
   chance: { success: number; label: string } | null;
   seenBy: string;
   risks: string[];
-  cost: { willpower: number };
+  cost: { willpower: number; blood?: number };
 }
 
 const POWERS: { id: string; discipline: string; level: number }[] = [
@@ -144,6 +144,12 @@ const POWERS: { id: string; discipline: string; level: number }[] = [
   { id: "presence.awe", discipline: "presence", level: 1 },
   { id: "presence.dread_gaze", discipline: "presence", level: 2 },
   { id: "auspex.aura_perception", discipline: "auspex", level: 2 },
+  { id: "animalism.quell", discipline: "animalism", level: 3 },
+  { id: "dementation.passion", discipline: "dementation", level: 1 },
+  { id: "dementation.haunting", discipline: "dementation", level: 2 },
+  { id: "dementation.eyes_of_chaos", discipline: "dementation", level: 3 },
+  { id: "thaumaturgy.taste", discipline: "thaumaturgy", level: 1 },
+  { id: "thaumaturgy.blood_rage", discipline: "thaumaturgy", level: 2 },
 ];
 
 /** Handlingskortet för en Discipline mot en annan persona i scenen. */
@@ -315,7 +321,14 @@ export function DisciplineCard(props: {
   );
 }
 
-const DISC_NAME: Record<string, string> = { auspex: "Auspex", dominate: "Dominate", presence: "Presence" };
+const DISC_NAME: Record<string, string> = {
+  auspex: "Auspex",
+  dominate: "Dominate",
+  presence: "Presence",
+  animalism: "Animalism",
+  dementation: "Dementation",
+  thaumaturgy: "Thaumaturgy",
+};
 
 export interface ActionResult {
   action_id: string;
