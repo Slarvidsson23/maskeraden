@@ -3733,6 +3733,9 @@ isOneToOne: false
 "in_scene":
 { Args: { "p_character_id": string,"p_scene_id": string }; Returns: boolean
                            },
+"intrigue_draw":
+{ Args: { "p_character": string,"p_draw": Json }; Returns: Json
+                           },
 "invite_to_scene":
 { Args: { "p_character": string,"p_persona": string,"p_scene": string }; Returns: undefined
                            },
