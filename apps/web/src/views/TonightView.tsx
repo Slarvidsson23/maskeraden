@@ -86,7 +86,6 @@ export function TonightView(props: {
   );
   const more = (
     <>
-      {props.openings}
       <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
       <NewsFeed news={props.paper ?? []} />
     </>
@@ -131,9 +130,11 @@ export function TonightView(props: {
                 {props.inScene ? `Tillbaka till ${props.inScene} →` : "Gå ut i staden på egen hand →"}
               </button>
             </section>
+            {/* Någon i staden behöver något: det kräver ett svar och står kvar synligt. */}
+            {props.openings}
             {props.lotsInvite}
             <details className="natt-mer">
-              <summary>Stadens trådar, tidningen och öppningar</summary>
+              <summary>Stadens trådar och tidningen</summary>
               {more}
             </details>
           </>
