@@ -17,3 +17,4 @@ export * from "./klaner.ts";
 export * from "./ogonblick.ts";
 export * from "./verksamhetsbagar.ts";
 export * from "./manniskan-ii.ts";
+export * from "./klanerna-ii.ts";

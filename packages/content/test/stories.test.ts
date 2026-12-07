@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import {
   EFTER_HAMNENS_HUND,
   FODELSEDAGEN,
+  KLANERNA_II,
   kaj4Receipt,
   FORSTA_NATTEN,
   MANNEN_PA_POLLAREN,
@@ -442,5 +443,17 @@ describe("kapitlets kvitto", () => {
         world: { npc: {}, scenarios: { "vittnet-fran-kaj-4": { status: "active" } } },
       }),
     ).toBeNull();
+  });
+});
+
+describe("säsong II: klanernas berättelser", () => {
+  it("varje berättelse väntar tills klanen har kommit till staden", () => {
+    for (const s of KLANERNA_II) {
+      expect(validateStory(s), s.id).toEqual([]);
+      expect(
+        s.requires?.some((c) => c.type === "clan_open"),
+        s.id,
+      ).toBe(true);
+    }
   });
 });

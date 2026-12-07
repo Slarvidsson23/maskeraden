@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { CreationDraft } from "../src/index.ts";
-import { CONCEPTS, playableClans, quickstart, validateCreation } from "../src/index.ts";
+import {
+  CONCEPTS,
+  DEFAULT_CREATION_RULES,
+  playableClans,
+  quickstart,
+  validateCreation,
+} from "../src/index.ts";
 
 describe("snabbstart", () => {
   const clans = playableClans(1).map((c) => c.id);
@@ -165,5 +171,21 @@ describe("Merits och Flaws", () => {
     const d = base();
     d.merits = ["flight"];
     expect(validateCreation(d).valid).toBe(false);
+  });
+});
+
+describe("säsong II: klanerna som öppnas", () => {
+  it("en klan går att välja när krönikan har öppnat den, och inte annars", () => {
+    const d = quickstart("polisen", "gangrel");
+    const stängd = validateCreation(d, {
+      ...DEFAULT_CREATION_RULES,
+      openClans: ["brujah", "nosferatu", "toreador", "ventrue"],
+    });
+    expect(stängd.issues.some((i) => i.field === "clan")).toBe(true);
+    const öppen = validateCreation(d, {
+      ...DEFAULT_CREATION_RULES,
+      openClans: ["brujah", "nosferatu", "toreador", "ventrue", "gangrel"],
+    });
+    expect(öppen.issues.filter((i) => i.field === "clan")).toEqual([]);
   });
 });

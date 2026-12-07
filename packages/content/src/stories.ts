@@ -3,6 +3,7 @@
  * Följderna (blod, spår, Exponering, lore, rykten) blir verkliga i staden.
  */
 import { MANNISKAN_II } from "./manniskan-ii.ts";
+import { KLANERNA_II } from "./klanerna-ii.ts";
 import { VERKSAMHETSBAGAR } from "./verksamhetsbagar.ts";
 import { GRANNEN, LUCIA, SNON_PA_KAJEN } from "./ogonblick.ts";
 import { MANNISKAN } from "./manniskan.ts";
@@ -438,6 +439,7 @@ export const KRYPTAN: Story = {
 
 export const STORIES: readonly Story[] = [
   ...MANNISKAN_II,
+  ...KLANERNA_II,
   ...VERKSAMHETSBAGAR,
   GRANNEN,
   LUCIA,

@@ -63,6 +63,8 @@ export type Condition =
    * vändpunkter ('slug:turn:nyckel') och ringar ('slug:ripple:nyckel').
    */
   | { type: "season"; min?: number; max?: number; legacy?: string }
+  /** Har klanen kommit till staden? Offentligt: tidningen skriver om det. */
+  | { type: "clan_open"; clan: string }
   /** Ett områdes status och Exponering. */
   | { type: "area"; area: string; status?: readonly string[]; exposureMin?: number; exposureMax?: number }
   /** Vem som har ett ämbete: ledigt, en bifigur, en spelare eller rollen själv. */
@@ -101,6 +103,8 @@ export interface StoryWorld {
   season?: { number: number; legacy: readonly string[] };
   /** Rörelserna rollen äger, med föreståndarens lojalitet och uttaget. */
   businesses?: Readonly<Record<string, { level: number; loyalty: number; extraction: string }>>;
+  /** Klanerna som går att välja i krönikan. */
+  openClans?: readonly string[];
 }
 
 export const EMPTY_WORLD: StoryWorld = {
@@ -395,6 +399,8 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       if (c.outcome && !c.outcome.includes(sc.outcome ?? "")) return false;
       return true;
     }
+    case "clan_open":
+      return (world(ctx).openClans ?? []).includes(c.clan);
     case "season": {
       const se = world(ctx).season ?? { number: 0, legacy: [] };
       if (c.min !== undefined && se.number < c.min) return false;

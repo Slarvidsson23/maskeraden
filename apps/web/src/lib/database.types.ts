@@ -3658,6 +3658,9 @@ isOneToOne: false
               "body": string,"created_at": string,"id": string,"mine": boolean,"signum": string
             }[]
                            },
+"open_clans":
+{ Args: never; Returns: string[]
+                           },
 "open_conflict_of":
 { Args: { "p_character": string }; Returns: string
                            },
