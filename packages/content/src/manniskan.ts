@@ -94,11 +94,15 @@ export const FODELSEDAGEN: Story = {
         {
           id: "water",
           label: "Säg att du har ont i magen och bara dricker vatten.",
-          intent: "Vara där utan att låtsas.",
+          intent: "Vara där, med en liten lögn om varför du inte äter.",
+          risk: "Det är inte sant, och {band} vet att du har sagt det förut.",
           outcomes: {
             auto: {
               next: "talk",
               text: "Hen ser besviken ut, sedan bekymrad. ”Du har alltid ont i magen nu för tiden.”",
+              // En lögn till bandet är ett löftesbrott (Björn 7 december), också en liten. Nivå 9: Humanity 6 prövas inte.
+              sin: { level: 9, act: "Ljög för {band} om varför du inte åt" },
+              breaks: ["ljuga"],
             },
           },
         },
@@ -163,10 +167,21 @@ export const FODELSEDAGEN: Story = {
           id: "job",
           label: "Säg att du har fått ett nattjobb som du inte får prata om.",
           intent: "Ge en förklaring som håller en tid.",
+          risk: "Det är en lögn. {band} vill tro dig, men kommer att fråga igen.",
           outcomes: {
             auto: {
               next: "END",
               text: "”Okej.” Hen tror dig inte riktigt, men vill tro. Ni skiljs vid tunnelbanan med ett löfte om att höras.",
+              sin: { level: 9, act: "Ljög för {band} om ett nattjobb" },
+              breaks: ["ljuga"],
+              effects: [
+                {
+                  type: "tie",
+                  state: "oroligt",
+                  note: "{band} vill tro på nattjobbet, men gör det inte riktigt.",
+                },
+                { type: "flag", key: "band.tvivlar", value: true },
+              ],
             },
           },
         },
@@ -183,7 +198,7 @@ export const FODELSEDAGEN: Story = {
               next: "END",
               text: "Hen slutar fråga. Hen slutar också se på dig som förut. När ni skiljs säger hen ”tack för i kväll” som man säger till en kollega.",
               effects: [
-                { type: "tie", state: "tryggt", note: "{band} frågar inte mer. Något mellan er är borta." },
+                { type: "tie", state: "oroligt", note: "{band} frågar inte mer. Något mellan er är borta." },
                 // Hen minns det. Nästa gång rollen ber om något vill hen höra det från någon annan.
                 { type: "flag", key: "band.tvivlar", value: true },
               ],

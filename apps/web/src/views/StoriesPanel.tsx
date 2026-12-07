@@ -359,6 +359,7 @@ export function StoriesPanel(props: {
                   {ch.ends && <span className="muted"> · Avslutar berättelsen</span>}
                   {ch.risk && <span className="t-amber"> · Risk: {ch.risk}</span>}
                   {ch.sin && <span className="sin-warning t-blood"> · {ch.sin}</span>}
+                  {ch.breaks && <span className="sin-warning t-blood"> · {ch.breaks}</span>}
                   {ch.tends && ch.tends.length > 0 && (
                     <span className="story-tends muted">
                       {" "}

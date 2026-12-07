@@ -219,6 +219,8 @@ export type Effect =
    * Ett belägg i stadens lottade intrig. `culprit` pekar på den som gjorde det, `decoy` på ett falskt spår. Spelservern
    * avgör vem, och belägget sparas som ett bevis om den bifiguren.
    */
+  /** Hotet mot bandet: någon i natten vet om människan. `active: false` när rollen har hanterat det. */
+  | { type: "tie_threat"; active: boolean; note: string }
   | { type: "intrigue_clue"; role: IntrigueRole; kind: "culprit" | "decoy" | "verify" }
   /** En anklagelse inför hovet. Spelservern avgör om rollen hade rätt. */
   | { type: "intrigue_accuse"; role: IntrigueRole; npc: string }
@@ -282,6 +284,14 @@ export interface Outcome {
    * Seneschalen skickar protokollet när mötet är slut.
    */
   minutes?: { decision: string; owner: string; deadline?: string };
+  /**
+   * Det rollen faktiskt gjorde, när det skiljer sig från valet (M2 efter granskningen). En synd här prövas i stället
+   * för valets; `null` betyder att inget syndigt blev gjort, till exempel ett försök som avbröts. Utan fältet gäller
+   * valets synd.
+   */
+  sin?: { level: number; act: string } | null;
+  /** Löftena från första natten som det här bryter. Ett löfte kan brytas utan att Humanity prövas. */
+  breaks?: readonly string[];
 }
 
 /** Mötesunderlaget inför ett möte vid hovet, som seneschalen skickar ut i förväg. */
@@ -415,6 +425,8 @@ export interface StoryContext {
   tie?: Tie | null;
   /** Insikter rollen har fått. */
   insights?: readonly string[];
+  /** Löftena från första natten som rollen har gett och ännu inte brutit. */
+  vows?: readonly string[];
 }
 
 /** Får spelaren möta valet med sina innehållsgränser? "Tonas ned" tillåter, "Inte alls" döljer. */
@@ -590,6 +602,8 @@ export interface ChoiceView {
   beast: string | null;
   /** Vid hovet: vad valet brukar leda till för Maskeraden, Människligheten och förtroendet. */
   tends: string[] | null;
+  /** Löftet valet bryter, när rollen har gett det. Visas före valet. */
+  breaks: string | null;
 }
 
 /** Vad ett val brukar leda till, läst ur det vanliga utfallet. Bara riktningen, aldrig detaljerna. */
@@ -667,10 +681,22 @@ export function viewNode(
       intent: c.intent ? personalize(c.intent, tie) : null,
       risk: c.risk ? personalize(c.risk, tie) : null,
       locked: ok ? null : lockedHint(c, ctx),
-      sin:
-        c.sin && sinReaches(c.sin.level, ctx.sheet.humanity)
-          ? `Det här kan kosta dig en del av din mänsklighet: ${c.sin.act.toLowerCase()}.`
-          : null,
+      sin: (() => {
+        // Förvarningen gäller valets synd, eller den synd det vanliga utfallet gör.
+        const usual = c.outcomes.auto ?? c.outcomes.success;
+        const sn = c.sin ?? usual?.sin ?? null;
+        return sn && sinReaches(sn.level, ctx.sheet.humanity)
+          ? `Det här kan kosta dig en del av din mänsklighet: ${personalize(sn.act, tie).toLowerCase()}.`
+          : null;
+      })(),
+      breaks: (() => {
+        const usual = c.outcomes.auto ?? c.outcomes.success;
+        const vows = usual?.breaks ?? (usual?.sin === undefined && c.sin?.breaks ? [c.sin.breaks] : []);
+        const v = vows.find((x) => (ctx.vows ?? []).includes(x));
+        return v
+          ? `Det här bryter ditt löfte: ”${personalize((VOWS[v] ?? "").replaceAll("{band}", tie?.name ?? "någon du älskar"), tie)}”`
+          : null;
+      })(),
       audience: c.audience ?? null,
       binding: c.binding
         ? { confirm: personalize(c.binding.confirm, tie), witnesses: personalize(c.binding.witnesses, tie) }
@@ -763,25 +789,27 @@ export function choose(
   if (!out) return deny("INVALID", "Storyn saknar ett utfall här.");
   // Bandets namn i det som visas efteråt: lägen och insikter.
   const effects: Effect[] = (out.effects ?? []).map((e) => personalizeEffect(e, ctx.tie));
-  // Synden prövas efter att valet är gjort, vad slaget än gav. Samvete mot 8, utan Vilja.
+  // Det som faktiskt blev gjort: utfallets egen synd och egna löftesbrott, annars valets (M2).
+  const sin = out.sin !== undefined ? out.sin : c.sin ? { level: c.sin.level, act: c.sin.act } : null;
+  const breaks: readonly string[] =
+    out.breaks ?? (out.sin === undefined && c.sin?.breaks ? [c.sin.breaks] : []);
+  const act = personalize(sin?.act ?? c.sin?.act ?? c.label, ctx.tie);
+  // Synden prövas efter att handlingen är gjord, vad slaget än gav. Samvete mot 8, utan Vilja. Högst ett prov per
+  // gärning: ett steg är en gärning.
   let conscience: ConscienceResult | null = null;
-  if (c.sin && sinReaches(c.sin.level, ctx.sheet.humanity)) {
+  if (sin && sinReaches(sin.level, ctx.sheet.humanity)) {
     conscience = conscienceCheck(ctx.virtues?.conscience ?? 1, rng);
     if (conscience.result !== "held")
       effects.push({
         type: "humanity",
         amount: -1,
         ...(conscience.result === "broken" ? { conscience: -1 } : {}),
-        reason: c.sin.act,
+        reason: act,
       });
   }
   // Förvandlingen: ett löfte bryts vad Humanity än är. Det är ofta just då det inte märks.
-  if (c.sin?.breaks)
-    effects.push({
-      type: "vow",
-      vow: c.sin.breaks,
-      line: transformationLine(c.sin.breaks, c.sin.act, ctx.tie?.name ?? null),
-    });
+  for (const vow of breaks)
+    effects.push({ type: "vow", vow, line: transformationLine(vow, act, ctx.tie?.name ?? null) });
   return {
     roll: r,
     conscience,
@@ -884,6 +912,16 @@ export function validateStory(story: Story): string[] {
             problems.push(
               `Valet ${node.id}/${c.id} har ett villkor för ett löfte som inte står först i en fördröjd följd.`,
             );
+  for (const node of Object.values(story.nodes))
+    for (const c of node.choices)
+      for (const o of outcomesOf(c)) {
+        if (o.sin && (o.sin.level < 1 || o.sin.level > 10 || !o.sin.act.trim()))
+          problems.push(
+            `Valet ${node.id}/${c.id} har ett utfall med en synd utan nivå 1–10 eller beskrivning.`,
+          );
+        for (const v of o.breaks ?? [])
+          if (!(v in VOWS)) problems.push(`Valet ${node.id}/${c.id} bryter ett löfte som inte finns: ${v}.`);
+      }
   for (const node of Object.values(story.nodes))
     for (const c of node.choices)
       if (c.sin && (c.sin.level < 1 || c.sin.level > 10 || !c.sin.act.trim()))
@@ -1024,6 +1062,13 @@ export function effectNotes(
         break;
       case "vow":
         add(e.line);
+        break;
+      case "tie_threat":
+        add(
+          e.active
+            ? "Någon i natten vet om den du inte vill förlora."
+            : "Hotet mot den du inte vill förlora är borta.",
+        );
         break;
       case "intrigue_clue":
         add("Du har ett belägg. Om det håller vet du inte än.");

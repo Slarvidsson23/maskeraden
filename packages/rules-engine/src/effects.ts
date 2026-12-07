@@ -51,6 +51,11 @@ export const EFFECTS: Readonly<Record<string, EffectInfo>> = {
     visibility: "Rollen, när följden inträffar.",
     bookkeeping: "Schemaläggs en gång; körs av nattbytet.",
   },
+  tie_threat: {
+    sources: ["story"],
+    visibility: "Rollen, på bandkortet och i nattkompassen.",
+    bookkeeping: "Ett eget fält bredvid bandets läge. Försvinner först när det hanteras.",
+  },
   intrigue_clue: {
     sources: ["story"],
     visibility: "Rollen, som ett belägg. Vem det pekar på avgör spelservern ur stadens lottade intrig.",

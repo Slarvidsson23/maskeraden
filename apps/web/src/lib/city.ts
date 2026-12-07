@@ -198,6 +198,8 @@ export interface StoryChoice {
   audience?: "public" | "private" | null;
   /** Vad Odjuret skulle säga i stället, när rollen är hungrig. */
   beast?: string | null;
+  /** Löftet valet bryter, när rollen har gett det. */
+  breaks?: string | null;
   /** Vid hovet: vad valet brukar leda till. */
   tends?: string[] | null;
 }
