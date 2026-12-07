@@ -117,7 +117,7 @@ export async function npcRespond(
         .eq("npc_id", npc.npcId)
         .eq("character_id", args.actorCharacterId)
         .maybeSingle(),
-      db.rpc("game_date"),
+      db.rpc("character_date", { p_character: args.actorCharacterId }),
       db
         .from("scene_participant")
         .select("persona_id")

@@ -19,6 +19,7 @@
 //   POST /characters/requests/send { kind, personaId, text, hours }  Be någon gå i god (vouch) eller vittna (witness)
 //   POST /characters/requests/answer { requestId, answer, text?, knowledgeKey? }  accept, decline, counter, withdraw
 //   POST /characters/facts/share   { factId, personaId }      Berätta något man vet; mottagaren får lägre säkerhet
+//   POST /characters/rest          {}                         Gå till vila: natten tar slut (bara i en egen stad)
 //   POST /characters/shadow        { personaId }              Skugga någon man känner igen. Två timmar, en gång per natt
 //   POST /characters/blackmail/send   { entryId, amountK, words }  Pressa någon med en uppgift man har
 //   POST /characters/blackmail/answer { blackmailId, pay }          Betala, eller vägra
@@ -417,6 +418,11 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     });
     if (error) return dbError(error);
     return json({ status: data });
+  }
+  if (path === "/rest") {
+    const { data, error } = await db.rpc("rest", { p_character: characterId });
+    if (error) return dbError(error);
+    return json(data);
   }
   if (path === "/shadow") {
     if (!isId(b.personaId)) return problem("BAD_REQUEST", "Vem skuggar du?");

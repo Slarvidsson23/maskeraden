@@ -42,6 +42,8 @@ export function TonightView(props: {
   blood?: { current: number; max: number } | null;
   /** Säsongen som pågår. Utan säsong visas bara kapitlet. */
   season?: Season | null;
+  /** Gå till vila (bara i en egen stad, där spelaren avslutar natten själv). */
+  rest?: React.ReactNode;
   /** Gå till en annan vy, till exempel från listan över det som går att göra utan timmar. */
   onNavigate?: (v: ViewId) => void;
   onCreate: () => void;
@@ -92,10 +94,15 @@ export function TonightView(props: {
                     ))}
                   </span>
                   <span className="t-amber t-ui-body">
-                    {props.hoursLeft > 0
-                      ? `${props.hoursLeft} av ${HOURS_PER_NIGHT} timmar kvar i natt · nya timmar kl. 06.00`
-                      : `Natten är förbrukad · nya timmar ${untilNextNightText()}`}
+                    {props.rest
+                      ? props.hoursLeft > 0
+                        ? `${props.hoursLeft} av ${HOURS_PER_NIGHT} timmar kvar i natt`
+                        : "Natten är förbrukad"
+                      : props.hoursLeft > 0
+                        ? `${props.hoursLeft} av ${HOURS_PER_NIGHT} timmar kvar i natt · nya timmar kl. 06.00`
+                        : `Natten är förbrukad · nya timmar ${untilNextNightText()}`}
                   </span>
+                  {props.rest}
                 </div>
               )}
             </div>
@@ -105,7 +112,7 @@ export function TonightView(props: {
           {props.sinceLast}
           <NewsFeed news={props.paper ?? []} />
           {props.attention}
-          {props.hoursLeft === 0 && <NightSpent onNavigate={props.onNavigate} />}
+          {props.hoursLeft === 0 && <NightSpent onNavigate={props.onNavigate} solo={!!props.rest} />}
           {props.waiting}
           {props.nextMoves}
           <p className="t-prose muted" style={{ maxWidth: 560, marginTop: 24 }}>
@@ -163,7 +170,7 @@ export function TonightView(props: {
  * Nattens timmar är slut. Rollen kan fortfarande tala, skriva och läsa, men inte göra något som kostar tid
  * förrän nästa natt börjar.
  */
-function NightSpent(props: { onNavigate?: (v: ViewId) => void }) {
+function NightSpent(props: { onNavigate?: (v: ViewId) => void; solo?: boolean }) {
   const go = (v: ViewId, label: string) => (
     <button className="btn btn-quiet" onClick={() => props.onNavigate?.(v)}>
       {label}
@@ -180,8 +187,10 @@ function NightSpent(props: { onNavigate?: (v: ViewId) => void }) {
       </h2>
       <p className="t-prose-small">
         Du har använt nattens {HOURS_PER_NIGHT} timmar. Jakt, stories, träning och undersökningar kostar tid
-        och får vänta. Nya timmar kommer kl. 06.00, {untilNextNightText()}. Följder av det du har gjort kan
-        dyka upp under tiden.
+        och får vänta.{" "}
+        {props.solo
+          ? "Gå till vila när du är klar, så börjar nästa natt. Medan du sover rör sig staden."
+          : `Nya timmar kommer kl. 06.00, ${untilNextNightText()}. Följder av det du har gjort kan dyka upp under tiden.`}
       </p>
       <p className="t-prose-small" style={{ marginBottom: 4 }}>
         Det här kostar ingen tid:

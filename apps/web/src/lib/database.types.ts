@@ -3330,11 +3330,17 @@ isOneToOne: false
               "at": string,"kind": string,"ref": string
             }[]
                            },
+"character_date":
+{ Args: { "p_character": string }; Returns: string
+                           },
 "choose_ambition":
 { Args: { "p_ambition": string,"p_character": string,"p_tie_name": string,"p_tie_relation": string }; Returns: undefined
                            },
 "choose_vows":
 { Args: { "p_character": string,"p_keys": (string)[] }; Returns: undefined
+                           },
+"chronicle_date":
+{ Args: { "p_chronicle": string }; Returns: string
                            },
 "chronicle_for_new_character":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -3927,6 +3933,9 @@ isOneToOne: false
                            },
 "resolve_salons":
 { Args: { "p_chronicle": string,"p_date": string }; Returns: number
+                           },
+"rest":
+{ Args: { "p_character": string }; Returns: Json
                            },
 "resume_routine":
 { Args: { "p_character": string,"p_routine": string }; Returns: undefined

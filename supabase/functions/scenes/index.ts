@@ -153,7 +153,7 @@ Deno.serve(async (req) => {
       const id = typeof b.approachId === "string" ? b.approachId : "";
       const profile = personBySlug(setup.npc.slug);
       const [{ data: gameDate }, mood] = await Promise.all([
-        db.rpc("game_date"),
+        db.rpc("character_date", { p_character: characterId }),
         npcMood(db, setup.npc.npcId, characterId),
       ]);
       const date = String(gameDate ?? "");
@@ -347,7 +347,7 @@ async function approachSetup(db: SupabaseClient, me: string, sceneId: string, pe
   const [{ data: name }, { data: known }, { data: gameDate }, mood] = await Promise.all([
     db.rpc("persona_label", { p_observer: me, p_persona: personaId }),
     db.from("knowledge_item").select("key").eq("character_id", me),
-    db.rpc("game_date"),
+    db.rpc("character_date", { p_character: me }),
     npc ? npcMood(db, npc.npcId, me) : Promise.resolve(null),
   ]);
   const bloodMax = generationLimits((c.temp_generation ?? c.true_generation ?? 13) as number).maxBlood;

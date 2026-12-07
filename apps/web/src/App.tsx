@@ -1,4 +1,5 @@
 import { AmbitionCard, HumanityCard, PromisesCard, VowsCard } from "./views/Manniskan.tsx";
+import { RestButton } from "./views/Vila.tsx";
 import { ModeContext, useGameModeLoader } from "./lib/mode.ts";
 import { FeatsCard } from "./views/Bedrifter.tsx";
 import { useCallback, useEffect, useState } from "react";
@@ -295,6 +296,25 @@ export function App() {
         sanctions={sanctions}
         paper={paper}
         season={season}
+        rest={
+          active && mode === "solo" ? (
+            <RestButton
+              client={client}
+              characterId={active.id}
+              hoursLeft={night?.hours_left ?? null}
+              onRested={(r) => {
+                setToast({
+                  key: Date.now(),
+                  text: r.chapter_done
+                    ? "Du vaknar. Ett kapitel har tagit slut medan du sov."
+                    : "Du vaknar. En ny natt har börjat.",
+                });
+                refresh();
+                reloadScene();
+              }}
+            />
+          ) : undefined
+        }
         sinceLast={
           active && (
             <>
