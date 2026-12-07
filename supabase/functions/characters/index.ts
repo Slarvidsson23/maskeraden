@@ -20,7 +20,7 @@
 //   POST /characters/requests/answer { requestId, answer, text?, knowledgeKey? }  accept, decline, counter, withdraw
 //   POST /characters/facts/share   { factId, personaId }      Berätta något man vet; mottagaren får lägre säkerhet
 //   POST /characters/phone/contacts {}                        Telefonens kontakter: de man har mött, och vem som har mobil
-//   POST /characters/phone/send   { npc, body }              Skriv till en bifigur; hen svarar i sin ton, eller inte
+//   POST /characters/phone/send   { npc, body, via? }        sms, samtal (call) eller brev (letter); svaret kommer i hens ton
 //   POST /characters/rest          {}                         Gå till vila: natten tar slut (bara i en egen stad)
 //   POST /characters/shadow        { personaId }              Skugga någon man känner igen. Två timmar, en gång per natt
 //   POST /characters/blackmail/send   { entryId, amountK, words }  Pressa någon med en uppgift man har
@@ -443,6 +443,7 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
   if (path === "/phone/send") {
     const npc = typeof b.npc === "string" ? b.npc : "";
     const body = typeof b.body === "string" ? b.body.trim() : "";
+    const via = b.via === "call" || b.via === "letter" ? b.via : "sms";
     if (!npc || body.length < 1 || body.length > 600)
       return problem("BAD_REQUEST", "Skriv något, högst 600 tecken.");
     const { data: c } = await db.from("character").select("chronicle_id").eq("id", characterId).single();
@@ -466,7 +467,7 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     const r = textMessageReply(
       profile,
       { attitude: Number(mem.attitude ?? 0), marks: (mem.marks as string[] | null) ?? [] },
-      { said: body, gameDate: String(gameDate ?? ""), seed: seedOf(`${characterId}:${npc}:${body}`) },
+      { said: body, gameDate: String(gameDate ?? ""), seed: seedOf(`${characterId}:${npc}:${body}`), via },
     );
     if (r.kind === "none") return problem("DENIED", r.why);
     const { error } = await db.rpc("phone_exchange", {
@@ -474,6 +475,7 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       p_npc_slug: npc,
       p_body: body,
       p_reply: r.kind === "text" ? r.text : null,
+      p_via: via,
     });
     if (error) return dbError(error);
     await db.rpc("remember", {
@@ -481,9 +483,14 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       p_character: characterId,
       p_delta: r.kind === "text" ? (r.delta ?? 0) : 0,
       p_mark: r.kind === "text" ? (r.mark ?? null) : null,
-      p_note: `Skrev till hen: ”${body.slice(0, 80)}${body.length > 80 ? "…" : ""}”`,
+      p_note: `${via === "call" ? "Ringde" : via === "letter" ? "Skrev ett brev" : "Skrev"}: ”${body.slice(0, 80)}${body.length > 80 ? "…" : ""}”`,
     });
-    return json({ reply: r.kind === "text" ? r.text : null, read: r.kind === "read" });
+    return json({
+      // Ett brev besvaras nästa natt.
+      reply: r.kind === "text" && via !== "letter" ? r.text : null,
+      read: r.kind === "read",
+      later: via === "letter",
+    });
   }
   if (path === "/rest") {
     const { data, error } = await db.rpc("rest", { p_character: characterId });

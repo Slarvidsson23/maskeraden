@@ -17,6 +17,8 @@ export function TonightView(props: {
   inScene: string | null;
   news?: Observation[];
   hoursLeft?: number | null;
+  /** Nattens längd i timmar (i en egen stad efter hunger och Vilja). */
+  hoursMax?: number | null;
   events?: CalendarEvent[];
   onCalendar?: () => void;
   scenarios?: PublicScenario[];
@@ -89,14 +91,14 @@ export function TonightView(props: {
                 <div className="night-stat">
                   <span className="overline">Timmar</span>
                   <span className="hour-pips" aria-hidden="true">
-                    {Array.from({ length: HOURS_PER_NIGHT }, (_, i) => (
+                    {Array.from({ length: props.hoursMax ?? HOURS_PER_NIGHT }, (_, i) => (
                       <i key={i} className={i < (props.hoursLeft ?? 0) ? "f" : ""} />
                     ))}
                   </span>
                   <span className="t-amber t-ui-body">
                     {props.rest
                       ? props.hoursLeft > 0
-                        ? `${props.hoursLeft} av ${HOURS_PER_NIGHT} timmar kvar i natt`
+                        ? `${props.hoursLeft} av ${props.hoursMax ?? HOURS_PER_NIGHT} timmar kvar i natt`
                         : "Natten är förbrukad"
                       : props.hoursLeft > 0
                         ? `${props.hoursLeft} av ${HOURS_PER_NIGHT} timmar kvar i natt · nya timmar kl. 06.00`

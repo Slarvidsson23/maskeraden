@@ -7,7 +7,7 @@ export const Q = {
   account: "id, signum, adult_confirmed_at, conduct_accepted_at",
   places: "id, slug, name, kind, is_elysium, mood, rules, area_id, map_x, map_y",
   observation: "id, scene_id, template, params, channel, observed_at, shown_persona_ids, read_at",
-  characterNight: "hours_left, night:night_id (date, closed_at)",
+  characterNight: "hours_left, hours_max, night:night_id (date, closed_at)",
   responseWindow: "id, view, choices, default_choice, deadline",
   // persona når character både direkt och via recognition och scene_participant: relationen måste namnges.
   myCharacters:

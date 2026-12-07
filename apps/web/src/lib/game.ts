@@ -98,7 +98,7 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
   const [windows, setWindows] = useState<ResponseWindow[]>([]);
   /** Det senaste utanför scenen: jakt, natten, kapitlet, XP och notiser. */
   const [news, setNews] = useState<Observation[]>([]);
-  const [night, setNight] = useState<{ hours_left: number } | null>(null);
+  const [night, setNight] = useState<{ hours_left: number; hours_max: number } | null>(null);
   const seen = useRef(new Set<string>());
   const connectedOnce = useRef(false);
   const catchUpRef = useRef<() => Promise<void>>(async () => {});
@@ -121,7 +121,7 @@ export function useScene(client: SupabaseClient | null, characterId: string | nu
       .limit(1)
       .maybeSingle();
     const open = n && !(n.night as unknown as { closed_at: string | null } | null)?.closed_at;
-    setNight(open ? { hours_left: n.hours_left as number } : null);
+    setNight(open ? { hours_left: n.hours_left as number, hours_max: Number(n.hours_max ?? 6) } : null);
   }, [client, characterId]);
 
   useEffect(() => {

@@ -274,3 +274,36 @@ describe("sms till bifigurer", () => {
     expect(r.kind).toBe("none");
   });
 });
+
+describe("samtal och brev", () => {
+  it("den som bara har fast telefon går att ringa, och den äldre nås med brev", async () => {
+    const { textMessageReply } = await import("../src/index.ts");
+    const fixed: NpcProfile = { ...profile, phone: "fast", replies: { addressed: ["”Museet. Vem söker?”"] } };
+    expect(
+      textMessageReply(fixed, { attitude: 0, marks: ["träffat"] }, { said: "Hej", gameDate: "x", seed: 1 })
+        .kind,
+    ).toBe("none");
+    expect(
+      textMessageReply(
+        fixed,
+        { attitude: 0, marks: ["träffat"] },
+        { said: "Hej", gameDate: "x", seed: 1, via: "call" },
+      ),
+    ).toEqual({ kind: "text", text: "Museet. Vem söker?", mark: undefined, delta: undefined });
+    const elder: NpcProfile = { ...profile, phone: "ingen", replies: { addressed: ["”Vi får se.”"] } };
+    expect(
+      textMessageReply(
+        elder,
+        { attitude: 0, marks: ["träffat"] },
+        { said: "Ers nåd", gameDate: "x", seed: 1, via: "call" },
+      ).kind,
+    ).toBe("none");
+    expect(
+      textMessageReply(
+        elder,
+        { attitude: 0, marks: ["träffat"] },
+        { said: "Ers nåd", gameDate: "x", seed: 1, via: "letter" },
+      ),
+    ).toEqual({ kind: "text", text: "Vi får se.", mark: undefined, delta: undefined });
+  });
+});

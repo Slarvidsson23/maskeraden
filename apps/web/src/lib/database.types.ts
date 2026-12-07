@@ -559,14 +559,14 @@ isOneToOne: false
                   ]
                 },"character_night": {
                   Row: {
-                    "blood_paid": boolean,"character_id": string,"first_active_at": string,"hours_left": number,"hunt_failures": NonNullable<Json>,"night_id": string
+                    "blood_paid": boolean,"character_id": string,"first_active_at": string,"hours_left": number,"hours_max": number,"hunt_failures": NonNullable<Json>,"night_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "blood_paid"?: boolean,"character_id": string,"first_active_at"?: string,"hours_left"?: number,"hunt_failures"?: NonNullable<Json>,"night_id": string
+                    "blood_paid"?: boolean,"character_id": string,"first_active_at"?: string,"hours_left"?: number,"hours_max"?: number,"hunt_failures"?: NonNullable<Json>,"night_id": string
                   }
                   Update: {
-                    "blood_paid"?: boolean,"character_id"?: string,"first_active_at"?: string,"hours_left"?: number,"hunt_failures"?: NonNullable<Json>,"night_id"?: string
+                    "blood_paid"?: boolean,"character_id"?: string,"first_active_at"?: string,"hours_left"?: number,"hours_max"?: number,"hunt_failures"?: NonNullable<Json>,"night_id"?: string
                   }
                   Relationships: [
                     {
@@ -1775,14 +1775,14 @@ isOneToOne: false
                   ]
                 },"phone_message": {
                   Row: {
-                    "body": string,"character_id": string,"created_at": string,"from_me": boolean,"id": string,"npc_id": string,"read_at": string | null
+                    "body": string,"character_id": string,"created_at": string,"from_me": boolean,"id": string,"npc_id": string,"read_at": string | null,"via": string,"visible_on": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"character_id": string,"created_at"?: string,"from_me": boolean,"id"?: string,"npc_id": string,"read_at"?: string | null
+                    "body": string,"character_id": string,"created_at"?: string,"from_me": boolean,"id"?: string,"npc_id": string,"read_at"?: string | null,"via"?: string,"visible_on"?: string | null
                   }
                   Update: {
-                    "body"?: string,"character_id"?: string,"created_at"?: string,"from_me"?: boolean,"id"?: string,"npc_id"?: string,"read_at"?: string | null
+                    "body"?: string,"character_id"?: string,"created_at"?: string,"from_me"?: boolean,"id"?: string,"npc_id"?: string,"read_at"?: string | null,"via"?: string,"visible_on"?: string | null
                   }
                   Relationships: [
                     {
@@ -3778,6 +3778,9 @@ isOneToOne: false
               "area": string,"body": string,"created_at": string,"headline": string,"medium": string
             }[]
                            },
+"night_budget":
+{ Args: { "p_blood": number,"p_blood_max": number,"p_willpower": number,"p_willpower_perm": number }; Returns: number
+                           },
 "note_knowledge":
 { Args: { "p_certainty": string,"p_character": string,"p_field": string,"p_persona": string,"p_value": string }; Returns: undefined
                            },
@@ -3841,7 +3844,7 @@ isOneToOne: false
 { Args: { "p_character": string,"p_persona": string }; Returns: Json
                            },
 "phone_exchange":
-{ Args: { "p_body": string,"p_character": string,"p_npc_slug": string,"p_reply": string }; Returns: string
+{ Args: { "p_body": string,"p_character": string,"p_npc_slug": string,"p_reply": string,"p_via"?: string }; Returns: string
                            },
 "phone_read":
 { Args: { "p_character": string,"p_npc_slug": string }; Returns: undefined
