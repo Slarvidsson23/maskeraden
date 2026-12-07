@@ -1503,14 +1503,14 @@ isOneToOne: false
                   ]
                 },"npc_memory": {
                   Row: {
-                    "attitude": number,"beliefs": (string)[],"character_id": string,"first_met_at": string,"history": NonNullable<Json>,"looked_into": string | null,"marks": (string)[],"npc_id": string,"trust": number,"updated_at": string
+                    "attitude": number,"beliefs": (string)[],"character_id": string,"first_met_at": string,"history": NonNullable<Json>,"looked_into": string | null,"loyalty": number,"marks": (string)[],"npc_id": string,"respect": number,"trust": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attitude"?: number,"beliefs"?: (string)[],"character_id": string,"first_met_at"?: string,"history"?: NonNullable<Json>,"looked_into"?: string | null,"marks"?: (string)[],"npc_id": string,"trust"?: number,"updated_at"?: string
+                    "attitude"?: number,"beliefs"?: (string)[],"character_id": string,"first_met_at"?: string,"history"?: NonNullable<Json>,"looked_into"?: string | null,"loyalty"?: number,"marks"?: (string)[],"npc_id": string,"respect"?: number,"trust"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "attitude"?: number,"beliefs"?: (string)[],"character_id"?: string,"first_met_at"?: string,"history"?: NonNullable<Json>,"looked_into"?: string | null,"marks"?: (string)[],"npc_id"?: string,"trust"?: number,"updated_at"?: string
+                    "attitude"?: number,"beliefs"?: (string)[],"character_id"?: string,"first_met_at"?: string,"history"?: NonNullable<Json>,"looked_into"?: string | null,"loyalty"?: number,"marks"?: (string)[],"npc_id"?: string,"respect"?: number,"trust"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -4074,7 +4074,7 @@ isOneToOne: false
 { Args: { "p_ability": string,"p_character": string,"p_gained": number,"p_hours": number,"p_roll": Json,"p_target": number,"p_threshold": number,"p_via_routine": boolean }; Returns: Json
                            },
 "relate":
-{ Args: { "p_belief": string,"p_character": string,"p_note": string,"p_npc": string,"p_trust": number }; Returns: undefined
+{ Args: { "p_belief": string,"p_character": string,"p_loyalty"?: number,"p_note": string,"p_npc": string,"p_respect"?: number,"p_trust": number }; Returns: undefined
                            },
 "remember":
 { Args: { "p_character": string,"p_delta": number,"p_mark": string,"p_note": string,"p_npc": string }; Returns: undefined

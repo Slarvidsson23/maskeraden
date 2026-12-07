@@ -331,7 +331,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await go(pBo, "Kontakter");
     const met = sectionWith(pBo, "Människor du har mött");
     await expect(met).toContainText("Disa West");
-    await expect(met).toContainText("vänligt inställd");
+    await expect(met).toContainText("tycker om dig");
     await a11y(pBo, "Kontakter med bifigurer", issues);
   });
 
