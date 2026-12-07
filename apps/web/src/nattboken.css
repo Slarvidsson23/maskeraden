@@ -533,3 +533,52 @@
 .scen-sidan {
   scroll-margin-top: 140px;
 }
+
+/* ---------- Människorna: registret till vänster, akten till höger ---------- */
+.akten-namn {
+  display: none;
+  margin: 0;
+  font: 500 44px/1.05 var(--font-display);
+  color: var(--ink);
+}
+@media (min-width: 1024px) {
+  .registret {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    column-gap: var(--space-12, 48px);
+    align-items: start;
+  }
+  .registret > h2,
+  .registret > p {
+    grid-column: 1 / -1;
+  }
+  .registret > .dossier {
+    display: contents;
+  }
+  .registret > .dossier > .dossier-head {
+    grid-column: 1;
+  }
+  /* Senaste minnet står i akten, inte i registret. */
+  .registret > .dossier > p {
+    display: none;
+  }
+  .registret > .dossier > .dossier-head {
+    padding: 12px;
+    border-radius: var(--radius-sm);
+  }
+  .registret > .dossier.oppen > .dossier-head {
+    background: var(--surface-3);
+    box-shadow: inset 2px 0 0 var(--brass);
+  }
+  .registret > .dossier > .akten {
+    grid-column: 2;
+    grid-row: 2 / span 60;
+    margin-top: 0 !important;
+    max-width: 720px;
+    position: sticky;
+    top: 96px;
+  }
+  .registret .akten-namn {
+    display: block;
+  }
+}
