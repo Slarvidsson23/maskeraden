@@ -72,6 +72,8 @@ const describe = (c: Condition): string => {
       return `säsong${c.min ? ` ≥ ${c.min}` : ""}${c.legacy ? ` med arvet ${c.legacy}` : ""}`;
     case "office":
       return `${c.office}: ${c.holder.join("/")}`;
+    case "business":
+      return `äger ${c.slug}${c.minLoyalty !== undefined ? `, lojalitet ≥ ${c.minLoyalty}` : ""}${c.maxLoyalty !== undefined ? `, lojalitet ≤ ${c.maxLoyalty}` : ""}`;
     default:
       return c.type;
   }

@@ -2,6 +2,8 @@
  * De första tre stories i Vinterhamn. Varje story knyts till ett område och kostar nattens timmar.
  * Följderna (blod, spår, Exponering, lore, rykten) blir verkliga i staden.
  */
+import { MANNISKAN_II } from "./manniskan-ii.ts";
+import { VERKSAMHETSBAGAR } from "./verksamhetsbagar.ts";
 import { GRANNEN, LUCIA, SNON_PA_KAJEN } from "./ogonblick.ts";
 import { MANNISKAN } from "./manniskan.ts";
 import { SAMTAL } from "./samtal.ts";
@@ -435,6 +437,8 @@ export const KRYPTAN: Story = {
 };
 
 export const STORIES: readonly Story[] = [
+  ...MANNISKAN_II,
+  ...VERKSAMHETSBAGAR,
   GRANNEN,
   LUCIA,
   SNON_PA_KAJEN,

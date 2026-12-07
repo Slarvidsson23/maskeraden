@@ -36,20 +36,25 @@ interface Loaded {
 }
 
 async function load(db: SupabaseClient, characterId: string): Promise<Loaded | null> {
-  const [{ data: c }, { data: s }, { data: flags }, { data: world }, { data: insights }] = await Promise.all([
-    db
-      .from("character")
-      .select(
-        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state",
-      )
-      .eq("id", characterId)
-      .single(),
-    db.from("character_sheet").select("*").eq("character_id", characterId).single(),
-    db.rpc("my_flags", { p_character: characterId }),
-    // Stadens läge: kunskap, bevis, bifigurernas minne, scenarier, områden och ämbeten. Stannar på servern.
-    db.rpc("story_world", { p_character: characterId }),
-    db.from("insight").select("key").eq("character_id", characterId),
-  ]);
+  const [{ data: c }, { data: s }, { data: flags }, { data: world }, { data: insights }, { data: owned }] =
+    await Promise.all([
+      db
+        .from("character")
+        .select(
+          "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state",
+        )
+        .eq("id", characterId)
+        .single(),
+      db.from("character_sheet").select("*").eq("character_id", characterId).single(),
+      db.rpc("my_flags", { p_character: characterId }),
+      // Stadens läge: kunskap, bevis, bifigurernas minne, scenarier, områden och ämbeten. Stannar på servern.
+      db.rpc("story_world", { p_character: characterId }),
+      db.from("insight").select("key").eq("character_id", characterId),
+      db
+        .from("business")
+        .select("slug, level, keeper_loyalty, extraction")
+        .eq("owner_character_id", characterId),
+    ]);
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;
   return {
@@ -59,7 +64,17 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       selfControl: Number(virtues.self_control ?? 1),
       virtues,
       flags: (flags ?? {}) as Record<string, boolean>,
-      world: { ...EMPTY_WORLD, ...((world ?? {}) as Partial<StoryWorld>) },
+      world: {
+        ...EMPTY_WORLD,
+        ...((world ?? {}) as Partial<StoryWorld>),
+        // Rörelserna rollen äger. Ägarskapet är källdata och stannar på servern.
+        businesses: Object.fromEntries(
+          (owned ?? []).map((b) => [
+            b.slug as string,
+            { level: Number(b.level), loyalty: Number(b.keeper_loyalty), extraction: String(b.extraction) },
+          ]),
+        ),
+      },
       limits: (c.content_limits ?? {}) as Record<string, string>,
       ambition: (c.ambition as string | null) ?? null,
       tie: c.tie_name
@@ -344,7 +359,8 @@ Deno.serve(async (req) => {
       p_next: step.next,
       p_text: step.text,
       p_roll: step.roll,
-      p_effects: step.effects,
+      // Följder för rörelser verkställs för sig nedan; resten i databasen som vanligt.
+      p_effects: step.effects.filter((e) => e.type !== "business"),
       p_area_slug: story.area,
       p_blood_max: L.bloodMax,
       p_title: story.title,
@@ -359,6 +375,20 @@ Deno.serve(async (req) => {
       done: boolean;
       replay: boolean;
     };
+    if (!r.replay) {
+      for (const e of step.effects) {
+        if (e.type !== "business") continue;
+        await db.rpc("business_story_effect", {
+          p_character: characterId,
+          p_slug: e.slug,
+          p_loyalty: e.loyalty ?? 0,
+          p_visibility: e.visibility ?? 0,
+          p_level: e.level ?? 0,
+          p_capital: e.capital ?? 0,
+          p_note: e.note,
+        });
+      }
+    }
     // Det nya läget läses om, så att valen speglar blod och flaggor efter steget.
     const after = r.done ? null : await load(db, characterId);
     const { data: run } = await db
@@ -377,6 +407,7 @@ Deno.serve(async (req) => {
           ? ["Ditt samvete höll. Du känner skulden, men du är fortfarande du."]
           : []),
         ...resultNotes(r.applied ?? [], NAMES),
+        ...step.effects.flatMap((e) => (e.type === "business" ? [e.note] : [])),
       ],
       conscience: step.conscience ? step.conscience.result : null,
       current: !r.done && after && run ? viewOf(run as Run, after.ctx) : null,
