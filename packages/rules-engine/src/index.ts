@@ -32,3 +32,4 @@ export * from "./manniskan.ts";
 export * from "./roster.ts";
 export * from "./verksamhet.ts";
 export * from "./skugga.ts";
+export * from "./provspel.ts";

@@ -2005,3 +2005,17 @@ button.mk-card:hover,
     animation: none;
   }
 }
+
+/* Författarens provspel: tre perspektiv sida vid sida. */
+.playtest-views {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+@media (max-width: 720px) {
+  .playtest-views {
+    grid-template-columns: 1fr;
+  }
+}
