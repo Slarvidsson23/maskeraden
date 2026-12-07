@@ -20,7 +20,8 @@ export const Q = {
   xpLedger: "type, amount, note, created_at",
   edicts: "id, issuer_label, title, body, effective_from",
   // area är stängd för spelare (Exponering är källdata); områdets namn kommer från hunting_grounds.
-  haven: "id, name, area_id, security, discretion, daylight, storage, rooms",
+  haven:
+    "id, name, area_id, security, discretion, daylight, storage, rooms, official_area_id, official_name, lie_found_at",
   routines: "id, kind, params, active, paused_reason",
   training: "ability, target_level, progress, threshold, met_at",
   lore: "lore_id, title, body, learned_at",

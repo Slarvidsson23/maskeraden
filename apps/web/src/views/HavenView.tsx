@@ -1,4 +1,5 @@
 import type React from "react";
+import { RetainersPanel } from "./Tjanare.tsx";
 import { ABILITY_GROUPS, HUNT_METHODS, TRAIT_LABEL, type HuntMethodId } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useState } from "react";
@@ -135,9 +136,11 @@ export function HavenView(props: {
         </div>
       )}
 
+      {props.haven && <OfficialHaven haven={props.haven} grounds={props.grounds} busy={busy} call={call} />}
       {props.sparring}
       <Train training={props.training} hoursLeft={props.hoursLeft} busy={busy} call={call} />
       <Routines routines={props.routines} grounds={props.grounds} busy={busy} call={call} />
+      <RetainersPanel client={props.client} characterId={props.characterId} onChanged={props.onChanged} />
 
       {props.lore.length > 0 && (
         <>
@@ -159,6 +162,90 @@ export function HavenView(props: {
 }
 
 type Call = (path: string, body: unknown, ok?: (d: Record<string, unknown>) => string) => Promise<void>;
+
+/**
+ * Det officiella tillhållet: det som står i hovets protokoll. Den som vill rollen illa letar där. Är det inte där hon
+ * sover letar hen på fel ställe, men lögnen kan upptäckas.
+ */
+function OfficialHaven(props: { haven: Haven; grounds: HuntingGround[]; busy: boolean; call: Call }) {
+  const [areaId, setAreaId] = useState("");
+  const [title, setTitle] = useState("");
+  const lying = !!props.haven.official_area_id && props.haven.official_area_id !== props.haven.area_id;
+  const officialArea = props.grounds.find((g) => g.area_id === props.haven.official_area_id)?.name;
+  const areas = props.grounds.filter((g) => g.rights !== "forbidden" && g.area_id !== props.haven.area_id);
+  return (
+    <section className="mk-card mk-col" style={{ gap: 8, marginTop: 16 }} aria-labelledby="official-haven">
+      <h2 id="official-haven" className="t-ui-heading">
+        I hovets protokoll
+      </h2>
+      {lying ? (
+        <p className="t-prose-small">
+          Hovet tror att du sover i {props.haven.official_name}, i {officialArea ?? "ett annat område"}. Den
+          som vill dig illa letar där. Varje natt finns en liten risk att någon ser var du verkligen sover.
+        </p>
+      ) : (
+        <p className="t-prose-small">
+          Protokollet säger sanningen: {props.haven.name}.{" "}
+          {props.haven.lie_found_at ? "Förra gången du ljög om det blev du påkommen. Sheriffen minns." : ""}{" "}
+          Du kan uppge ett annat tillhåll, så att den som letar efter dig letar på fel ställe.
+        </p>
+      )}
+      {lying ? (
+        <button
+          type="button"
+          className="btn btn-quiet"
+          disabled={props.busy}
+          onClick={() =>
+            void props.call(
+              "characters/haven/official",
+              { areaId: null },
+              () => "Protokollet säger sanningen igen.",
+            )
+          }
+        >
+          Låt protokollet säga sanningen · 1 h
+        </button>
+      ) : (
+        <div className="mk-row" style={{ gap: 8, flexWrap: "wrap", alignItems: "end" }}>
+          <label className="t-ui-caption">
+            Område{" "}
+            <select className="field" value={areaId} onChange={(e) => setAreaId(e.target.value)}>
+              <option value="">Välj</option>
+              {areas.map((g) => (
+                <option key={g.area_id} value={g.area_id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="t-ui-caption">
+            Vad det heter i protokollet{" "}
+            <input
+              className="field"
+              value={title}
+              maxLength={60}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </label>
+          <button
+            type="button"
+            className="btn"
+            disabled={props.busy || !areaId || title.trim().length < 2}
+            onClick={() =>
+              void props.call(
+                "characters/haven/official",
+                { areaId, name: title.trim() },
+                () => "Seneschalen skriver in det. Han frågar inte.",
+              )
+            }
+          >
+            Uppge det för hovet · 1 h
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
 
 function CreateHaven(props: {
   grounds: HuntingGround[];

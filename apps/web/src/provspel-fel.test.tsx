@@ -21,7 +21,7 @@ const ground = (
 const haven = (hoursLeft: number | null) =>
   render(
     <HavenView
-      client={{} as never}
+      client={{ rpc: () => Promise.resolve({ data: [] }) } as never}
       characterId="c1"
       haven={null}
       routines={[]}

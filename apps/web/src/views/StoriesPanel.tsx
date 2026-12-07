@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { Kronikan } from "./Kronikan.tsx";
 import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import { Icon, Tag } from "@maskeraden/ui";
@@ -485,6 +486,7 @@ export function StoriesPanel(props: {
           </div>
         </section>
       )}
+      {scope === "city" && !c && <Kronikan client={props.client} characterId={props.characterId} />}
     </section>
   );
 }

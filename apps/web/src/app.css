@@ -2326,3 +2326,43 @@ button.mk-card:hover,
   padding-left: 12px;
   margin: 8px 0;
 }
+
+/*
+ * Två världar (steg 11). Människornas värld är ljus som papper: tidningen, telefonen, krönikans mänskliga version.
+ * Nattens värld är gränssnittets egen, mörk med mässing. Klassen byter designsystemets färger för allt inuti.
+ */
+.world-human {
+  --ink: #2a2320;
+  --ink-muted: #6f625a;
+  --ink-faint: #8a7d73;
+  --line: #d9cfc2;
+  --line-strong: #bfb2a3;
+  --surface-1: #fffaf3;
+  --surface-2: #fffaf3;
+  --surface-3: #efe6da;
+  --brass: #7a5a14;
+  --blood-text: #9e2235;
+  /* Accentfärgerna mörknar på papper, så att kontrasten håller (WCAG AA). */
+  --amber: #7a4a00;
+  --frost: #2f5d73;
+  --moon: #4a4a5a;
+  background: #f3ede4;
+  color: #2a2320;
+  border-radius: var(--radius-md);
+  font-family: var(--font-prose);
+}
+.world-undead {
+  border-left: 2px solid var(--blood);
+}
+.kronikan-val {
+  gap: 8px;
+  margin: 8px 0;
+}
+.kronikan {
+  padding: 12px 16px;
+}
+.kronikan-natt + .kronikan-natt {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}

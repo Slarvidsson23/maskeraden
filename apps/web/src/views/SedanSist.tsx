@@ -37,6 +37,8 @@ const MINE = [
   "shadow.felt",
   "shadow.seen",
   "npc.struck_back",
+  "retainer.report",
+  "haven.lie_found",
   "blackmail.received",
   "blackmail.answered",
   "blackmail.revealed",

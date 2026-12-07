@@ -256,13 +256,23 @@ export function render(o: Observation): Line {
       return { kind: "notice", text: courtDecision(p) };
     case "court.edict":
       return { kind: "notice", text: `Nytt påbud från ${s(p.by)}: ${s(p.title)}.` };
+    case "haven.lie_found":
+      return {
+        kind: "notice",
+        text: "Någon har sett var du verkligen sover. Sheriffen vet nu att tillhållet i protokollet var en lögn.",
+      };
+    case "retainer.report":
+      return { kind: "notice", text: s(p.text) };
     case "npc.struck_back":
       return {
         kind: "notice",
-        text:
-          Number(p.cost) > 0
-            ? `Medan du sov slog ${s(p.npc)} tillbaka. Det kostade dig ${s(p.cost)} K.`
-            : `Medan du sov slog ${s(p.npc)} tillbaka, men det fanns inget att ta.`,
+        text: p.guard
+          ? `Medan du sov försökte ${s(p.npc)} slå tillbaka. ${s(p.guard)} höll hen borta.`
+          : p.decoy
+            ? `Medan du sov letade ${s(p.npc)} efter dig vid ${s(p.decoy)}. Där sover du inte.`
+            : Number(p.cost) > 0
+              ? `Medan du sov slog ${s(p.npc)} tillbaka. Det kostade dig ${s(p.cost)} K.`
+              : `Medan du sov slog ${s(p.npc)} tillbaka, men det fanns inget att ta.`,
       };
     case "night.rested":
       return {
