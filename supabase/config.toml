@@ -50,8 +50,10 @@ verify_jwt = true
 [functions.health]
 verify_jwt = false
 
+# Gästläget (account/guest) anropas innan någon är inloggad. Alla andra vägar i account kontrollerar inloggningen själva
+# med requireUser, som frågar Auth om token.
 [functions.account]
-verify_jwt = true
+verify_jwt = false
 
 [functions.characters]
 verify_jwt = true

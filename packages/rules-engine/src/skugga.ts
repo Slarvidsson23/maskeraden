@@ -144,10 +144,12 @@ export function investigateNpc(
   available: readonly DossierField[],
   known: readonly DossierField[],
   rng: Rng,
+  /** Extra tärningar från klanen: Nosferatu hör mer, Toreador och Brujah vet var de ska fråga. */
+  bonus = 0,
 ): { roll: Roll; learned: DossierField | null } {
   const m = INVESTIGATE[method];
   const a = m.pool[0] as keyof Sheet["attributes"];
-  const pool = (sheet.attributes[a] ?? 0) + (sheet.abilities[m.pool[1]] ?? 0);
+  const pool = (sheet.attributes[a] ?? 0) + (sheet.abilities[m.pool[1]] ?? 0) + bonus;
   const r = roll({ pool: Math.max(1, pool), difficulty: 6 }, rng);
   if (r.result !== "success") return { roll: r, learned: null };
   const next = m.order.find(
@@ -177,9 +179,11 @@ export function pressNpc(
   target: { spine: 1 | 2 | 3; purse: number },
   secret: { value: 1 | 2 | 3; gives: "betalar" | "berättar" | "tjänst" },
   rng: Rng,
+  /** Extra tärningar från klanen: Ventrue är vana att bli åtlydda. */
+  bonus = 0,
 ): PressOutcome {
   const difficulty = Math.max(4, Math.min(9, 5 + target.spine - secret.value + 1));
-  const pool = (sheet.attributes.manipulation ?? 0) + (sheet.abilities.intimidation ?? 0);
+  const pool = (sheet.attributes.manipulation ?? 0) + (sheet.abilities.intimidation ?? 0) + bonus;
   const r = roll({ pool: Math.max(1, pool), difficulty }, rng);
   const yields = r.result === "success";
   return {

@@ -62,6 +62,8 @@ export function useMyCharacters(client: SupabaseClient | null, signedIn: boolean
     client
       .from("character")
       .select(Q.myCharacters)
+      // En avslutad rollperson (Börja om) finns kvar i databasen men spelas inte längre.
+      .neq("status", "retired")
       .order("created_at")
       .then(({ data, error: e }) => {
         if (e) {

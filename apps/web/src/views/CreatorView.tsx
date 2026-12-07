@@ -27,6 +27,7 @@ import {
 import { ClanMark, type Clan } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { CLAN_START, PREMADE, type Gender } from "@maskeraden/rules-engine";
 import { callFn } from "../lib/api.ts";
 import { rpc } from "../lib/rpc.ts";
 import { Term } from "../shell/Term.tsx";
@@ -119,6 +120,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
   const [shortDesc, setShortDesc] = useState("");
   const [appearance, setAppearance] = useState("");
   const [limits, setLimits] = useState<Record<string, string>>({});
+  const [gender, setGender] = useState<Gender>("kvinna");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // Klanerna som går att välja just nu. Säsong II öppnar Gangrel, Malkavian och Tremere en i taget.
@@ -153,10 +155,24 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
       concept,
       persona: { name, shortDesc, appearance },
       contentLimits: limits,
+      gender,
     });
     setBusy(false);
     if (r.ok) onCreated();
     else setError(r.error.issues?.map((i) => i.message).join(" ") || r.error.detail);
+  }
+
+  async function createPremade(clan: string) {
+    setBusy(true);
+    setError(null);
+    const r = await callFn<{ id: string }>(client, "characters", {
+      premade: clan,
+      gender,
+      contentLimits: limits,
+    });
+    setBusy(false);
+    if (r.ok) onCreated();
+    else setError(r.error.detail);
   }
 
   const personaReady = name.trim().length >= 2 && shortDesc.trim().length >= 3;
@@ -197,6 +213,13 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
 
       {step === 0 && (
         <section className="mk-col" style={{ gap: 24 }}>
+          <Premades
+            gender={gender}
+            setGender={setGender}
+            busy={busy}
+            error={error}
+            onPick={(c) => void createPremade(c)}
+          />
           <div>
             <h2 className="t-ui-heading">Klan</h2>
             <div className="card-grid">
@@ -619,6 +642,130 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
           </button>
         )}
       </div>
+    </main>
+  );
+}
+
+/**
+ * De fyra färdiga rollpersonerna: Ventrue, Brujah, Toreador och Nosferatu, som kvinna eller man. Varje kort säger vem
+ * hon var, vad som är lätt och svårt, vilka som redan känner henne och ett råd, som i Förvaltningen. Den färdiga har
+ * ett försprång: människor som känner henne och saker hon vet.
+ */
+function Premades(props: {
+  gender: Gender;
+  setGender: (g: Gender) => void;
+  busy: boolean;
+  error: string | null;
+  onPick: (clan: string) => void;
+}) {
+  return (
+    <div className="mk-col premades" style={{ gap: 12 }}>
+      <div className="mk-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
+        <div>
+          <h2 className="t-ui-heading" style={{ margin: 0 }}>
+            Börja med en färdig rollperson
+          </h2>
+          <p className="t-ui-caption muted" style={{ margin: 0 }}>
+            Den färdiga har ett försprång: människor som redan känner dig och saker du redan vet.
+          </p>
+        </div>
+        <div className="mk-row" role="radiogroup" aria-label="Kvinna eller man" style={{ gap: 6 }}>
+          {(["kvinna", "man"] as const).map((g) => (
+            <button
+              key={g}
+              type="button"
+              role="radio"
+              aria-checked={props.gender === g}
+              className={`btn ${props.gender === g ? "" : "btn-quiet"}`}
+              onClick={() => props.setGender(g)}
+            >
+              {g === "kvinna" ? "Kvinna" : "Man"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="card-grid">
+        {PREMADE.map((p) => {
+          const start = CLAN_START[p.clan]!;
+          return (
+            <article key={p.clan} className="mk-card mk-col premade" style={{ gap: 6 }}>
+              <span className="mk-row" style={{ gap: 8 }}>
+                <ClanMark clan={p.clan as Clan} />
+                <span>
+                  <span className="t-title" style={{ fontSize: 20, display: "block" }}>
+                    {p.name[props.gender]}
+                  </span>
+                  <span className="t-ui-caption muted">
+                    {CLANS[p.clan]?.name} · {p.title}
+                  </span>
+                </span>
+              </span>
+              <span className="t-prose-small">{p.who}</span>
+              <span className="t-ui-caption premade-plus">+ {p.plus}</span>
+              <span className="t-ui-caption premade-minus">− {p.minus}</span>
+              <span className="t-ui-caption muted">
+                Känner dig: {start.knows.map((k) => NPC_NAMES[k.npc] ?? k.npc).join(", ")}
+              </span>
+              <span className="t-ui-caption">
+                <b>Råd:</b> {start.advice}
+              </span>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={props.busy}
+                onClick={() => props.onPick(p.clan)}
+              >
+                Börja som {p.name[props.gender].split(" ")[0]}
+              </button>
+            </article>
+          );
+        })}
+      </div>
+      {props.error && (
+        <p className="t-blood" role="alert" style={{ margin: 0 }}>
+          {props.error}
+        </p>
+      )}
+      <h2 className="t-ui-heading" style={{ margin: "12px 0 0" }}>
+        Eller skapa din egen
+      </h2>
+    </div>
+  );
+}
+
+const NPC_NAMES: Record<string, string> = {
+  "agnes-wrede": "Agnes Wrede",
+  "carl-holm": "Carl Holm",
+  ruth: "Ruth",
+  nadja: "Nadja Ryd",
+  viktor: "Viktor Ed",
+  "bo-vik": "Bo Vik",
+  "inez-sand": "Inez Sand",
+  "alva-hed": "Alva Hed",
+  "tove-svarte": "Tove Svarte",
+};
+
+/** Gästen får standardrollpersonen direkt. Spelservern väljer den; klienten ber bara om den. */
+export function GuestStart({ client, onCreated }: { client: SupabaseClient; onCreated: () => void }) {
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let done = false;
+    void callFn<{ id: string }>(client, "characters", { premade: "toreador" }).then((r) => {
+      if (done) return;
+      if (r.ok) onCreated();
+      else setError(r.error.detail);
+    });
+    return () => {
+      done = true;
+    };
+  }, [client]);
+  return (
+    <main className="page">
+      <div className="overline">Vinterhamn</div>
+      <h1 className="t-display-l">Staden byggs</h1>
+      <p className="t-prose muted">
+        {error ?? "Mira Lind vaknar i en stad som är bara hennes. Ett ögonblick."}
+      </p>
     </main>
   );
 }

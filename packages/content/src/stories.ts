@@ -11,6 +11,7 @@ import { SAMTAL } from "./samtal.ts";
 import type { Story } from "../../rules-engine/src/index.ts";
 import { MORE_STORIES } from "./stories2.ts";
 import { VAVEN } from "./vaven.ts";
+import { withClans } from "./klan.ts";
 import { VAVEN_KRANEN } from "./vaven-kranen.ts";
 import { EFTER_HAMNENS_HUND, FE_FARJAN_LIGGER_KVAR } from "./efter-hamnens-hund.ts";
 import { LAGARNA_I_TRAPPHALLEN } from "./lagarna.ts";
@@ -460,8 +461,7 @@ export const STORIES: readonly Story[] = [
   ...TRILOGI_S2_STORIES,
   ...SAMTAL,
   ...MANNISKAN,
-  ...VAVEN,
-  ...VAVEN_KRANEN,
+  ...withClans([...VAVEN, ...VAVEN_KRANEN]),
 ];
 
 export function storyById(id: string): Story | undefined {

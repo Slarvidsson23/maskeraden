@@ -1339,6 +1339,37 @@ async function main() {
     closed.data,
   );
 
+  // ---------- Gästläget, och att rollpersonens vägar når fram ----------
+  const anon = createClient(URL, ANON, { auth: { persistSession: false } });
+  const noLogin = await fetch(`${URL}/functions/v1/account/guest`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: ANON },
+    body: JSON.stringify({ adult: true, conduct: true }),
+  });
+  const cred = (await noLogin.json().catch(() => ({}))) as { email?: string; password?: string };
+  check(
+    noLogin.status === 201 && cred.email && cred.password,
+    "en gäst får ett konto utan att logga in",
+    cred,
+  );
+  const { error: gIn } = await anon.auth.signInWithPassword({ email: cred.email!, password: cred.password! });
+  check(!gIn, "gästen loggar in", gIn);
+  const gc = await fn<{ id: string }>(anon, "characters", { premade: "nosferatu", gender: "man" });
+  check(gc.status === 201, "gästen får en rollperson", gc);
+  const gp = await anon.from("persona").select("display_name").eq("character_id", gc.data.id).single();
+  check(gp.data?.display_name === "Mira Lind", "en gäst får alltid standardrollpersonen", gp.data);
+  for (const path of ["characters/phone/contacts", "characters/retainers/candidates"]) {
+    const r = await fn(anon, path, {}, { characterId: gc.data.id });
+    check(r.status === 200, `${path} når fram`, r);
+  }
+  const rest = await fn<{ title?: string; detail?: string }>(
+    anon,
+    "characters/rest",
+    {},
+    { characterId: gc.data.id },
+  );
+  check(rest.status !== 400 && rest.data.detail !== "Utkast saknas.", "Gå till vila når fram", rest);
+
   console.log(failures === 0 ? "\nAllt gick igenom." : `\n${failures} kontroller misslyckades.`);
   process.exit(failures === 0 ? 0 : 1);
 }
