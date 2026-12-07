@@ -139,7 +139,8 @@ export function AppShell(props: {
   const status = (
     <div
       className={`bok-status${props.syncing ? " syncing" : ""}`}
-      role="status"
+      role="group"
+      aria-label="Nattens läge"
       aria-busy={props.syncing}
       data-lots="natten"
     >
