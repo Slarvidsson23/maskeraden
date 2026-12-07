@@ -14,6 +14,7 @@ import { VAVEN } from "./vaven.ts";
 import { withClans } from "./klan.ts";
 import { STADEN_UTAN_DIG } from "./intrig.ts";
 import { BANDET } from "./bandet.ts";
+import { NODVAGEN } from "./nodvagen.ts";
 import { VAVEN_KRANEN } from "./vaven-kranen.ts";
 import { EFTER_HAMNENS_HUND, FE_FARJAN_LIGGER_KVAR } from "./efter-hamnens-hund.ts";
 import { LAGARNA_I_TRAPPHALLEN } from "./lagarna.ts";
@@ -462,6 +463,7 @@ export const STORIES: readonly Story[] = [
   ...TRILOGI_STORIES,
   ...STADEN_UTAN_DIG,
   ...BANDET,
+  ...NODVAGEN,
   ...TRILOGI_S2_STORIES,
   ...SAMTAL,
   ...MANNISKAN,

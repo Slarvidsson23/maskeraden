@@ -28,7 +28,7 @@ export type Condition =
   | { type: "trait"; ref: TraitRef; min: number }
   | { type: "hungry" }
   | { type: "not_hungry" }
-  | { type: "blood"; min: number }
+  | { type: "blood"; min: number; max?: number }
   | { type: "flag"; key: string; value?: boolean }
   | { type: "clan"; clans: readonly string[] }
   /* Villkor som läser staden. Servern räknar fram läget; motorn ser bara det rollen har rätt att påverkas av. */
@@ -460,7 +460,7 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
     case "not_hungry":
       return !isHungry(ctx);
     case "blood":
-      return ctx.sheet.bloodCur >= c.min;
+      return ctx.sheet.bloodCur >= c.min && (c.max === undefined || ctx.sheet.bloodCur <= c.max);
     case "flag":
       return (ctx.flags[c.key] ?? false) === (c.value ?? true);
     case "clan":

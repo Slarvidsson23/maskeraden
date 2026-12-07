@@ -63,5 +63,8 @@ export function train(
   // Celerity och Potence ger tärningar även när man övar.
   const pool = traitPool(sheet, attr, ability) + (opts.teacher ? 2 : 0) + (opts.room ? 1 : 0);
   const r = roll({ pool, difficulty: 6 }, rng);
-  return { roll: r, gained: r.result === "success" ? r.total : 0, hours: 2 };
+  // Ett genomfört pass lär alltid något (M4 efter granskningen): minst ett steg, fler vid ett bra slag. Bara en
+  // botch ger inget, så att övning inte blir ett lotteri som skjuter undan scenerna.
+  const gained = r.result === "botch" ? 0 : Math.max(1, r.result === "success" ? r.total : 0);
+  return { roll: r, gained, hours: 2 };
 }
