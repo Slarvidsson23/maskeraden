@@ -66,7 +66,7 @@ export const TOURS: Record<TourId, { title: string; steps: LotsStep[] }> = {
       },
       {
         view: "tonight",
-        target: "nav-court",
+        target: "del-staden",
         title: "Hovet",
         text: "Fursten, sheriffen och tjänsterna mellan er. Presentera dig vid hovet på Stadsmuseet innan någon annan berättar om dig.",
       },
@@ -111,7 +111,7 @@ export const TOURS: Record<TourId, { title: string; steps: LotsStep[] }> = {
       },
       {
         view: "court",
-        target: "nav-court",
+        target: "del-staden",
         title: "Hov",
         text: "Här begär du presentation och ser din ställning och dina tjänster.",
       },

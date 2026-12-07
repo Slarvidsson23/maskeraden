@@ -110,32 +110,52 @@ export function answerNextDialog(page: Page, text = "") {
   page.once("dialog", (d) => void d.accept(text));
 }
 
-export function nav(page: Page, label: string): Locator {
+/**
+ * Nattbokens ram: fyra delar och en rad med sidor i varje del. Proven talar om vyerna med deras gamla namn; här står
+ * vilken del och sida varje namn är.
+ */
+const PAGES: Record<string, { part: string; page?: string }> = {
+  "I natt": { part: "Natten" },
+  Karta: { part: "Staden", page: "Kartan" },
+  Scener: { part: "Staden", page: "Platser" },
+  Hov: { part: "Staden", page: "Hovet" },
+  Kontaktbok: { part: "Människorna", page: "Registret" },
+  Telefonen: { part: "Människorna", page: "Telefonen" },
+  Inkorg: { part: "Människorna", page: "Brev och kalender" },
+  Rollformulär: { part: "Du", page: "Rollformuläret" },
+  Tillhåll: { part: "Du", page: "Tillhållet" },
+  Rörelser: { part: "Du", page: "Rörelserna" },
+  Personal: { part: "Du", page: "Personal" },
+};
+
+function where(label: string) {
+  const w = PAGES[label];
+  if (!w) throw new Error(`Okänd vy i proven: ${label}`);
+  return w;
+}
+
+/** Delen i den ram som syns: sidhuvudet på dator, flikraden på mobil. */
+function part(page: Page, label: string): Locator {
+  const mobile = (page.viewportSize()?.width ?? 1280) < 1024;
   return page
-    .getByRole("navigation", { name: "Huvudnavigation" })
-    .getByRole("button", { name: new RegExp(`^(OOC\\s*)?${label}`) });
+    .getByRole("navigation", { name: mobile ? "Bokens delar, mobil" : "Bokens delar", exact: true })
+    .getByRole("button", { name: new RegExp(`^${label}`) });
+}
+
+/** Knappen som är markerad när vyn är öppen: sidan i delens rad, eller delen själv om den bara har en sida. */
+export function nav(page: Page, label: string): Locator {
+  const w = where(label);
+  if (!w.page) return part(page, w.part);
+  return page
+    .getByRole("navigation", { name: `Sidor i ${w.part}` })
+    .getByRole("button", { name: new RegExp(`^${w.page}`) });
 }
 
 export async function go(page: Page, label: string) {
-  // På mobilen ligger de flesta vyerna under Mer.
-  const nav0 = page.getByRole("navigation", { name: "Huvudnavigation" });
-  await expect(nav0).toBeVisible();
-  if ((page.viewportSize()?.width ?? 1280) <= 720 && !(await nav(page, label).isVisible())) {
-    await nav0.getByRole("button", { name: /^Mer/ }).click();
-  }
-  await nav(page, label).click();
-  // Knappen kan vara dold igen när Mer-menyn har stängts, men den är fortfarande markerad som aktuell sida.
-  await expect
-    .poll(() =>
-      page.evaluate(
-        (l) =>
-          [...document.querySelectorAll('nav [aria-current="page"]')].some((b) =>
-            (b.textContent ?? "").includes(l),
-          ),
-        label,
-      ),
-    )
-    .toBe(true);
+  const w = where(label);
+  await part(page, w.part).click();
+  if (w.page) await nav(page, label).click();
+  await expect(nav(page, label)).toHaveAttribute("aria-current", "page");
 }
 
 /** Ladda om sidan, så att allt läses på nytt från servern, och gå till en vy. */

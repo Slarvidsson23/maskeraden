@@ -258,11 +258,8 @@ function Game(props: { session: SessionState }) {
     pilotTick + viewSeq,
   );
   const ending = useEnding(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
-  const { compass, fresh: compassFresh } = useCompass(
-    supabase,
-    view === "tonight" ? (active?.id ?? null) : null,
-    pilotTick + viewSeq,
-  );
+  // Kompassen läses på varje sida: sidhuvudet visar kapitlets natt (Nattboken).
+  const { compass, fresh: compassFresh } = useCompass(supabase, active?.id ?? null, pilotTick + viewSeq);
   const season = useSeason(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
   const city = useCityKnowledge(supabase, view === "contacts" ? (active?.id ?? null) : null, pilotTick);
   // Tidningen läses i alla vyer: den står i I natt och i telefonen, som finns bredvid allt på en dator.
@@ -990,6 +987,9 @@ function Game(props: { session: SessionState }) {
         nightProgress={nightProgress(new Date())}
         hoursLeft={active ? (night?.hours_left ?? null) : null}
         hoursMax={active ? (night?.hours_max ?? null) : null}
+        chapterNight={
+          active && compass ? { night: compass.chapter.night, nights: compass.chapter.nights } : null
+        }
         syncing={syncing !== null}
         onLots={active ? () => setTour("valkommen") : undefined}
         onBug={openBug}

@@ -1,0 +1,246 @@
+/*
+ * Nattboken (designsystemets Navigation.md och AppShell, Björn 7 december): ramen är ett sidhuvud med bokens fyra
+ * delar och nattens läge, sidan en spalt med marginaler. Den här filen läses efter app.css och ersätter den gamla
+ * sidospalten.
+ */
+
+.bok {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+}
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 200;
+  padding: 12px 16px;
+  background: var(--brass);
+  color: var(--on-brass);
+  font: 600 15px/1 var(--font-ui);
+  border-radius: var(--radius-sm);
+}
+.skip-link:focus {
+  top: 8px;
+}
+
+/* Sidhuvudet. */
+.bok-huvud {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 0 var(--space-8, 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4, 16px);
+}
+.bok-marke {
+  font: 600 12px/1 var(--font-ui);
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.bok-delar {
+  display: flex;
+  gap: 4px;
+}
+.bok-del {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 14px 8px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-faint);
+  font: 500 22px/1 var(--font-display);
+  cursor: pointer;
+}
+.bok-del:hover {
+  color: var(--ink);
+}
+.bok-del.on {
+  color: var(--ink);
+  border-bottom-color: var(--brass);
+}
+.bok-del:focus-visible,
+.bok-sida:focus-visible,
+.bok-who:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.bok-status {
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px 18px;
+  font: 500 14px/1.3 var(--font-ui);
+  color: var(--ink-faint);
+}
+.bok-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+.bok-who .clan,
+.bok-who svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Sidorna i en del. */
+.bok-sidor {
+  display: flex;
+  gap: 4px;
+  padding: 0 var(--space-8, 32px);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.bok-sida {
+  min-height: 44px;
+  padding: 10px 14px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-faint);
+  font: 500 15px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bok-sida:hover {
+  color: var(--ink);
+}
+.bok-sida.on {
+  color: var(--ink);
+  border-bottom-color: var(--brass);
+}
+
+/* Uppslaget: sidan, och marginalen när den finns. */
+.bok-uppslag {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bok-uppslag.med-marginal {
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+.bok-uppslag > .main {
+  padding: var(--space-8, 32px) var(--space-12, 48px);
+  min-width: 0;
+}
+.bok-uppslag > .aside {
+  border-left: 1px solid var(--line);
+  padding: var(--space-8, 32px) var(--space-6, 24px);
+}
+.main:focus {
+  outline: none;
+}
+
+/* Det som hör till utanför fiktionen. */
+.bok-ooc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: var(--space-4, 16px) var(--space-8, 32px) 96px;
+  border-top: 1px solid var(--line);
+  color: var(--ooc-muted);
+  font: 400 14px/1.4 var(--font-ui);
+}
+
+/* Mobilens flikrad. */
+.bok-flikar {
+  display: none;
+}
+
+@media (max-width: 1279px) {
+  .bok-uppslag.med-marginal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bok-uppslag > .aside {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .bok-huvud {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px var(--space-4, 16px);
+    min-height: 0;
+  }
+  .bok-marke,
+  .bok-huvud .bok-delar {
+    display: none;
+  }
+  .bok-status {
+    justify-self: start;
+    justify-content: flex-start;
+    gap: 2px 14px;
+    font-size: 13px;
+  }
+  .bok-sidor {
+    padding: 0 var(--space-2, 8px);
+  }
+  .bok-uppslag > .main {
+    padding: var(--space-6, 24px) var(--space-4, 16px);
+  }
+  .bok-ooc {
+    padding: var(--space-4, 16px) var(--space-4, 16px) 112px;
+  }
+  .bok-flikar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 100;
+    background: var(--ground);
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .bok-flikar .bok-del {
+    justify-content: center;
+    font-size: 19px;
+    padding: 14px 4px 12px;
+    border-bottom: 0;
+    border-top: 2px solid transparent;
+  }
+  .bok-flikar .bok-del.on {
+    border-top-color: var(--brass);
+  }
+}
+@media (max-width: 430px) {
+  .bok-flikar .bok-del {
+    font-size: 17px;
+  }
+}
+@media (max-width: 360px) {
+  .bok-flikar .bok-del {
+    font-size: 15px;
+  }
+}
+
+/* Telefonlådan står ovanför mobilens flikrad där båda syns. */
+@media (min-width: 721px) and (max-width: 1023px) {
+  .phone-dock {
+    bottom: 84px;
+  }
+}
