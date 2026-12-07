@@ -112,6 +112,13 @@ export const ENDINGS: readonly Ending[] = [
     reached: (i) => i.tieState === "forlorat",
   },
   {
+    key: "manniskan.borta",
+    group: "manniskan",
+    title: "Odjuret tog dig",
+    line: "Det som gick omkring i din kropp den sista natten var inte du.",
+    reached: (i) => i.humanity <= 0,
+  },
+  {
     key: "manniskan.odjuret",
     group: "manniskan",
     title: "Närmare Odjuret",
@@ -190,6 +197,11 @@ export function endingsReached(i: EndingInput): string[] {
 
 /** Hovets omdöme och det som är sant. Den första regeln som passar gäller. */
 const VERDICTS: readonly { when: (i: EndingInput) => boolean; verdict: string; truth: string }[] = [
+  {
+    when: (i) => i.humanity <= 0,
+    verdict: "Hovet noterar att den nya inte längre syns vid Elysium. Sheriffen har fått ärendet.",
+    truth: "Det finns ingen kvar som minns varför. Bara hungern.",
+  },
   {
     when: f("kap.slut.c.forradde"),
     verdict: "Ett föredömligt vittnesmål inför Elysium.",
@@ -293,7 +305,7 @@ export function reckoning(i: EndingInput): Reckoning {
     return `${name(slug)}: ${arc.arc[stage - 1]}`;
   });
   return {
-    title: "Kaj 4: slutet",
+    title: i.humanity <= 0 ? "Odjuret tog dig" : "Kaj 4: slutet",
     score: `${endings.length} av ${ENDINGS.length}`,
     verdict: v.verdict,
     truth,
@@ -310,6 +322,7 @@ export function reckoning(i: EndingInput): Reckoning {
         lines: [
           `${tier.word}. ${tier.text}`,
           ...(i.tieName ? [`${i.tieName}: ${TIE_STATES[(i.tieState ?? "tryggt") as TieState]}`] : []),
+          ...(i.flags["band.tvungen"] ? [`${i.tieName ?? "Hen"} stannade, men inte av egen vilja.`] : []),
         ],
       },
       {
@@ -322,6 +335,11 @@ export function reckoning(i: EndingInput): Reckoning {
         heading: "Du",
         lines: [
           wanted ? WANTED[wanted]! : "Du visste inte vad du ville, och natten bestämde åt dig.",
+          ...(i.humanity <= 0
+            ? [
+                "Rollen kan inte spelas vidare. Under Rollblad kan du börja om med en ny rollperson i en ny stad.",
+              ]
+            : []),
           ...ENDINGS.filter((e) => e.group === "du" && endings.includes(e.key)).map(
             (e) => `${e.title}. ${e.line}`,
           ),

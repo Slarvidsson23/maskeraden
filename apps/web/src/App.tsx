@@ -371,7 +371,17 @@ function Game(props: { session: SessionState }) {
         sanctions={sanctions}
         paper={paper}
         season={season}
-        compass={<CompassHeader compass={compass} />}
+        compass={
+          <CompassHeader
+            compass={compass}
+            tieNext={(stories.stories ?? []).find(
+              (s) => s.tie && (s.status === "open" || s.status === "paused"),
+            )}
+            hoursLeft={night?.hours_left ?? null}
+            hoursMax={night?.hours_max ?? null}
+            onGo={goTo}
+          />
+        }
         rest={
           active && mode === "solo" ? (
             <RestButton
