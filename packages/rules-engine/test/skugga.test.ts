@@ -80,3 +80,58 @@ describe("att pressa någon", () => {
     expect(demandProblem(2.5)).not.toBeNull();
   });
 });
+
+describe("hemligheter om bifigurerna", () => {
+  it("att fråga runt ger nästa okända rad i akten, och en hemlighet kräver tre framgångar", async () => {
+    const { investigateNpc } = await import("../src/index.ts");
+    const s = sheet(3, 2);
+    s.abilities.streetwise = 2;
+    const a = investigateNpc(
+      s,
+      "ask",
+      ["home", "routine", "income", "secret"],
+      [],
+      sequenceRng([8, 2, 3, 4, 5]),
+    );
+    expect(a.learned).toBe("routine");
+    const b = investigateNpc(
+      s,
+      "shadow",
+      ["home", "hunts", "secret"],
+      ["home", "hunts"],
+      sequenceRng([8, 9, 3, 4, 5]),
+    );
+    expect(b.learned).toBe(null);
+    const c = investigateNpc(
+      s,
+      "shadow",
+      ["home", "hunts", "secret"],
+      ["home", "hunts"],
+      sequenceRng([8, 9, 10, 4, 5]),
+    );
+    expect(c.learned).toBe("secret");
+  });
+
+  it("den som pressas viker, betalar efter förmåga, och den med ryggrad slår tillbaka", async () => {
+    const { pressNpc } = await import("../src/index.ts");
+    const s = sheet(2, 0);
+    s.attributes.manipulation = 3;
+    s.abilities.intimidation = 2;
+    const ok = pressNpc(
+      s,
+      { spine: 1, purse: 3 },
+      { value: 2, gives: "betalar" },
+      sequenceRng([9, 2, 3, 4, 5]),
+    );
+    expect(ok.yields).toBe(true);
+    expect(ok.pays).toBe(3);
+    const hard = pressNpc(
+      s,
+      { spine: 3, purse: 3 },
+      { value: 1, gives: "betalar" },
+      sequenceRng([2, 2, 3, 4, 5]),
+    );
+    expect(hard.yields).toBe(false);
+    expect(hard.retaliates).toBe(true);
+  });
+});

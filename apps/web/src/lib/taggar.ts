@@ -46,7 +46,7 @@ export const SINCE: Record<string, Category> = {
 
 /** Vilken kategori en notis hör till, efter mallens namn. */
 export function sinceCategory(template: string): keyof typeof SINCE {
-  if (template.startsWith("shadow.")) return "danger";
+  if (template.startsWith("shadow.") || template === "npc.struck_back") return "danger";
   if (
     template.startsWith("offer.") ||
     template.startsWith("request.") ||

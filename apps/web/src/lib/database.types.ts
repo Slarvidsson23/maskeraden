@@ -1469,16 +1469,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"npc_memory": {
+                },"npc_dossier_fact": {
                   Row: {
-                    "attitude": number,"character_id": string,"first_met_at": string,"history": NonNullable<Json>,"marks": (string)[],"npc_id": string,"updated_at": string
+                    "body": string,"character_id": string,"field": string,"gives": string | null,"learned_at": string,"npc_id": string,"secret_key": string,"used": string | null,"value": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attitude"?: number,"character_id": string,"first_met_at"?: string,"history"?: NonNullable<Json>,"marks"?: (string)[],"npc_id": string,"updated_at"?: string
+                    "body": string,"character_id": string,"field": string,"gives"?: string | null,"learned_at"?: string,"npc_id": string,"secret_key"?: string,"used"?: string | null,"value"?: number | null
                   }
                   Update: {
-                    "attitude"?: number,"character_id"?: string,"first_met_at"?: string,"history"?: NonNullable<Json>,"marks"?: (string)[],"npc_id"?: string,"updated_at"?: string
+                    "body"?: string,"character_id"?: string,"field"?: string,"gives"?: string | null,"learned_at"?: string,"npc_id"?: string,"secret_key"?: string,"used"?: string | null,"value"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "npc_dossier_fact_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "npc_dossier_fact_npc_id_fkey"
+      columns: ["npc_id"]
+isOneToOne: false
+      referencedRelation: "npc"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"npc_memory": {
+                  Row: {
+                    "attitude": number,"beliefs": (string)[],"character_id": string,"first_met_at": string,"history": NonNullable<Json>,"looked_into": string | null,"marks": (string)[],"npc_id": string,"trust": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attitude"?: number,"beliefs"?: (string)[],"character_id": string,"first_met_at"?: string,"history"?: NonNullable<Json>,"looked_into"?: string | null,"marks"?: (string)[],"npc_id": string,"trust"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "attitude"?: number,"beliefs"?: (string)[],"character_id"?: string,"first_met_at"?: string,"history"?: NonNullable<Json>,"looked_into"?: string | null,"marks"?: (string)[],"npc_id"?: string,"trust"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -3503,6 +3529,12 @@ isOneToOne: false
               "area": string,"area_id": string,"assets": Json,"district": string,"holder": string,"mine": boolean,"status": string
             }[]
                            },
+"dossier_known":
+{ Args: { "p_character": string,"p_npc": string }; Returns: Json
+                           },
+"dossier_learn":
+{ Args: { "p_body": string,"p_character": string,"p_field": string,"p_gives": string,"p_hours": number,"p_npc": string,"p_secret_key": string,"p_value": number }; Returns: undefined
+                           },
 "emit":
 { Args: { "p_channel"?: string,"p_event": number,"p_params": Json,"p_recipient": string,"p_scene": string,"p_shown"?: (string)[],"p_template": string }; Returns: string
                            },
@@ -3682,6 +3714,9 @@ isOneToOne: false
 "my_court":
 { Args: { "p_character": string }; Returns: Json
                            },
+"my_dossiers":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_empire":
 { Args: { "p_character": string }; Returns: Json
                            },
@@ -3789,6 +3824,15 @@ isOneToOne: false
                            },
 "npc_memories":
 { Args: { "p_chronicle": string }; Returns: Json
+                           },
+"npc_press":
+{ Args: { "p_character": string,"p_npc": string,"p_pays_k": number,"p_retaliates": boolean,"p_secret": string,"p_tells": Json,"p_yields": boolean }; Returns: undefined
+                           },
+"npc_sell_secret":
+{ Args: { "p_character": string,"p_npc": string,"p_price_k": number,"p_secret": string }; Returns: boolean
+                           },
+"npc_strike_back":
+{ Args: { "p_character": string }; Returns: number
                            },
 "offer_evidence":
 { Args: { "p_character": string,"p_evidence": string,"p_hours": number,"p_persona": string,"p_terms": string }; Returns: string
@@ -3941,6 +3985,9 @@ isOneToOne: false
                            },
 "record_training":
 { Args: { "p_ability": string,"p_character": string,"p_gained": number,"p_hours": number,"p_roll": Json,"p_target": number,"p_threshold": number,"p_via_routine": boolean }; Returns: Json
+                           },
+"relate":
+{ Args: { "p_belief": string,"p_character": string,"p_note": string,"p_npc": string,"p_trust": number }; Returns: undefined
                            },
 "remember":
 { Args: { "p_character": string,"p_delta": number,"p_mark": string,"p_note": string,"p_npc": string }; Returns: undefined

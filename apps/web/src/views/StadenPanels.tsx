@@ -10,6 +10,7 @@ import { nextThreadStep, type StoryListItem, type StoryView } from "../lib/city.
 import type { AttentionItem } from "../lib/attention.ts";
 import { when } from "../lib/templates.ts";
 import { RequestsPanel } from "./Begaranden.tsx";
+import { PeopleSection } from "./Personakter.tsx";
 import { OfferForm, OffersPanel } from "./Erbjudanden.tsx";
 
 /** Högst tre öppningar åt gången, de med kortast frist först. */
@@ -159,34 +160,12 @@ export function CityKnowledgePanel(props: {
           {msg}
         </p>
       )}
-      <section aria-labelledby="npcs-heading">
-        <h2 id="npcs-heading" className="t-ui-heading">
-          <Icon name="person" className="heading-icon" />
-          Människor du har mött
-        </h2>
-        {props.npcs.length === 0 && <p className="t-prose-small muted">Ingen i staden minns dig ännu.</p>}
-        {[...props.npcs]
-          .sort((a, b) => (latest(b) > latest(a) ? 1 : latest(b) < latest(a) ? -1 : 0))
-          .map((n) => (
-            <article key={n.name} className="mk-card">
-              <div className="t-ui-label">
-                {n.name} <span className="t-ui-caption muted">· {n.short_desc}</span>
-              </div>
-              <div className="t-ui-caption">{n.word}</div>
-              <ul className="t-prose-small" style={{ margin: "4px 0 0" }}>
-                {n.history
-                  .slice(-3)
-                  .reverse()
-                  .map((h) => (
-                    <li key={h.at}>
-                      <span className="t-ui-caption muted">{when(h.at)}: </span>
-                      {h.note}
-                    </li>
-                  ))}
-              </ul>
-            </article>
-          ))}
-      </section>
+      <PeopleSection
+        client={props.client}
+        characterId={props.characterId}
+        npcs={props.npcs}
+        onChanged={props.onChanged}
+      />
       {multiplayer && (
         <OffersPanel
           client={props.client}
@@ -465,9 +444,4 @@ function writeGuided(characterId: string, on: boolean) {
   } catch {
     // Utan lagring gäller valet bara tills sidan laddas om.
   }
-}
-
-/** Senaste gången rollen hade med bifiguren att göra, för att visa de senaste först. */
-function latest(n: KnownNpc): string {
-  return n.history.reduce((m, h) => (h.at > m ? h.at : m), "");
 }

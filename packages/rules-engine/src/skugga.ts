@@ -100,3 +100,97 @@ export function demandProblem(amountK: number): string | null {
 
 /** Vad det kostar den som vägrar när hemligheten sprids: hur mycket mer hon syns. */
 export const REVEAL_HEAT = 2;
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Hemligheter om bifigurerna (steg 5). Rollen tar reda på det som står i en bifigurs akt, och kan pressa hen med en
+ * hemlighet, sälja den eller låta den vara. Bifiguren svarar efter hur mycket hemligheten väger och hur mycket
+ * ryggrad hen har.
+ * ------------------------------------------------------------------------------------------------------------- */
+
+/** Fälten i en akt, i den ordning de upptäcks. */
+export type DossierField = "home" | "routine" | "income" | "hunts" | "secret";
+
+export const DOSSIER_LABEL: Record<DossierField, string> = {
+  home: "Var hen bor",
+  routine: "Hens nätter",
+  income: "Vad hen lever av",
+  hunts: "Var hen jagar",
+  secret: "En hemlighet",
+};
+
+/** Två sätt att ta reda på något: fråga runt (en timme) eller skugga (två timmar, men närmare). */
+export const INVESTIGATE = {
+  ask: {
+    hours: 1,
+    pool: ["wits", "streetwise"] as const,
+    order: ["routine", "income", "home"] as readonly DossierField[],
+    label: "Fråga runt om hen",
+  },
+  shadow: {
+    hours: 2,
+    pool: ["dexterity", "stealth"] as const,
+    order: ["home", "hunts", "routine", "secret"] as readonly DossierField[],
+    label: "Skugga hen",
+  },
+} as const;
+
+/**
+ * Ta reda på något om en bifigur. `available` är fälten akten har; `known` det rollen redan vet. Ett lyckat slag ger
+ * nästa okända fält i metodens ordning. En hemlighet kräver tre framgångar.
+ */
+export function investigateNpc(
+  sheet: Sheet,
+  method: keyof typeof INVESTIGATE,
+  available: readonly DossierField[],
+  known: readonly DossierField[],
+  rng: Rng,
+): { roll: Roll; learned: DossierField | null } {
+  const m = INVESTIGATE[method];
+  const a = m.pool[0] as keyof Sheet["attributes"];
+  const pool = (sheet.attributes[a] ?? 0) + (sheet.abilities[m.pool[1]] ?? 0);
+  const r = roll({ pool: Math.max(1, pool), difficulty: 6 }, rng);
+  if (r.result !== "success") return { roll: r, learned: null };
+  const next = m.order.find(
+    (f) =>
+      available.includes(f) && (f !== "secret" || r.total >= 3) && (f === "secret" || !known.includes(f)),
+  );
+  return { roll: r, learned: next ?? null };
+}
+
+export interface PressOutcome {
+  roll: Roll;
+  /** Ger hen efter? Då ger hen det hemligheten är värd. */
+  yields: boolean;
+  /** Slår hen tillbaka? Då sprids något om rollen, och hen glömmer det inte. */
+  retaliates: boolean;
+  /** Pengarna, i K, om hen betalar. */
+  pays: number;
+}
+
+/**
+ * Pressa en bifigur med en hemlighet (Manipulation + Skrämsel). Ju mer hemligheten väger, desto lättare viker hen; ju
+ * mer ryggrad, desto svårare. Den med mest ryggrad slår tillbaka när hen inte viker, och alla slår tillbaka efter en
+ * botch.
+ */
+export function pressNpc(
+  sheet: Sheet,
+  target: { spine: 1 | 2 | 3; purse: number },
+  secret: { value: 1 | 2 | 3; gives: "betalar" | "berättar" | "tjänst" },
+  rng: Rng,
+): PressOutcome {
+  const difficulty = Math.max(4, Math.min(9, 5 + target.spine - secret.value + 1));
+  const pool = (sheet.attributes.manipulation ?? 0) + (sheet.abilities.intimidation ?? 0);
+  const r = roll({ pool: Math.max(1, pool), difficulty }, rng);
+  const yields = r.result === "success";
+  return {
+    roll: r,
+    yields,
+    retaliates: r.result === "botch" || (!yields && target.spine === 3),
+    pays: yields && secret.gives === "betalar" ? Math.min(target.purse, secret.value * 2) : 0,
+  };
+}
+
+/** Vad en hemlighet är värd för den som köper, i K. */
+export function secretPrice(value: 1 | 2 | 3): number {
+  return value;
+}

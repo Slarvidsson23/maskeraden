@@ -2289,3 +2289,30 @@ button.mk-card:hover,
     display: none;
   }
 }
+
+/* Personakterna: en rad per människa, akten fälls ut. */
+.dossier-head {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+}
+.dossier-head:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+.dossier-mood {
+  display: block;
+}
+.dossier-facts {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.dossier-facts dd {
+  margin: 0;
+}
+.dossier-secret {
+  border-left: 2px solid var(--blood);
+  padding-left: 10px;
+}

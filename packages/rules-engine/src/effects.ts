@@ -51,6 +51,11 @@ export const EFFECTS: Readonly<Record<string, EffectInfo>> = {
     visibility: "Rollen, när följden inträffar.",
     bookkeeping: "Schemaläggs en gång; körs av nattbytet.",
   },
+  relation: {
+    sources: ["story"],
+    visibility: "Rollen, i bifigurens akt under Människor.",
+    bookkeeping: "Förtroendet inom −3 till 3; samma påstående sparas en gång.",
+  },
   boon: {
     sources: ["story"],
     visibility: "Rollen, under Hov, Tjänster. Hemlig för andra.",
