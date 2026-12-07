@@ -109,6 +109,8 @@ export const BREVET: Story = {
               text: "Du skriver att du är sjuk på ett sätt som inte går över, och att du saknar {band}, och att det inte är {band}s fel att ni ses så sällan. Det sista är det svåraste. Du lägger brevet på lådan innan du hinner ångra dig.",
               effects: [
                 { type: "tie", state: "tryggt", note: "{band} fick ditt brev och läste det två gånger." },
+                { type: "flag", key: "brevet.skrivet", value: true },
+                { type: "flag", key: "brevet.sant", value: true },
                 {
                   type: "insight",
                   key: "brevet.sant",
@@ -130,6 +132,7 @@ export const BREVET: Story = {
               effects: [
                 { type: "tie", state: "oroligt", note: "{band} tror på ditt nya liv, och frågar om det." },
                 { type: "flag", key: "brevet.logn", value: true },
+                { type: "flag", key: "brevet.skrivet", value: true },
               ],
             },
           },

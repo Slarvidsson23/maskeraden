@@ -378,7 +378,120 @@ export const KIOSKEN: Story = {
   },
 };
 
-export const BANDET: readonly Story[] = [SVARA_INNAN, VEM_VET, AVSKEDET, KIOSKEN];
+/**
+ * Svaret på brevet (omtestet 7 december): bandet tar själv nästa steg efter Brevet, och svaret beror på det som har
+ * hänt mellan er. En tidigare lögn, ett ärligt brev, ett påhittat liv och ett hot mot bandet ger var sin början.
+ */
+export const SVARET: Story = {
+  id: "svaret",
+  version: 1,
+  title: "Svaret",
+  teaser: "Ett kuvert med {band}s handstil ligger i brevlådan. Det är tjockare än ditt var.",
+  type: "personal",
+  register: "private",
+  area: "gamla-stan",
+  themes: [],
+  hours: 0,
+  cooldown: "once",
+  requires: [
+    { type: "flag", key: "brevet.skrivet" },
+    { type: "tie", states: ["tryggt", "oroligt", "hotat"], named: true },
+  ],
+  entry: "start",
+  nodes: {
+    start: {
+      id: "start",
+      variants: [
+        {
+          when: [{ type: "tie_threat" }],
+          text: "{band} skriver kort. Någon har ringt och frågat efter dig, en kvinna med lugn röst som visste vad du heter och var {band} bor. ”Jag sa att jag inte vet var du är. Det är ju sant. Vem var det?”",
+        },
+        {
+          when: [
+            { type: "flag", key: "brevet.sant" },
+            { type: "flag", key: "band.tvivlar" },
+          ],
+          text: "{band} har läst brevet. ”Du skriver att du är sjuk. Är det därför du lät som att du stod utomhus den där natten, fast du sa att du var hemma?” Längre ned, med annan penna: ”Jag är inte arg. Jag vill bara veta vad som är sant.”",
+        },
+        {
+          when: [{ type: "flag", key: "brevet.logn" }],
+          text: "{band} vill höra allt om det nya jobbet. Vad heter stället? Har du fått kollegor? ”Skicka en bild från resan, jag vill se hur det ser ut där.” Det är ett glatt brev. Det gör det värre.",
+        },
+      ],
+      text: "{band} har läst brevet två gånger, skriver hen, och en tredje gång högt för sig själv. ”Jag vet inte vad du är sjuk i, och du behöver inte säga det. Men skriv igen. Och kom förbi när du orkar. Jag sitter uppe sent ändå.”",
+      choices: [
+        {
+          id: "sant",
+          label: "Skriv tillbaka det du kan säga, och inget mer.",
+          intent: "Hålla fast vid det som är sant.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du skriver att du inte kan förklara, men att du inte ljuger om att du saknar hen. Det är ett kort brev. Det tar hela natten.",
+              effects: [
+                { type: "tie", state: "tryggt", note: "Du svarade {band} med det som var sant." },
+                {
+                  type: "insight",
+                  key: "svaret.sant",
+                  title: "Andra brevet",
+                  text: "Ett sant svar är kortare än en lögn. Det tar längre tid att skriva.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "mer",
+          label: "Hitta på mer: kollegor, en resa, en bild från nätet.",
+          intent: "Låta {band} behålla bilden av ett vanligt liv.",
+          risk: "En lögn till {band} är en lögn till {band}, hur snäll den än är.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Bilden är från en stad du aldrig har varit i. {band} svarar med tre utropstecken och frågar när du kommer hem.",
+              sin: { level: 9, act: "Ljög för {band} om ditt liv" },
+              breaks: ["ljuga"],
+              effects: [
+                { type: "tie", state: "oroligt", note: "{band} tror på en resa som aldrig blev av." },
+                { type: "flag", key: "band.tvivlar", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "ses",
+          label: "Skriv att du kommer förbi en kväll i veckan.",
+          intent: "Ge {band} mer än ett brev.",
+          risk: "Ett löfte till {band} räknas.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du skriver en dag och en tid, och stryker under tiden. Det är första gången på länge som du har lovat något som du vill hålla.",
+              effects: [
+                {
+                  type: "later",
+                  nights: 3,
+                  note: "Du lovade {band} att komma förbi.",
+                  effects: [
+                    {
+                      type: "unless",
+                      flag: "band.kom-forbi",
+                      promise: "Du lovade {band} att komma förbi en kväll i veckan.",
+                    },
+                    { type: "tie", state: "oroligt", note: "Du kom inte, fast du lovade i brevet." },
+                  ],
+                },
+                { type: "flag", key: "band.lovat", value: true },
+              ],
+            },
+          },
+        },
+      ],
+    },
+  },
+};
+
+export const BANDET: readonly Story[] = [SVARA_INNAN, VEM_VET, AVSKEDET, KIOSKEN, SVARET];
 
 /** Det drag som sätter hotet: någon i natten får veta. Händer en gång, efter första natten. */
 export const BAND_MOVES: readonly NpcMove[] = [

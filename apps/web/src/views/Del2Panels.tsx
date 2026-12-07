@@ -2,7 +2,7 @@ import { KartBild } from "./KartBild.tsx";
 import { Icon } from "@maskeraden/ui";
 import { layoutMap } from "../lib/kartlayout.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { CityMapData, Evidence, NewsItem, Settings, SheriffDesk, Summons, Wanted } from "../lib/del2.ts";
 import type { Contact, HuntingGround, Place, SceneParticipant } from "../lib/game.ts";
@@ -71,6 +71,13 @@ export function CityMap(props: {
     if (leaving.current) window.clearTimeout(leaving.current);
     leaving.current = window.setTimeout(() => setHover(null), 300);
   };
+  // En fastnålad ruta stängs med Escape och med sin egen knapp (omtestet 7 december).
+  useEffect(() => {
+    if (!pinned) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setPinned(null);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [pinned]);
   if (!props.map) return <p className="muted">Hämtar kartan…</p>;
   const layout = layoutMap(props.map, props.places);
   const areas = props.map.areas
@@ -286,13 +293,23 @@ export function CityMap(props: {
             onMouseEnter={() => leaving.current && window.clearTimeout(leaving.current)}
             onMouseLeave={leave}
           >
+            {pinned && !hover && (
+              <button
+                type="button"
+                className="btn btn-quiet kart-info-stang"
+                aria-label="Stäng rutan"
+                onClick={() => setPinned(null)}
+              >
+                ×
+              </button>
+            )}
             {info}
           </div>
         )}
       </div>
       <p className="t-ui-caption muted">
         Håll muspekaren över ett område eller en plats för att se mer. Klicka för att nåla fast rutan, och gå
-        dit därifrån.
+        dit därifrån. Escape stänger den.
       </p>
     </section>
   );

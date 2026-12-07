@@ -21,6 +21,7 @@ import {
 import {
   type AppliedEffect,
   choose,
+  moralLine,
   cryptoRng,
   EMPTY_WORLD,
   meets,
@@ -704,6 +705,7 @@ Deno.serve(async (req) => {
       replay: r.replay,
       // Vad valet faktiskt ändrade, i spelets ord. Dolda saker (flaggor, klockor) nämns inte.
       notes: [
+        ...(step.moral && !r.replay ? [moralLine(step.moral)] : []),
         ...(step.conscience?.result === "held"
           ? ["Ditt samvete höll. Du känner skulden, men du är fortfarande du."]
           : []),

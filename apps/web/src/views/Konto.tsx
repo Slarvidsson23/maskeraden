@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import { askForNotifications, notificationsWanted } from "../lib/notiser.ts";
 
@@ -103,6 +103,20 @@ export function BugDialog(props: { client: SupabaseClient; view: string; onClose
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const { onClose } = props;
+  // En dialog i taget: fokus i textfältet när den öppnas, Escape stänger, och fokus går tillbaka till knappen som
+  // öppnade den (omtestet 7 december).
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    field.current?.focus();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("keydown", esc);
+      if (opener && document.contains(opener)) opener.focus();
+    };
+  }, [onClose]);
   async function send() {
     setBusy(true);
     const r = await callFn(props.client, "account/bug", { view: props.view, body });
@@ -112,14 +126,26 @@ export function BugDialog(props: { client: SupabaseClient; view: string; onClose
     setBody("");
   }
   return (
-    <div className="mk-float bug-dialog" role="dialog" aria-labelledby="bug-heading">
+    <div
+      className="mk-float bug-dialog"
+      id="bug-dialog"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="bug-heading"
+    >
       <h2 id="bug-heading" className="t-ui-heading" style={{ margin: 0 }}>
         Rapportera ett fel
       </h2>
       <p className="t-ui-caption muted" style={{ margin: "4px 0 8px" }}>
         Vad gjorde du, och vad hände? Vyn du är i skickas med.
       </p>
-      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={5} aria-label="Vad hände?" />
+      <textarea
+        ref={field}
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+        rows={5}
+        aria-label="Vad hände?"
+      />
       <div className="mk-row" style={{ gap: 8, marginTop: 8 }}>
         <button
           className="btn btn-primary"

@@ -752,6 +752,29 @@ export interface StepResult {
   beast: "held" | "took" | null;
   /** Det som skrivs i hovets protokoll. */
   minutes: Outcome["minutes"] | null;
+  /**
+   * Gärningen som moralen räknar på, och om samvetet prövades. Null när valet inte rörde moralen alls. `act` är null
+   * när ett försök aldrig blev en gärning.
+   */
+  moral: MoralReceipt | null;
+}
+
+export interface MoralReceipt {
+  act: string | null;
+  level: number;
+  humanity: number;
+  tested: boolean;
+}
+
+/**
+ * Kvittots rad om moralen (omtestet 7 december, R3): vad som faktiskt hände och varför det räknas, eller inte räknas,
+ * vid tröskeln. Synder räknas som i V20: en gärning på nivå N prövar samvetet när mänskligheten är N eller högre.
+ */
+export function moralLine(m: MoralReceipt): string {
+  if (m.act === null) return "Försöket blev aldrig en gärning, så samvetet prövades inte.";
+  const act = m.act.replace(/^./, (x) => x.toLowerCase()).replace(/[.!]$/, "");
+  const rule = `Vid mänsklighet ${m.humanity} prövar synder på nivå ${m.humanity} och lägre samvetet`;
+  return `Det du gjorde: ${act}. En synd på nivå ${m.level}. ${rule}, så det prövades${m.tested ? "" : " inte"}.`;
 }
 
 export function choose(
@@ -816,6 +839,11 @@ export function choose(
   // Förvandlingen: ett löfte bryts vad Humanity än är. Det är ofta just då det inte märks.
   for (const vow of breaks)
     effects.push({ type: "vow", vow, line: transformationLine(vow, act, ctx.tie?.name ?? null) });
+  const moral: MoralReceipt | null = sin
+    ? { act, level: sin.level, humanity: ctx.sheet.humanity, tested: conscience !== null }
+    : c.sin
+      ? { act: null, level: c.sin.level, humanity: ctx.sheet.humanity, tested: false }
+      : null;
   return {
     roll: r,
     conscience,
@@ -825,6 +853,7 @@ export function choose(
     effects,
     beast,
     minutes: out.minutes ?? null,
+    moral,
   };
 }
 
