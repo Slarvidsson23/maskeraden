@@ -20,8 +20,10 @@ for f in supabase/migrations/*.sql; do
   "${PSQL[@]}" -d "$DB" -f "$f"
 done
 "${PSQL[@]}" -d "$DB" -f supabase/seed.sql
-# Startdatan körs vid varje driftsättning och måste gå att köra igen.
-"${PSQL[@]}" -d "$DB" -f supabase/seed.sql
+# Startdatan körs vid varje driftsättning och måste gå att köra igen. Andra gången som vid driftsättningen, så att
+# mallen för spelarnas egna städer sparas.
+scripts/seed-som-en-sats.sh "/tmp/seed-$$.sql"
+"${PSQL[@]}" -d "$DB" -f "/tmp/seed-$$.sql"
 echo "seed: ok (två gånger)"
 
 fail=0

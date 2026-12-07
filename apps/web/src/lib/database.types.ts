@@ -3250,6 +3250,9 @@ isOneToOne: false
 "boon_act":
 { Args: { "p_action": string,"p_boon": string,"p_character": string,"p_from": string,"p_negative_marker": boolean,"p_text": string,"p_to": string,"p_transfer_persona": string }; Returns: Json
                            },
+"build_world":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "business_acquire":
 { Args: { "p_character": string,"p_slug": string }; Returns: Json
                            },
@@ -3318,6 +3321,9 @@ isOneToOne: false
                            },
 "choose_vows":
 { Args: { "p_character": string,"p_keys": (string)[] }; Returns: undefined
+                           },
+"chronicle_for_new_character":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "city_hour":
 { Args: { "p_at"?: string }; Returns: number
@@ -3496,7 +3502,7 @@ isOneToOne: false
 { Args: { "p_at"?: string }; Returns: string
                            },
 "game_mode":
-{ Args: Record<PropertyKey, never>; Returns: string
+{ Args: { "p_character"?: string }; Returns: string
                            },
 "generate_news":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -3610,6 +3616,9 @@ isOneToOne: false
 { Args: { "p_character": string }; Returns: {
               "deadline": string,"id": string,"level": string,"limits": string,"my_role": string,"other_label": string,"other_persona_id": string,"proposed_by": string,"request": string,"response": string,"secret": boolean,"status": string,"terms": string,"transferable": boolean,"trigger_text": string,"updated_at": string,"witness_label": string,"witness_status": string
             }[]
+                           },
+"my_chronicles":
+{ Args: Record<PropertyKey, never>; Returns: string[]
                            },
 "my_clues":
 { Args: { "p_character": string }; Returns: {
@@ -3747,7 +3756,7 @@ isOneToOne: false
             }[]
                            },
 "open_clans":
-{ Args: Record<PropertyKey, never>; Returns: (string)[]
+{ Args: { "p_character"?: string }; Returns: (string)[]
                            },
 "open_conflict_of":
 { Args: { "p_character": string }; Returns: string

@@ -63,7 +63,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       .select("slug, level, keeper_loyalty, extraction")
       .eq("owner_character_id", characterId),
     // Klanerna som har kommit till staden (säsong II öppnar en per kapitel).
-    db.rpc("open_clans"),
+    db.rpc("open_clans", { p_character: characterId }),
   ]);
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;

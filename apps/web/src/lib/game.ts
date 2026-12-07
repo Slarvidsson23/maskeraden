@@ -41,15 +41,18 @@ export interface Place {
   map_y?: number | null;
 }
 
-export function usePlaces(client: SupabaseClient | null) {
+/** Platserna i rollpersonens stad. Varje spelare har sin egen stad i enspelarläget. */
+export function usePlaces(client: SupabaseClient | null, chronicleId: string | null) {
   const [places, setPlaces] = useState<Place[]>([]);
   useEffect(() => {
-    client
-      ?.from("place")
+    if (!client || !chronicleId) return setPlaces([]);
+    void client
+      .from("place")
       .select(Q.places)
+      .eq("chronicle_id", chronicleId)
       .order("name")
       .then(({ data }) => setPlaces((data ?? []) as Place[]));
-  }, [client]);
+  }, [client, chronicleId]);
   return places;
 }
 

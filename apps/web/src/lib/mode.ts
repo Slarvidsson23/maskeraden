@@ -11,12 +11,14 @@ export type GameMode = "solo" | "multi";
 export const ModeContext = createContext<GameMode>("solo");
 
 /** Läser läget en gång. Tills svaret kommer gäller enspelarläget. */
-export function useGameModeLoader(client: SupabaseClient | null): GameMode {
+export function useGameModeLoader(client: SupabaseClient | null, characterId: string | null): GameMode {
   const [mode, setMode] = useState<GameMode>("solo");
   useEffect(() => {
     if (!client) return;
-    void rpc(client, "game_mode").then(({ data }) => setMode(data === "multi" ? "multi" : "solo"));
-  }, [client]);
+    void rpc(client, "game_mode", characterId ? { p_character: characterId } : {}).then(({ data }) =>
+      setMode(data === "multi" ? "multi" : "solo"),
+    );
+  }, [client, characterId]);
   return mode;
 }
 

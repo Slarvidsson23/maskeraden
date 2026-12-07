@@ -124,7 +124,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
   // Klanerna som går att välja just nu. Säsong II öppnar Gangrel, Malkavian och Tremere en i taget.
   const [openClans, setOpenClans] = useState<string[] | null>(null);
   useEffect(() => {
-    void rpc(client, "open_clans").then(({ data }) => setOpenClans((data as string[] | null) ?? null));
+    void rpc(client, "open_clans", {}).then(({ data }) => setOpenClans((data as string[] | null) ?? null));
   }, [client]);
   const report: CreationReport = useMemo(
     () => validateCreation(draft, { ...DEFAULT_CREATION_RULES, openClans: openClans ?? undefined }),

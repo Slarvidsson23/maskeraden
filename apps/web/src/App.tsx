@@ -95,9 +95,9 @@ export function App() {
   const closeTour = useCallback(() => setTour(null), []);
   const [contactsTab, setContactsTab] = useState<"people" | "factions" | "clans">("people");
   const [courtTab, setCourtTab] = useState<"court" | "standing" | "boons" | "domains" | "sheriff">("court");
-  const publicPlaces = usePlaces(signedIn ? supabase : null);
 
   const active = characters?.find((c) => c.status === "active") ?? null;
+  const publicPlaces = usePlaces(signedIn ? supabase : null, active?.chronicle_id ?? null);
   const [pilotTick, setPilotTick] = useState(0);
   const privatePlaces = usePrivatePlaces(signedIn ? supabase : null, active?.id ?? null, pilotTick);
   const places = [...publicPlaces, ...privatePlaces];
@@ -188,7 +188,7 @@ export function App() {
   // Det som kräver svar. Samma urval ger navigationens siffror och listan i I natt.
   const attention = useAttention(supabase, active?.id ?? null, `${pilotTick}-${view}-${viewSeq}`);
   // Avsnitten på sidan, för undernavigeringen och högerspalten. Läses om när vyn byts.
-  const mode = useGameModeLoader(supabase);
+  const mode = useGameModeLoader(supabase, active?.id ?? null);
   const page = usePageSections(`${view}-${active?.id ?? ""}`);
   // Gå till en vy, och sedan till ett ställe i den: "view:map#story-x" eller "inbox:offers".
   const goTo = (to: string) => {
