@@ -84,7 +84,6 @@ export function TonightView(props: {
       </ul>
     </section>
   );
-  const more = <NewsFeed news={props.paper ?? []} />;
   return (
     <section className="natt-uppslag">
       <div className="natt-sidan">
@@ -129,10 +128,6 @@ export function TonightView(props: {
             {props.openings}
             <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
             {props.lotsInvite}
-            <details className="natt-mer">
-              <summary>Tidningen</summary>
-              {more}
-            </details>
           </>
         )}
         {characters && characters.length > 0 && !active && (
@@ -154,6 +149,7 @@ export function TonightView(props: {
           <aside className="natt-marginal" aria-label="Marginalen">
             {props.margin}
             {calendar}
+            <NewsFeed news={props.paper ?? []} />
             {props.rest && (
               <div className="marginal-del natt-vila">
                 {props.rest}
