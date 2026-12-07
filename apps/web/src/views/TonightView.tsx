@@ -117,7 +117,9 @@ export function TonightView(props: {
           {props.sinceLast}
           <NewsFeed news={props.paper ?? []} />
           {props.attention}
-          {props.hoursLeft === 0 && <NightSpent onNavigate={props.onNavigate} solo={!!props.rest} />}
+          {props.hoursLeft === 0 && (
+            <NightSpent onNavigate={props.onNavigate} solo={!!props.rest} hoursMax={props.hoursMax} />
+          )}
           {props.waiting}
           {props.nextMoves}
           <p className="t-prose muted" style={{ maxWidth: 560, marginTop: 24 }}>
@@ -175,7 +177,7 @@ export function TonightView(props: {
  * Nattens timmar är slut. Rollen kan fortfarande tala, skriva och läsa, men inte göra något som kostar tid
  * förrän nästa natt börjar.
  */
-function NightSpent(props: { onNavigate?: (v: ViewId) => void; solo?: boolean }) {
+function NightSpent(props: { onNavigate?: (v: ViewId) => void; solo?: boolean; hoursMax?: number | null }) {
   const go = (v: ViewId, label: string) => (
     <button className="btn btn-quiet" onClick={() => props.onNavigate?.(v)}>
       {label}
@@ -191,8 +193,8 @@ function NightSpent(props: { onNavigate?: (v: ViewId) => void; solo?: boolean })
         Nattens timmar är slut
       </h2>
       <p className="t-prose-small">
-        Du har använt nattens {HOURS_PER_NIGHT} timmar. Jakt, stories, träning och undersökningar kostar tid
-        och får vänta.{" "}
+        Du har använt nattens {props.hoursMax ?? HOURS_PER_NIGHT} timmar. Jakt, berättelser, övning och
+        undersökningar får vänta. Du kan fortfarande prata, läsa och gå mellan platser.{" "}
         {props.solo
           ? "Gå till vila när du är klar, så börjar nästa natt. Medan du sover rör sig staden."
           : `Nya timmar kommer kl. 06.00, ${untilNextNightText()}. Följder av det du har gjort kan dyka upp under tiden.`}

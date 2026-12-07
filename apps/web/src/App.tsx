@@ -37,7 +37,7 @@ import { PersonasPanel, ScenePanel } from "./views/PilotPanels.tsx";
 import { useCityMap, useNews, useSettings, useSheriff, useUnread } from "./lib/del2.ts";
 import { CityMap, CourtAccess, ObservePanel, SettingsPanel, SheriffTab } from "./views/Del2Panels.tsx";
 import { BoonsTab, DomainsTab, StandingTab } from "./views/StandingView.tsx";
-import { useMyCharacters, useSession } from "./lib/session.ts";
+import { useMyCharacters, useSession, type SessionState } from "./lib/session.ts";
 import { ClansPanel, FactionsPanel } from "./views/Maktspelet.tsx";
 import { RaceSection } from "./views/Valet.tsx";
 import { SalonSection } from "./views/Salonger.tsx";
@@ -84,8 +84,18 @@ export function nightProgress(now: Date): number {
   return Math.min(1, sinceDusk / 12);
 }
 
+/**
+ * Varje inloggning får ett eget spel: när användaren byter (utloggning, ny gäst) byggs allt om från början, så att
+ * inget från förra sessionen syns medan den nya hämtas (granskningens F4).
+ */
 export function App() {
   const session = useSession(supabase);
+  const who = session.status === "signed_in" ? session.session.user.id : session.status;
+  return <Game key={who} session={session} />;
+}
+
+function Game(props: { session: SessionState }) {
+  const session = props.session;
   const signedIn = session.status === "signed_in";
   const { account, reload: reloadAccount } = useAccount(supabase, signedIn);
   const { characters, error, reload: reloadCharacters } = useMyCharacters(supabase, signedIn);
@@ -497,6 +507,7 @@ export function App() {
             stories={stories.stories}
             current={stories.current}
             hoursLeft={night?.hours_left ?? null}
+            hoursMax={night?.hours_max ?? null}
             setCurrent={stories.setCurrent}
             onDone={refresh}
             onGo={goTo}
@@ -799,6 +810,7 @@ export function App() {
             stories={stories.stories}
             current={stories.current}
             hoursLeft={night?.hours_left ?? null}
+            hoursMax={night?.hours_max ?? null}
             setCurrent={stories.setCurrent}
             onDone={refresh}
             onGo={goTo}

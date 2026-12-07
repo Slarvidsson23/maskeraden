@@ -1,3 +1,4 @@
+import { TIME_RULE } from "@maskeraden/rules-engine";
 import { Icon } from "@maskeraden/ui";
 import { useEffect, useState } from "react";
 import type { AttentionItem } from "../lib/attention.ts";
@@ -101,8 +102,7 @@ export function SubNav(props: { sections: Section[]; active: string | null }) {
 }
 
 const TIPS: Partial<Record<ViewId, string>> = {
-  tonight:
-    "Natten har sex timmar. Samtal, ögonblick och kunskap kostar ingen tid, och det gör inte heller att tala med folk i en scen.",
+  tonight: TIME_RULE,
   map: "Klicka på en plats för att se vem som är där och vad du kan göra. Jakten väljer du nedanför kartan.",
   scenes:
     "Välj vem du talar till, så ser du dina förslag. Det du redan har prövat i natt försvinner ur listan.",

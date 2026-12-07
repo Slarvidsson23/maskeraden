@@ -222,13 +222,46 @@ Deno.serve(async (req) => {
   };
   const currentView = () => (active ? viewOf(active, L!.ctx) : null);
 
+  const { data: areaRows } = await db.from("area").select("slug, name");
+  const areaName = new Map((areaRows ?? []).map((a) => [a.slug as string, a.name as string]));
+  /** En berättelse som spelaren ser den i listan och bland vägarna vidare. */
+  const listItem = (s: Story, chapter: string | null, here: { place: string | null; npcs: string[] }) => {
+    const mine = (runs ?? []).filter((r) => r.story_id === s.id);
+    const paused = mine.some((r) => r.status === "paused");
+    const counted = mine.filter((r) => r.status === "done");
+    const resting =
+      s.cooldown === "once" ? counted.length > 0 : counted.some((r) => r.chapter_id === chapter);
+    return {
+      id: s.id,
+      title: s.title,
+      teaser: personalize(s.teaser, L!.ctx.tie),
+      area: areaName.get(s.area) ?? s.area,
+      hours: s.hours,
+      thread: s.thread ?? null,
+      brief: s.brief ?? null,
+      perspective: s.perspective ?? null,
+      web: s.web ? { title: s.web.title } : null,
+      conversation: s.conversation
+        ? {
+            npc: NAMES[s.conversation.npc] ?? s.conversation.npc,
+            here: here.place === s.conversation.place && here.npcs.includes(s.conversation.npc),
+          }
+        : null,
+      status: active?.story_id === s.id ? "active" : paused ? "paused" : resting ? "resting" : "open",
+      categories: [
+        ...(s.scenario || s.thread ? ["plot"] : []),
+        ...(Object.values(s.nodes).some((n) => n.choices.some((c) => c.sin)) ? ["humanity"] : []),
+        ...(s.conversation ? ["conversation"] : []),
+        s.type,
+      ],
+    };
+  };
+
   if (path === "/list") {
     const [{ data: chapter }, here] = await Promise.all([
       db.rpc("current_chapter", { p_chronicle: L.chronicleId }),
       hereNow(db, characterId),
     ]);
-    const { data: areas } = await db.from("area").select("slug, name");
-    const areaName = new Map((areas ?? []).map((a) => [a.slug as string, a.name as string]));
     return json({
       // Kapitlets kvitto, när kaj 4 är avgjort och rollen hade en avsikt med det.
       receipt: kaj4Receipt(L.ctx),
@@ -237,42 +270,7 @@ Deno.serve(async (req) => {
         (s) =>
           allowed(s, L!.limits) &&
           (storyAvailable(s, L!.ctx) || (runs ?? []).some((r) => r.story_id === s.id && r.status !== "done")),
-      ).map((s) => {
-        const mine = (runs ?? []).filter((r) => r.story_id === s.id);
-        const paused = mine.some((r) => r.status === "paused");
-        // En story som rollen gick ifrån innan pausen fanns kan börjas om.
-        const counted = mine.filter((r) => r.status === "done");
-        const resting =
-          s.cooldown === "once" ? counted.length > 0 : counted.some((r) => r.chapter_id === chapter);
-        return {
-          id: s.id,
-          title: s.title,
-          teaser: personalize(s.teaser, L!.ctx.tie),
-          area: areaName.get(s.area) ?? s.area,
-          hours: s.hours,
-          thread: s.thread ?? null,
-          // Mötesunderlaget inför ett möte vid hovet.
-          brief: s.brief ?? null,
-          perspective: s.perspective ?? null,
-          // Uppdragsväven storyn hör till: ett spår ledde hit.
-          web: s.web ? { title: s.web.title } : null,
-          // Ett samtal: med vem, och om hen står där rollen står just nu.
-          conversation: s.conversation
-            ? {
-                npc: NAMES[s.conversation.npc] ?? s.conversation.npc,
-                here: here.place === s.conversation.place && here.npcs.includes(s.conversation.npc),
-              }
-            : null,
-          status: active?.story_id === s.id ? "active" : paused ? "paused" : resting ? "resting" : "open",
-          // Kategorier för spelaren att skilja berättelserna åt. Den första är den viktigaste.
-          categories: [
-            ...(s.scenario || s.thread ? ["plot"] : []),
-            ...(Object.values(s.nodes).some((n) => n.choices.some((c) => c.sin)) ? ["humanity"] : []),
-            ...(s.conversation ? ["conversation"] : []),
-            s.type,
-          ],
-        };
-      }),
+      ).map((s) => listItem(s, chapter as string | null, here)),
     });
   }
 
@@ -695,7 +693,23 @@ Deno.serve(async (req) => {
       });
     }
     // Det nya läget läses om, så att valen speglar blod och flaggor efter steget.
-    const after = r.done ? null : await load(db, characterId);
+    const after = await load(db, characterId);
+    // Det som valet öppnade: berättelser som går att börja nu men inte gick innan. Servern säger det, i samma svar,
+    // så att spelaren får sin väg vidare direkt (granskningens F1).
+    let opened: ReturnType<typeof listItem>[] = [];
+    if (r.done && !r.replay && after) {
+      const [{ data: chapter }, here] = await Promise.all([
+        db.rpc("current_chapter", { p_chronicle: L.chronicleId }),
+        hereNow(db, characterId),
+      ]);
+      opened = STORIES.filter(
+        (s) =>
+          s.id !== story.id &&
+          allowed(s, L!.limits) &&
+          !storyAvailable(s, L!.ctx) &&
+          storyAvailable(s, after.ctx),
+      ).map((s) => listItem(s, chapter as string | null, here));
+    }
     const { data: run } = await db
       .from("story_run")
       .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
@@ -725,6 +739,7 @@ Deno.serve(async (req) => {
       conscience: step.conscience ? step.conscience.result : null,
       beast: step.beast,
       current: !r.done && after && run ? viewOf(run as Run, after.ctx) : null,
+      opened,
     });
   }
 

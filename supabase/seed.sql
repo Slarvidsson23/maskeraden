@@ -597,7 +597,7 @@ on conflict do nothing;
 update public.place p set description = v.d
   from (values
     ('stadsmuseet', 'Stadsmuseets stora hall är Elysium. Här jagar ingen, här höjer ingen rösten, och Tove Svarte står i dörren och ser vem som kommer.'),
-    ('sista-skiftet', 'Klubben under hamnmagasinet där Nadja står bakom baren. Musiken är för hög för att någon ska höra vad man säger, vilket är meningen.'),
+    ('sista-skiftet', 'Klubben under järnvägsbron i Söderport där Nadja står bakom baren. Musiken är för hög för att någon ska höra vad man säger, vilket är meningen.'),
     ('kaj-4', 'Den stängda kajen där någon filmade något natten mot tisdag. Avspärrningsbandet har blåst sönder, men ingen har satt upp nytt.'),
     ('nattkliniken', 'Akutmottagningen vid färjeläget, med väntrum som aldrig är tomt och ett blodlager som räknas varje natt.'),
     ('farjeterminalen', 'Avgångshallen där nattfärjorna går. Bagageskåpen längs väggen har nummer, och några av dem har inte öppnats på månader.'),
