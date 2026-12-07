@@ -1192,15 +1192,16 @@ async function retainersWork(db: ReturnType<typeof serviceClient>, characterId: 
  * förut. Vem som rör sig avgörs av slumpen, men aldrig samma bifigur två gånger samma natt.
  */
 async function npcMoves(db: ReturnType<typeof serviceClient>, characterId: string): Promise<void> {
-  const [{ data: world }, { data: seen }, { data: c }] = await Promise.all([
+  const [{ data: world }, { data: seen }, { data: c }, { data: flags }] = await Promise.all([
     db.rpc("story_world", { p_character: characterId }),
     db.rpc("place_events_seen", { p_character: characterId }),
     db.from("character").select("true_clan, true_generation, temp_generation").eq("id", characterId).single(),
+    db.rpc("my_flags", { p_character: characterId }),
   ]);
   const ctx = {
     clan: (c as { true_clan?: string } | null)?.true_clan ?? "",
     selfControl: 0,
-    flags: {},
+    flags: (flags ?? {}) as Record<string, boolean>,
     world: { ...EMPTY_WORLD, ...((world ?? {}) as Partial<StoryWorld>) },
   } as unknown as StoryContext;
   const done = new Set((seen as string[] | null) ?? []);

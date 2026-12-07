@@ -51,6 +51,16 @@ export const EFFECTS: Readonly<Record<string, EffectInfo>> = {
     visibility: "Rollen, när följden inträffar.",
     bookkeeping: "Schemaläggs en gång; körs av nattbytet.",
   },
+  intrigue_clue: {
+    sources: ["story"],
+    visibility: "Rollen, som ett belägg. Vem det pekar på avgör spelservern ur stadens lottade intrig.",
+    bookkeeping: "Blir ett belägg om den skyldige eller ett falskt spår, en gång per nyckel.",
+  },
+  intrigue_accuse: {
+    sources: ["story"],
+    visibility: "Hovet, och rollen när hon får veta om hon hade rätt.",
+    bookkeeping: "Spelservern jämför med den lottade intrigen och sätter utfallet.",
+  },
   relation: {
     sources: ["story"],
     visibility: "Rollen, i bifigurens akt under Människor.",

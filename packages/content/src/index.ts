@@ -26,3 +26,4 @@ export * from "./klan.ts";
 export * from "./drag.ts";
 export * from "./manniskornas-bagar.ts";
 export * from "./slutet.ts";
+export * from "./intrig.ts";

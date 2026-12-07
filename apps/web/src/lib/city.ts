@@ -151,6 +151,8 @@ export interface StoryListItem {
   status: "open" | "resting" | "active" | "paused";
   /** Mötesunderlaget, för ett möte vid hovet. */
   brief?: CourtBrief | null;
+  /** En perspektivscen. */
+  perspective?: { npc: string; name: string } | null;
   /** Kategorier: plot, humanity, conversation och berättelsens typ. Den första är den viktigaste. */
   categories?: string[];
 }
@@ -210,6 +212,8 @@ export interface CourtBrief {
 }
 
 export interface StoryView {
+  /** En perspektivscen: spelaren är en bifigur i natt. */
+  perspective?: { npc: string; name: string } | null;
   /** Mötesunderlaget, tills första repliken är sagd. */
   brief?: CourtBrief | null;
   /** Det senaste valet hade inget slag och ingen följd, och kan tas tillbaka. */
