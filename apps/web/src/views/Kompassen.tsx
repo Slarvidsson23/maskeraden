@@ -27,6 +27,7 @@ export interface Compass {
     exposure: number;
     tie: string | null;
     tie_state: TieState | null;
+    tie_threat?: boolean;
   };
   curve: { date: string; humanity: number; exposure: number }[];
 }
@@ -154,6 +155,7 @@ function MasqueradeBox({ compass: c }: { compass: Compass }) {
             {c.truth.tie && (
               <li>
                 {c.truth.tie}. {TIE_STATES[c.truth.tie_state ?? "tryggt"]}
+                {c.truth.tie_threat && <b> {TIE_STATES.hotat}</b>}
               </li>
             )}
             <li>Maskeraden i staden: {exposureWord(c.truth.exposure)}.</li>

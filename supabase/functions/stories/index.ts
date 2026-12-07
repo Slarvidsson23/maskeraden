@@ -59,6 +59,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     { data: insights },
     { data: owned },
     { data: openClans },
+    { data: vows },
   ] = await Promise.all([
     db
       .from("character")
@@ -78,6 +79,8 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       .eq("owner_character_id", characterId),
     // Klanerna som har kommit till staden (säsong II öppnar en per kapitel).
     db.rpc("open_clans", { p_character: characterId }),
+    // Löftena från första natten som ännu håller: valen visar när de bryter ett.
+    db.from("vow").select("key").eq("character_id", characterId).is("broken_at", null),
   ]);
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;
@@ -110,6 +113,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
           }
         : null,
       insights: (insights ?? []).map((i) => i.key as string),
+      vows: (vows ?? []).map((v) => v.key as string),
     },
     bloodMax: generationLimits(c.temp_generation ?? c.true_generation ?? 13).maxBlood,
     chronicleId: c.chronicle_id,
@@ -608,8 +612,8 @@ Deno.serve(async (req) => {
       p_next: step.next,
       p_text: step.text,
       p_roll: step.roll,
-      // Följder för rörelser verkställs för sig nedan; resten i databasen som vanligt.
-      p_effects: step.effects.filter((e) => e.type !== "business" && e.type !== "relation"),
+      // Alla följder verkställs i samma transaktion som steget, också relationer och rörelser (M2).
+      p_effects: step.effects,
       p_area_slug: story.area,
       p_blood_max: L.bloodMax,
       p_title: story.title,
@@ -624,32 +628,6 @@ Deno.serve(async (req) => {
       done: boolean;
       replay: boolean;
     };
-    if (!r.replay) {
-      for (const e of step.effects) {
-        if (e.type === "relation") {
-          await db.rpc("relate", {
-            p_character: characterId,
-            p_npc: e.npc,
-            p_trust: e.trust ?? 0,
-            p_belief: e.belief ?? "",
-            p_note: e.note ?? "",
-            p_respect: e.respect ?? 0,
-            p_loyalty: e.loyalty ?? 0,
-          });
-          continue;
-        }
-        if (e.type !== "business") continue;
-        await db.rpc("business_story_effect", {
-          p_character: characterId,
-          p_slug: e.slug,
-          p_loyalty: e.loyalty ?? 0,
-          p_visibility: e.visibility ?? 0,
-          p_level: e.level ?? 0,
-          p_capital: e.capital ?? 0,
-          p_note: e.note,
-        });
-      }
-    }
     // Odjuret prövades: det blir en insikt, och insikterna räknas när egenskaperna delas ut.
     if (!r.replay && step.beast) {
       const took = step.beast === "took";

@@ -7,6 +7,7 @@ import {
   generationLimits,
   hunt,
   isDenied,
+  huntConsequences,
   type HuntMethodId,
   type HuntRights,
 } from "../../../packages/rules-engine/src/index.ts";
@@ -36,7 +37,8 @@ export interface HuntView {
 }
 
 export type HuntResult =
-  { data: { result: HuntView; replayed?: boolean } } | { response: Response; reason?: string };
+  | { data: { result: HuntView; replayed?: boolean; conscience?: string | null } }
+  | { response: Response; reason?: string };
 
 export async function runHunt(db: SupabaseClient, characterId: string, r: HuntRequest): Promise<HuntResult> {
   // Ett omsänt anrop efter ett tappat svar: samma utfall, inga nya tärningar och ingen ny timme.
@@ -124,5 +126,33 @@ export async function runHunt(db: SupabaseClient, characterId: string, r: HuntRe
     },
   });
   if (error) return { response: dbError(error) };
-  return { data: data as { result: HuntView; replayed?: boolean } };
+  const saved = data as { result: HuntView; replayed?: boolean };
+  // Det som faktiskt hände med människan bedöms som i en berättelse: samma gärning, samma följd (M2).
+  if (!saved.replayed && (out.vessel === "dead" || out.vessel === "hospital")) {
+    const [{ data: vows }, { data: tie }] = await Promise.all([
+      db.from("vow").select("key").eq("character_id", characterId).is("broken_at", null),
+      db.from("character").select("tie_name").eq("id", characterId).single(),
+    ]);
+    const moral = huntConsequences(
+      out.vessel,
+      {
+        humanity: sheet.humanity,
+        conscience: Number((s.virtues as Record<string, number> | null)?.conscience ?? 1),
+        vows: (vows ?? []).map((v) => v.key as string),
+        tieName: (tie?.tie_name as string | null) ?? null,
+      },
+      cryptoRng(),
+    );
+    if (moral.effects.length)
+      await db.rpc("apply_story_effects", {
+        p_character: characterId,
+        p_effects: moral.effects,
+        p_area_slug: null,
+        p_blood_max: bloodMax,
+        p_title: "Jakten",
+        p_source: "jakt",
+      });
+    return { data: { ...saved, conscience: moral.conscience?.result ?? null } };
+  }
+  return { data: saved };
 }
