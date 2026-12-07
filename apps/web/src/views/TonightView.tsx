@@ -84,12 +84,7 @@ export function TonightView(props: {
       </ul>
     </section>
   );
-  const more = (
-    <>
-      <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
-      <NewsFeed news={props.paper ?? []} />
-    </>
-  );
+  const more = <NewsFeed news={props.paper ?? []} />;
   return (
     <section className="natt-uppslag">
       <div className="natt-sidan">
@@ -132,9 +127,10 @@ export function TonightView(props: {
             </section>
             {/* Någon i staden behöver något: det kräver ett svar och står kvar synligt. */}
             {props.openings}
+            <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
             {props.lotsInvite}
             <details className="natt-mer">
-              <summary>Stadens trådar och tidningen</summary>
+              <summary>Tidningen</summary>
               {more}
             </details>
           </>
