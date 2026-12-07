@@ -23,6 +23,7 @@
 //   POST /characters/phone/send   { npc, body, via? }        sms, samtal (call) eller brev (letter); svaret kommer i hens ton
 //   POST /characters/rest          {}                         Gå till vila: natten tar slut (bara i en egen stad)
 //   POST /characters/shadow        { personaId }              Skugga någon man känner igen. Två timmar, en gång per natt
+//   POST /characters/haven/official { areaId|null, name }      Uppge ett tillhåll för hovet. null: sanningen igen
 //   POST /characters/retainers/candidates {}                  Människor som kan börja arbeta för rollen
 //   POST /characters/retainers/recruit { key, kind, approved } Tjänare (lön) eller ghoul (blod; godkänd eller hemlig)
 //   POST /characters/retainers/assign  { id, task, target? }   Uppdrag för natten: spana, tjana, vakta, blod
@@ -516,6 +517,14 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     if (error) return dbError(error);
     // Tjänarna har arbetat medan rollen sov.
     await retainersWork(db, characterId);
+    // Den som har ett falskt tillhåll i protokollet kan bli påkommen: en natt på tio.
+    const { data: h } = await db
+      .from("haven")
+      .select("area_id, official_area_id")
+      .eq("character_id", characterId)
+      .maybeSingle();
+    if (h?.official_area_id && h.official_area_id !== h.area_id && cryptoRng().d10() === 1)
+      await db.rpc("haven_lie_found", { p_character: characterId });
     // Tidningen har kommit ut när rollen vaknar: stadens vardag, vid sidan av följderna av det hon har gjort.
     const { data: c } = await db.from("character").select("chronicle_id").eq("id", characterId).single();
     if (c) {
@@ -560,6 +569,19 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       learned: out.learned.map((f) => ({ field: f.field, value: f.value })),
       noticed: out.noticed,
     });
+  }
+  if (path === "/haven/official") {
+    const area = b.areaId === null ? null : b.areaId;
+    const name = area === null ? null : str(b.name, 2, 60);
+    if ((area !== null && !isId(area)) || (area !== null && !name))
+      return problem("BAD_REQUEST", "Var, och vad kallar du det?");
+    const { error } = await db.rpc("haven_official", {
+      p_character: characterId,
+      p_area: area,
+      p_name: name,
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
   }
   if (path === "/retainers/candidates") {
     const { data } = await db.rpc("my_retainers", { p_character: characterId });

@@ -6,6 +6,7 @@
 //   POST /stories/leave    { runId }               Gå därifrån. Storyn pausas och kan fortsätta senare.
 //   POST /stories/back     { runId }               Backa: ta tillbaka ett val utan slag och utan följd
 //   POST /stories/wait                             Vänta och se på platsen där rollen står. En timme
+//   POST /stories/chronicle                        Krönikan: varje natt, som den var och som människorna såg den
 //   POST /stories/journal                          Dagboken: stories rollpersonen har upplevt, med det som hände
 import { kaj4Receipt, NPCS, STORIES, storyById, unseenEvents } from "../../../packages/content/src/index.ts";
 import {
@@ -104,6 +105,15 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     limits: (c.content_limits ?? {}) as Record<string, string>,
   };
 }
+
+/** Områdenas namn för krönikans mänskliga version. */
+const AREA_NAMES: Record<string, string> = {
+  "gamla-stan": "Gamla stan",
+  soderport: "Söderport",
+  centralstationen: "Centralstationen",
+  kajerna: "Kajerna",
+  farjelaget: "Färjeläget",
+};
 
 const NAMES: Record<string, string> = Object.fromEntries(NPCS.map((n) => [n.slug, n.name]));
 
@@ -297,6 +307,84 @@ Deno.serve(async (req) => {
           p_note: e.note ?? "",
         });
     return json({ text: ev.text, seen: false });
+  }
+
+  if (path === "/chronicle") {
+    // Krönikan: nätterna rollen har levt, i två versioner. Den odöda är det som hände. Den mänskliga är det en
+    // människa kunde se: tidningen, och en främling som syntes någonstans sent på natten.
+    const [{ data: nights }, { data: news }, { data: persona }] = await Promise.all([
+      db
+        .from("night")
+        .select("date, starts_at, ends_at")
+        .eq("chronicle_id", L.chronicleId)
+        .lte("starts_at", new Date().toISOString())
+        .order("date", { ascending: false })
+        .limit(30),
+      db
+        .from("news_item")
+        .select("headline, body, created_at")
+        .eq("chronicle_id", L.chronicleId)
+        .order("created_at", { ascending: false })
+        .limit(200),
+      db
+        .from("persona")
+        .select("short_desc")
+        .eq("character_id", characterId)
+        .eq("is_primary", true)
+        .maybeSingle(),
+    ]);
+    const desc = String(persona?.short_desc ?? "någon");
+    const Desc = desc.charAt(0).toUpperCase() + desc.slice(1);
+    const within = (at: string | null, n: { starts_at: string; ends_at: string }) =>
+      !!at && at >= n.starts_at && (n.ends_at === "infinity" || at < n.ends_at);
+    const HUMAN: Record<string, readonly string[]> = {
+      street: [
+        `${Desc} sågs i {area} efter midnatt. Ingen minns vad som hände där.`,
+        `I {area} gick ${desc} förbi en nattöppen kiosk två gånger. Biträdet tyckte att det var konstigt.`,
+      ],
+      job: [
+        `${Desc} hade ärenden i {area} och betalade kontant.`,
+        `Någon i {area} fick besök av ${desc} sent på natten. Det var ett kort möte.`,
+      ],
+      personal: [
+        `${Desc} satt länge med någon i {area}. De talade lågt.`,
+        `En granne i {area} hörde röster i trapphuset vid fyra. En av dem tillhörde ${desc}.`,
+      ],
+      lore: [
+        `${Desc} läste i {area} till långt in på natten.`,
+        `I {area} lyste det i ett fönster hela natten. Ingen vet vem som satt där.`,
+      ],
+    };
+    const done = (runs ?? []).filter((r) => r.status !== "active" && r.ended_at);
+    return json({
+      nights: (nights ?? [])
+        .map((n) => {
+          const mine = done.filter((r) => within(r.ended_at as string, n));
+          const undead = mine.map((r) => {
+            const st = storyById(r.story_id);
+            const lines = ((r.log ?? []) as { text: string | null }[])
+              .map((l) => l.text)
+              .filter((t): t is string => !!t);
+            return { title: st?.title ?? "En natt i staden", text: lines[lines.length - 1] ?? "" };
+          });
+          const human = [
+            ...(news ?? [])
+              .filter((x) => within(x.created_at as string, n))
+              .map((x) => ({ title: x.headline as string, text: x.body as string })),
+            ...mine.map((r, i) => {
+              const st = storyById(r.story_id);
+              const options = HUMAN[st?.type ?? "street"] ?? HUMAN.street!;
+              const area = AREA_NAMES[st?.area ?? ""] ?? "staden";
+              return {
+                title: null,
+                text: options[(i + String(n.date).length) % options.length]!.replace("{area}", area),
+              };
+            }),
+          ];
+          return { date: n.date as string, undead, human };
+        })
+        .filter((n) => n.undead.length > 0 || n.human.length > 0),
+    });
   }
 
   if (path === "/journal") {

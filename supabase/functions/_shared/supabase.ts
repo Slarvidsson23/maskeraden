@@ -76,6 +76,7 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
     "DENIED",
     "Du har redan tre människor som arbetar för dig. Fler går inte att hålla reda på.",
   ],
+  NO_HAVEN: ["DENIED", "Du har inget tillhåll än."],
   ALREADY_SEEN: ["DENIED", "Det har du redan sett här."],
   ALREADY_TONIGHT: ["DENIED", "Du har redan tagit reda på något om hen i natt. Fler frågor skulle märkas."],
   ALREADY_SHADOWED: ["DENIED", "Du har redan skuggat hen i natt. Hen skulle märka det."],

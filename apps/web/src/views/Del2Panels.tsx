@@ -718,7 +718,7 @@ export function NewsFeed(props: { news: NewsItem[] }) {
       </div>
       <div className="mk-col" style={{ maxWidth: 640, marginTop: 8 }}>
         {props.news.slice(0, 5).map((n, i) => (
-          <article key={i} className="mk-card newspaper">
+          <article key={i} className="mk-card newspaper world-human">
             <div className="newspaper-masthead">
               <span>{n.medium}</span>
               <span>

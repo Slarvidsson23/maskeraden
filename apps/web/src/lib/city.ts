@@ -14,6 +14,11 @@ export interface Haven {
   storage: number;
   rooms: string[];
   area_id: string;
+  /** Tillhållet rollen har uppgett för hovet, när det inte är det verkliga. */
+  official_area_id?: string | null;
+  official_name?: string | null;
+  /** När någon såg att det officiella var en lögn. */
+  lie_found_at?: string | null;
 }
 
 export interface Routine {
