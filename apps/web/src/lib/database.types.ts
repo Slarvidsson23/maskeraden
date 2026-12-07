@@ -301,6 +301,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"bug_report": {
+                  Row: {
+                    "account_id": string | null,"agent": string | null,"body": string,"created_at": string,"id": string,"status": string,"view": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id"?: string | null,"agent"?: string | null,"body": string,"created_at"?: string,"id"?: string,"status"?: string,"view": string
+                  }
+                  Update: {
+                    "account_id"?: string | null,"agent"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"status"?: string,"view"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bug_report_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"business": {
                   Row: {
                     "acquired_at": string | null,"area_id": string,"blood": number,"chronicle_id": string,"clans": (string)[],"extraction": string,"extraction_chapters": number,"hunt": number,"hunted_night": string | null,"id": string,"keeper_loyalty": number,"kind": string,"level": number,"name": string,"owner_character_id": string | null,"owner_persona_id": string | null,"rumored_level": number,"slug": string,"starved_chapter": string | null,"tended_chapter": string | null,"visibility": number
@@ -3824,6 +3844,9 @@ isOneToOne: false
 "my_court":
 { Args: { "p_character": string }; Returns: Json
                            },
+"my_data_export":
+{ Args: { "p_account": string }; Returns: Json
+                           },
 "my_dossiers":
 { Args: { "p_character": string }; Returns: Json
                            },
@@ -4067,6 +4090,9 @@ isOneToOne: false
 "publish_edict":
 { Args: { "p_body": string,"p_chronicle": string,"p_label": string,"p_title": string }; Returns: string
                            },
+"purge_account":
+{ Args: { "p_account": string }; Returns: undefined
+                           },
 "purse_add":
 { Args: { "p_capital": number,"p_chapter": string,"p_character": string,"p_influence": number,"p_intel": number,"p_kind": string,"p_note": string,"p_sphere": string }; Returns: undefined
                            },
@@ -4119,6 +4145,9 @@ isOneToOne: false
                            },
 "remove_board_post":
 { Args: { "p_character": string,"p_post": string }; Returns: undefined
+                           },
+"report_bug":
+{ Args: { "p_account": string,"p_agent": string,"p_body": string,"p_view": string }; Returns: string
                            },
 "request_answer":
 { Args: { "p_answer": string,"p_character": string,"p_knowledge": string,"p_request": string,"p_text": string }; Returns: string
