@@ -312,7 +312,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await reloadTo(pCleo, "I natt");
     await expect(sectionWith(pCleo, "Väntar på dig")).toContainText("Inez Sand");
     await a11y(pCleo, "I natt med det som väntar", issues);
-    await go(pCleo, "Kontakter");
+    await go(pCleo, "Kontaktbok");
     await expect(sectionWith(pCleo, "Människor du har mött")).toContainText("Nadja Ryd");
   });
 
@@ -328,7 +328,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(pAda.getByText(/Någon har svarat Disa/)).toBeVisible();
     await expect(pAda.getByText(/Bo Ek.*Disa|Disa.*Bo Ek/)).toHaveCount(0);
 
-    await go(pBo, "Kontakter");
+    await go(pBo, "Kontaktbok");
     const met = sectionWith(pBo, "Människor du har mött");
     await expect(met).toContainText("Disa West");
     await expect(met).toContainText("tycker om dig");
@@ -446,7 +446,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
   });
 
   await test.step("Ada lämnar kvittot till sheriffen, som lägger fram det vid hovet", async () => {
-    await reloadTo(pAda, "Kontakter");
+    await reloadTo(pAda, "Kontaktbok");
     const ev = sectionWith(pAda, "Bevis du har").locator("article", { hasText: "Garderobskvittot" });
     await ev.getByLabel("Lämna beviset: till vem", { exact: true }).selectOption({ label: "Siv Berg" });
     await expect(ev).toContainText("Du lämnar originalet till Siv Berg. Det försvinner ur dina bevis.");

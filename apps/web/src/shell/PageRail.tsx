@@ -178,7 +178,7 @@ export function PageRail(props: {
             <button
               type="button"
               className="rail-link"
-              onClick={() => props.onGo(`view:tonight#story-${thread.id}`)}
+              onClick={() => props.onGo(`view:map#story-${thread.id}`)}
             >
               <Icon name="lore" className="heading-icon" />
               {thread.thread!.title}, del {thread.thread!.step}: {thread.title}
@@ -190,7 +190,7 @@ export function PageRail(props: {
               key={s.id}
               type="button"
               className="rail-link"
-              onClick={() => props.onGo(`view:tonight#story-${s.id}`)}
+              onClick={() => props.onGo(`view:map#story-${s.id}`)}
             >
               <Icon name="person" className="heading-icon" />
               Tala med {s.conversation!.npc}
@@ -210,7 +210,7 @@ export function PageRail(props: {
             key={s.id}
             type="button"
             className="rail-link"
-            onClick={() => props.onGo(`view:tonight#story-${s.id}`)}
+            onClick={() => props.onGo(`view:map#story-${s.id}`)}
           >
             {s.title}
             <span className="rail-sub">{s.area}</span>

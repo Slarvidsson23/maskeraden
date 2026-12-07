@@ -20,7 +20,8 @@ export function TonightView(props: {
   /** Nattens längd i timmar (i en egen stad efter hunger och Vilja). */
   hoursMax?: number | null;
   events?: CalendarEvent[];
-  onCalendar?: () => void;
+  /** Öppna just det evenemanget i inkorgens kalender. */
+  onCalendar?: (eventId: string) => void;
   scenarios?: PublicScenario[];
   clues?: Clue[];
   sanctions?: Sanction[];
@@ -111,17 +112,19 @@ export function TonightView(props: {
               )}
             </div>
           )}
+          {/* Det pågående eller nästa ärendet först, sedan det som kräver svar och högst två förslag. Kompassen,
+              valen som hör till första natten och återblicken kommer efter (granskningens F5). */}
+          {props.waiting}
+          {props.attention}
+          {props.hoursLeft === 0 && (
+            <NightSpent onNavigate={props.onNavigate} solo={!!props.rest} hoursMax={props.hoursMax} />
+          )}
+          {props.nextMoves}
           {props.compass}
           {props.lotsInvite}
           {props.ambitionCard}
           {props.sinceLast}
           <NewsFeed news={props.paper ?? []} />
-          {props.attention}
-          {props.hoursLeft === 0 && (
-            <NightSpent onNavigate={props.onNavigate} solo={!!props.rest} hoursMax={props.hoursMax} />
-          )}
-          {props.waiting}
-          {props.nextMoves}
           <p className="t-prose muted" style={{ maxWidth: 560, marginTop: 24 }}>
             {props.inScene
               ? `Du är på ${props.inScene}.`
@@ -145,7 +148,7 @@ export function TonightView(props: {
                     key={e.id}
                     className="mk-card pick"
                     style={{ textAlign: "left" }}
-                    onClick={props.onCalendar}
+                    onClick={() => props.onCalendar?.(e.id)}
                   >
                     <div className="t-ui-label">{e.title}</div>
                     <div className="t-ui-caption muted">
@@ -211,7 +214,7 @@ function NightSpent(props: { onNavigate?: (v: ViewId) => void; solo?: boolean; h
       <div className="mk-row" style={{ flexWrap: "wrap", gap: 8 }}>
         {go("scenes", "Scener")}
         {go("inbox", "Inkorg")}
-        {go("contacts", "Kontakter")}
+        {go("contacts", "Kontaktbok")}
         {go("map", "Dagboken på kartan")}
       </div>
     </section>

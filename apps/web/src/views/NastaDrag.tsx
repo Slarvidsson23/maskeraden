@@ -93,7 +93,8 @@ export function NextMoves(props: { moves: Move[]; onGo: (v: ViewId) => void; onS
         Det som står på spel
       </h2>
       <ul className="next-list">
-        {props.moves.map((m) => (
+        {/* Högst två förslag i taget, så att det viktigaste syns (granskningens F5). */}
+        {props.moves.slice(0, 2).map((m) => (
           <li key={m.key} className="next-item">
             <div className="next-stake">
               <span className="t-prose">{m.stake}</span>

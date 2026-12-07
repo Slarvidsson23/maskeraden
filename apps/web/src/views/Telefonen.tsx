@@ -33,7 +33,7 @@ interface Message {
 
 const APPS: { id: App; label: string; icon: IconName }[] = [
   { id: "messages", label: "Meddelanden", icon: "letter" },
-  { id: "contacts", label: "Kontakter", icon: "people" },
+  { id: "contacts", label: "Ring eller skriv", icon: "people" },
   { id: "news", label: "Nyheter", icon: "paper" },
   { id: "notes", label: "Anteckningar", icon: "lore" },
   { id: "calendar", label: "Kalender", icon: "hourglass" },
@@ -64,6 +64,8 @@ export function PhoneView(props: {
   events: CalendarEvent[];
   /** Gå till kartan, för den som vill gå dit i stället för att skriva. */
   onMap: () => void;
+  /** Öppna ett mål i appen, till exempel ett evenemang i inkorgens kalender. */
+  onGo?: (to: string) => void;
 }) {
   const [app, setApp] = useState<App>("home");
   const compass = useCompass(app === "calendar" ? props.client : null, props.characterId, app);
@@ -228,11 +230,19 @@ export function PhoneView(props: {
                 <li className="t-ui-caption muted">Inget i kalendern.</li>
               )}
               {props.events.map((e) => (
-                <li key={e.id} className="phone-row static">
-                  <span className="t-ui-label">{e.title}</span>
-                  <span className="t-ui-caption muted">
-                    {when(e.starts_at)} · {e.place}
-                  </span>
+                <li key={e.id}>
+                  {/* Samma evenemang som i inkorgen: ett tryck öppnar just det (granskningens F7). */}
+                  <button
+                    type="button"
+                    className="phone-row"
+                    onClick={() => props.onGo?.(`inbox:calendar#event-${e.id}`)}
+                  >
+                    <span className="t-ui-label">{e.title}</span>
+                    <span className="t-ui-caption muted">
+                      {when(e.starts_at)} · {e.place}
+                      {e.my_status === "yes" ? " · du kommer" : e.my_status === "maybe" ? " · kanske" : ""}
+                    </span>
+                  </button>
                 </li>
               ))}
             </ul>

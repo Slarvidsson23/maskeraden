@@ -22,7 +22,7 @@ const NAV: { id: ViewId; label: string; icon: IconName | "court"; group: string 
   { id: "map", label: "Karta", icon: "place", group: "Natten" },
   { id: "scenes", label: "Scener", icon: "scene", group: "Natten" },
   { id: "inbox", label: "Inkorg", icon: "letter", group: "Staden" },
-  { id: "contacts", label: "Kontakter", icon: "people", group: "Staden" },
+  { id: "contacts", label: "Kontaktbok", icon: "people", group: "Staden" },
   { id: "court", label: "Hov", icon: "court", group: "Staden" },
   { id: "haven", label: "Tillhåll", icon: "haven", group: "Du" },
   { id: "businesses", label: "Rörelser", icon: "business", group: "Du" },
