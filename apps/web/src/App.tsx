@@ -43,6 +43,7 @@ import { RaceSection } from "./views/Valet.tsx";
 import { SalonSection } from "./views/Salonger.tsx";
 import { HuntSection } from "./views/Skattjakten.tsx";
 import { ContactsView } from "./views/ContactsView.tsx";
+import { CompassHeader, useCompass } from "./views/Kompassen.tsx";
 import { requestOpenPerson } from "./views/Personakter.tsx";
 import { AttentionPanel, CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
 import { attentionBadges, useAttention, type AttentionItem } from "./lib/attention.ts";
@@ -183,6 +184,7 @@ export function App() {
     view === "tonight" ? (active?.id ?? null) : null,
     pilotTick + viewSeq,
   );
+  const compass = useCompass(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
   const season = useSeason(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
   const city = useCityKnowledge(supabase, view === "contacts" ? (active?.id ?? null) : null, pilotTick);
   // Tidningen läses i alla vyer: den står i I natt och i telefonen, som finns bredvid allt på en dator.
@@ -325,6 +327,7 @@ export function App() {
         sanctions={sanctions}
         paper={paper}
         season={season}
+        compass={<CompassHeader compass={compass} />}
         rest={
           active && mode === "solo" ? (
             <RestButton

@@ -42,6 +42,8 @@ export function TonightView(props: {
   /** Finns ett nästa drag? Då är det huvudknappen, och "Gå ut i natten" blir ett alternativ. */
   hasNextMove?: boolean;
   blood?: { current: number; max: number } | null;
+  /** Kapitlets fråga, nästa avgörande och Maskeraden och människan. */
+  compass?: React.ReactNode;
   /** Säsongen som pågår. Utan säsong visas bara kapitlet. */
   season?: Season | null;
   /** Gå till vila (bara i en egen stad, där spelaren avslutar natten själv). */
@@ -109,6 +111,7 @@ export function TonightView(props: {
               )}
             </div>
           )}
+          {props.compass}
           {props.lotsInvite}
           {props.ambitionCard}
           {props.sinceLast}

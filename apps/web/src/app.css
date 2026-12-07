@@ -2442,3 +2442,58 @@ button.mk-card:hover,
   outline: 2px solid var(--brass);
   outline-offset: 1px;
 }
+
+/* Överst i I natt: kapitlets fråga, nästa avgörande, Maskeraden och människan. */
+.compass {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  margin: 16px 0;
+}
+.compass ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+.compass-share {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.compass-share progress {
+  width: 160px;
+}
+.compass-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px 20px;
+  margin-top: 6px;
+}
+.compass-curves {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.spark {
+  margin: 0;
+}
+.spark-base {
+  stroke: var(--line);
+}
+.spark-line {
+  fill: none;
+  stroke-width: 2;
+}
+.spark-line.spark-brass {
+  stroke: var(--brass);
+}
+.spark-line.spark-blood {
+  stroke: var(--blood);
+}
+.spark-dot.spark-brass {
+  fill: var(--brass);
+}
+.spark-dot.spark-blood {
+  fill: var(--blood);
+}
