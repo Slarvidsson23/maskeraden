@@ -36,6 +36,7 @@ export const FN_NADJA: Story = {
         {
           id: "honest",
           label: "Sätt dig och säg som det är: du är ny och vet ingenting.",
+          intent: "Få hjälp genom att vara ärlig.",
           outcomes: {
             auto: {
               next: "rules",
@@ -55,6 +56,7 @@ export const FN_NADJA: Story = {
         {
           id: "tough",
           label: "Säg att du klarar dig själv.",
+          intent: "Inte visa dig svag för första bästa.",
           outcomes: {
             auto: {
               next: "rules",
@@ -66,6 +68,7 @@ export const FN_NADJA: Story = {
         {
           id: "read",
           label: "Säg ingenting. Läs av henne först.",
+          intent: "Förstå vem hon är innan hon förstår dig.",
           roll: { pool: ["attributes.perception", "abilities.empathy"], difficulty: 6 },
           outcomes: {
             success: {
@@ -102,6 +105,7 @@ export const FN_NADJA: Story = {
         {
           id: "film",
           label: "”Vilken film?”",
+          intent: "Få veta det som ingen vill prata om.",
           outcomes: {
             auto: {
               next: "errand",
@@ -121,6 +125,7 @@ export const FN_NADJA: Story = {
         {
           id: "help",
           label: "Fråga om det finns något du kan göra för stället.",
+          intent: "Bli någon Nadja räknar med.",
           outcomes: {
             auto: {
               next: "errand",
@@ -132,6 +137,7 @@ export const FN_NADJA: Story = {
         {
           id: "thirst",
           label: "Fråga om hon har något att dricka. Riktigt dricka.",
+          intent: "Få bort hungern innan den tar över.",
           requires: [{ type: "hungry" }],
           outcomes: {
             auto: {
@@ -150,6 +156,8 @@ export const FN_NADJA: Story = {
         {
           id: "take",
           label: "Ta väskan.",
+          intent:
+            "Göra Nadja en tjänst och få ett första ärende i staden. Det tar dig till Nattkliniken vid Färjeläget.",
           outcomes: {
             auto: {
               next: "END",
@@ -164,6 +172,7 @@ export const FN_NADJA: Story = {
         {
           id: "why",
           label: "Fråga varför hon inte hämtar det själv.",
+          intent: "Veta vad du ger dig in i innan du säger ja.",
           outcomes: {
             auto: {
               next: "END",
@@ -185,6 +194,7 @@ export const FN_NADJA: Story = {
         {
           id: "refuse",
           label: "Säg nej. Du är ingens bud.",
+          intent: "Inte låta någon annan bestämma vad du gör första natten.",
           outcomes: {
             auto: {
               next: "refused",
@@ -203,6 +213,7 @@ export const FN_NADJA: Story = {
         {
           id: "change",
           label: "Vänd och ta väskan ändå.",
+          intent: "Ändra dig, innan dörren hinner slå igen.",
           outcomes: {
             auto: {
               next: "END",
@@ -217,6 +228,7 @@ export const FN_NADJA: Story = {
         {
           id: "go",
           label: "Gå utan väskan.",
+          intent: "Klara natten på egen hand.",
           outcomes: {
             auto: {
               next: "END",
@@ -264,12 +276,14 @@ export const FN_NATTKLINIKEN: Story = {
         {
           id: "business",
           label: "Säg att du har kommit för att hämta det Nadja ska ha.",
+          intent: "Göra ärendet.",
           requires: [{ type: "flag", key: "fn.uppdraget" }],
           outcomes: { auto: { next: "cold" } },
         },
         {
           id: "own",
           label: "Säg att du är hungrig och har hört att hon kan hjälpa.",
+          intent: "Få blod utan att jaga.",
           outcomes: {
             auto: {
               next: "cold",
@@ -325,6 +339,7 @@ export const FN_NATTKLINIKEN: Story = {
         {
           id: "wait",
           label: "Lägg påsarna i väskan och vänta med den stängd.",
+          intent: "Göra som Nadja sa, och inget mer.",
           outcomes: {
             auto: {
               next: "back",
@@ -372,6 +387,7 @@ export const FN_NATTKLINIKEN: Story = {
         {
           id: "files",
           label: "Titta i hennes pärm på skrivbordet medan hon är borta.",
+          intent: "Ta reda på vad som egentligen hämtas här.",
           risk: "Om hon kommer tillbaka för tidigt ser hon dig.",
           roll: { pool: ["attributes.wits", "abilities.investigation"], difficulty: 6 },
           outcomes: {
@@ -403,6 +419,7 @@ export const FN_NATTKLINIKEN: Story = {
         {
           id: "ask",
           label: "Fråga vem som ringde.",
+          intent: "Veta vem som håller koll på Nadjas ärenden.",
           outcomes: {
             auto: {
               next: "END",
@@ -424,6 +441,7 @@ export const FN_NATTKLINIKEN: Story = {
         {
           id: "go",
           label: "Tacka och gå med väskan.",
+          intent: "Få väskan till Nadja utan fler frågor.",
           outcomes: {
             auto: {
               next: "END",
@@ -444,6 +462,7 @@ export const FN_NATTKLINIKEN: Story = {
         {
           id: "sorry",
           label: "Be om ursäkt och lägg tillbaka pärmen.",
+          intent: "Rädda det förtroende som finns kvar.",
           outcomes: {
             auto: {
               next: "END",
@@ -464,6 +483,7 @@ export const FN_NATTKLINIKEN: Story = {
         {
           id: "lie",
           label: "Säg att du letade efter en penna för att skriva ett kvitto.",
+          intent: "Ta dig ur det med en lögn.",
           roll: { pool: ["attributes.manipulation", "abilities.subterfuge"], difficulty: 7 },
           outcomes: {
             success: {

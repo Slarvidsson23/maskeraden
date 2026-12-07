@@ -2562,3 +2562,20 @@ button.mk-card:hover,
   border-style: dashed;
   font-style: italic;
 }
+
+/* Tryckytor (M5 efter granskningen, WCAG 2.2): knappar och telefonens rader är minst 44 px höga. */
+.btn,
+.phone-row,
+.rail-link {
+  min-height: 44px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+/* Bandkortet i I natt. */
+.tie-card .btn {
+  text-align: left;
+}
