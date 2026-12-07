@@ -142,3 +142,46 @@ describe("jakt", () => {
     expect(o.blood).toBe(1);
   });
 });
+
+describe("förutsättningarna före en jakt (M4)", () => {
+  it("visar pott, svårighet och varför", async () => {
+    const { huntPreview, isDenied } = await import("../src/index.ts");
+    const p = huntPreview({
+      sheet: {
+        kind: "vampire",
+        attributes: {
+          strength: 2,
+          dexterity: 2,
+          stamina: 2,
+          charisma: 3,
+          manipulation: 2,
+          appearance: 2,
+          perception: 2,
+          intelligence: 2,
+          wits: 2,
+        },
+        abilities: { streetwise: 2 },
+        disciplines: {},
+        willpowerPerm: 4,
+        willpowerCur: 4,
+        bloodCur: 3,
+        humanity: 7,
+        generation: 13,
+      },
+      clan: "brujah",
+      bloodMax: 10,
+      selfControl: 3,
+      area: { huntDifficulty: 6, capacityLeft: 0, exposure: 3 },
+      rights: "commons",
+      method: "streetwise",
+      failuresTonight: 1,
+    });
+    if (isDenied(p)) throw new Error(p.reason);
+    expect(p.difficulty).toBe(10);
+    expect(p.reasons).toEqual([
+      "Området är oroligt (+1)",
+      "Bytet är slut här i natt (+2)",
+      "Ett misslyckat försök här i natt (+1)",
+    ]);
+  });
+});

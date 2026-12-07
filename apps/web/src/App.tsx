@@ -294,6 +294,8 @@ function Game(props: { session: SessionState }) {
   );
   // Berättelserna läses i alla vyer: högerspalten visar vägar vidare var spelaren än är.
   const stories = useStories(supabase, active?.id ?? null, tick + viewSeq);
+  const nadjaStory = (stories.stories ?? []).find((s) => s.id === "fn-nadja");
+  const firstMeetingDone = !nadjaStory || nadjaStory.status === "resting";
   const court = useCourt(supabase, view === "court" ? (active?.id ?? null) : null, tick);
   const staffRoles = useStaffRoles(supabase, signedIn);
   const refresh = () => {
@@ -400,6 +402,9 @@ function Game(props: { session: SessionState }) {
                     (r.chapter_done
                       ? "Du vaknar. Ett kapitel har tagit slut medan du sov."
                       : "Du vaknar. En ny natt har börjat.") +
+                    (r.season
+                      ? ` Säsong ${["", "I", "II", "III"][r.season] ?? r.season} är slut, och en ny har börjat.`
+                      : "") +
                     (r.traits?.length ? ` ${r.traits.join(" ")}` : ""),
                 });
                 refresh();
@@ -451,7 +456,9 @@ function Game(props: { session: SessionState }) {
         }
         onNavigate={setView}
         ambitionCard={
-          active && active.kind === "vampire" && !active.ambition ? (
+          // De permanenta valen kommer när de går att förstå: efter första mötet med Nadja (granskningens F5).
+          // Fram till dess, och tills de är sparade, står de kvar här i I natt.
+          !firstMeetingDone ? null : active && active.kind === "vampire" && !active.ambition ? (
             <AmbitionCard client={client} character={active} onDone={reloadCharacters} />
           ) : active && active.kind === "vampire" && !active.vows_chosen_at ? (
             <VowsCard client={client} character={active} onDone={reloadCharacters} />
@@ -931,6 +938,7 @@ function Game(props: { session: SessionState }) {
                 clan,
                 blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : undefined,
                 capital,
+                here: scene ? scene.place.name : null,
               }
             : null
         }

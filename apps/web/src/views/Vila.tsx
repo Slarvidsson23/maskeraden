@@ -10,7 +10,7 @@ export function RestButton(props: {
   client: SupabaseClient;
   characterId: string;
   hoursLeft: number | null;
-  onRested: (r: { date: string; chapter_done: boolean; traits?: string[] }) => void;
+  onRested: (r: { date: string; chapter_done: boolean; traits?: string[]; season?: number | null }) => void;
 }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -20,12 +20,12 @@ export function RestButton(props: {
   async function rest() {
     setBusy(true);
     setError(null);
-    const r = await callFn<{ date: string; chapter_done: boolean; traits?: string[] }>(
-      props.client,
-      "characters/rest",
-      {},
-      { characterId: props.characterId },
-    );
+    const r = await callFn<{
+      date: string;
+      chapter_done: boolean;
+      traits?: string[];
+      season?: number | null;
+    }>(props.client, "characters/rest", {}, { characterId: props.characterId });
     setBusy(false);
     setAsking(false);
     if (!r.ok) return setError(r.error.detail);

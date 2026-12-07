@@ -287,7 +287,98 @@ export const AVSKEDET: Story = {
   },
 };
 
-export const BANDET: readonly Story[] = [SVARA_INNAN, VEM_VET, AVSKEDET];
+/**
+ * Den som inte har något band får en egen människa att komma tillbaka till: Elin Strand i kiosken vid
+ * busstationen i Söderport. Mötet återkommer en gång per kapitel, kostar ingen tid och har egna vinster och risker
+ * av samma storlek som bandets, så att ett tomt fält aldrig blir det bästa sättet att spela.
+ */
+export const KIOSKEN: Story = {
+  id: "kiosken",
+  version: 1,
+  title: "Kiosken vid busstationen",
+  teaser: "Elin Strand sitter i kiosken med sin kursbok, som vanligt. Hon känner igen dig nu.",
+  type: "personal",
+  register: "private",
+  area: "soderport",
+  themes: [],
+  hours: 0,
+  cooldown: "chapter",
+  requires: [
+    { type: "flag", key: "fn.6" },
+    { type: "tie", states: ["forlorat"] },
+    { type: "npc", npc: "elin-strand", met: true },
+  ],
+  entry: "start",
+  nodes: {
+    start: {
+      id: "start",
+      text: "Elin tar av sig hörlurarna när du kommer. ”Du igen. Kaffe? Det är gratis efter två, ingen köper det ändå.” Hon har en tenta på fredag och har inte sovit.",
+      choices: [
+        {
+          id: "prata",
+          label: "Ta kaffet, och fråga om tentan.",
+          intent: "Vara någon som frågar, en stund.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon förklarar njurarnas filtrering för dig med två sockerbitar och ett lock. Du förstår ingenting och skrattar ändå. Kaffet kallnar i din hand.",
+              effects: [
+                { type: "relation", npc: "elin-strand", trust: 1, note: "Frågade om tentan och lyssnade." },
+                { type: "willpower", amount: 1 },
+              ],
+            },
+          },
+        },
+        {
+          id: "hjalpa",
+          label: "Säg att hon ska sova en timme. Du håller kiosken.",
+          intent: "Ge henne något, utan att ta något.",
+          risk: "Någon kan komma förbi och undra vem du är.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon somnar på pallen bakom disken innan hon hunnit protestera. Du säljer två paket cigaretter och en kvällstidning. När hon vaknar har du gått, och kassan stämmer.",
+              effects: [
+                {
+                  type: "relation",
+                  npc: "elin-strand",
+                  trust: 1,
+                  loyalty: 1,
+                  note: "Höll kiosken medan hon sov.",
+                },
+                {
+                  type: "insight",
+                  key: "kiosken.vakade",
+                  title: "Du vakade över någon",
+                  text: "En natt höll du Elins kiosk medan hon sov, och tog ingenting.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "dricka",
+          label: "Följ med henne ut på rökpausen, där ingen ser.",
+          intent: "Få bort hungern.",
+          requires: [{ type: "hungry" }],
+          sin: { level: 7, act: "Drack av Elin, som litade på dig" },
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Efteråt sitter hon på trottoarkanten och undrar varför hon är så yr. Du köper en juice åt henne i hennes egen kiosk.",
+              effects: [
+                { type: "blood", amount: 2 },
+                { type: "relation", npc: "elin-strand", trust: -1, note: "Blev yr på rökpausen, med dig." },
+              ],
+            },
+          },
+        },
+      ],
+    },
+  },
+};
+
+export const BANDET: readonly Story[] = [SVARA_INNAN, VEM_VET, AVSKEDET, KIOSKEN];
 
 /** Det drag som sätter hotet: någon i natten får veta. Händer en gång, efter första natten. */
 export const BAND_MOVES: readonly NpcMove[] = [
