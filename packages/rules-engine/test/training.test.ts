@@ -43,7 +43,8 @@ describe("träning", () => {
     expect(t.gained).toBe(3);
   });
 
-  it("ett misslyckande ger inget framsteg", () => {
-    expect(train(sheet, "brawl", {}, sequenceRng([2, 3, 4, 5])).gained).toBe(0);
+  it("ett genomfört pass ger alltid ett steg; bara en botch ger inget (M4)", () => {
+    expect(train(sheet, "brawl", {}, sequenceRng([2, 3, 4, 5])).gained).toBe(1);
+    expect(train(sheet, "brawl", {}, sequenceRng([1, 3, 4, 5])).gained).toBe(0);
   });
 });

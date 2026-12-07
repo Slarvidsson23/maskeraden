@@ -626,6 +626,8 @@ export function playChapter(
     scenarios?: readonly string[];
     maxStories?: number;
     flags?: Readonly<Record<string, boolean>>;
+    /** "random": vilket val som helst. "style": provrollens eget sätt (tvång, lojalitet, hunger), annars måfå. */
+    policy?: "random" | "style";
   } = {},
 ): ChapterRun {
   const rng = seededRng(seed);
@@ -656,7 +658,9 @@ export function playChapter(
       const view = viewNode(story, node, ctx);
       const choices = view?.choices.filter((c) => c.available) ?? [];
       if (choices.length === 0) break;
-      const r = choose(story, node, choices[pickIndex(rng, choices.length)]!.id, ctx, rng);
+      const styled = opts.policy === "style" ? preferred(role, view!.choices, story, node) : undefined;
+      const pick = styled && styled !== choices[0] ? styled : choices[pickIndex(rng, choices.length)]!;
+      const r = choose(story, node, pick.id, ctx, rng);
       if (isDenied(r)) break;
       ctx = applyToContext(ctx, r.effects);
       for (const e of r.effects) if (e.type === "later") later.push({ nights: e.nights, effects: e.effects });

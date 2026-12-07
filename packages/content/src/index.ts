@@ -29,3 +29,4 @@ export * from "./slutet.ts";
 export * from "./intrig.ts";
 export * from "./platskatalog.ts";
 export * from "./bandet.ts";
+export * from "./nodvagen.ts";
