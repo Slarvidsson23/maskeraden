@@ -41,7 +41,7 @@ export function HuntPanel(props: {
     if (!area) return;
     setBusy(true);
     setError(null);
-    const r = await callFn<{ result: Record<string, unknown> }>(
+    const r = await callFn<{ result: Record<string, unknown>; conscience?: string | null }>(
       props.client,
       "actions/hunt",
       { areaId: area.area_id, method, desired, willpower },
@@ -53,7 +53,13 @@ export function HuntPanel(props: {
       // svarar med den jakt som redan är gjord i stället för att jaga en gång till.
       key.current = crypto.randomUUID();
       const o = { template: "hunt.result", params: r.data.result } as unknown as Observation;
-      setResult(render(o).text);
+      const moral =
+        r.data.conscience === "held"
+          ? " Ditt samvete höll, men du vet vad du gjorde."
+          : r.data.conscience === "lost" || r.data.conscience === "broken"
+            ? " Något i dig blev kallare i natt. Din mänsklighet sjönk."
+            : "";
+      setResult(render(o).text + moral);
       props.onDone();
     } else setError(r.error.detail);
   }
