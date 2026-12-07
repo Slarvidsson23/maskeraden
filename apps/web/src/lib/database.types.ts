@@ -3355,6 +3355,9 @@ isOneToOne: false
 "deliver_scenario_hooks":
 { Args: { "p_phase": number,"p_scenario": string }; Returns: number
                            },
+"discipline_blood":
+{ Args: { "p_actor": string,"p_cost": number,"p_drain": Json }; Returns: undefined
+                           },
 "discipline_level":
 { Args: { "p_character": string,"p_discipline": string }; Returns: number
                            },
