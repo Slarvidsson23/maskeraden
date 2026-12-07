@@ -251,13 +251,14 @@ interface PromiseRow {
 }
 
 /** Löften med deadline: det rollen har lovat någon, och hur länge hon har på sig. Bara de egna. */
-export function PromisesCard(props: { client: SupabaseClient; characterId: string }) {
+export function PromisesCard(props: { client: SupabaseClient; characterId: string; refresh?: unknown }) {
   const [rows, setRows] = useState<PromiseRow[]>([]);
+  // Läses om efter varje handling, så att ett hållet löfte syns som hållet direkt efter kvittot (NG4).
   useEffect(() => {
     void rpc(props.client, "my_promises", { p_character: props.characterId }).then(({ data }) =>
       setRows((data as PromiseRow[] | null) ?? []),
     );
-  }, [props.client, props.characterId]);
+  }, [props.client, props.characterId, props.refresh]);
   if (rows.length === 0) return null;
   return (
     <section
@@ -268,6 +269,9 @@ export function PromisesCard(props: { client: SupabaseClient; characterId: strin
       <h2 id="loften-h" className="t-title" style={{ fontSize: 20, margin: 0 }}>
         Det du har lovat
       </h2>
+      <p className="t-ui-caption muted" style={{ margin: 0 }}>
+        Datumet är en frist, inte en bokad tid: du kan hålla löftet vilken natt som helst före dess.
+      </p>
       <ul className="mk-col" style={{ gap: 6, listStyle: "none", padding: 0, margin: 0 }}>
         {rows.map((r, i) => (
           <li key={i} className="t-prose-small">

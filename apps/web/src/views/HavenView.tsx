@@ -1,6 +1,12 @@
 import type React from "react";
 import { RetainersPanel } from "./Tjanare.tsx";
-import { ABILITY_GROUPS, HUNT_METHODS, TRAIT_LABEL, type HuntMethodId } from "@maskeraden/rules-engine";
+import {
+  ABILITY_GROUPS,
+  HUNT_METHODS,
+  TRAIT_LABEL,
+  type HuntMethodId,
+  hoursWord,
+} from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useState } from "react";
 import { callFn } from "../lib/api.ts";
@@ -68,7 +74,7 @@ export function HavenView(props: {
           </h1>
         </div>
         {props.hoursLeft !== null && (
-          <span className="chip chip-amber">{props.hoursLeft} timmar kvar i natt</span>
+          <span className="chip chip-amber">{hoursWord(props.hoursLeft)} kvar i natt</span>
         )}
       </div>
       <Toast message={msg} onClose={closeMsg} />

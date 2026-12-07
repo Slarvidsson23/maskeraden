@@ -22,6 +22,7 @@ import {
   type AppliedEffect,
   choose,
   moralLine,
+  vowAgainLine,
   cryptoRng,
   EMPTY_WORLD,
   meets,
@@ -61,6 +62,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     { data: owned },
     { data: openClans },
     { data: vows },
+    { data: broken },
   ] = await Promise.all([
     db
       .from("character")
@@ -82,6 +84,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     db.rpc("open_clans", { p_character: characterId }),
     // Löftena från första natten som ännu håller: valen visar när de bryter ett.
     db.from("vow").select("key").eq("character_id", characterId).is("broken_at", null),
+    db.from("vow").select("key").eq("character_id", characterId).not("broken_at", "is", null),
   ]);
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;
@@ -116,6 +119,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
         : null,
       insights: (insights ?? []).map((i) => i.key as string),
       vows: (vows ?? []).map((v) => v.key as string),
+      brokenVows: (broken ?? []).map((v) => v.key as string),
     },
     bloodMax: generationLimits(c.temp_generation ?? c.true_generation ?? 13).maxBlood,
     chronicleId: c.chronicle_id,
@@ -706,6 +710,7 @@ Deno.serve(async (req) => {
       // Vad valet faktiskt ändrade, i spelets ord. Dolda saker (flaggor, klockor) nämns inte.
       notes: [
         ...(step.moral && !r.replay ? [moralLine(step.moral)] : []),
+        ...(r.replay ? [] : step.vowsAgain.map((v) => vowAgainLine(v, L!.ctx.tie))),
         ...(step.conscience?.result === "held"
           ? ["Ditt samvete höll. Du känner skulden, men du är fortfarande du."]
           : []),
