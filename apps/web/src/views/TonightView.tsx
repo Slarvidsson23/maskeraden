@@ -89,7 +89,9 @@ export function TonightView(props: {
       <div className="natt-sidan">
         <SanctionBanner sanctions={props.sanctions ?? []} />
         <div className="overline natt-overrubrik">
-          {props.season ? `Säsong ${roman(props.season.number)} · ${props.season.title}` : "Vinterhamn"}
+          {props.season
+            ? `Säsong ${roman(props.season.number)} · ${props.season.title} · kapitel ${props.season.chapter}`
+            : "Vinterhamn"}
           {props.chapterNight && ` · natt ${props.chapterNight.night} av ${props.chapterNight.nights}`}
         </div>
         <h1 className="t-display-l natt-rubrik">
