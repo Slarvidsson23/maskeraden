@@ -19,6 +19,7 @@
 //   POST /characters/requests/send { kind, personaId, text, hours }  Be någon gå i god (vouch) eller vittna (witness)
 //   POST /characters/requests/answer { requestId, answer, text?, knowledgeKey? }  accept, decline, counter, withdraw
 //   POST /characters/facts/share   { factId, personaId }      Berätta något man vet; mottagaren får lägre säkerhet
+//   POST /characters/rest          {}                         Gå till vila: natten tar slut (bara i en egen stad)
 //   POST /characters/shadow        { personaId }              Skugga någon man känner igen. Två timmar, en gång per natt
 //   POST /characters/blackmail/send   { entryId, amountK, words }  Pressa någon med en uppgift man har
 //   POST /characters/blackmail/answer { blackmailId, pay }          Betala, eller vägra
@@ -54,6 +55,7 @@ import {
   FACTIONS,
   NPCS,
   bondLevel,
+  newsForNight,
   clanStep,
   factionLevel,
 } from "../../../packages/content/src/index.ts";
@@ -417,6 +419,26 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     });
     if (error) return dbError(error);
     return json({ status: data });
+  }
+  if (path === "/rest") {
+    const { data, error } = await db.rpc("rest", { p_character: characterId });
+    if (error) return dbError(error);
+    // Tidningen har kommit ut när rollen vaknar: stadens vardag, vid sidan av följderna av det hon har gjort.
+    const { data: c } = await db.from("character").select("chronicle_id").eq("id", characterId).single();
+    if (c) {
+      const { data: old } = await db.from("news_item").select("headline").eq("chronicle_id", c.chronicle_id);
+      const date = String((data as { date?: string } | null)?.date ?? "");
+      const items = newsForNight(
+        [...date].reduce((a, ch) => a + ch.charCodeAt(0), 0),
+        (old ?? []).map((o) => o.headline as string),
+      );
+      if (items.length)
+        await db.rpc("publish_daily_news", {
+          p_chronicle: c.chronicle_id,
+          p_items: items.map((n) => ({ headline: n.headline, body: n.body, area: n.area ?? null })),
+        });
+    }
+    return json(data);
   }
   if (path === "/shadow") {
     if (!isId(b.personaId)) return problem("BAD_REQUEST", "Vem skuggar du?");

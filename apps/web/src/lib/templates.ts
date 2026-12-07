@@ -256,6 +256,13 @@ export function render(o: Observation): Line {
       return { kind: "notice", text: courtDecision(p) };
     case "court.edict":
       return { kind: "notice", text: `Nytt påbud från ${s(p.by)}: ${s(p.title)}.` };
+    case "night.rested":
+      return {
+        kind: "notice",
+        text: p.chapter_done
+          ? "Du gick till vila. Medan du sov tog ett kapitel slut, och staden har rört sig."
+          : "Du gick till vila när gryningen kom. Medan du sov rörde sig staden.",
+      };
     case "night.awake":
       return {
         kind: "notice",

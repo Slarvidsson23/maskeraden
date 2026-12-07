@@ -457,3 +457,22 @@ describe("säsong II: klanernas berättelser", () => {
     }
   });
 });
+
+describe("tidningen natt för natt", () => {
+  it("ger nyheter som inte redan har stått i tidningen", async () => {
+    const { DAILY_NEWS, newsForNight } = await import("../src/index.ts");
+    const first = newsForNight(3, []);
+    expect(first).toHaveLength(2);
+    const next = newsForNight(
+      3,
+      first.map((n) => n.headline),
+    );
+    expect(next.some((n) => first.includes(n))).toBe(false);
+    expect(
+      newsForNight(
+        1,
+        DAILY_NEWS.map((n) => n.headline),
+      ),
+    ).toEqual([]);
+  });
+});

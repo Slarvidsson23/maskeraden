@@ -625,14 +625,14 @@ isOneToOne: true
                   ]
                 },"chronicle": {
                   Row: {
-                    "created_at": string,"id": string,"mode": string,"name": string,"open_clans": (string)[],"slug": string,"timezone": string,"updated_at": string
+                    "created_at": string,"id": string,"mode": string,"name": string,"open_clans": (string)[],"slug": string,"solo_date": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"mode"?: string,"name": string,"open_clans"?: (string)[],"slug": string,"timezone"?: string,"updated_at"?: string
+                    "created_at"?: string,"id"?: string,"mode"?: string,"name": string,"open_clans"?: (string)[],"slug": string,"solo_date"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"mode"?: string,"name"?: string,"open_clans"?: (string)[],"slug"?: string,"timezone"?: string,"updated_at"?: string
+                    "created_at"?: string,"id"?: string,"mode"?: string,"name"?: string,"open_clans"?: (string)[],"slug"?: string,"solo_date"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -3330,11 +3330,17 @@ isOneToOne: false
               "at": string,"kind": string,"ref": string
             }[]
                            },
+"character_date":
+{ Args: { "p_character": string }; Returns: string
+                           },
 "choose_ambition":
 { Args: { "p_ambition": string,"p_character": string,"p_tie_name": string,"p_tie_relation": string }; Returns: undefined
                            },
 "choose_vows":
 { Args: { "p_character": string,"p_keys": (string)[] }; Returns: undefined
+                           },
+"chronicle_date":
+{ Args: { "p_chronicle": string }; Returns: string
                            },
 "chronicle_for_new_character":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -3845,6 +3851,9 @@ isOneToOne: false
 "propose_side_room":
 { Args: { "p_character": string,"p_name": string,"p_personas": (string)[],"p_scene": string }; Returns: Json
                            },
+"publish_daily_news":
+{ Args: { "p_chronicle": string,"p_items": Json }; Returns: number
+                           },
 "publish_edict":
 { Args: { "p_body": string,"p_chronicle": string,"p_label": string,"p_title": string }; Returns: string
                            },
@@ -3927,6 +3936,9 @@ isOneToOne: false
                            },
 "resolve_salons":
 { Args: { "p_chronicle": string,"p_date": string }; Returns: number
+                           },
+"rest":
+{ Args: { "p_character": string }; Returns: Json
                            },
 "resume_routine":
 { Args: { "p_character": string,"p_routine": string }; Returns: undefined
