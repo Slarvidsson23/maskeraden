@@ -1,4 +1,5 @@
 import { AmbitionCard, HumanityCard, PromisesCard, VowsCard } from "./views/Manniskan.tsx";
+import { FeatsCard } from "./views/Bedrifter.tsx";
 import { useCallback, useEffect, useState } from "react";
 import { generationLimits } from "@maskeraden/rules-engine";
 import type { Clan } from "@maskeraden/ui";
@@ -110,6 +111,8 @@ export function App() {
     reloadNews,
   } = useScene(supabase, active?.id ?? null);
   const [tick, setTick] = useState(0);
+  // Kapitalet visas under rollpersonen i sidomenyn. Läses om vid varje vybyte och när något har hänt.
+  const [capital, setCapital] = useState<number | undefined>(undefined);
   // Läsningar som delas av flera vyer läses om när spelaren byter vy, så att det hon lärt sig i en vy
   // (ett namn i en scen, ett beslut vid hovet) syns i nästa.
   const [viewSeq, setViewSeq] = useState(0);
@@ -127,6 +130,15 @@ export function App() {
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
   }, []);
+  useEffect(() => {
+    if (!active || !supabase) return setCapital(undefined);
+    void supabase
+      .from("purse")
+      .select("capital")
+      .eq("character_id", active.id)
+      .maybeSingle()
+      .then(({ data }) => setCapital(data ? Number(data.capital) / 100 : undefined));
+  }, [active, view, tick, pilotTick]);
   // Fliken från en länk gäller bara den gången. Nästa besök i Inkorg börjar på Meddelanden.
   useEffect(() => {
     if (view !== "inbox") setInboxTab(undefined);
@@ -470,6 +482,7 @@ export function App() {
           ledger={ledger}
           onChanged={refresh}
         />
+        <FeatsCard client={client} characterId={active.id} />
         <HumanityCard client={client} character={active} humanity={fullSheet?.humanity ?? 7} />
         <PromisesCard client={client} characterId={active.id} />
         <PersonasPanel
@@ -746,6 +759,7 @@ export function App() {
               name: persona.display_name,
               clan,
               blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : undefined,
+              capital,
             }
           : null
       }

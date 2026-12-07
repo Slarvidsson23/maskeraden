@@ -63,8 +63,8 @@ export const KNOWLEDGE = { 1: "Anar", 2: "Misstänker", 3: "Vet" } as const;
 export const RUMOR_VISIBILITY = 3;
 export const NAMED_VISIBILITY = 5;
 
-/** Priset för att köpa in sig i en verksamhet som ingen äger: 5 K per nivå, i hundradelar. */
-export const businessPrice = (level: number) => level * 500;
+/** Priset för att köpa in sig i en verksamhet som ingen äger: 3 K per nivå, i hundradelar. */
+export const businessPrice = (level: number) => level * 300;
 
 /** Hur många verksamheter en rollperson hinner hålla: 1 + Resources. */
 export const businessLimit = (resources: number) => 1 + Math.min(5, Math.max(0, resources));

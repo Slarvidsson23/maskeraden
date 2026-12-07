@@ -186,8 +186,14 @@ export function npcReply(
   // Ett ämne hon kan något om går före vanligt prat.
   const said = (opts.said ?? "").toLowerCase();
   if (said && p.topics) {
-    for (const topic of p.topics) {
-      if (!topic.words.some((w) => said.includes(w))) continue;
+    // Flera ämnen kan passa. Det rollen inte redan har hört om går först, så att en följdfråga får ett
+    // nytt svar och inte samma som förra gången.
+    const matching = p.topics.filter((t) => t.words.some((w) => said.includes(w)));
+    const ordered = [
+      ...matching.filter((t) => !t.mark || !mood.marks.includes(t.mark)),
+      ...matching.filter((t) => t.mark && mood.marks.includes(t.mark)),
+    ];
+    for (const topic of ordered) {
       if (topic.minAttitude !== undefined && mood.attitude < topic.minAttitude) {
         const t = pick(r("cold"), seed) ?? "Det vet jag inget om.";
         return { mode: "say", text: t };

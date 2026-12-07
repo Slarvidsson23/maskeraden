@@ -35,8 +35,8 @@ select throws_ok($$ select public.salon_host('00000000-0000-7000-8000-00000000a0
   'P0001', 'INVALID', 'inte i natt: gästerna behöver tid');
 select ok(public.salon_host('00000000-0000-7000-8000-00000000a028', 'salongen28',
   (now() at time zone 'Europe/Stockholm')::date + 2, 'kultur', 'En kväll med Schubert') is not null, 'Ada bjuder till salong');
-select is((select capital from public.purse where character_id = '00000000-0000-7000-8000-00000000a028'), 700,
-  'det kostar 3 K');
+select is((select capital from public.purse where character_id = '00000000-0000-7000-8000-00000000a028'), 900,
+  'det kostar 1 K');
 select throws_ok($$ select public.salon_host('00000000-0000-7000-8000-00000000a028', 'salongen28',
   (now() at time zone 'Europe/Stockholm')::date + 3, 'kultur', 'En till') $$,
   'P0001', 'ALREADY_HOSTING', 'en salong åt gången');

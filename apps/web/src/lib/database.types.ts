@@ -3550,6 +3550,9 @@ isOneToOne: false
               "body": string,"created_at": string,"id": string,"points_to": string,"source": string,"summary": string
             }[]
                            },
+"my_feats":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_flags":
 { Args: { "p_character": string }; Returns: Json
                            },
@@ -3952,6 +3955,9 @@ isOneToOne: false
                            },
 "staff_test_next_night":
 { Args: { "p_account": string }; Returns: Json
+                           },
+"start_capital":
+{ Args: { "p_resources": number }; Returns: number
                            },
 "start_conflict":
 { Args: { "p_a_state": Json,"p_b_state": Json,"p_character": string,"p_declaration": Json,"p_goal": string,"p_limit": number,"p_scene": string,"p_target_persona": string,"p_weapon": string }; Returns: string

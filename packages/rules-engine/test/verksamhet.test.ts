@@ -53,7 +53,7 @@ describe("verksamheterna", () => {
   });
 
   it("pris och antal", () => {
-    expect(businessPrice(3)).toBe(1500);
+    expect(businessPrice(3)).toBe(900);
     expect(businessLimit(0)).toBe(1);
     expect(businessLimit(9)).toBe(6);
     expect(isExtraction("hart")).toBe(true);

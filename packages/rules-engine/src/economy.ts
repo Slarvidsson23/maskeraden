@@ -170,6 +170,8 @@ export const ASSETS = {
 export type AssetKind = keyof typeof ASSETS;
 
 export const RESOURCES_INCOME = [0, 2, 4, 7, 11, 16] as const;
+/** Startkapital i K efter Resources 0–5 (databasens start_capital). */
+export const RESOURCES_START = [0, 3, 6, 10, 15, 22] as const;
 export const PRINCE_TITHE = 0.1;
 /** Över den här nivån halveras avkastningen i området. */
 export const EXPOSURE_HALVES_YIELD = 7;

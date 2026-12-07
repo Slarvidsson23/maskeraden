@@ -121,7 +121,7 @@ export function SalonSection(props: {
         Salongerna
       </h2>
       <p className="t-prose-small muted" style={{ margin: 0, maxWidth: 680 }}>
-        Den som bestämmer kalendern har makt. En salong kostar 3 K och bjuds in med egna ord. Kommer minst två
+        Den som bestämmer kalendern har makt. En salong kostar 1 K och bjuds in med egna ord. Kommer minst två
         blir den av och värden får anseende; kommer färre dör den, och det märks. Den som uteblir sänder ett
         budskap, och värden får veta vem.
       </p>
@@ -292,7 +292,7 @@ export function SalonSection(props: {
                 void act("court/salon/host", form, "Salongen står i kalendern. Bjud in dina gäster.")
               }
             >
-              Bjud till salong (3 K)
+              Bjud till salong (1 K)
             </button>
           </div>
         </fieldset>

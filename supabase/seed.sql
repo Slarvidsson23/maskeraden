@@ -449,7 +449,10 @@ select n.id, p.id, v.f, v.t
                ('annika-salo', 'kaj-4', 0, 23),
                ('bo-vik', 'kaj-4', 12, 2),
                ('tove-svarte', 'stadsmuseet', 0, 23),
-               ('alva-hed', 'stadsmuseet', 18, 5)) as v (npc, place, f, t)
+               ('alva-hed', 'stadsmuseet', 18, 5),
+               ('agnes-wrede', 'stadsmuseet', 21, 1),
+               ('carl-holm', 'stadsmuseet', 20, 4),
+               ('ruth', 'kaj-4', 23, 3)) as v (npc, place, f, t)
   join public.npc n on n.slug = v.npc and n.chronicle_id = '01938000-0000-7000-8000-000000000001'
   join public.place p on p.slug = v.place and p.chronicle_id = n.chronicle_id
 on conflict do nothing;

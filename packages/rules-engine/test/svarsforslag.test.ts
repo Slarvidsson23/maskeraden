@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   approachesFor,
   approachesUsing,
+  npcReply,
   npcTopicReply,
   resolveApproach,
   sequenceRng,
@@ -178,5 +179,71 @@ describe("svarsförslag formade av läget, Naturen och det rollen vet", () => {
         (a) => a.id === "nature.help",
       ),
     ).toBe(false);
+  });
+});
+
+describe("samtalet går framåt", () => {
+  const abilities = { etiquette: 2, empathy: 2, intimidation: 1, subterfuge: 1 };
+  const topics = [
+    { mark: "frågade om porten", ask: { label: "Fråga om porten", line: "”Porten?”" } },
+    {
+      mark: "frågade om kameran",
+      ask: { label: "Fråga om kameran", line: "”Kameran?”", needs: "frågade om porten" },
+    },
+  ];
+
+  it("det rollen redan har prövat i natt föreslås inte igen", () => {
+    const before = approachesFor(ctx(abilities)).map((a) => a.id);
+    expect(before).toContain("etiquette.greet");
+    const after = approachesFor(
+      ctx(abilities, { memory: { marks: ["förslag:etiquette.greet@2026-12-06"], gameDate: "2026-12-06" } }),
+    ).map((a) => a.id);
+    expect(after).not.toContain("etiquette.greet");
+    // En ny natt går det att försöka igen.
+    const nextNight = approachesFor(
+      ctx(abilities, { memory: { marks: ["förslag:etiquette.greet@2026-12-06"], gameDate: "2026-12-07" } }),
+    ).map((a) => a.id);
+    expect(nextNight).toContain("etiquette.greet");
+  });
+
+  it("en besvarad fråga försvinner och följdfrågan kommer fram", () => {
+    const first = approachesFor(ctx(abilities, { topics })).map((a) => a.label);
+    expect(first).toContain("Fråga om porten");
+    expect(first).not.toContain("Fråga om kameran");
+    const then = approachesFor(
+      ctx(abilities, { topics, memory: { marks: ["frågade om porten"], gameDate: "2026-12-06" } }),
+    ).map((a) => a.label);
+    expect(then).not.toContain("Fråga om porten");
+    expect(then).toContain("Fråga om kameran");
+  });
+
+  it("ordningen varierar med fröet, och att säga som det är står alltid sist", () => {
+    const orders = new Set(
+      [1, 2, 3, 4, 5, 6].map((seed) =>
+        approachesFor(ctx(abilities, { seed }))
+          .map((a) => a.id)
+          .join(","),
+      ),
+    );
+    expect(orders.size).toBeGreaterThan(1);
+    for (const seed of [1, 2, 3])
+      expect(approachesFor(ctx(abilities, { seed })).at(-1)!.id).toBe("plain.talk");
+  });
+
+  it("när flera ämnen passar svarar bifiguren på det rollen inte redan har hört", () => {
+    const p: NpcProfile = {
+      ...profile,
+      topics: [
+        { words: ["porten"], replies: ["om porten"], mark: "frågade om porten" },
+        { words: ["kameror"], replies: ["om kamerorna"], mark: "frågade om kamerorna" },
+      ],
+    };
+    const r = npcReply(
+      p,
+      "question",
+      { attitude: 0, marks: ["frågade om porten"] },
+      { said: "Kamerorna vid porten?", gameDate: "2026-12-06", seed: 1 },
+    );
+    expect(r?.text).toContain("om kamerorna");
   });
 });
