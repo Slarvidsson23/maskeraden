@@ -8,6 +8,8 @@ import {
   initState,
   resolveConflictTurn,
   WEAPONS,
+  weaponsFor,
+  type Sheet,
   type ConflictGoal,
   type Declaration,
   type FighterState,
@@ -115,8 +117,10 @@ export async function advanceConflict(
   if (!sa || !sb) return problem("INTERNAL", "Rollbladet saknas.");
   const da = r.a.declaration ?? DEFAULT_DECLARATION;
   const dbb = r.b.declaration ?? DEFAULT_DECLARATION;
-  const wa = weaponKey(r.a.declaration?.weapon ?? r.a.weapon);
-  const wb = weaponKey(r.b.declaration?.weapon ?? r.b.weapon);
+  // Ett vapen som kräver en Discipline (klor) blir nävarna för den som inte har den.
+  const allowed = (k: string, sheet: Sheet) => (weaponsFor(sheet).includes(k) ? k : "hand");
+  const wa = allowed(weaponKey(r.a.declaration?.weapon ?? r.a.weapon), sa.sheet);
+  const wb = allowed(weaponKey(r.b.declaration?.weapon ?? r.b.weapon), sb.sheet);
   const A = { sheet: sa.sheet, weapon: WEAPONS[wa]!, state: r.a.state };
   const B = { sheet: sb.sheet, weapon: WEAPONS[wb]!, state: r.b.state };
   const out = resolveConflictTurn(A, B, da, dbb, r.turn, r.limit, cryptoRng());

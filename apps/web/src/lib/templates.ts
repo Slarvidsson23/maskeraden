@@ -36,6 +36,12 @@ const POWER_NAME: Record<string, string> = {
   "presence.awe": "Vördnad",
   "presence.dread_gaze": "Skräckblick",
   "auspex.aura_perception": "Aurasyn",
+  "animalism.quell": "Tämj odjuret",
+  "dementation.passion": "Passion",
+  "dementation.haunting": "Hemsökelsen",
+  "dementation.eyes_of_chaos": "Kaosets ögon",
+  "thaumaturgy.taste": "Blodets smak",
+  "thaumaturgy.blood_rage": "Blodets vrede",
 };
 
 export function label(o: Observation, key: string): string {
@@ -137,6 +143,86 @@ export function render(o: Observation): Line {
       if (p.thaumaturgy === true) bits.push("Gnistor av något inlärt, inte medfött.");
       return { kind: "power", text: `Du ser på ${firstLabel(o)}. ${bits.join(" ")}` };
     }
+    case "discipline.quell.took":
+      return { kind: "power", text: `Du ser in i ${firstLabel(o)} tills odjuret där inne lägger sig.` };
+    case "discipline.quell.failed":
+      return {
+        kind: "power",
+        text: `${cap(firstLabel(o))} möter din blick, och odjuret i hen stannar vaket.`,
+      };
+    case "discipline.quell.felt":
+      return {
+        kind: "notice",
+        text: `${cap(firstLabel(o))} ser på dig, och något i dig lägger sig ner. Vreden, hungern, rädslan: allt blir dämpat och avlägset. Det håller i sig scenen ut.`,
+      };
+    case "discipline.quell.resisted":
+      return {
+        kind: "notice",
+        text: `${cap(firstLabel(o))} ser på dig som man ser på ett djur. Du ser tillbaka.`,
+      };
+    case "discipline.quell.witnessed":
+      return {
+        kind: "system",
+        text: `${cap(nthLabel(o, 1))} blir plötsligt alldeles stilla inför ${nthLabel(o, 0)}.`,
+      };
+    case "discipline.passion.took":
+      return { kind: "power", text: `Du hittar känslan i ${firstLabel(o)} och vrider upp den.` };
+    case "discipline.passion.failed":
+      return { kind: "power", text: `${cap(firstLabel(o))} håller sina känslor där de är.` };
+    case "discipline.passion.felt":
+      return {
+        kind: "notice",
+        text: `Det du kände blir större. Mycket större. Det är fortfarande ditt, men det är för mycket, och det fyller scenen.`,
+      };
+    case "discipline.passion.resisted":
+      return { kind: "notice", text: "Något drar i dina känslor, och släpper." };
+    case "discipline.haunting.took":
+      return {
+        kind: "power",
+        text: `Du lägger något i utkanten av ${firstLabel(o)}s blick, och det stannar där.`,
+      };
+    case "discipline.haunting.failed":
+      return { kind: "power", text: `${cap(firstLabel(o))} ser rakt igenom det du försöker visa.` };
+    case "discipline.haunting.felt":
+      return {
+        kind: "notice",
+        text: "I ögonvrån står någon som inte är där. En röst viskar ditt namn när ingen talar. Det följer dig scenen ut.",
+      };
+    case "discipline.haunting.resisted":
+      return { kind: "notice", text: "Du tror att du ser något i ögonvrån. Det är ingenting." };
+    case "discipline.blood_rage.took":
+      return { kind: "power", text: `Du rör vid ${firstLabel(o)} och känner hens blod svara dig.` };
+    case "discipline.blood_rage.failed":
+      return { kind: "power", text: `Hens blod lyder inte.` };
+    case "discipline.blood_rage.felt":
+      return {
+        kind: "notice",
+        text: `${cap(firstLabel(o))} rör vid dig, och ditt blod rusar ut i musklerna utan att du bett om det. Du har mindre kvar nu.`,
+      };
+    case "discipline.blood_rage.resisted":
+      return { kind: "notice", text: `${cap(firstLabel(o))}s hand är kall mot din hud. Ingenting mer.` };
+    case "discipline.blood_rage.witnessed":
+      return {
+        kind: "system",
+        text: `${cap(nthLabel(o, 0))} rör vid ${nthLabel(o, 1)}, som stelnar till som av en stöt.`,
+      };
+    case "discipline.chaos.read":
+      return {
+        kind: "power",
+        text: p.nature
+          ? `Mönstret i ${firstLabel(o)}s inre visar sig: ${s(p.nature)}. Det är vad hen är, under det hen visar.`
+          : `Du ser in i ${firstLabel(o)} och ser bara brus.`,
+      };
+    case "discipline.chaos.failed":
+      return { kind: "power", text: `Mönstret i ${firstLabel(o)} löses upp innan du hinner läsa det.` };
+    case "discipline.taste.read": {
+      const bits = [`Blodet berättar: ungefär ${Number(p.blood)} kvar i ådrorna.`];
+      if (p.generation) bits.push(`Det smakar ${s(p.generation)}.`);
+      if (p.diablerie === true) bits.push("Under smaken finns något svart, som av själar.");
+      return { kind: "power", text: `Du smakar på ${firstLabel(o)}s blod. ${bits.join(" ")}` };
+    }
+    case "discipline.taste.failed":
+      return { kind: "power", text: `Blodet säger ingenting du kan läsa.` };
     case "discipline.aura.failed":
       return { kind: "power", text: `Färgerna kring ${firstLabel(o)} flyter ihop. Du ser ingenting säkert.` };
     case "discipline.auspex.sees_compulsion":

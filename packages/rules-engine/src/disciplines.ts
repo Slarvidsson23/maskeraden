@@ -36,6 +36,8 @@ export interface Participant {
   /** Rollperson-id som den här rollpersonen är blodsbunden till. */
   bondedTo?: readonly string[];
   aura?: AuraSource;
+  /** Nature, för Kaosets ögon (Dementation 3). Källdata: skickas bara till den som läser den. */
+  nature?: string;
 }
 
 export interface Observer extends Participant {
@@ -80,7 +82,13 @@ export type PowerId =
   | "dominate.mesmerize"
   | "presence.awe"
   | "presence.dread_gaze"
-  | "auspex.aura_perception";
+  | "auspex.aura_perception"
+  | "animalism.quell"
+  | "dementation.passion"
+  | "dementation.haunting"
+  | "dementation.eyes_of_chaos"
+  | "thaumaturgy.taste"
+  | "thaumaturgy.blood_rage";
 
 export type TargetChoice = "play" | "struggle" | "spend_willpower" | "content_limit";
 
@@ -99,6 +107,13 @@ interface PowerDef {
   difficulty(state: UseState): number;
   choices: readonly TargetChoice[];
   defaultChoice: TargetChoice;
+  /** Thaumaturgy: potten är permanent Vilja i stället för Attribut + Förmåga. */
+  willpowerPool?: true;
+  /** Blod som förmågan kostar användaren. */
+  bloodCost?: number;
+  /** Verkan på målet som gäller om förmågan tar och målet spelar med. */
+  effectKind?: StatusEffectDraft["kind"];
+  effectDuration?: StatusEffectDraft["duration"];
 }
 
 const POWERS: Record<PowerId, PowerDef> = {
@@ -175,6 +190,99 @@ const POWERS: Record<PowerId, PowerDef> = {
     choices: [],
     defaultChoice: "play",
   },
+  "animalism.quell": {
+    id: "animalism.quell",
+    discipline: "animalism",
+    level: 3,
+    name: "Tämj odjuret",
+    poolTraits: ["manipulation", "intimidation"],
+    noticedByTarget: true,
+    controlsTarget: true,
+    hiddenDifficulty: false,
+    difficulty: () => 7,
+    choices: ["play", "spend_willpower", "content_limit"],
+    defaultChoice: "play",
+    effectKind: "quelled",
+    effectDuration: "scene",
+  },
+  "dementation.passion": {
+    id: "dementation.passion",
+    discipline: "dementation",
+    level: 1,
+    name: "Passion",
+    poolTraits: ["charisma", "empathy"],
+    noticedByTarget: true,
+    controlsTarget: true,
+    // Svårigheten är målets Humanity, som användaren inte känner till.
+    hiddenDifficulty: true,
+    difficulty: (s) => Math.max(3, Math.min(10, s.target.sheet.humanity)),
+    choices: ["play", "content_limit"],
+    defaultChoice: "play",
+    effectKind: "passion",
+    effectDuration: "scene",
+  },
+  "dementation.haunting": {
+    id: "dementation.haunting",
+    discipline: "dementation",
+    level: 2,
+    name: "Hemsökelsen",
+    poolTraits: ["manipulation", "subterfuge"],
+    noticedByTarget: true,
+    controlsTarget: true,
+    // Målets Perception + Self-Control.
+    hiddenDifficulty: true,
+    difficulty: (s) =>
+      Math.min(10, s.target.sheet.attributes.perception + (s.target.virtues?.self_control ?? 1)),
+    choices: ["play", "spend_willpower", "content_limit"],
+    defaultChoice: "play",
+    effectKind: "haunted",
+    effectDuration: "scene",
+  },
+  "dementation.eyes_of_chaos": {
+    id: "dementation.eyes_of_chaos",
+    discipline: "dementation",
+    level: 3,
+    name: "Kaosets ögon",
+    poolTraits: ["perception", "occult"],
+    noticedByTarget: false,
+    controlsTarget: false,
+    hiddenDifficulty: false,
+    difficulty: () => 7,
+    choices: [],
+    defaultChoice: "play",
+  },
+  "thaumaturgy.taste": {
+    id: "thaumaturgy.taste",
+    discipline: "thaumaturgy",
+    level: 1,
+    name: "Blodets smak",
+    poolTraits: ["perception", "occult"],
+    willpowerPool: true,
+    bloodCost: 1,
+    noticedByTarget: false,
+    controlsTarget: false,
+    hiddenDifficulty: false,
+    difficulty: () => 4,
+    choices: [],
+    defaultChoice: "play",
+  },
+  "thaumaturgy.blood_rage": {
+    id: "thaumaturgy.blood_rage",
+    discipline: "thaumaturgy",
+    level: 2,
+    name: "Blodets vrede",
+    poolTraits: ["perception", "occult"],
+    willpowerPool: true,
+    bloodCost: 1,
+    noticedByTarget: true,
+    controlsTarget: true,
+    hiddenDifficulty: false,
+    difficulty: () => 5,
+    choices: ["play", "content_limit"],
+    defaultChoice: "play",
+    effectKind: "blood_rage",
+    effectDuration: "turn",
+  },
 };
 
 export function powerDefinition(id: PowerId): Readonly<PowerDef> {
@@ -223,10 +331,13 @@ function validate(state: UseState, intent: UseIntent): PowerDef | Denied {
   }
   if (intent.willpower && state.actor.sheet.willpowerCur < 1)
     return deny("INSUFFICIENT_WILLPOWER", "Du har ingen Vilja kvar.");
+  if ((def.bloodCost ?? 0) > state.actor.sheet.bloodCur)
+    return deny("INSUFFICIENT_BLOOD", "Du har inte blod nog.");
   return def;
 }
 
 function poolOf(def: PowerDef, sheet: Sheet): { pool: number; label: string } {
+  if (def.willpowerPool) return { pool: sheet.willpowerPerm, label: `Vilja ${sheet.willpowerPerm}` };
   const [attr, abil] = def.poolTraits;
   const a = sheet.attributes[attr];
   const b = ability(sheet, abil);
@@ -240,6 +351,12 @@ function seenByText(def: PowerDef): string {
     return "Andra ser att ni ser varandra i ögonen. Bara målet känner det.";
   if (def.id === "presence.awe") return "Alla i rummet som ser dig känner dragningen.";
   if (def.id === "presence.dread_gaze") return "De som ser er märker att något i din blick skrämmer.";
+  if (def.id === "animalism.quell") return "De som ser er märker att något i målet lägger sig.";
+  if (def.id === "dementation.passion") return "Bara målet känner det. Andra ser bara en känsla som växer.";
+  if (def.id === "dementation.haunting") return "Bara målet ser och hör det.";
+  if (def.id === "thaumaturgy.taste") return "Andra ser att du smakar på blod.";
+  if (def.id === "thaumaturgy.blood_rage")
+    return "Andra ser att du rör vid målet, och att något händer i hennes blod.";
   return "Ingen märker det.";
 }
 
@@ -262,7 +379,7 @@ export function preview(state: UseState, intent: UseIntent): Preview | Denied {
     poolLabel: label,
     difficulty,
     chance: c === null ? null : { success: c, label: chanceLabel(c) },
-    cost: { blood: 0, willpower: intent.willpower ? 1 : 0 },
+    cost: { blood: def.bloodCost ?? 0, willpower: intent.willpower ? 1 : 0 },
     seenBy: seenByText(def),
     risks,
   };
@@ -281,7 +398,16 @@ export interface ObservationDraft {
 
 export interface StatusEffectDraft {
   characterId: string;
-  kind: "commanded" | "mesmerized" | "drawn_to" | "dread" | "lose_next_action";
+  kind:
+    | "commanded"
+    | "mesmerized"
+    | "drawn_to"
+    | "dread"
+    | "lose_next_action"
+    | "quelled"
+    | "passion"
+    | "haunted"
+    | "blood_rage";
   sourcePersonaId: string;
   duration: "turn" | "scene";
   params: Record<string, string | number | boolean>;
@@ -317,6 +443,8 @@ export interface UseOutcome {
   effects: StatusEffectDraft[];
   traces: TraceDraft[];
   cost: { blood: number; willpower: number };
+  /** Blod som målet tvingas spendera (Blodets vrede). */
+  drain: { characterId: string; amount: number }[];
 }
 
 /**
@@ -335,6 +463,13 @@ function witnessTemplate(id: PowerId, visible: boolean): string {
       return visible ? "discipline.mesmerize.witnessed" : "discipline.dominate.words_heard";
     case "presence.dread_gaze":
       return visible ? "discipline.dread.witnessed" : "discipline.awe.nothing";
+    case "animalism.quell":
+      return visible ? "discipline.quell.witnessed" : "discipline.awe.nothing";
+    case "thaumaturgy.blood_rage":
+      return visible ? "discipline.blood_rage.witnessed" : "discipline.awe.nothing";
+    case "dementation.passion":
+    case "dementation.haunting":
+      return "discipline.awe.nothing";
     default:
       return visible ? "discipline.awe.witnessed" : "discipline.awe.nothing";
   }
@@ -361,7 +496,8 @@ export function resolve(state: UseState, intent: UseIntent, rng: Rng): UseOutcom
     responseWindows: [],
     effects: [],
     traces: [],
-    cost: { blood: 0, willpower: intent.willpower ? 1 : 0 },
+    cost: { blood: def.bloodCost ?? 0, willpower: intent.willpower ? 1 : 0 },
+    drain: [],
   };
   const obs = (recipient: string, template: string, params: ObservationDraft["params"], shown: string[]) =>
     out.observations.push({ recipientCharacterId: recipient, template, params, shownPersonaIds: shown });
@@ -380,6 +516,31 @@ export function resolve(state: UseState, intent: UseIntent, rng: Rng): UseOutcom
       }
     }
     obs(actor.characterId, `discipline.aura.${out.took ? "read" : "failed"}`, reading, [target.personaId]);
+    return out;
+  }
+
+  /* Kaosets ögon: märks inte. Användaren ser mönstret i målets galenskap, hennes Nature. */
+  if (def.id === "dementation.eyes_of_chaos") {
+    out.took = r.result === "success";
+    const reading: Record<string, string | number | boolean> = { successes: r.total };
+    if (out.took && target.nature) reading.nature = target.nature;
+    obs(actor.characterId, `discipline.chaos.${out.took ? "read" : "failed"}`, reading, [target.personaId]);
+    return out;
+  }
+
+  /* Blodets smak: märks av den som ser. Framgångarna avgör vad blodet berättar. */
+  if (def.id === "thaumaturgy.taste") {
+    out.took = r.result === "success";
+    const reading: Record<string, string | number | boolean> = { successes: r.total };
+    if (out.took) {
+      reading.blood = target.sheet.bloodCur;
+      if (r.total >= 2 && target.sheet.kind === "vampire") {
+        const g = target.sheet.generation ?? 13;
+        reading.generation = g <= 9 ? "gammalt och tungt" : g <= 11 ? "starkare än de flesta" : "ungt";
+      }
+      if (r.total >= 3) reading.diablerie = target.aura?.diablerist ?? false;
+    }
+    obs(actor.characterId, `discipline.taste.${out.took ? "read" : "failed"}`, reading, [target.personaId]);
     return out;
   }
 
@@ -452,6 +613,29 @@ export function resolve(state: UseState, intent: UseIntent, rng: Rng): UseOutcom
           params: { text: intent.text ?? "" },
         },
       });
+  }
+
+  if (def.effectKind) {
+    const key = def.id.split(".")[1]!;
+    obs(actor.characterId, `discipline.${key}.${success ? "took" : "failed"}`, {}, [target.personaId]);
+    obs(target.characterId, `discipline.${key}.${success ? "felt" : "resisted"}`, {}, [actor.personaId]);
+    if (success) {
+      if (def.id === "thaumaturgy.blood_rage")
+        out.drain.push({ characterId: target.characterId, amount: Math.min(r.total, target.sheet.bloodCur) });
+      out.responseWindows.push({
+        characterId: target.characterId,
+        choices: def.choices,
+        defaultChoice: def.defaultChoice,
+        seconds: window,
+        pendingEffect: {
+          characterId: target.characterId,
+          kind: def.effectKind,
+          sourcePersonaId: actor.personaId,
+          duration: def.effectDuration ?? "scene",
+          params: {},
+        },
+      });
+    }
   }
 
   const affected: Participant[] = [];

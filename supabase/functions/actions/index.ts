@@ -27,7 +27,15 @@ const POWER_IDS: readonly disciplines.PowerId[] = [
   "presence.awe",
   "presence.dread_gaze",
   "auspex.aura_perception",
+  "animalism.quell",
+  "dementation.passion",
+  "dementation.haunting",
+  "dementation.eyes_of_chaos",
+  "thaumaturgy.taste",
+  "thaumaturgy.blood_rage",
 ];
+/** Förmågor som inte märks av målet: den som använder dem kliver inte fram ur skuggorna. */
+const QUIET_POWERS: readonly string[] = ["auspex.aura_perception", "dementation.eyes_of_chaos"];
 
 interface DisciplineIntentBody {
   sceneId: string;
@@ -101,6 +109,7 @@ async function loadState(
         string,
         number
       >,
+      nature: nature || undefined,
       aura: {
         mood: AURA_BY_NATURE[nature] ?? "dämpat grått",
         diablerist: false,
@@ -192,7 +201,7 @@ Deno.serve(async (req) => {
     }
 
     // Dominate och Presence drar uppmärksamhet: den som är dold kliver fram först.
-    if (intent.powerId !== "auspex.aura_perception") {
+    if (!QUIET_POWERS.includes(intent.powerId)) {
       const hiddenActor = await serviceClient()
         .from("scene_participant")
         .select("hidden_level")
@@ -249,8 +258,16 @@ Deno.serve(async (req) => {
       },
     });
     if (error) return dbError(error);
+    // Blod: det förmågan kostar, och det Blodets vrede tvingar målet att spendera.
+    if (!(data as { replayed?: boolean } | null)?.replayed && (out.cost.blood > 0 || out.drain.length > 0)) {
+      await serviceClient().rpc("discipline_blood", {
+        p_actor: characterId,
+        p_cost: out.cost.blood,
+        p_drain: out.drain,
+      });
+    }
     // En bifigur som en förmåga användes på reagerar. Aurasyn märker hon inte.
-    if (intent.powerId !== "auspex.aura_perception" && !(data as { replayed?: boolean } | null)?.replayed) {
+    if (!QUIET_POWERS.includes(intent.powerId) && !(data as { replayed?: boolean } | null)?.replayed) {
       const situation = !out.took
         ? "resisted"
         : intent.powerId.startsWith("dominate.")
