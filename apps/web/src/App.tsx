@@ -51,7 +51,15 @@ import { requestOpenPerson } from "./views/Personakter.tsx";
 import { AttentionPanel, CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
 import { attentionBadges, useAttention, type AttentionItem } from "./lib/attention.ts";
 import { PageRail, SubNav, usePageSections } from "./shell/PageRail.tsx";
-import { fromHash, parseTarget, toHash } from "./lib/route.ts";
+import {
+  fromHash,
+  type NavOrigin,
+  parseTarget,
+  prefersReducedMotion,
+  rememberOrigin,
+  restoreOrigin,
+  toHash,
+} from "./lib/route.ts";
 import { useCityKnowledge, useOpenings, useSeason } from "./lib/staden.ts";
 import { CourtView } from "./views/CourtView.tsx";
 import { StaffView } from "./views/StaffView.tsx";
@@ -107,6 +115,7 @@ function Game(props: { session: SessionState }) {
   const [item, setItem] = useState<string | undefined>(() => fromHash(window.location.hash).item);
   // Att byta vy på vanligt sätt lämnar stället bakom sig.
   const setView = useCallback((v: ViewId) => {
+    rememberOrigin();
     setItem(undefined);
     setViewRaw(v);
   }, []);
@@ -151,6 +160,8 @@ function Game(props: { session: SessionState }) {
     const h = toHash(view, view === "inbox" ? inboxTab : undefined, item);
     if (window.location.hash !== h) window.history.pushState(null, "", h);
   }, [view, inboxTab, item]);
+  // Medan ett ställe letas upp efter ett klick säger appen att det öppnas (NG1).
+  const [landing, setLanding] = useState(false);
   // Leta upp stället när vyn har ritats. Finns det inte förklarar appen varför, i stället för att lämna spelaren
   // i en blind gränd.
   useEffect(() => {
@@ -163,13 +174,17 @@ function Game(props: { session: SessionState }) {
     const t = window.setInterval(() => {
       const el = document.getElementById(item);
       tries += 1;
+      if (tries === 3 && !el) setLanding(true);
       if (el) {
         window.clearInterval(t);
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        setLanding(false);
+        // Överst i blickfånget, så att titel, datum och svar syns; direkt för den som har minskat rörelse.
+        el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
         if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
         el.focus({ preventScroll: true });
       } else if (tries >= 15) {
         window.clearInterval(t);
+        setLanding(false);
         setItem(undefined);
         setToast({
           key: Date.now(),
@@ -177,14 +192,19 @@ function Game(props: { session: SessionState }) {
         });
       }
     }, 100);
-    return () => window.clearInterval(t);
+    return () => {
+      window.clearInterval(t);
+      setLanding(false);
+    };
   }, [item, view]);
   useEffect(() => {
-    const back = () => {
+    const back = (e: PopStateEvent) => {
       const r = fromHash(window.location.hash);
       if (r.view) setViewRaw(r.view);
       setInboxTab(r.tab);
       setItem(r.item);
+      // Tillbaka: fokus på genvägen som skickade spelaren vidare, eller på vyns rubrik om den inte finns kvar (NG1).
+      if (!r.item) restoreOrigin(e.state as NavOrigin | null);
     };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
@@ -268,6 +288,7 @@ function Game(props: { session: SessionState }) {
   // En gemensam väg för alla genvägar (M1): målet läses, vyn byts, och stället letas upp eller förklaras. Att gå
   // dit kostar aldrig något; det gör bara en uttrycklig start.
   const goTo = (to: string) => {
+    rememberOrigin();
     const t = parseTarget(to);
     if (t.kind === "person") {
       setContactsTab("people");
@@ -339,6 +360,7 @@ function Game(props: { session: SessionState }) {
         onCreated={() => {
           reloadCharacters();
           setView("tonight");
+          setToast({ key: Date.now(), text: "Mira Lind är redo. Första natten börjar i en ny stad." });
         }}
       />
     );
@@ -637,7 +659,13 @@ function Game(props: { session: SessionState }) {
         />
         <FeatsCard client={client} characterId={active.id} />
         {mode === "solo" && (
-          <RestartCard client={client} characterId={active.id} name={persona.display_name} onDone={refresh} />
+          <RestartCard
+            client={client}
+            characterId={active.id}
+            name={persona.display_name}
+            guest={account?.is_guest ?? false}
+            onDone={refresh}
+          />
         )}
         <HumanityCard client={client} character={active} humanity={fullSheet?.humanity ?? 7} />
         <AccountCard
@@ -645,7 +673,7 @@ function Game(props: { session: SessionState }) {
           signum={account?.signum ?? null}
           onDeleted={() => void client.auth.signOut()}
         />
-        <PromisesCard client={client} characterId={active.id} />
+        <PromisesCard client={client} characterId={active.id} refresh={pilotTick} />
         <PersonasPanel
           client={client}
           characterId={active.id}
@@ -984,6 +1012,11 @@ function Game(props: { session: SessionState }) {
           </PhoneDock>
         )}
         <Toast message={toast} onClose={closeToast} />
+        {landing && (
+          <p className="landing-note mk-float t-ui-caption" role="status">
+            Öppnar …
+          </p>
+        )}
         {bug && <BugDialog client={client} view={toHash(view).replace(/^#\//, "")} onClose={closeBug} />}
         {tour && <Lotsen tour={tour} view={view} onNavigate={setView} onClose={closeTour} />}
       </AppShell>

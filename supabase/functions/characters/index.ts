@@ -110,6 +110,7 @@ import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shar
 import { earnTraits, insightKeys } from "../_shared/fortjanat.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 import { dbError, requireOwnCharacter, requireUser, serviceClient } from "../_shared/supabase.ts";
+import { touchNight } from "../_shared/night.ts";
 
 const CONTENT_THEMES = ["compulsion", "blood_bond", "body_horror", "torture"] as const;
 const CONTENT_LEVELS = ["ok", "fade", "no"] as const;
@@ -593,6 +594,9 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
           p_items: items.map((n) => ({ headline: n.headline, body: n.body, area: n.area ?? null })),
         });
     }
+    // Den nya natten öppnas när rollen vaknar, så att nattens timmar syns direkt i stället för vid första
+    // handlingen (omtestet 7 december, NG4). Ett fel här stoppar inte vilan; natten öppnas då vid nästa handling.
+    await touchNight(db, characterId).catch((e) => console.error("touch_night", e));
     return json({ ...(data as Record<string, unknown>), traits, season });
   }
   if (path === "/shadow") {

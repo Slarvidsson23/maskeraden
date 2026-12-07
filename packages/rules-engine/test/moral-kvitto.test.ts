@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moralLine } from "../src/story.ts";
+import { moralLine, vowAgainLine } from "../src/story.ts";
 
 // Omtestet 7 december, R3: kvittot säger vad som hände och varför det räknas, eller inte, vid tröskeln.
 describe("R3 moralens kvitto", () => {
@@ -17,5 +17,14 @@ describe("R3 moralens kvitto", () => {
     expect(moralLine({ act: null, level: 5, humanity: 7, tested: false })).toBe(
       "Försöket blev aldrig en gärning, så samvetet prövades inte.",
     );
+  });
+});
+
+describe("ett löfte som bryts igen", () => {
+  it("hänvisar till Förvandlingen med bandets namn", () => {
+    const line = vowAgainLine("ljuga", { name: "Elin", relation: "syster", state: "oroligt" });
+    expect(line).toContain("Elin");
+    expect(line).toContain("Förvandlingen");
+    expect(line).not.toContain("{band}");
   });
 });

@@ -126,7 +126,7 @@ export function CompassHeader(props: {
                     ? "Ditt löfte"
                     : nightsText(n.nights).replace(/^./, (x) => x.toUpperCase())}
                 </b>
-                {n.kind === "promise" ? ` (${nightsText(n.nights)}): ` : ": "}
+                {n.kind === "promise" ? ` (senast ${nightsText(n.nights)}): ` : ": "}
                 {n.text}
               </li>
             ))}

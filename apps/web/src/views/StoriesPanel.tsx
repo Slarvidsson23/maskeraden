@@ -45,6 +45,8 @@ export function StoriesPanel(props: {
 }) {
   const scope = props.scope ?? "city";
   const [busy, setBusy] = useState(false);
+  // Berättelsen som håller på att öppnas: knappen säger det direkt, innan servern har svarat (NG1).
+  const [starting, setStarting] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>("all");
   const [error, setError] = useState<string | null>(null);
@@ -85,6 +87,7 @@ export function StoriesPanel(props: {
 
   async function start(id: string) {
     setBusy(true);
+    setStarting(id);
     setError(null);
     setEcho(null);
     setNotes([]);
@@ -97,6 +100,7 @@ export function StoriesPanel(props: {
       { characterId: props.characterId },
     );
     setBusy(false);
+    setStarting(null);
     if (r.ok) {
       props.setCurrent(r.data.current);
       props.onDone();
@@ -491,13 +495,21 @@ export function StoriesPanel(props: {
                       : cannotAfford(s.hours, props.hoursLeft, "Den här berättelsen")}
                   </span>
                 ) : s.status === "paused" ? (
-                  <button className="btn" disabled={busy} onClick={() => start(s.id)}>
-                    Fortsätt där du slutade
-                  </button>
+                  <StartButton
+                    busy={busy}
+                    starting={starting === s.id}
+                    label="Fortsätt där du slutade"
+                    name={`Fortsätt ${s.title}`}
+                    onClick={() => void start(s.id)}
+                  />
                 ) : s.status === "open" ? (
-                  <button className="btn" disabled={busy} onClick={() => start(s.id)}>
-                    {s.conversation ? `Tala med ${s.conversation.npc}` : "Starta"}
-                  </button>
+                  <StartButton
+                    busy={busy}
+                    starting={starting === s.id}
+                    label={s.conversation ? `Tala med ${s.conversation.npc}` : "Starta"}
+                    name={s.conversation ? `Tala med ${s.conversation.npc}` : `Starta ${s.title}`}
+                    onClick={() => void start(s.id)}
+                  />
                 ) : (
                   <span className="t-ui-caption muted">
                     {s.status === "resting" ? "Du har redan varit där." : "Pågår."}
@@ -516,6 +528,9 @@ export function StoriesPanel(props: {
           {changes.length > 0 && (
             <div className="mk-card transformation" style={{ marginBottom: 8 }}>
               <div className="t-ui-label">Förvandlingen</div>
+              <p className="t-ui-caption muted" style={{ margin: "2px 0 6px" }}>
+                Första gången du bröt vart och ett av dina löften. Bryter du ett igen står det i kvittot.
+              </p>
               {changes.map((t) => (
                 <p key={t.at} className="t-prose-small" style={{ margin: "4px 0" }}>
                   {t.line}
@@ -593,9 +608,13 @@ function NextSteps(props: {
                   {s.conversation.npc} finns i {s.area}. Gå dit på kartan
                 </button>
               ) : (
-                <button className="btn" disabled={props.busy} onClick={() => props.onStart(s.id)}>
-                  {s.conversation ? `Tala med ${s.conversation.npc}` : "Starta"}
-                </button>
+                <StartButton
+                  busy={props.busy}
+                  starting={false}
+                  label={s.conversation ? `Tala med ${s.conversation.npc}` : "Starta"}
+                  name={s.conversation ? `Tala med ${s.conversation.npc}` : `Starta ${s.title}`}
+                  onClick={() => props.onStart(s.id)}
+                />
               )}
             </li>
           ))}
@@ -646,5 +665,29 @@ export function BriefCard(props: { brief: CourtBrief; open?: boolean }) {
         </dd>
       </dl>
     </details>
+  );
+}
+
+/**
+ * Knappen som startar en berättelse. Det tillgängliga namnet säger vilken ("Starta Lucia i skolan"), och medan
+ * servern öppnar scenen säger knappen det direkt (omtestet 7 december, NG1).
+ */
+function StartButton(props: {
+  busy: boolean;
+  starting: boolean;
+  label: string;
+  name: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      className="btn"
+      disabled={props.busy}
+      aria-busy={props.starting}
+      aria-label={props.starting ? "Öppnar scenen" : props.name}
+      onClick={props.onClick}
+    >
+      {props.starting ? "Öppnar scenen …" : props.label}
+    </button>
   );
 }
