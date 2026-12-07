@@ -3903,6 +3903,9 @@ isOneToOne: false
 "npc_memories":
 { Args: { "p_chronicle": string }; Returns: Json
                            },
+"npc_move":
+{ Args: { "p_blood_max": number,"p_character": string,"p_effects": Json,"p_key": string,"p_npc": string,"p_sms": string,"p_text": string }; Returns: undefined
+                           },
 "npc_press":
 { Args: { "p_character": string,"p_npc": string,"p_pays_k": number,"p_retaliates": boolean,"p_secret": string,"p_tells": Json,"p_yields": boolean }; Returns: undefined
                            },
