@@ -1,5 +1,10 @@
 -- Startdata för lokal utveckling och förhandsmiljöer: Vinterhamn, första kapitlet och tre platser.
 -- Inga spelare eller rollpersoner: de skapas genom registrering.
+--
+-- Startdatan är också mallen för varje spelares egen stad (build_world): driftsättningen sparar den här filen, och
+-- en ny stad byggs genom att köra den med id-prefixet 01938000-0000-7000-8000- och slugen 'vinterhamn' utbytta. Allt
+-- här ska därför höra till krönikan 01938000-0000-7000-8000-000000000001, och varje uppslag på slug ska avgränsas
+-- till den.
 
 insert into public.chronicle (id, slug, name)
 values ('01938000-0000-7000-8000-000000000001', 'vinterhamn', 'Vinterhamn')
@@ -46,12 +51,11 @@ values
    'Tomma lastkajer och nattskift. Ingen har domän här än, men någon kan ha anspråk.', 'vacant', 7, 14, 14)
 on conflict (district_id, slug) do nothing;
 
-update public.place set area_id = (select id from public.area where slug = 'gamla-stan')
- where slug = 'stadsmuseet' and area_id is null;
-update public.place set area_id = (select id from public.area where slug = 'soderport')
- where slug = 'sista-skiftet' and area_id is null;
-update public.place set area_id = (select id from public.area where slug = 'kajerna')
- where slug = 'kaj-4' and area_id is null;
+update public.place p set area_id = a.id
+  from (values ('stadsmuseet', 'gamla-stan'), ('sista-skiftet', 'soderport'), ('kaj-4', 'kajerna')) v(place, area)
+  join public.area a on a.slug = v.area
+  join public.district d on d.id = a.district_id and d.chronicle_id = '01938000-0000-7000-8000-000000000001'
+ where p.slug = v.place and p.chronicle_id = '01938000-0000-7000-8000-000000000001' and p.area_id is null;
 
 -- Hovet: ämbeten. Fursten, seneschalen och sheriffen är bifigurer tills spelare tar över.
 insert into public.office (chronicle_id, kind, name, piece, scope_clan, sort) values
@@ -344,8 +348,9 @@ on conflict do nothing;
 -- Kartan: områden och platser på ett rutnät 0–100. Kartan visar aldrig var någon är.
 update public.area set map_x = v.x, map_y = v.y
   from (values ('gamla-stan', 30, 35), ('soderport', 22, 62), ('centralstationen', 45, 55), ('kajerna', 72, 40),
-               ('farjelaget', 84, 66)) v(slug, x, y)
- where public.area.slug = v.slug;
+               ('farjelaget', 84, 66)) v(slug, x, y), public.district d
+ where public.area.slug = v.slug and d.id = public.area.district_id
+   and d.chronicle_id = '01938000-0000-7000-8000-000000000001';
 update public.place set map_x = v.x, map_y = v.y
   from (values ('stadsmuseet', 33, 30), ('sista-skiftet', 20, 66), ('kaj-4', 75, 36)) v(slug, x, y)
  where public.place.slug = v.slug and public.place.chronicle_id = '01938000-0000-7000-8000-000000000001';

@@ -27,6 +27,8 @@ export function useSession(client: SupabaseClient | null): SessionState {
 
 export interface MyCharacter {
   id: string;
+  /** Rollpersonens stad. I enspelarläget har varje rollperson en egen. */
+  chronicle_id: string;
   kind: "vampire" | "ghoul" | "mortal_pc";
   status: string;
   true_clan: string | null;

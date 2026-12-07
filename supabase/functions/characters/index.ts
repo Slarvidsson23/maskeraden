@@ -141,8 +141,10 @@ Deno.serve(async (req) => {
   }
 
   const db = serviceClient();
-  const { data: chronicle } = await db.from("chronicle").select("id").eq("slug", "vinterhamn").single();
-  if (!chronicle) return problem("INTERNAL", "Staden finns inte.");
+  // I enspelarläget får varje ny rollperson en egen stad, byggd ur startdatan.
+  const { data: chronicleId, error: worldError } = await db.rpc("chronicle_for_new_character");
+  if (worldError || !chronicleId) return problem("INTERNAL", "Staden finns inte.");
+  const chronicle = { id: chronicleId as string };
 
   const data = {
     ...draft,
