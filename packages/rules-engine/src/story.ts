@@ -37,6 +37,14 @@ export type Condition =
   | { type: "holds"; key: string; value?: boolean }
   /** Bifigurens inställning till rollen, och eventuellt ett minne. */
   | { type: "npc"; npc: string; min?: number; max?: number; mark?: string; met?: boolean }
+  /** Rollen äger rörelsen, eventuellt med föreståndaren inom vissa lägen. */
+  | {
+      type: "business";
+      slug: string;
+      minLoyalty?: number;
+      maxLoyalty?: number;
+      extraction?: readonly string[];
+    }
   /** Någon vars namn rollen vet har bifigurens förtroende (inställning 2 eller mer). */
   | { type: "npc_vouched"; npc: string }
   /** Ett scenarios läge: status och klockor. */
@@ -91,6 +99,8 @@ export interface StoryWorld {
   offices: Readonly<Record<string, "vacant" | "npc" | "player" | "me">>;
   /** Säsongens nummer (0 om ingen pågår) och arvet från avslutade säsonger. */
   season?: { number: number; legacy: readonly string[] };
+  /** Rörelserna rollen äger, med föreståndarens lojalitet och uttaget. */
+  businesses?: Readonly<Record<string, { level: number; loyalty: number; extraction: string }>>;
 }
 
 export const EMPTY_WORLD: StoryWorld = {
@@ -132,6 +142,19 @@ export type Effect =
    * deadline: `promise` är det rollen lovade, och står bland hennes löften tills det hålls eller bryts.
    */
   | { type: "unless"; flag: string; promise: string }
+  /**
+   * Något händer med en rörelse rollen äger: föreståndarens lojalitet, synligheten, nivån, och vad det kostar ägaren
+   * i kapital (hundradelar, negativt). Verkställs bara om rollen fortfarande äger den.
+   */
+  | {
+      type: "business";
+      slug: string;
+      loyalty?: number;
+      visibility?: number;
+      level?: number;
+      capital?: number;
+      note: string;
+    }
   /* Effekter som når ut i staden. Se effektkatalogen (EFFECTS) för vem som ser dem och hur de bokförs. */
   /** Något rollen nu vet. Kan berättas vidare, med lägre säkerhet. */
   | {
@@ -339,6 +362,14 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       return world(ctx).knowledge.includes(c.key) === (c.value ?? true);
     case "holds":
       return world(ctx).evidence.includes(c.key) === (c.value ?? true);
+    case "business": {
+      const b = world(ctx).businesses?.[c.slug];
+      if (!b) return false;
+      if (c.minLoyalty !== undefined && b.loyalty < c.minLoyalty) return false;
+      if (c.maxLoyalty !== undefined && b.loyalty > c.maxLoyalty) return false;
+      if (c.extraction && !c.extraction.includes(b.extraction)) return false;
+      return true;
+    }
     case "npc": {
       const m = world(ctx).npc[c.npc];
       const attitude = m?.attitude ?? 0;
@@ -716,6 +747,15 @@ const hidden = (c: Condition) =>
 /** Kontroll av en enskild effekt mot effektkatalogens gränser. */
 export function effectProblem(e: Effect): string | null {
   switch (e.type) {
+    case "business": {
+      const p: string[] = [];
+      if (Math.abs(e.loyalty ?? 0) > 2 || Math.abs(e.visibility ?? 0) > 2)
+        p.push("lojalitet och synlighet ändras högst två steg åt gången.");
+      if (Math.abs(e.level ?? 0) > 1) p.push("en rörelse växer eller krymper högst en nivå åt gången.");
+      if ((e.capital ?? 0) > 0) p.push("en berättelse kan kosta kapital men inte ge det.");
+      if (!e.note.trim()) p.push("en följd för en rörelse behöver en rad.");
+      return p.length ? p.join(" ") : null;
+    }
     case "boon":
       if (!e.terms.trim()) return "en tjänst behöver villkor.";
       if (e.level === "major") return "en större tjänst avtalas mellan spelare, inte i en story.";
@@ -816,6 +856,9 @@ export function effectNotes(
         );
         break;
       case "unless":
+        break;
+      case "business":
+        add(e.note);
         break;
       case "news":
         add("Det här kan hamna i tidningen.");

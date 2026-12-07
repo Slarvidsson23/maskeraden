@@ -15,3 +15,5 @@ export * from "./kaj4-kapitlet.ts";
 export * from "./faktioner.ts";
 export * from "./klaner.ts";
 export * from "./ogonblick.ts";
+export * from "./verksamhetsbagar.ts";
+export * from "./manniskan-ii.ts";
