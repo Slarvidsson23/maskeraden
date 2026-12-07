@@ -14,80 +14,6 @@
   border-radius: var(--radius-sm);
   padding: 9px 12px;
 }
-
-.shell {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  min-height: 100vh;
-}
-.shell:has(.aside) {
-  grid-template-columns: 220px 1fr 260px;
-}
-.rail {
-  border-right: 1px solid var(--line);
-  padding: var(--space-3) var(--space-2);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-}
-.who {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  padding: var(--space-2);
-  border: 1px solid var(--blood);
-  border-radius: var(--radius-md);
-  margin-bottom: 6px;
-  min-height: 52px;
-}
-.who-name {
-  font: 600 17px/20px var(--font-display);
-}
-.night {
-  height: 3px;
-  background: var(--line);
-  border-radius: 2px;
-  margin: 4px 8px 10px;
-  position: relative;
-}
-.night b {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--amber);
-  border-radius: 2px;
-}
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 10px;
-  border: 0;
-  background: transparent;
-  border-radius: var(--radius-sm);
-  color: var(--ink-muted);
-  font: 500 14px/20px var(--font-ui);
-  text-align: left;
-  cursor: pointer;
-}
-.nav:hover {
-  background: var(--surface-2);
-  color: var(--ink);
-}
-.nav.on {
-  background: var(--surface-3);
-  color: var(--ink);
-}
-.nav.ooc {
-  color: var(--ooc-muted);
-}
-.nav-piece {
-  font-size: 18px;
-  width: 20px;
-  text-align: center;
-}
 .main {
   padding: var(--space-8) var(--space-12);
   /* Ett gridbarn får annars inte bli smalare än sitt längsta innehåll, och sidan blir bredare än skärmen. */
@@ -103,34 +29,6 @@
 
 /* Mobil: navigationen blir en flikrad längst ned. */
 @media (max-width: 720px) {
-  .shell,
-  .shell:has(.aside) {
-    grid-template-columns: 1fr;
-  }
-  .rail {
-    position: fixed;
-    inset: auto 0 0 0;
-    height: auto;
-    flex-direction: row;
-    border-right: 0;
-    border-top: 1px solid var(--line);
-    background: var(--ground);
-    padding: 4px;
-    z-index: 100;
-    overflow-x: auto;
-  }
-  .who,
-  .night,
-  .rail > div[style] {
-    display: none;
-  }
-  .nav {
-    flex-direction: column;
-    gap: 2px;
-    font-size: 11px;
-    padding: 6px;
-    flex: 1;
-  }
   .main {
     padding: var(--space-6) var(--space-4) 96px;
     overflow-x: clip;
@@ -503,9 +401,6 @@ textarea.field {
   gap: var(--space-3);
   max-width: 720px;
 }
-.notice-card {
-  border-color: var(--frost);
-}
 
 /* ---------- Hovet ---------- */
 .court-grid {
@@ -676,54 +571,6 @@ button.sq:focus-visible {
 /* Kräver svar: klocka, bärnstenskant och en absolut svarstid. */
 .attention-item {
   border-left: 3px solid var(--amber);
-}
-
-/* Navigation: på dator ligger alla ingångar i raden; Mer syns bara på mobil. */
-.more-menu {
-  display: contents;
-}
-.more-toggle {
-  display: none;
-}
-.rail-spacer {
-  flex: 1;
-}
-.nav .fresh {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--frost);
-}
-@media (max-width: 720px) {
-  .rail {
-    overflow-x: visible;
-  }
-  .more-toggle {
-    display: flex;
-  }
-  .more-menu {
-    display: none;
-    position: fixed;
-    right: 8px;
-    bottom: 72px;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 200px;
-    background: var(--surface-2);
-    border: 1px solid var(--line-strong);
-    padding: 6px;
-    z-index: 11;
-  }
-  .rail.more-open .more-menu {
-    display: flex;
-  }
-  .more-menu .nav {
-    flex-direction: row;
-    font-size: 14px;
-    min-height: 44px;
-  }
-  .more-menu .rail-spacer {
-    display: none;
-  }
 }
 
 /* Institutionernas form. Färgen bär stämning; ord och form bär funktion. */
@@ -928,18 +775,6 @@ button.sq:focus-visible {
 .term-v20 {
   color: var(--ink-faint);
 }
-.who-link {
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  background: none;
-  cursor: pointer;
-}
-.who-link:hover,
-.who-link.on {
-  background: var(--surface-2);
-}
 
 /* Svarsförslagen över skrivfältet. */
 .approaches {
@@ -1008,56 +843,9 @@ button.sq:focus-visible {
     transition: none;
   }
 }
-
-/* =====================================================================
-   Ansiktslyftet, december 2026. Bara designsystemets färger och typsnitt.
-   ===================================================================== */
-
-/* Natten som bakgrund: en svag dager uppifrån, mörkare mot kanterna. */
-.shell {
-  background:
-    radial-gradient(
-      1200px 600px at 60% -10%,
-      color-mix(in srgb, var(--surface-3) 55%, transparent),
-      transparent 70%
-    ),
-    var(--ground);
-}
 .main {
   max-width: 1180px;
 }
-
-/* Sidomenyn: varumärke, nattens timmar och tre grupper. */
-.rail {
-  background: color-mix(in srgb, var(--surface-1) 70%, transparent);
-  backdrop-filter: blur(6px);
-}
-.brand {
-  font: 600 13px/16px var(--font-display);
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  padding: var(--space-2) 10px 0;
-}
-.night {
-  height: auto;
-  background: none;
-  margin: 2px 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.night b {
-  position: static;
-  display: block;
-  height: 3px;
-  background: var(--amber);
-}
-.night-pips {
-  display: flex;
-  gap: 4px;
-}
-.night-pips i,
 .hour-pips i {
   flex: 1;
   height: 6px;
@@ -1065,59 +853,9 @@ button.sq:focus-visible {
   background: var(--line);
   transition: background 400ms ease;
 }
-.night-pips i.f,
 .hour-pips i.f {
   background: var(--amber);
   box-shadow: 0 0 6px color-mix(in srgb, var(--amber) 45%, transparent);
-}
-.night-label {
-  font: 500 11px/14px var(--font-ui);
-  letter-spacing: 0.04em;
-  color: var(--ink-muted);
-}
-.nav-desktop {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-}
-.nav-mobile {
-  display: none;
-}
-.nav-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: var(--space-2);
-}
-.nav-group-label {
-  font: 600 10px/14px var(--font-ui);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
-  padding: 6px 10px 2px;
-}
-.nav {
-  position: relative;
-  transition:
-    background 120ms ease,
-    color 120ms ease;
-}
-.nav.on::before {
-  content: "";
-  position: absolute;
-  left: -8px;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--blood);
-}
-.who-link {
-  transition: border-color 120ms ease;
-}
-.who-link:hover {
-  border-color: var(--blood-text);
 }
 
 /* Rubriker och kort får mer luft och en tydligare hierarki. */
@@ -1130,8 +868,7 @@ h2.overline {
   align-items: center;
   gap: var(--space-2);
 }
-h2.overline::after,
-.overline.rule::after {
+h2.overline::after {
   content: "";
   flex: 1;
   height: 1px;
@@ -1235,15 +972,6 @@ button.mk-card:hover,
   gap: var(--space-2);
   flex-wrap: wrap;
   justify-content: flex-end;
-}
-.tonight-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: var(--space-8);
-  align-items: start;
-}
-.tonight-col {
-  min-width: 0;
 }
 .lots-invite {
   display: flex;
@@ -1431,20 +1159,11 @@ button.mk-card:hover,
 }
 
 @media (max-width: 1000px) {
-  .tonight-columns,
   .map-layout {
     grid-template-columns: 1fr;
   }
 }
 @media (max-width: 720px) {
-  .nav-desktop,
-  .brand,
-  .nav-group-label {
-    display: none;
-  }
-  .nav-mobile {
-    display: contents;
-  }
   .lots-corner {
     left: 12px;
     right: 12px;
@@ -1462,9 +1181,7 @@ button.mk-card:hover,
   .lots,
   .lots-mark,
   .mk-card,
-  .nav,
   .vials i,
-  .night-pips i,
   .hour-pips i {
     animation: none !important;
     transition: none !important;
@@ -1787,9 +1504,6 @@ button.mk-card:hover,
   font-size: 1.35rem;
   color: var(--brass);
 }
-.who-capital {
-  color: var(--brass);
-}
 
 /* Bedrifterna. */
 .feat-list {
@@ -1847,9 +1561,6 @@ button.mk-card:hover,
   display: none;
 }
 @media (min-width: 1280px) {
-  .shell:has(.aside) {
-    grid-template-columns: 220px minmax(0, 1fr) 280px;
-  }
   .aside {
     display: block;
   }
@@ -1857,15 +1568,7 @@ button.mk-card:hover,
     display: none;
   }
 }
-@media (max-width: 1279px) {
-  .shell:has(.aside) {
-    grid-template-columns: 220px 1fr;
-  }
-}
 @media (max-width: 720px) {
-  .shell:has(.aside) {
-    grid-template-columns: 1fr;
-  }
   .subnav {
     margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-4)) var(--space-3);
     padding: 8px var(--space-4);
