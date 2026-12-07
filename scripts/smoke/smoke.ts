@@ -1362,6 +1362,38 @@ async function main() {
     const r = await fn(anon, path, {}, { characterId: gc.data.id });
     check(r.status === 200, `${path} når fram`, r);
   }
+  // Första natten: efter kylväskan säger servern att Nattkliniken öppnades, med plats och kostnad (granskningens F1, F2).
+  const nadja = await fn<{ current: { runId: string; revision: number } }>(
+    anon,
+    "stories/start",
+    { storyId: "fn-nadja" },
+    { characterId: gc.data.id },
+  );
+  check(nadja.status === 201, "gästen börjar hos Nadja", nadja.data);
+  type Step = {
+    done: boolean;
+    current: { runId: string; revision: number } | null;
+    opened?: { id: string; area: string; hours: number }[];
+  };
+  let cur: { runId: string; revision: number } | null = nadja.data.current;
+  let last: Step | null = null;
+  for (const choiceId of ["honest", "film", "take"]) {
+    const r = await fn<Step>(
+      anon,
+      "stories/choose",
+      { runId: cur?.runId, choiceId, revision: cur?.revision },
+      { characterId: gc.data.id },
+    );
+    check(r.status === 200, `Nadja: ${choiceId}`, r.data);
+    last = r.data;
+    cur = r.data.current;
+  }
+  const klinik = last?.opened?.find((o) => o.id === "fn-nattkliniken");
+  check(
+    last?.done === true && klinik?.area === "Färjeläget" && klinik.hours === 1,
+    "efter kylväskan öppnas Nattkliniken vid Färjeläget, en timme",
+    last,
+  );
   const rest = await fn<{ title?: string; detail?: string }>(
     anon,
     "characters/rest",

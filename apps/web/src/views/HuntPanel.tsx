@@ -123,7 +123,8 @@ export function HuntPanel(props: {
             {HUNT_METHODS[method].pitch}
           </p>
           <p className="t-ui-caption muted" style={{ margin: 0 }}>
-            Pott: {HUNT_METHODS[method].pool.join(" + ")}. Tar en timme av natten.
+            Pott: {HUNT_METHODS[method].pool.join(" + ")}. Tar en timme av natten, också om du inte hittar
+            något.
           </p>
           {area.rights === "none" && (
             <p className="t-amber t-ui-body" style={{ margin: "8px 0 0" }}>

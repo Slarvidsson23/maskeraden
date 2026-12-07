@@ -91,11 +91,11 @@ export const FN_NADJA: Story = {
     },
     rules: {
       id: "rules",
-      text: "Nadja ställer fram ett glas vatten som ingen av er tänker dricka. ”Tre saker, så att du inte dör av dumhet den första veckan. Natten har sex timmar som är dina. Allt du gör kostar av dem, och när gryningen kommer är de slut vare sig du hunnit eller inte. Jaga bara på allmänningarna, Söderport och Centralstationen. Allt annat tillhör någon. Och gå till Stadsmuseet och presentera dig vid hovet innan någon frågar varför du inte har gjort det.” Hon tystnar. ”Och en fjärde sak. Prata inte om filmen.”",
+      text: "Nadja ställer fram ett glas vatten som ingen av er tänker dricka. ”Tre saker, så att du inte dör av dumhet den första veckan. Natten har sina timmar, och de är dina. Gå vart du vill och prata med vem du vill, det kostar ingenting. Det du ger dig in i tar tid, och jakten tar en timme vare sig du hittar något eller inte. När gryningen kommer är timmarna slut. Jaga bara på allmänningarna, Söderport och Centralstationen. Allt annat tillhör någon. Och gå till Stadsmuseet och presentera dig vid hovet innan någon frågar varför du inte har gjort det.” Hon tystnar. ”Och en fjärde sak. Prata inte om filmen.”",
       variants: [
         {
           when: [{ type: "npc", npc: "nadja", mark: "kaxig" }],
-          text: "Nadja ställer fram ett glas vatten ändå. ”Tre saker, för att du ska klara dig själv lite längre. Natten har sex timmar. Allt du gör kostar av dem. Jaga bara på allmänningarna, Söderport och Centralstationen, för allt annat tillhör någon som gärna vill ha en ursäkt. Och presentera dig vid hovet på Stadsmuseet.” Hon ser på dig. ”Och prata inte om filmen. Inte ens du är så dum.”",
+          text: "Nadja ställer fram ett glas vatten ändå. ”Tre saker, för att du ska klara dig själv lite längre. Natten har sina timmar. Att gå och prata kostar inget, men det du ger dig in i tar tid, och jakten tar alltid en timme. Jaga bara på allmänningarna, Söderport och Centralstationen, för allt annat tillhör någon som gärna vill ha en ursäkt. Och presentera dig vid hovet på Stadsmuseet.” Hon ser på dig. ”Och prata inte om filmen. Inte ens du är så dum.”",
         },
       ],
       choices: [
@@ -145,7 +145,7 @@ export const FN_NADJA: Story = {
     },
     errand: {
       id: "errand",
-      text: "Nadja ställer en tom kylväska på disken. ”Inez Sand på Nattkliniken bakom Centralstationen har något åt mig. Det är till dem som inte har några jakträtter än, och de är fler än du tror. Hämta det. Öppna det inte. Kom hit med det.”",
+      text: "Nadja ställer en tom kylväska på disken. ”Inez Sand på Nattkliniken vid Färjeläget har något åt mig. Det är till dem som inte har några jakträtter än, och de är fler än du tror. Hämta det. Öppna det inte. Kom hit med det.”",
       choices: [
         {
           id: "take",
@@ -237,9 +237,9 @@ export const FN_NATTKLINIKEN: Story = {
   id: "fn-nattkliniken",
   version: 1,
   title: "Nattkliniken",
-  teaser: "Bakom Centralstationen ligger en klinik som har öppet när alla andra har stängt.",
+  teaser: "Vid Färjeläget ligger en klinik som har öppet när alla andra har stängt.",
   type: "personal",
-  area: "centralstationen",
+  area: "farjelaget",
   themes: [],
   hours: 1,
   cooldown: "once",
@@ -248,16 +248,16 @@ export const FN_NATTKLINIKEN: Story = {
   thread: {
     ...THREAD,
     step: 2,
-    invitation: "Inez Sand på Nattkliniken bakom Centralstationen väntar på någon från Nadja.",
+    invitation: "Inez Sand på Nattkliniken vid Färjeläget väntar på någon från Nadja.",
   },
   nodes: {
     start: {
       id: "start",
-      text: "Nattkliniken ligger i en före detta postterminal bakom Centralstationen. Lysrör, plastväxter, en väntsal med två sovande. I receptionen sitter en kvinna i sextioårsåldern med läsglasögon i ett band om halsen. På namnbrickan står INEZ SAND, ADMINISTRATÖR. Hon tittar på väskan i din hand och sedan på dig. ”Nadja skickar dig. Hon skickar alltid någon ny.”",
+      text: "Nattkliniken ligger i en före detta tullhall vid Färjeläget, där färjorna lägger till. Lysrör, plastväxter, en väntsal med två sovande. I receptionen sitter en kvinna i sextioårsåldern med läsglasögon i ett band om halsen. På namnbrickan står INEZ SAND, ADMINISTRATÖR. Hon tittar på väskan i din hand och sedan på dig. ”Nadja skickar dig. Hon skickar alltid någon ny.”",
       variants: [
         {
           when: [{ type: "flag", key: "fn.utan-vaska" }],
-          text: "Nattkliniken ligger i en före detta postterminal bakom Centralstationen. Lysrör, plastväxter, en väntsal med två sovande. I receptionen sitter en kvinna i sextioårsåldern med läsglasögon i ett band om halsen. På namnbrickan står INEZ SAND, ADMINISTRATÖR. Hon tittar på dina tomma händer. ”Ingen väska. Så du kom för din egen skull.”",
+          text: "Nattkliniken ligger i en före detta tullhall vid Färjeläget, där färjorna lägger till. Lysrör, plastväxter, en väntsal med två sovande. I receptionen sitter en kvinna i sextioårsåldern med läsglasögon i ett band om halsen. På namnbrickan står INEZ SAND, ADMINISTRATÖR. Hon tittar på dina tomma händer. ”Ingen väska. Så du kom för din egen skull.”",
         },
       ],
       choices: [
