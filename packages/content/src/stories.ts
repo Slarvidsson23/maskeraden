@@ -341,7 +341,7 @@ export const KRYPTAN: Story = {
   type: "lore",
   area: "gamla-stan",
   themes: [],
-  hours: 2,
+  hours: 0,
   cooldown: "once",
   entry: "start",
   nodes: {

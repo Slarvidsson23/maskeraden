@@ -1,6 +1,6 @@
 import { HUNT_METHODS, type HuntMethodId } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { HuntingGround } from "../lib/game.ts";
 import { render, type Observation } from "../lib/templates.ts";
@@ -29,6 +29,11 @@ export function HuntPanel(props: {
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const key = useRef(crypto.randomUUID());
+  const form = useRef<HTMLDivElement>(null);
+  // Valen för jakten ska synas när spelaren har valt mark, utan att hon behöver leta efter dem.
+  useEffect(() => {
+    if (areaId) form.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [areaId]);
   const area = props.grounds.find((g) => g.area_id === areaId) ?? null;
   const missing = props.blood ? props.blood.max - props.blood.current : 10;
 
@@ -100,7 +105,7 @@ export function HuntPanel(props: {
       </div>
 
       {area && (
-        <div className="mk-float" style={{ marginTop: 16, maxWidth: 640 }}>
+        <div ref={form} className="mk-float" style={{ marginTop: 16, maxWidth: 640, scrollMarginBottom: 24 }}>
           <div className="overline">Jakt · {area.name}</div>
           <div className="mk-row" style={{ flexWrap: "wrap", gap: 6, margin: "10px 0" }}>
             {Object.values(HUNT_METHODS).map((m) => (
@@ -151,9 +156,12 @@ export function HuntPanel(props: {
             <span>Spendera 1 Vilja för en säker framgång</span>
           </label>
           {result && (
-            <p className="t-prose" role="status">
-              {result}
-            </p>
+            <div className="mk-card outcome outcome-took" role="status">
+              <span className="overline">Så gick jakten</span>
+              <p className="t-prose" style={{ margin: "6px 0 0" }}>
+                {result}
+              </p>
+            </div>
           )}
           {error && (
             <p role="alert" className="t-blood">

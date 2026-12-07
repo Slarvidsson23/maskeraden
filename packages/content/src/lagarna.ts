@@ -60,7 +60,7 @@ export const LAGARNA_I_TRAPPHALLEN: Story = {
   register: "court",
   area: "gamla-stan",
   themes: [],
-  hours: 1,
+  hours: 0,
   cooldown: "once",
   entry: "start",
   nodes: {
