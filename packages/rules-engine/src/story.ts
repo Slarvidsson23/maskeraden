@@ -3,6 +3,7 @@
  * av noder med val. Val har krav, ett eventuellt slag och utfall som leder vidare och ger effekter.
  * Motorn är ren: servern ger tillståndet och verkställer effekterna.
  */
+import { hasTrait, traitDice } from "./fortjanat.ts";
 import { chance, chanceLabel, roll, type Roll } from "./dice.ts";
 import type { Denied } from "./result.ts";
 import { deny } from "./result.ts";
@@ -419,7 +420,8 @@ function traitValue(ctx: StoryContext, ref: TraitRef): number {
 }
 
 export function isHungry(ctx: StoryContext): boolean {
-  return ctx.sheet.bloodCur < 7 - ctx.selfControl;
+  // Hungrig blick: hungern kommer ett blod tidigare.
+  return ctx.sheet.bloodCur < 7 - ctx.selfControl + (hasTrait(ctx, "hungrig-blick") ? 1 : 0);
 }
 
 export function meets(ctx: StoryContext, c: Condition): boolean {
@@ -640,11 +642,14 @@ export function viewNode(
     if (!ok && !c.showWhenUnavailable) continue;
     const outs = Object.values(c.outcomes).filter(Boolean) as Outcome[];
     const tie = ctx.tie;
+    const td = c.roll ? traitDice(ctx, c.roll.pool, story.register, c.audience) : { dice: 0, difficulty: 0 };
     choices.push({
       id: c.id,
       label: personalize(c.label, tie),
       available: ok,
-      chance: c.roll ? chanceWord(poolOf(ctx, c.roll.pool), c.roll.difficulty) : null,
+      chance: c.roll
+        ? chanceWord(poolOf(ctx, c.roll.pool) + td.dice, c.roll.difficulty + td.difficulty)
+        : null,
       roll: !!c.roll,
       ends: outs.length > 0 && outs.every((o) => o.next === "END"),
       intent: c.intent ? personalize(c.intent, tie) : null,
@@ -664,8 +669,9 @@ export function viewNode(
           : null,
       tends: story.register === "court" ? tendsOf(c) : null,
       helps: c.roll
-        ? `${c.roll.pool.map((r) => TRAIT_LABEL[r.split(".")[1] ?? ""] ?? r).join(" + ")} mot ${c.roll.difficulty}. ` +
-          `Du slår ${poolOf(ctx, c.roll.pool)} tärningar.`
+        ? `${c.roll.pool.map((r) => TRAIT_LABEL[r.split(".")[1] ?? ""] ?? r).join(" + ")} mot ${c.roll.difficulty + td.difficulty}. ` +
+          `Du slår ${poolOf(ctx, c.roll.pool) + td.dice} tärningar.` +
+          (td.dice || td.difficulty ? " Dina egenskaper räknas in." : "")
         : null,
     });
   }
@@ -722,11 +728,20 @@ export function choose(
   // Odjuret först: en hungrig roll slår Självbehärskning innan hon talar.
   let beast: StepResult["beast"] = null;
   if (c.beast && isHungry(ctx)) {
-    const held = roll({ pool: Math.max(1, ctx.selfControl), difficulty: 7 }, rng);
+    // Odjurets röst: en tärning mindre att hålla emot med.
+    const pool = ctx.selfControl - (hasTrait(ctx, "odjurets-rost") ? 1 : 0);
+    const held = roll({ pool: Math.max(1, pool), difficulty: 7 }, rng);
     beast = held.result === "success" ? "held" : "took";
   }
   if (c.roll && beast !== "took") {
-    r = roll({ pool: poolOf(ctx, c.roll.pool), difficulty: c.roll.difficulty }, rng);
+    const td = traitDice(ctx, c.roll.pool, story.register, c.audience);
+    r = roll(
+      {
+        pool: poolOf(ctx, c.roll.pool) + td.dice,
+        difficulty: Math.min(10, c.roll.difficulty + td.difficulty),
+      },
+      rng,
+    );
     key = r.result;
   }
   const out =

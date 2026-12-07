@@ -1,5 +1,8 @@
 import {
   AMBITIONS,
+  EARNED_TRAITS,
+  TRAIT_PREFIX,
+  type EarnedTraitKey,
   humanityTier,
   personalize,
   TIE_RELATIONS,
@@ -116,6 +119,13 @@ export function HumanityCard(props: { client: SupabaseClient; character: MyChara
       .then(({ data }) => setInsights((data ?? []) as Insight[]));
   }, [props.client, character.id]);
   const tier = humanityTier(props.humanity);
+  // Egenskaperna rollen har förtjänat sparas som insikter; de visas för sig, med fördel och baksida.
+  const earned = insights.flatMap((i) =>
+    i.key.startsWith(TRAIT_PREFIX)
+      ? [EARNED_TRAITS[i.key.slice(TRAIT_PREFIX.length) as EarnedTraitKey]].filter(Boolean)
+      : [],
+  );
+  const plain = insights.filter((i) => !i.key.startsWith(TRAIT_PREFIX));
   const amb = character.ambition ? AMBITIONS[character.ambition] : null;
   return (
     <section className="mk-card mk-col" style={{ gap: 8, marginTop: 12 }} aria-labelledby="manniskan-heading">
@@ -138,11 +148,26 @@ export function HumanityCard(props: { client: SupabaseClient; character: MyChara
           <span className="muted">{TIE_STATES[(character.tie_state ?? "tryggt") as TieState]}</span>
         </p>
       )}
-      {insights.length > 0 && (
+      {earned.length > 0 && (
+        <div>
+          <span className="t-ui-label">Egenskaper du har förtjänat</span>
+          <ul className="t-prose-small earned-traits" style={{ margin: "4px 0 0" }}>
+            {earned.map((t) => (
+              <li key={t.key}>
+                <b>{t.title}.</b> <span className="muted">{t.earnedBy}</span>
+                <br />
+                <span className="trait-plus">Fördel:</span> {t.advantage}{" "}
+                <span className="trait-minus">Baksida:</span> {t.drawback}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {plain.length > 0 && (
         <div>
           <span className="t-ui-label">Insikter</span>
           <ul className="t-prose-small" style={{ margin: "4px 0 0" }}>
-            {insights.map((i) => (
+            {plain.map((i) => (
               <li key={i.key}>
                 <b>{i.title}.</b> {i.text}
               </li>

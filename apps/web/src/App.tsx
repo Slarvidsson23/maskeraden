@@ -337,9 +337,11 @@ export function App() {
               onRested={(r) => {
                 setToast({
                   key: Date.now(),
-                  text: r.chapter_done
-                    ? "Du vaknar. Ett kapitel har tagit slut medan du sov."
-                    : "Du vaknar. En ny natt har börjat.",
+                  text:
+                    (r.chapter_done
+                      ? "Du vaknar. Ett kapitel har tagit slut medan du sov."
+                      : "Du vaknar. En ny natt har börjat.") +
+                    (r.traits?.length ? ` ${r.traits.join(" ")}` : ""),
                 });
                 refresh();
                 reloadScene();
