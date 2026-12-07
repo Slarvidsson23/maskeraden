@@ -2525,3 +2525,40 @@ button.mk-card:hover,
 .trait-minus {
   font-weight: 600;
 }
+
+/* Slutet: omdöme bredvid sanning, redovisningen och arkivet. */
+.ending-verdict {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 20px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.ending-sections {
+  margin: 12px 0 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+.archive-group {
+  margin-top: 10px;
+}
+.archive-list {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.archive-list li {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 14px;
+}
+.archive-list li.unreached {
+  border-style: dashed;
+  font-style: italic;
+}

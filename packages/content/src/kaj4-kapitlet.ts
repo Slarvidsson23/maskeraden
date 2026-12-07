@@ -1187,7 +1187,7 @@ interface ReceiptContext {
   };
 }
 
-const WANTED: Record<string, string> = {
+export const WANTED: Record<string, string> = {
   "kap.vag.skydda": "Du ville skydda Viktor.",
   "kap.vag.sanning": "Du ville få fram sanningen om kaj 4.",
   "kap.vag.hovet": "Du ville vinna en plats vid hovet.",
@@ -1240,7 +1240,7 @@ const REMEMBERS: Record<string, string> = {
   nadja: "Nadja Ryd",
   "lea-nordin": "Lea Nordin",
 };
-const CITY: Record<string, string> = {
+export const CITY: Record<string, string> = {
   keep: "Fursten lät sheriffen behålla sitt mandat.",
   revoke: "Fursten drog in sheriffens mandat.",
   neutral: "Filmen lämnades till hovets förvaltare.",

@@ -8,7 +8,16 @@
 //   POST /stories/wait                             Vänta och se på platsen där rollen står. En timme
 //   POST /stories/chronicle                        Krönikan: varje natt, som den var och som människorna såg den
 //   POST /stories/journal                          Dagboken: stories rollpersonen har upplevt, med det som hände
-import { kaj4Receipt, NPCS, STORIES, storyById, unseenEvents } from "../../../packages/content/src/index.ts";
+import {
+  ENDING_GROUPS,
+  ENDINGS,
+  kaj4Receipt,
+  NPCS,
+  reckoning,
+  STORIES,
+  storyById,
+  unseenEvents,
+} from "../../../packages/content/src/index.ts";
 import {
   type AppliedEffect,
   choose,
@@ -264,6 +273,46 @@ Deno.serve(async (req) => {
   }
 
   if (path === "/current") return json({ current: currentView() });
+
+  // Slutet: omdöme och sanning, redovisningen och arkivet. Först när frågan om kaj 4 är avgjord.
+  if (path === "/ending") {
+    const sc = L.ctx.world?.scenarios["vittnet-fran-kaj-4"];
+    const { data: c } = await db
+      .from("character")
+      .select("account_id, court_standing")
+      .eq("id", characterId)
+      .single();
+    const archiveOf = async () => {
+      const { data } = await db
+        .from("ending_archive")
+        .select("key")
+        .eq("account_id", c?.account_id ?? "");
+      const have = new Set((data ?? []).map((x) => x.key as string));
+      // Ett utfall som spelaren inte har nått visas utan titel.
+      return ENDINGS.map((e) => ({
+        key: e.key,
+        group: ENDING_GROUPS[e.group],
+        title: have.has(e.key) ? e.title : null,
+        line: have.has(e.key) ? e.line : null,
+      }));
+    };
+    if (!sc || !["epilogue", "archived"].includes(sc.status))
+      return json({ ending: null, archive: await archiveOf() });
+    const areas = Object.values(L.ctx.world?.areas ?? {}) as { exposure?: number }[];
+    const r = reckoning({
+      flags: L.ctx.flags,
+      npc: L.ctx.world?.npc ?? {},
+      humanity: L.ctx.sheet.humanity,
+      tieName: L.ctx.tie?.name ?? null,
+      tieState: L.ctx.tie?.state ?? null,
+      standing: String(c?.court_standing ?? "newcomer"),
+      insights: L.ctx.insights ?? [],
+      outcome: sc.outcome ?? null,
+      exposure: Math.max(0, ...areas.map((a) => Number(a.exposure ?? 0))),
+    });
+    await db.rpc("archive_endings", { p_character: characterId, p_keys: r.endings });
+    return json({ ending: r, archive: await archiveOf() });
+  }
 
   if (path === "/wait") {
     // Vänta och se: något händer på platsen där rollen står, som hon inte har sett förut.
