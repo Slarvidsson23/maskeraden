@@ -2,21 +2,22 @@
 :root,
 [data-theme="natt"] {
   color-scheme: dark;
-  --ground: #0f0c0e;
-  --surface-1: #18141a;
+  --ground: #121015;
+  --surface-1: #1d1921;
   --surface-2: #221c22;
   --surface-3: #2d252d;
   --line: #3a3039;
   --line-strong: #5a4b57;
-  --ink: #efe6dc;
-  --ink-muted: #b8aca2;
+  --ink: #f1e9dd;
+  --ink-muted: #bfb1b7;
   --ink-faint: #8f837b;
   --blood: #9e2235;
-  --blood-text: #e8687a;
+  --blood-text: #ff909a;
   --on-blood: #fff4ee;
-  --brass: #d4ae5a;
+  --brass: #d9aa62;
   --on-brass: #1b140a;
-  --frost: #8fb6d8;
+  --focus: #f5d898;
+  --frost: #a6c0dd;
   --amber: #e0a23e;
   --sage: #8fb58a;
   --moon: #d8d4c4;
@@ -70,6 +71,7 @@
   --on-blood: #fff4ee;
   --brass: #7a5a14;
   --on-brass: #fbf7f0;
+  --focus: #7a5a14;
   --frost: #2c5a80;
   --amber: #8a5200;
   --sage: #3f6b3a;
@@ -92,9 +94,9 @@
 .t-display-l { font-family: var(--font-display); font-size: 40px; line-height: 44px; font-weight: 600; }
 .t-title { font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 600; }
 .t-epithet { font-family: var(--font-display); font-size: 19px; line-height: 24px; font-weight: 500; font-style: italic; }
-.t-prose { font-family: var(--font-prose); font-size: 17px; line-height: 28px; font-weight: 400; }
-.t-prose-emote { font-family: var(--font-prose); font-size: 17px; line-height: 28px; font-weight: 400; font-style: italic; }
-.t-prose-small { font-family: var(--font-prose); font-size: 15px; line-height: 24px; font-weight: 400; }
+.t-prose { font-family: var(--font-prose); font-size: 18px; line-height: 28px; font-weight: 400; }
+.t-prose-emote { font-family: var(--font-prose); font-size: 18px; line-height: 28px; font-weight: 400; font-style: italic; }
+.t-prose-small { font-family: var(--font-prose); font-size: 16px; line-height: 24px; font-weight: 400; }
 .t-ui-heading { font-family: var(--font-ui); font-size: 18px; line-height: 24px; font-weight: 600; }
 .t-ui-body { font-family: var(--font-ui); font-size: 15px; line-height: 22px; font-weight: 400; }
 .t-ui-label { font-family: var(--font-ui); font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: 0.02em; }
