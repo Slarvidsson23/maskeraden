@@ -1363,19 +1363,19 @@ async function main() {
     check(r.status === 200, `${path} når fram`, r);
   }
   // Första natten: efter kylväskan säger servern att Nattkliniken öppnades, med plats och kostnad (granskningens F1, F2).
-  const nadja = await fn<{ current: { runId: string; revision: number } }>(
+  const nadjaRun = await fn<{ current: { runId: string; revision: number } }>(
     anon,
     "stories/start",
     { storyId: "fn-nadja" },
     { characterId: gc.data.id },
   );
-  check(nadja.status === 201, "gästen börjar hos Nadja", nadja.data);
+  check(nadjaRun.status === 201, "gästen börjar hos Nadja", nadjaRun.data);
   type Step = {
     done: boolean;
     current: { runId: string; revision: number } | null;
     opened?: { id: string; area: string; hours: number }[];
   };
-  let cur: { runId: string; revision: number } | null = nadja.data.current;
+  let cur: { runId: string; revision: number } | null = nadjaRun.data.current;
   let last: Step | null = null;
   for (const choiceId of ["honest", "film", "take"]) {
     const r = await fn<Step>(
