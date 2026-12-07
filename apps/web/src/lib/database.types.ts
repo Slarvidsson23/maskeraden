@@ -3203,6 +3203,9 @@ isOneToOne: false
 "business_set_extraction":
 { Args: { "p_character": string,"p_level": string,"p_slug": string }; Returns: string
                            },
+"business_story_effect":
+{ Args: { "p_capital": number,"p_character": string,"p_level": number,"p_loyalty": number,"p_note": string,"p_slug": string,"p_visibility": number }; Returns: boolean
+                           },
 "business_tend":
 { Args: { "p_action": string,"p_character": string,"p_slug": string }; Returns: Json
                            },
