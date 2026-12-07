@@ -28,6 +28,7 @@ import {
 } from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
+import { earnTraits } from "../_shared/fortjanat.ts";
 import { type CharacterRow, type SheetRow, toSheet } from "../_shared/sheet.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
@@ -595,6 +596,28 @@ Deno.serve(async (req) => {
         });
       }
     }
+    // Odjuret prövades: det blir en insikt, och insikterna räknas när egenskaperna delas ut.
+    if (!r.replay && step.beast) {
+      const took = step.beast === "took";
+      await db.rpc("apply_story_effects", {
+        p_character: characterId,
+        p_effects: [
+          {
+            type: "insight",
+            key: `${took ? "odjuret" : "odjuret-holl"}.${active.id}`,
+            title: took ? "Odjuret talade" : "Du höll Odjuret tillbaka",
+            text: took
+              ? `I ${story.title.toLowerCase()} tog hungern ordet innan du hann välja dina.`
+              : `I ${story.title.toLowerCase()} ville Odjuret tala. Du lät det inte.`,
+          },
+        ],
+        p_area_slug: null,
+        p_blood_max: L.bloodMax,
+        p_title: story.title,
+        p_source: story.id,
+      });
+    }
+    const traits = !r.replay && (r.done || step.beast) ? await earnTraits(db, characterId) : [];
     // Hovets protokoll: seneschalen skickar det när mötet är slut, en gång per möte.
     if (!r.replay && step.minutes) {
       const m = step.minutes;
@@ -638,6 +661,7 @@ Deno.serve(async (req) => {
             ? ["Odjuret ville tala. Du höll det tillbaka."]
             : []),
         ...(step.minutes && !r.replay ? ["Seneschalen skriver det i protokollet."] : []),
+        ...traits,
         ...resultNotes(r.applied ?? [], NAMES),
         ...step.effects.flatMap((e) => (e.type === "business" ? [e.note] : [])),
       ],

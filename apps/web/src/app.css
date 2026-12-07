@@ -2516,3 +2516,12 @@ button.mk-card:hover,
   margin: 2px 0;
   padding-left: 18px;
 }
+
+/* Egenskaper som rollen har förtjänat: fördel och baksida. */
+.earned-traits li {
+  margin-bottom: 6px;
+}
+.trait-plus,
+.trait-minus {
+  font-weight: 600;
+}
