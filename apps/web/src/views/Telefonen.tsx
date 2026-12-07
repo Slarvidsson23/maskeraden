@@ -1,3 +1,4 @@
+import { useCompass } from "./Kompassen.tsx";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@maskeraden/ui";
@@ -65,6 +66,7 @@ export function PhoneView(props: {
   onMap: () => void;
 }) {
   const [app, setApp] = useState<App>("home");
+  const compass = useCompass(app === "calendar" ? props.client : null, props.characterId, app);
   const [with_, setWith] = useState<Contact | null>(null);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -210,7 +212,21 @@ export function PhoneView(props: {
           {app === "notes" && <Notes client={client} characterId={characterId} />}
           {app === "calendar" && (
             <ul className="phone-list">
-              {props.events.length === 0 && <li className="t-ui-caption muted">Inget i kalendern.</li>}
+              {/* Det som ska avgöras i rollens stad: hovets sammanträde och hennes egna löften. */}
+              {[...(compass?.next ?? [])]
+                .sort((a, b) => a.nights - b.nights)
+                .map((n, i) => (
+                  <li key={`n${i}`} className="phone-row static">
+                    <span className="t-ui-label">{n.kind === "promise" ? "Ditt löfte" : "Hovet"}</span>
+                    <span className="t-ui-caption muted">
+                      {n.nights <= 0 ? "I natt" : n.nights === 1 ? "I morgon natt" : `Om ${n.nights} nätter`}{" "}
+                      · {n.text}
+                    </span>
+                  </li>
+                ))}
+              {props.events.length === 0 && (compass?.next ?? []).length === 0 && (
+                <li className="t-ui-caption muted">Inget i kalendern.</li>
+              )}
               {props.events.map((e) => (
                 <li key={e.id} className="phone-row static">
                   <span className="t-ui-label">{e.title}</span>
