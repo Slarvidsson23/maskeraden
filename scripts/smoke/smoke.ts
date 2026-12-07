@@ -1402,6 +1402,24 @@ async function main() {
   );
   check(rest.status !== 400 && rest.data.detail !== "Utkast saknas.", "Gå till vila når fram", rest);
 
+  // Inför riktiga spelare: registerutdrag, felrapport och radering, med gästens konto.
+  const exp = await fn<{ characters: unknown[] }>(anon, "account/export", {});
+  check(
+    exp.status === 200 && exp.data.characters.length >= 1,
+    "registerutdraget har gästens rollperson",
+    exp,
+  );
+  const bugR = await fn(anon, "account/bug", { view: "i-natt", body: "Röktestets felrapport." });
+  check(bugR.status === 201, "en felrapport tas emot", bugR);
+  const { data: me } = await anon.auth.getUser();
+  const acc = await anon.from("account").select("signum").eq("id", me.user!.id).single();
+  const wrong = await fn(anon, "account/delete", { confirm: "fel" });
+  check(wrong.status === 400, "radering kräver signum", wrong);
+  const del = await fn<{ deleted: boolean }>(anon, "account/delete", { confirm: acc.data?.signum });
+  check(del.status === 200 && del.data.deleted, "gästen raderar sitt konto", del);
+  const gone = await admin.from("character").select("id").eq("id", gc.data.id);
+  check((gone.data ?? []).length === 0, "rollpersonen är borta efter raderingen", gone.data);
+
   console.log(failures === 0 ? "\nAllt gick igenom." : `\n${failures} kontroller misslyckades.`);
   process.exit(failures === 0 ? 0 : 1);
 }

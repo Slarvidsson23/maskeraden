@@ -56,6 +56,8 @@ export function AppShell(props: {
   hoursMax?: number | null;
   /** Öppna lotsen. */
   onLots?: () => void;
+  /** Rapportera ett fel. */
+  onBug?: () => void;
   aside?: ReactNode;
   /** Räknare, bara för det som kräver svar av spelaren. */
   badges?: Partial<Record<ViewId, number>>;
@@ -196,6 +198,11 @@ export function AppShell(props: {
               <span className="chip">?</span>Lotsen
             </button>
           )}
+          {props.onBug && (
+            <button className="nav ooc" onClick={props.onBug}>
+              <span className="chip">!</span>Rapportera ett fel
+            </button>
+          )}
           <button className="nav ooc" onClick={props.onSignOut}>
             <span className="chip">OOC</span>Logga ut
           </button>
@@ -230,6 +237,11 @@ export function AppShell(props: {
             {props.onLots && (
               <button className="nav ooc" data-lots="lotsen" onClick={props.onLots}>
                 <span className="chip">?</span>Lotsen
+              </button>
+            )}
+            {props.onBug && (
+              <button className="nav ooc" onClick={props.onBug}>
+                <span className="chip">!</span>Rapportera ett fel
               </button>
             )}
             <button className="nav ooc" onClick={props.onSignOut}>

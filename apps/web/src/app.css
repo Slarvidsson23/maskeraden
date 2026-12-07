@@ -2579,3 +2579,16 @@ button.mk-card:hover,
 .tie-card .btn {
   text-align: left;
 }
+
+/* Felrapporten: en liten ruta nere till höger, ovanför allt annat. */
+.bug-dialog {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: min(420px, calc(100vw - 32px));
+  z-index: 50;
+  padding: 16px;
+}
+.bug-dialog textarea {
+  width: 100%;
+}
