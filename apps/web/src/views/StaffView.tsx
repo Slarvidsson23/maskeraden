@@ -1,4 +1,5 @@
 import { meritInfo } from "@maskeraden/rules-engine";
+import { StatistikTab } from "./Statistik.tsx";
 import {
   ModerationTab,
   OfficesTab,
@@ -28,7 +29,8 @@ type Tab =
   | "areas"
   | "moderation"
   | "test"
-  | "playtest";
+  | "playtest"
+  | "stats";
 const TABS: [Tab, string][] = [
   ["queue", "Bedömningskö"],
   ["scenarios", "Scenarier"],
@@ -42,6 +44,7 @@ const TABS: [Tab, string][] = [
   ["moderation", "Moderering"],
   ["test", "Provspel"],
   ["playtest", "Författarens provspel"],
+  ["stats", "Statistik"],
 ];
 
 interface Queue {
@@ -161,6 +164,7 @@ export function StaffView(props: { client: SupabaseClient; places: Place[] }) {
       {tab === "test" && <TestTab call={call} />}
       {tab === "stories" && <StoriesTab call={call} />}
       {tab === "playtest" && <PlaytestTab call={call} />}
+      {tab === "stats" && <StatistikTab client={props.client} />}
     </section>
   );
 }

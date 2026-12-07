@@ -193,6 +193,14 @@ export function App() {
   // Avsnitten på sidan, för undernavigeringen och högerspalten. Läses om när vyn byts.
   const mode = useGameModeLoader(supabase, active?.id ?? null);
   const page = usePageSections(`${view}-${active?.id ?? ""}`);
+  // Statistik för spelledningen: vilken vy som öppnades, utan konto eller roll.
+  const activeId = active?.id ?? null;
+  useEffect(() => {
+    const db = supabase;
+    if (!activeId || !db) return;
+    const t = setTimeout(() => void callFn(db, "account/usage", { view, solo: mode !== "multi" }), 1500);
+    return () => clearTimeout(t);
+  }, [view, activeId, mode]);
   // Gå till en vy, och sedan till ett ställe i den: "view:map#story-x" eller "inbox:offers".
   const goTo = (to: string) => {
     if (to.startsWith("inbox:")) {

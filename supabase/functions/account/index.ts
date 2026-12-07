@@ -1,6 +1,7 @@
 // Konto: onboarding med signum, bekräftelse av 18 år och uppförandekoden.
 //   POST /account/onboarding  { signum, adult: true, conduct: true }
 //   POST /account/report      { observationId, reason }   Anmäl något till moderatorerna. Ingen annan spelare får veta.
+//   POST /account/usage       { view, solo }              En vy öppnades. Bara summor sparas: varken konto eller roll
 import { corsHeaders, json, problem, readJson, subpath } from "../_shared/http.ts";
 import { dbError, requireUser, serviceClient } from "../_shared/supabase.ts";
 
@@ -49,6 +50,14 @@ Deno.serve(async (req) => {
     const { error } = await db
       .from("report")
       .insert({ reporter_account_id: accountId, observation_id: obs.id, reason });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  if (subpath(req, "account") === "/usage") {
+    const b = await readJson(req);
+    const view = typeof b?.view === "string" ? b.view : "";
+    if (!/^[a-z-]{2,24}$/.test(view)) return problem("BAD_REQUEST", "Vilken vy?");
+    const { error } = await serviceClient().rpc("log_view", { p_view: view, p_solo: b?.solo !== false });
     if (error) return dbError(error);
     return json({ ok: true });
   }

@@ -4234,6 +4234,9 @@ isOneToOne: false
 "touch_night":
 { Args: { "p_character": string }; Returns: Json
                            },
+"usage_summary":
+{ Args: { "p_days": number }; Returns: Json
+                           },
 "unread_counts":
 { Args: { "p_character": string }; Returns: Json
                            },
