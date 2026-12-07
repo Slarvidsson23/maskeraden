@@ -58,6 +58,7 @@ import {
   clanStart,
   dossierTraitBonus,
   meets,
+  personalize,
   EMPTY_WORLD,
   type StoryContext,
   type StoryWorld,
@@ -1253,8 +1254,9 @@ async function npcMoves(db: ReturnType<typeof serviceClient>, characterId: strin
       p_character: characterId,
       p_key: m.key,
       p_npc: m.npc,
-      p_text: m.text,
-      p_sms: m.sms ?? null,
+      // Bandets namn i dragets text, som i berättelserna.
+      p_text: personalize(m.text, ctx.tie),
+      p_sms: m.sms ? personalize(m.sms, ctx.tie) : null,
       p_effects: effects.filter((e) => e.type !== "relation"),
       p_blood_max: bloodMax,
     });

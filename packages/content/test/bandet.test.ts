@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   choose,
   isDenied,
+  nodeText,
   sequenceRng,
   storyAvailable,
   type StoryContext,
 } from "../../rules-engine/src/index.ts";
-import { AVSKEDET, BAND_MOVES, SVARA_INNAN, VEM_VET } from "../src/bandet.ts";
+import { AVSKEDET, BAND_MOVES, SVARA_INNAN, SVARET, VEM_VET } from "../src/bandet.ts";
+import { FORSTA_NATTEN } from "../src/index.ts";
 
 const sheet = {
   kind: "vampire" as const,
@@ -72,5 +74,55 @@ describe("bandet är spelbart (M3)", () => {
 
   it("hotet kommer genom ett drag när rollen har ljugit", () => {
     expect(BAND_MOVES[0]!.requires).toContainEqual({ type: "flag", key: "band.tvivlar" });
+  });
+});
+
+// Omtestet 7 december: bandet tar nästa steg efter Brevet, och svaret beror på det som har hänt mellan er.
+describe("Svaret efter Brevet", () => {
+  const text = (flags: Record<string, boolean>, threat = false) =>
+    nodeText(
+      SVARET.nodes.start!,
+      ctx(elin("oroligt", threat), { "fn.6": true, "brevet.skrivet": true, ...flags }),
+    );
+  it("kommer bara efter ett skrivet brev", () => {
+    expect(storyAvailable(SVARET, ctx(elin("tryggt")))).toBe(false);
+    expect(storyAvailable(SVARET, ctx(elin("tryggt"), { "brevet.skrivet": true }))).toBe(true);
+    expect(storyAvailable(SVARET, ctx(elin("forlorat"), { "brevet.skrivet": true }))).toBe(false);
+  });
+  it("en tidigare lögn, ett ärligt brev, ett påhittat liv och ett hot ger olika början", () => {
+    const sant = text({ "brevet.sant": true });
+    const efterLogn = text({ "brevet.sant": true, "band.tvivlar": true });
+    const pahittat = text({ "brevet.logn": true });
+    const hot = text({ "brevet.sant": true }, true);
+    expect(new Set([sant, efterLogn, pahittat, hot]).size).toBe(4);
+    expect(efterLogn).toContain("stod utomhus");
+    expect(pahittat).toContain("resan");
+    expect(hot).toContain("frågat efter dig");
+    expect(sant).toContain("Elin");
+  });
+  it("att hitta på mer är en lögn till bandet", () => {
+    const step = choose(
+      SVARET,
+      "start",
+      "mer",
+      ctx(elin("tryggt"), { "brevet.skrivet": true }),
+      sequenceRng([5]),
+    );
+    expect(isDenied(step)).toBe(false);
+    if (isDenied(step)) return;
+    expect(step.effects.some((e) => e.type === "vow" && e.vow === "ljuga")).toBe(true);
+    expect(step.moral?.tested).toBe(false);
+  });
+});
+
+// Omtestet 7 december: Inez känner igen den som kommer utan Nadjas väska.
+describe("Nattkliniken utan väska", () => {
+  const kliniken = FORSTA_NATTEN.find((s) => s.id === "fn-nattkliniken")!;
+  it("Inez ser de tomma händerna, och kylrummet är förberett", () => {
+    const utan = ctx(null, { "fn.1": true, "fn.utan-vaska": true });
+    const med = ctx(null, { "fn.1": true, "fn.uppdraget": true });
+    expect(nodeText(kliniken.nodes.start!, utan)).toContain("tomma händer");
+    expect(nodeText(kliniken.nodes.start!, med)).toContain("väskan i din hand");
+    expect(nodeText(kliniken.nodes.cold!, utan)).toContain("komma utan");
   });
 });

@@ -56,6 +56,8 @@ export function AppShell(props: {
   hoursLeft?: number | null;
   /** Nattens längd: sex timmar, eller mer eller mindre i en egen stad efter hunger och Vilja. */
   hoursMax?: number | null;
+  /** Servern har inte bekräftat rollens läge efter den senaste handlingen än. */
+  syncing?: boolean;
   /** Öppna lotsen. */
   onLots?: () => void;
   /** Rapportera ett fel. */
@@ -122,7 +124,7 @@ export function AppShell(props: {
             title="Öppna rollformuläret"
           >
             <ClanMark clan={character.clan} />
-            <div>
+            <div className={props.syncing ? "syncing" : undefined} aria-busy={props.syncing}>
               <div className="who-name">{character.name}</div>
               {character.here && <div className="t-mono-small who-here">◇ {character.here}</div>}
               {character.blood && (
@@ -135,6 +137,7 @@ export function AppShell(props: {
                   ◆ {character.capital.toLocaleString("sv-SE")} K kapital
                 </div>
               )}
+              {props.syncing && <div className="t-mono-small muted">Staden uppdateras …</div>}
               <span className="visually-hidden">, öppna rollformuläret</span>
             </div>
           </button>
@@ -147,8 +150,9 @@ export function AppShell(props: {
           Vinterhamn
         </div>
         <div
-          className="night"
+          className={`night${props.syncing ? " syncing" : ""}`}
           data-lots="natten"
+          aria-busy={props.syncing}
           role="meter"
           aria-label={
             props.hoursLeft != null

@@ -41,14 +41,22 @@ export interface Compass {
 }
 
 export function useCompass(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
-  const [compass, setCompass] = useState<Compass | null>(null);
+  const [state, setState] = useState<{ compass: Compass | null; key: unknown }>({
+    compass: null,
+    key: undefined,
+  });
   useEffect(() => {
     if (!client || !characterId) return;
-    void rpc(client, "night_compass", { p_character: characterId }).then(({ data }) =>
-      setCompass((data as unknown as Compass | null) ?? null),
-    );
+    let live = true;
+    void rpc(client, "night_compass", { p_character: characterId }).then(({ data }) => {
+      if (live) setState({ compass: (data as unknown as Compass | null) ?? null, key: refresh });
+    });
+    return () => {
+      live = false;
+    };
   }, [client, characterId, refresh]);
-  return compass;
+  // Kompassen visar bara det servern har bekräftat efter den senaste handlingen (R2 i omtestet).
+  return { compass: state.compass, fresh: state.key === refresh };
 }
 
 const STANDING: Record<string, string> = {
@@ -73,12 +81,18 @@ export function CompassHeader(props: {
   hoursLeft?: number | null;
   hoursMax?: number | null;
   onGo?: (to: string) => void;
+  /** Servern har inte bekräftat läget efter den senaste handlingen än. */
+  syncing?: boolean;
 }) {
   const c = props.compass;
   if (!c) return null;
   const next = [...c.next].sort((a, b) => a.nights - b.nights);
   return (
-    <section className="compass" aria-label="Kapitlet">
+    <section
+      className={`compass${props.syncing ? " syncing" : ""}`}
+      aria-label="Kapitlet"
+      aria-busy={props.syncing}
+    >
       {c.question && (
         <div className="compass-question">
           <div className="overline">Kapitlets fråga</div>
@@ -135,7 +149,7 @@ export function CompassHeader(props: {
           </p>
           {props.tieNext ? (
             <button className="btn" onClick={() => props.onGo?.(`view:map#story-${props.tieNext!.id}`)}>
-              {props.tieNext.status === "paused" ? "Fortsätt" : "Nästa tillfälle"}: {props.tieNext.title} ·{" "}
+              Visa scenkort: {props.tieNext.title} ·{" "}
               {props.tieNext.status === "paused"
                 ? "redan betald"
                 : costLine(props.tieNext.hours, props.hoursLeft, props.hoursMax).toLowerCase()}

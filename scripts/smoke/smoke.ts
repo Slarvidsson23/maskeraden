@@ -283,7 +283,7 @@ async function main() {
   check(!ledger.error, "XP-liggaren går att läsa", ledger.error);
 
   // ---------- Hovet ----------
-  const board = await b.rpc("court_board");
+  const board = await b.rpc("court_board", { p_character: B });
   check(
     !board.error &&
       board.data?.some(

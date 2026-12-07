@@ -1,7 +1,7 @@
 -- Löften med deadline: ett hållet löfte får inga följder, ett brutet får dem. Läckagetest: bara den egna rollen
 -- ser sina löften.
 begin;
-select plan(7);
+select plan(10);
 
 insert into public.chronicle (id, slug, name) values ('00000000-0000-7000-8000-0000000000ea', 'test30', 'Test');
 insert into auth.users (id, email) values
@@ -30,8 +30,21 @@ select throws_ok($$ select * from public.delayed_consequence $$, '42501', null, 
 reset role;
 
 insert into public.character_flag (character_id, key, value) values ('00000000-0000-7000-8000-00000000a030', 't.hallet', true);
-update public.delayed_consequence set run_at = now() - interval '1 minute';
-select is(public.run_delayed_consequences(), 2, 'båda förfaller');
+-- R1 i omtestet: ett hållet löfte avgörs genast, inte först när fristen går ut.
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000030aa';
+select is(jsonb_array_length(public.my_promises('00000000-0000-7000-8000-00000000a030')), 1,
+          'det hållna löftet står inte längre bland de kommande');
+select ok(not exists (select 1 from jsonb_array_elements(public.night_compass('00000000-0000-7000-8000-00000000a030') -> 'next') x
+                       where x ->> 'kind' = 'promise' and x ->> 'text' = 'Du lovade att komma.'),
+          'och inte i kompassen');
+reset role;
+-- Att flaggan sätts igen avgör inget en gång till.
+update public.character_flag set value = true where character_id = '00000000-0000-7000-8000-00000000a030' and key = 't.hallet';
+select is((select count(*)::int from public.observation where recipient_character_id = '00000000-0000-7000-8000-00000000a030'
+            and template = 'story.promise_kept'), 1, 'beskedet om det hållna löftet kommer en gång');
+update public.delayed_consequence set run_at = now() - interval '1 minute' where done_at is null;
+select is(public.run_delayed_consequences(), 1, 'bara det andra förfaller');
 select ok(not exists (select 1 from public.character_flag where character_id = '00000000-0000-7000-8000-00000000a030'
                         and key = 't.svikit'), 'det hållna löftet får inga följder');
 select ok(exists (select 1 from public.character_flag where character_id = '00000000-0000-7000-8000-00000000a030'

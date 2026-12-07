@@ -352,7 +352,7 @@ export function WaitingPanel(props: {
                     else setError(r.error.detail);
                   }}
                 >
-                  {next.status === "paused" ? "Fortsätt där du slutade" : "Gå dit"}
+                  {next.status === "paused" ? "Fortsätt där du slutade" : "Starta"}
                 </button>
               )}
               {next.status !== "paused" && (

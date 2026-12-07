@@ -104,7 +104,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await go(pHedda, "Karta");
     const stories = sectionWith(pHedda, "I staden i natt");
     await card(pHedda, ".mk-card", "Kvällen vid färjan")
-      .getByRole("button", { name: "Gå dit", exact: true })
+      .getByRole("button", { name: "Starta", exact: true })
       .click();
     await expect(stories).toContainText("gate 3");
     await stories.getByRole("button", { name: "Be vakten hålla grinden en kvart.", exact: true }).click();
@@ -177,7 +177,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await go(pJon, "Karta");
     const stories = sectionWith(pJon, "I staden i natt");
     await card(pJon, ".mk-card", "Färjan ligger kvar")
-      .getByRole("button", { name: "Gå dit", exact: true })
+      .getByRole("button", { name: "Starta", exact: true })
       .click();
     await expect(stories).toContainText("ligger kvar med motorn igång");
     await expect(stories).not.toContainText("Hedda");

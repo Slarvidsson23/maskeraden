@@ -1,5 +1,6 @@
 import { TIME_RULE } from "@maskeraden/rules-engine";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CLOSE_PHONE } from "../views/Telefonen.tsx";
 import type { ViewId } from "./AppShell.tsx";
 
 /**
@@ -183,12 +184,21 @@ export function Lotsen(props: {
   const card = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const { onNavigate, onClose } = props;
+  // Medan spelaren trycker på en knapp i rutan flyttas den inte: annars kunde ett klick på Nästa landa bredvid
+  // knappen när rutan hoppade till nästa mål (omtestet 7 december, steg 6 till 7).
+  const pressing = useRef(false);
 
   useEffect(() => {
     if (step.view && step.view !== props.view) onNavigate(step.view);
   }, [step, props.view, onNavigate]);
 
+  // Telefonen är en egen låda; lotsen visar resten av staden, så den stängs när lotsen går vidare.
+  useEffect(() => {
+    window.dispatchEvent(new Event(CLOSE_PHONE));
+  }, [step]);
+
   const place = useCallback(() => {
+    if (pressing.current) return;
     const el = step.target ? document.querySelector<HTMLElement>(`[data-lots="${step.target}"]`) : null;
     document.querySelectorAll(".lots-mark").forEach((e) => e.classList.remove("lots-mark"));
     if (!el || window.innerWidth < 720) {
@@ -240,6 +250,17 @@ export function Lotsen(props: {
       role="dialog"
       aria-modal="false"
       aria-labelledby="lots-title"
+      onPointerDown={() => {
+        pressing.current = true;
+      }}
+      onPointerUp={() => {
+        window.setTimeout(() => {
+          pressing.current = false;
+        }, 0);
+      }}
+      onPointerCancel={() => {
+        pressing.current = false;
+      }}
     >
       <div className="lots-head">
         <span className="overline">

@@ -182,7 +182,7 @@ export function PageRail(props: {
             >
               <Icon name="lore" className="heading-icon" />
               {thread.thread!.title}, del {thread.thread!.step}: {thread.title}
-              <span className="rail-sub">{thread.area}</span>
+              <span className="rail-sub">{thread.area} · visa scenkort</span>
             </button>
           )}
           {talks.map((s) => (
@@ -196,7 +196,7 @@ export function PageRail(props: {
               Tala med {s.conversation!.npc}
               <span className="rail-sub">
                 {s.area}
-                {s.conversation!.here ? " · här nu" : ""}
+                {s.conversation!.here ? " · här nu" : ""} · visa scenkort
               </span>
             </button>
           ))}
@@ -213,7 +213,7 @@ export function PageRail(props: {
             onClick={() => props.onGo(`view:map#story-${s.id}`)}
           >
             {s.title}
-            <span className="rail-sub">{s.area}</span>
+            <span className="rail-sub">{s.area} · visa scenkort</span>
           </button>
         ))}
         <button type="button" className="rail-link" onClick={() => props.onGo("view:scenes")}>

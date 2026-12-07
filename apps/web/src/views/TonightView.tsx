@@ -47,6 +47,8 @@ export function TonightView(props: {
   compass?: React.ReactNode;
   /** Säsongen som pågår. Utan säsong visas bara kapitlet. */
   season?: Season | null;
+  /** Rollen har vilat och den nya natten hämtas: inget annat visas förrän den är spelklar. */
+  preparing?: boolean;
   /** Gå till vila (bara i en egen stad, där spelaren avslutar natten själv). */
   rest?: React.ReactNode;
   /** Gå till en annan vy, till exempel från listan över det som går att göra utan timmar. */
@@ -73,7 +75,12 @@ export function TonightView(props: {
           {error}
         </p>
       )}
-      {active && (
+      {active && props.preparing && (
+        <p className="mk-card t-prose" role="status" aria-busy="true">
+          Natten förbereds. Staden räknar det som hände medan du sov …
+        </p>
+      )}
+      {active && !props.preparing && (
         <>
           {(props.hoursLeft != null || props.blood) && (
             <div className="night-strip" aria-label="Nattens läge">
