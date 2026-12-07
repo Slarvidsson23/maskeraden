@@ -215,6 +215,13 @@ export type Effect =
    * Relationsmotorn: bifigurens förtroende ändras (−3 till 3), och hen börjar eller slutar tro något om rollen
    * (`belief`; ett ledande minus tar bort det). `note` hamnar i bifigurens historik.
    */
+  /**
+   * Ett belägg i stadens lottade intrig. `culprit` pekar på den som gjorde det, `decoy` på ett falskt spår. Spelservern
+   * avgör vem, och belägget sparas som ett bevis om den bifiguren.
+   */
+  | { type: "intrigue_clue"; role: IntrigueRole; kind: "culprit" | "decoy" | "verify" }
+  /** En anklagelse inför hovet. Spelservern avgör om rollen hade rätt. */
+  | { type: "intrigue_accuse"; role: IntrigueRole; npc: string }
   | {
       type: "relation";
       npc: string;
@@ -261,6 +268,9 @@ export type Effect =
       scenario?: string;
       thanks: string;
     };
+
+/** Stadens lottade intrig: vem som säljer blod, vem som har filmen och vem som ljuger för fursten. */
+export type IntrigueRole = "seller" | "holder" | "liar";
 
 export interface Outcome {
   next: string | "END";
@@ -386,6 +396,8 @@ export interface Story {
   web?: { id: string; title: string; final?: boolean };
   /** Mötesunderlaget, för ett möte vid hovet. Visas innan mötet börjar. */
   brief?: CourtBrief;
+  /** En perspektivscen: spelaren är en bifigur i natt, med egna val. */
+  perspective?: { npc: string; name: string };
 }
 
 export interface StoryContext {
@@ -901,6 +913,9 @@ const hidden = (c: Condition) =>
 /** Kontroll av en enskild effekt mot effektkatalogens gränser. */
 export function effectProblem(e: Effect): string | null {
   switch (e.type) {
+    case "intrigue_clue":
+    case "intrigue_accuse":
+      return ["seller", "holder", "liar"].includes(e.role) ? null : "intrigen har bara tre frågor.";
     case "business": {
       const p: string[] = [];
       if (Math.abs(e.loyalty ?? 0) > 2 || Math.abs(e.visibility ?? 0) > 2)
@@ -1009,6 +1024,12 @@ export function effectNotes(
         break;
       case "vow":
         add(e.line);
+        break;
+      case "intrigue_clue":
+        add("Du har ett belägg. Om det håller vet du inte än.");
+        break;
+      case "intrigue_accuse":
+        add("Det du sa inför hovet kan inte tas tillbaka.");
         break;
       case "later":
         add(

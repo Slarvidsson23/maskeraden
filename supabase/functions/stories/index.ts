@@ -38,6 +38,7 @@ import {
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
 import { earnTraits } from "../_shared/fortjanat.ts";
+import { resolveIntrigue } from "../_shared/intrig.ts";
 import { type CharacterRow, type SheetRow, toSheet } from "../_shared/sheet.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
@@ -210,6 +211,8 @@ Deno.serve(async (req) => {
       revision: Number(run.revision ?? 0),
       register: story.register ?? (story.type === "personal" ? "private" : "street"),
       lastText: log.length ? log[log.length - 1]!.text : null,
+      // En perspektivscen: spelaren är någon annan i natt.
+      perspective: story.perspective ?? null,
       // Underlaget står kvar tills första repliken är sagd.
       brief: log.length === 0 ? (story.brief ?? null) : null,
       // En inre röst tar ordet. Samma steg ger samma röst, också efter en omladdning.
@@ -250,6 +253,7 @@ Deno.serve(async (req) => {
           thread: s.thread ?? null,
           // Mötesunderlaget inför ett möte vid hovet.
           brief: s.brief ?? null,
+          perspective: s.perspective ?? null,
           // Uppdragsväven storyn hör till: ett spår ledde hit.
           web: s.web ? { title: s.web.title } : null,
           // Ett samtal: med vem, och om hen står där rollen står just nu.
@@ -597,6 +601,9 @@ Deno.serve(async (req) => {
     // Att fortsätta en story är nattens aktivitet.
     const tn = await touchNight(db, characterId);
     if (tn) return tn;
+    // Intrigens belägg och anklagelser blir vanliga effekter, ur stadens lott.
+    const intrigue = await resolveIntrigue(db, characterId, L.ctx, step.effects);
+    step.effects = intrigue.effects;
     const { data: result, error } = await db.rpc("story_step", {
       p_run: active.id,
       p_character: characterId,
@@ -710,6 +717,7 @@ Deno.serve(async (req) => {
             ? ["Odjuret ville tala. Du höll det tillbaka."]
             : []),
         ...(step.minutes && !r.replay ? ["Seneschalen skriver det i protokollet."] : []),
+        ...(r.replay ? [] : intrigue.notes),
         ...traits,
         ...resultNotes(r.applied ?? [], NAMES),
         ...step.effects.flatMap((e) => (e.type === "business" ? [e.note] : [])),
