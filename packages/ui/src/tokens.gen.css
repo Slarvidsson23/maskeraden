@@ -2,19 +2,19 @@
 :root,
 [data-theme="natt"] {
   color-scheme: dark;
-  --ground: #121015;
-  --surface-1: #1d1921;
-  --surface-2: #221c22;
-  --surface-3: #2d252d;
-  --line: #3a3039;
-  --line-strong: #5a4b57;
-  --ink: #f1e9dd;
-  --ink-muted: #bfb1b7;
-  --ink-faint: #8f837b;
+  --ground: #14110f;
+  --surface-1: #1a1613;
+  --surface-2: #201b18;
+  --surface-3: #2a2320;
+  --line: #3a322b;
+  --line-strong: #7a6a5c;
+  --ink: #efe6d8;
+  --ink-muted: #d9cdbb;
+  --ink-faint: #b9ab9a;
   --blood: #9e2235;
-  --blood-text: #ff909a;
+  --blood-text: #f08c96;
   --on-blood: #fff4ee;
-  --brass: #d9aa62;
+  --brass: #d6a75c;
   --on-brass: #1b140a;
   --focus: #f5d898;
   --frost: #a6c0dd;
