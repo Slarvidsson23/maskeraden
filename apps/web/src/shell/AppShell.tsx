@@ -1,5 +1,5 @@
-import { ClanMark, Icon, type Clan, type IconName } from "@maskeraden/ui";
-import { useEffect, useState, type ReactNode } from "react";
+import { ClanMark, type Clan } from "@maskeraden/ui";
+import type { ReactNode } from "react";
 
 export type ViewId =
   | "tonight"
@@ -14,22 +14,46 @@ export type ViewId =
   | "sheet"
   | "staff";
 
-const PRIMARY: readonly ViewId[] = ["tonight", "phone", "map"];
-
-const NAV: { id: ViewId; label: string; icon: IconName | "court"; group: string }[] = [
-  { id: "tonight", label: "I natt", icon: "moon", group: "Natten" },
-  { id: "phone", label: "Telefonen", icon: "phone", group: "Natten" },
-  { id: "map", label: "Karta", icon: "place", group: "Natten" },
-  { id: "scenes", label: "Scener", icon: "scene", group: "Natten" },
-  { id: "inbox", label: "Inkorg", icon: "letter", group: "Staden" },
-  { id: "contacts", label: "Kontaktbok", icon: "people", group: "Staden" },
-  { id: "court", label: "Hov", icon: "court", group: "Staden" },
-  { id: "haven", label: "Tillhåll", icon: "haven", group: "Du" },
-  { id: "businesses", label: "Rörelser", icon: "business", group: "Du" },
-  { id: "sheet", label: "Rollformulär", icon: "lore", group: "Du" },
-];
 const HOURS = 6;
-const GROUPS = ["Natten", "Staden", "Du"] as const;
+
+/**
+ * Nattbokens fyra delar (designsystemets Navigation.md). Varje del har en eller flera sidor; vyerna i appen är sidor.
+ */
+export const PARTS: { id: string; label: string; pages: { view: ViewId; label: string }[] }[] = [
+  { id: "natten", label: "Natten", pages: [{ view: "tonight", label: "I natt" }] },
+  {
+    id: "manniskorna",
+    label: "Människorna",
+    pages: [
+      { view: "contacts", label: "Registret" },
+      { view: "phone", label: "Telefonen" },
+      { view: "inbox", label: "Brev och kalender" },
+    ],
+  },
+  {
+    id: "staden",
+    label: "Staden",
+    pages: [
+      { view: "map", label: "Kartan" },
+      { view: "scenes", label: "Platser" },
+      { view: "court", label: "Hovet" },
+    ],
+  },
+  {
+    id: "du",
+    label: "Du",
+    pages: [
+      { view: "sheet", label: "Rollformuläret" },
+      { view: "haven", label: "Tillhållet" },
+      { view: "businesses", label: "Rörelserna" },
+    ],
+  },
+];
+
+/** Delen som en sida hör till. Personalens sida hör till Du. */
+export function partOf(view: ViewId) {
+  return PARTS.find((p) => p.pages.some((x) => x.view === view)) ?? PARTS[3]!;
+}
 
 export interface ShellCharacter {
   name: string;
@@ -42,8 +66,8 @@ export interface ShellCharacter {
 }
 
 /**
- * Ramen runt spelet (designsystemets AppShell): rollpersonsväljaren, nattlinjen,
- * huvudnavigationen och kontextpanelen.
+ * Nattbokens ram (designsystemets AppShell): sidhuvudet med bokens fyra delar och nattens läge, undersidornas rad,
+ * sidan och en rad med det som hör till utanför fiktionen. På mobil står läget överst och delarna längst ned.
  */
 export function AppShell(props: {
   character: ShellCharacter | null;
@@ -52,10 +76,12 @@ export function AppShell(props: {
   onSignOut: () => void;
   /** Andel av natten som gått, 0–1. */
   nightProgress: number;
-  /** Nattens timmar som är kvar. Visas som sex markeringar under rollpersonen. */
+  /** Nattens timmar som är kvar. */
   hoursLeft?: number | null;
   /** Nattens längd: sex timmar, eller mer eller mindre i en egen stad efter hunger och Vilja. */
   hoursMax?: number | null;
+  /** Kapitlets natt, till exempel 3 av 7, när den är känd. */
+  chapterNight?: { night: number; nights: number } | null;
   /** Servern har inte bekräftat rollens läge efter den senaste handlingen än. */
   syncing?: boolean;
   /** Öppna lotsen. */
@@ -72,193 +98,142 @@ export function AppShell(props: {
   children: ReactNode;
 }) {
   const { character, view, onNavigate } = props;
-  // På mobil: fyra fasta ingångar (I natt, Scener, Inkorg och Mer). Resten ligger under Mer.
-  const [more, setMore] = useState(false);
-  useEffect(() => {
-    if (!more) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [more]);
-  const go = (v: ViewId) => {
-    setMore(false);
-    onNavigate(v);
+  const part = partOf(view);
+  const pages =
+    view === "staff" ? [...part.pages, { view: "staff" as ViewId, label: "Personal" }] : part.pages;
+  const subPages =
+    part.id === "du" && props.staff && view !== "staff"
+      ? [...pages, { view: "staff" as ViewId, label: "Personal" }]
+      : pages;
+  const count = (p: (typeof PARTS)[number]) => p.pages.reduce((n, x) => n + (props.badges?.[x.view] ?? 0), 0);
+  const isFresh = (p: (typeof PARTS)[number]) => p.pages.some((x) => props.fresh?.[x.view]);
+  const partLink = (p: (typeof PARTS)[number], where: "head" | "tabs") => {
+    const on = p.id === part.id;
+    const n = count(p);
+    return (
+      <button
+        key={p.id}
+        type="button"
+        data-lots={`del-${p.id}`}
+        className={`bok-del${on ? " on" : ""}`}
+        aria-current={on ? "page" : undefined}
+        onClick={() => onNavigate(p.pages[0]!.view)}
+      >
+        {p.label}
+        {n > 0 && (
+          <span className="pill" aria-label={`${n} väntar på svar`}>
+            {n}
+          </span>
+        )}
+        {n === 0 && isFresh(p) && <span className="fresh">nytt</span>}
+        {where === "tabs" && <span className="visually-hidden">, del av spelet</span>}
+      </button>
+    );
   };
-  const secondaryBadge = NAV.filter((n) => !PRIMARY.includes(n.id)).reduce(
-    (sum, n) => sum + (props.badges?.[n.id] ?? 0),
-    0,
-  );
-  const navButton = (n: (typeof NAV)[number]) => (
-    <button
-      key={n.id}
-      data-lots={`nav-${n.id}`}
-      className={`nav${view === n.id ? " on" : ""}`}
-      aria-current={view === n.id ? "page" : undefined}
-      onClick={() => go(n.id)}
+  const hours =
+    props.hoursLeft != null
+      ? props.hoursLeft > 0
+        ? `${props.hoursLeft} av ${props.hoursMax ?? HOURS} timmar kvar`
+        : "Natten är förbrukad"
+      : null;
+  const status = (
+    <div
+      className={`bok-status${props.syncing ? " syncing" : ""}`}
+      role="status"
+      aria-busy={props.syncing}
+      data-lots="natten"
     >
-      {n.icon === "court" ? (
-        <span className="piece nav-piece" aria-hidden="true">
-          ♔
-        </span>
-      ) : (
-        <Icon name={n.icon} />
+      {character && (
+        <button
+          type="button"
+          data-lots="rollperson"
+          className="bok-who"
+          onClick={() => onNavigate("sheet")}
+          title="Öppna rollformuläret"
+        >
+          <ClanMark clan={character.clan} />
+          <span>{character.name}</span>
+        </button>
       )}
-      {n.label}
-      {(props.badges?.[n.id] ?? 0) > 0 && (
-        <span className="pill" aria-label={`${props.badges?.[n.id]} väntar på svar`}>
-          {props.badges?.[n.id]}
+      {props.chapterNight && (
+        <span>
+          Natt {props.chapterNight.night} av {props.chapterNight.nights}
         </span>
       )}
-      {props.fresh?.[n.id] && !(props.badges?.[n.id] ?? 0) && <span className="fresh">nytt</span>}
-    </button>
+      {character?.blood && (
+        <span>
+          <span className="t-blood" aria-hidden="true">
+            ●
+          </span>{" "}
+          Blod {character.blood.current} av {character.blood.max}
+        </span>
+      )}
+      {hours && <span>{hours}</span>}
+      {character?.here && <span className="bok-here">◇ {character.here}</span>}
+      {props.syncing && <span className="muted">Staden uppdateras …</span>}
+    </div>
   );
   return (
-    <div className="shell">
-      <nav className={`rail${more ? " more-open" : ""}`} aria-label="Huvudnavigation">
-        {character ? (
-          <button
-            type="button"
-            data-lots="rollperson"
-            className={`who who-link${view === "sheet" ? " on" : ""}`}
-            onClick={() => onNavigate("sheet")}
-            title="Öppna rollformuläret"
-          >
-            <ClanMark clan={character.clan} />
-            <div className={props.syncing ? "syncing" : undefined} aria-busy={props.syncing}>
-              <div className="who-name">{character.name}</div>
-              {character.here && <div className="t-mono-small who-here">◇ {character.here}</div>}
-              {character.blood && (
-                <div className="t-mono-small t-blood">
-                  ● {character.blood.current}/{character.blood.max} blod
-                </div>
-              )}
-              {character.capital !== undefined && (
-                <div className="t-mono-small who-capital">
-                  ◆ {character.capital.toLocaleString("sv-SE")} K kapital
-                </div>
-              )}
-              {props.syncing && <div className="t-mono-small muted">Staden uppdateras …</div>}
-              <span className="visually-hidden">, öppna rollformuläret</span>
-            </div>
-          </button>
-        ) : (
-          <div className="who">
-            <div className="muted t-ui-body">Ingen rollperson vald</div>
-          </div>
-        )}
-        <div className="brand" aria-hidden="true">
-          Vinterhamn
+    <div className="bok">
+      <a className="skip-link" href="#sidan">
+        Hoppa till sidan
+      </a>
+      <header className="bok-huvud">
+        <div className="bok-marke" aria-hidden="true">
+          MASKERADEN · VINTERHAMN
         </div>
-        <div
-          className={`night${props.syncing ? " syncing" : ""}`}
-          data-lots="natten"
-          aria-busy={props.syncing}
-          role="meter"
-          aria-label={
-            props.hoursLeft != null
-              ? `Natten: ${props.hoursLeft} av ${props.hoursMax ?? HOURS} timmar`
-              : "Natten"
-          }
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(props.nightProgress * 100)}
-        >
-          {props.hoursLeft != null ? (
-            <>
-              <span className="night-pips">
-                {Array.from({ length: props.hoursMax ?? HOURS }, (_, i) => (
-                  <i key={i} className={i < (props.hoursLeft ?? 0) ? "f" : ""} />
-                ))}
-              </span>
-              <span className="night-label">
-                {props.hoursLeft > 0
-                  ? `${props.hoursLeft} av ${props.hoursMax ?? HOURS} timmar`
-                  : "Natten förbrukad"}
-              </span>
-            </>
-          ) : (
-            <b style={{ width: `${Math.round(props.nightProgress * 100)}%` }} />
-          )}
-        </div>
-        {/* Datorn: alla val i tre grupper. Mobilen: fyra fasta ingångar och Mer. */}
-        <div className="nav-desktop">
-          {GROUPS.map((g) => (
-            <div key={g} className="nav-group" role="group" aria-label={g}>
-              <div className="nav-group-label" aria-hidden="true">
-                {g}
-              </div>
-              {NAV.filter((n) => n.group === g).map(navButton)}
-            </div>
-          ))}
-          <div className="rail-spacer" />
-          {props.staff && (
+        <nav className="bok-delar" aria-label="Bokens delar">
+          {PARTS.map((p) => partLink(p, "head"))}
+        </nav>
+        {status}
+      </header>
+      {subPages.length > 1 && (
+        <nav className="bok-sidor" aria-label={`Sidor i ${part.label}`}>
+          {subPages.map((x) => (
             <button
-              className={`nav ooc${view === "staff" ? " on" : ""}`}
-              aria-current={view === "staff" ? "page" : undefined}
-              onClick={() => go("staff")}
+              key={x.view}
+              type="button"
+              data-lots={`nav-${x.view}`}
+              className={`bok-sida${x.view === view ? " on" : ""}`}
+              aria-current={x.view === view ? "page" : undefined}
+              onClick={() => onNavigate(x.view)}
             >
-              <span className="chip">OOC</span>Personal
+              {x.label}
+              {(props.badges?.[x.view] ?? 0) > 0 && (
+                <span className="pill" aria-label={`${props.badges?.[x.view]} väntar på svar`}>
+                  {props.badges?.[x.view]}
+                </span>
+              )}
+              {!(props.badges?.[x.view] ?? 0) && props.fresh?.[x.view] && <span className="fresh">nytt</span>}
             </button>
-          )}
-          {props.onLots && (
-            <button className="nav ooc" data-lots="lotsen" onClick={props.onLots}>
-              <span className="chip">?</span>Lotsen
-            </button>
-          )}
-          {props.onBug && (
-            <button className="nav ooc" onClick={props.onBug}>
-              <span className="chip">!</span>Rapportera ett fel
-            </button>
-          )}
-          <button className="nav ooc" onClick={props.onSignOut}>
-            <span className="chip">OOC</span>Logga ut
+          ))}
+        </nav>
+      )}
+      <div className={`bok-uppslag${props.aside ? " med-marginal" : ""}`}>
+        <main className="main" id="sidan" tabIndex={-1}>
+          {props.children}
+        </main>
+        {props.aside && <aside className="aside">{props.aside}</aside>}
+      </div>
+      <footer className="bok-ooc" aria-label="Utanför spelet">
+        <span className="chip">OOC</span>
+        {props.onLots && (
+          <button type="button" className="btn btn-quiet" data-lots="lotsen" onClick={props.onLots}>
+            Lotsen
           </button>
-        </div>
-        <div className="nav-mobile">
-          {NAV.filter((n) => PRIMARY.includes(n.id)).map(navButton)}
-          <button
-            className={`nav more-toggle${more ? " on" : ""}`}
-            aria-expanded={more}
-            aria-controls="more-menu"
-            onClick={() => setMore((m) => !m)}
-          >
-            <Icon name="lore" />
-            Mer
-            {secondaryBadge > 0 && (
-              <span className="pill" aria-label={`${secondaryBadge} väntar på svar`}>
-                {secondaryBadge}
-              </span>
-            )}
+        )}
+        {props.onBug && (
+          <button type="button" className="btn btn-quiet" onClick={props.onBug}>
+            Rapportera ett fel
           </button>
-          <div id="more-menu" className="more-menu">
-            {NAV.filter((n) => !PRIMARY.includes(n.id)).map(navButton)}
-            {props.staff && (
-              <button
-                className={`nav ooc${view === "staff" ? " on" : ""}`}
-                aria-current={view === "staff" ? "page" : undefined}
-                onClick={() => go("staff")}
-              >
-                <span className="chip">OOC</span>Personal
-              </button>
-            )}
-            {props.onLots && (
-              <button className="nav ooc" data-lots="lotsen" onClick={props.onLots}>
-                <span className="chip">?</span>Lotsen
-              </button>
-            )}
-            {props.onBug && (
-              <button className="nav ooc" onClick={props.onBug}>
-                <span className="chip">!</span>Rapportera ett fel
-              </button>
-            )}
-            <button className="nav ooc" onClick={props.onSignOut}>
-              <span className="chip">OOC</span>Logga ut
-            </button>
-          </div>
-        </div>
+        )}
+        <button type="button" className="btn btn-quiet" onClick={props.onSignOut}>
+          Logga ut
+        </button>
+      </footer>
+      <nav className="bok-flikar" aria-label="Bokens delar, mobil">
+        {PARTS.map((p) => partLink(p, "tabs"))}
       </nav>
-      <main className="main">{props.children}</main>
-      {props.aside && <aside className="aside">{props.aside}</aside>}
     </div>
   );
 }

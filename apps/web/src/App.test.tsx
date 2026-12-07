@@ -1,8 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { nightProgress } from "./App.tsx";
 import { AppShell } from "./shell/AppShell.tsx";
 import { LoginView } from "./views/LoginView.tsx";
+
+afterEach(cleanup);
 
 describe("nattlinjen", () => {
   it("räknar från skymning 18.00 till gryning 06.00", () => {
@@ -14,28 +16,51 @@ describe("nattlinjen", () => {
 });
 
 describe("AppShell", () => {
-  it("visar rollpersonen och markerar aktiv vy", () => {
+  it("visar bokens fyra delar, rollpersonen och nattens läge", () => {
     const onNavigate = vi.fn();
     const { container } = render(
       <AppShell
-        character={{ name: "Mira Lind", clan: "toreador" }}
-        view="tonight"
+        character={{ name: "Mira Lind", clan: "toreador", blood: { current: 6, max: 10 } }}
+        view="map"
         onNavigate={onNavigate}
         onSignOut={() => {}}
         nightProgress={0.6}
+        hoursLeft={4}
+        hoursMax={6}
+        chapterNight={{ night: 3, nights: 7 }}
       >
         <p>innehåll</p>
       </AppShell>,
     );
     expect(screen.getByText("Mira Lind")).toBeInTheDocument();
     expect(screen.getByLabelText("Toreador")).toBeInTheDocument();
-    // Datorns meny: alla val i grupper. (Mobilens rad finns också i DOM men döljs med CSS.)
-    const desktop = within(container.querySelector(".nav-desktop") as HTMLElement);
-    expect(desktop.getByRole("button", { name: /I natt/ })).toHaveAttribute("aria-current", "page");
-    expect(desktop.getByRole("group", { name: "Natten" })).toBeInTheDocument();
-    fireEvent.click(desktop.getByRole("button", { name: /Karta/ }));
-    expect(onNavigate).toHaveBeenCalledWith("map");
-    expect(screen.getByRole("meter", { name: "Natten" })).toHaveAttribute("aria-valuenow", "60");
+    const delar = within(container.querySelector(".bok-huvud .bok-delar") as HTMLElement);
+    expect(delar.getAllByRole("button").map((b) => b.textContent)).toEqual([
+      "Natten",
+      "Människorna",
+      "Staden",
+      "Du",
+    ]);
+    // Kartan hör till Staden, och Stadens sidor står i en egen rad.
+    expect(delar.getByRole("button", { name: "Staden" })).toHaveAttribute("aria-current", "page");
+    const sidor = within(screen.getByRole("navigation", { name: "Sidor i Staden" }));
+    expect(sidor.getByRole("button", { name: "Kartan" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(sidor.getByRole("button", { name: "Hovet" }));
+    expect(onNavigate).toHaveBeenCalledWith("court");
+    fireEvent.click(delar.getByRole("button", { name: "Människorna" }));
+    expect(onNavigate).toHaveBeenCalledWith("contacts");
+    const status = within(container.querySelector(".bok-status") as HTMLElement);
+    expect(status.getByText("Natt 3 av 7")).toBeInTheDocument();
+    expect(status.getByText(/Blod 6 av 10/)).toBeInTheDocument();
+    expect(status.getByText("4 av 6 timmar kvar")).toBeInTheDocument();
+  });
+  it("Natten har ingen rad med sidor", () => {
+    render(
+      <AppShell character={null} view="tonight" onNavigate={() => {}} onSignOut={() => {}} nightProgress={0}>
+        <p>innehåll</p>
+      </AppShell>,
+    );
+    expect(screen.queryByRole("navigation", { name: /Sidor i/ })).toBeNull();
   });
 });
 
