@@ -74,7 +74,7 @@ export function RestartCard(props: {
   characterId: string;
   name: string;
   onDone: () => void;
-  /** En gäst börjar om som Mira; att välja en annan rollperson kräver ett eget konto (omtestet, NG5). */
+  /** En gäst börjar om med en av de fyra färdiga rollpersonerna; en egen kräver ett konto. */
   guest?: boolean;
 }) {
   const [asking, setAsking] = useState(false);
@@ -95,7 +95,7 @@ export function RestartCard(props: {
       </h2>
       <p className="t-prose-small" style={{ margin: 0 }}>
         {props.guest
-          ? `Vill du göra andra val? Då avslutas ${props.name}, och du börjar om som Mira Lind i en ny stad. Som gäst spelar du alltid Mira; med ett eget konto kan du välja en annan rollperson.`
+          ? `Vill du göra andra val, eller pröva en annan klan? Då avslutas ${props.name}, och du väljer en av de fyra färdiga rollpersonerna i en ny stad.`
           : `Vill du göra andra val? Då avslutas ${props.name}, och du skapar en ny rollperson i en ny stad.`}{" "}
         Allt börjar om: människorna, berättelserna och natten.
       </p>
@@ -108,11 +108,7 @@ export function RestartCard(props: {
             aria-busy={busy}
             onClick={() => void restart()}
           >
-            {busy
-              ? "Staden byggs om …"
-              : props.guest
-                ? "Ja, starta om som Mira"
-                : `Ja, avsluta ${props.name.split(" ")[0]} och börja om`}
+            {busy ? "Staden byggs om …" : `Ja, avsluta ${props.name.split(" ")[0]} och börja om`}
           </button>
           <button className="btn btn-quiet" type="button" onClick={() => setAsking(false)}>
             Nej, fortsätt spela
@@ -120,7 +116,7 @@ export function RestartCard(props: {
         </div>
       ) : (
         <button className="btn btn-quiet" type="button" onClick={() => setAsking(true)}>
-          {props.guest ? "Starta om som Mira" : "Börja om"}
+          {props.guest ? "Börja om med en annan rollperson" : "Börja om"}
         </button>
       )}
       {error && (
