@@ -93,6 +93,8 @@ export interface Tie {
   name: string;
   relation: string;
   state: TieState;
+  /** Någon i natten vet om människan (eget fält bredvid läget). */
+  threat?: boolean;
 }
 
 /** Byter {band} mot bandets namn och {relation} mot vad hen är för rollen, i en berättelses text. */

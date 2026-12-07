@@ -93,7 +93,10 @@ export type Condition =
   /** Rollens ambition, som den valdes första natten. */
   | { type: "ambition"; ambitions: readonly string[] }
   /** Det mänskliga bandets läge. Utan band räknas läget som "forlorat". */
-  | { type: "tie"; states: readonly TieState[] }
+  /** Bandets läge. `named`: bara när rollen har ett band (utan band räknas läget annars som förlorat). */
+  | { type: "tie"; states: readonly TieState[]; named?: boolean }
+  /** Hotet mot bandet: någon i natten vet om människan. */
+  | { type: "tie_threat"; value?: boolean }
   /** Rollen har en insikt med den nyckeln. */
   | { type: "insight"; key: string; value?: boolean };
 
@@ -533,7 +536,10 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
     case "ambition":
       return !!ctx.ambition && c.ambitions.includes(ctx.ambition);
     case "tie":
+      if (c.named && !ctx.tie) return false;
       return c.states.includes(ctx.tie?.state ?? "forlorat");
+    case "tie_threat":
+      return !!ctx.tie && (ctx.tie.threat ?? false) === (c.value ?? true);
     case "insight":
       return (ctx.insights ?? []).includes(c.key) === (c.value ?? true);
   }

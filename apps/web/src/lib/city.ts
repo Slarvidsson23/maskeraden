@@ -153,6 +153,8 @@ export interface StoryListItem {
   brief?: CourtBrief | null;
   /** En perspektivscen. */
   perspective?: { npc: string; name: string } | null;
+  /** Ett möte med bandet, människan rollen inte vill förlora. */
+  tie?: boolean;
   /** Kategorier: plot, humanity, conversation och berättelsens typ. Den första är den viktigaste. */
   categories?: string[];
 }

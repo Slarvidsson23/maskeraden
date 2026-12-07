@@ -61,6 +61,10 @@ export const HOVET_SAMMANTRADER: Story = {
           text: "Du såg Tove Svarte vid dörren när du kom. Annika stod utanför i tjugo minuter, fast hennes namn stod i boken. Någon ville att hon skulle komma in mitt i Ruths tal.",
         },
         {
+          when: [{ type: "npc", npc: "tove-svarte", mark: "riven-sida" }],
+          text: "Tove Svarte ser på dig när du går förbi dörren, och sedan på sin bok. Sidan du rev ut har hon inte skrivit om. Hon vill att du ska se att hon inte har det.",
+        },
+        {
           when: [{ type: "knows", key: "kaj4.viktors-vittnesmal" }],
           text: "Du har hört Viktors berättelse. Ruth nämner inte att det fanns ett vittne. Hon säger ”ingen såg något”.",
         },
