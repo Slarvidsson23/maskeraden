@@ -24,6 +24,8 @@ export function SecretsActions(props: {
   personaId: string;
   name: string;
   entries: KnowledgeEntry[];
+  /** Att pressa riktar sig mot andra spelare; i enspelarläget finns det inte än. */
+  canPress?: boolean;
   onChanged: () => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -78,7 +80,7 @@ export function SecretsActions(props: {
           <Icon name="eye" className="heading-icon" />
           Skugga hen ({SHADOW_HOURS} timmar)
         </button>
-        {pressable.length > 0 && (
+        {props.canPress !== false && pressable.length > 0 && (
           <button
             className="btn btn-quiet"
             disabled={busy}

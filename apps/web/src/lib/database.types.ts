@@ -3495,6 +3495,9 @@ isOneToOne: false
 "game_date":
 { Args: { "p_at"?: string }; Returns: string
                            },
+"game_mode":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "generate_news":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -4052,6 +4055,9 @@ isOneToOne: false
                            },
 "start_story":
 { Args: { "p_character": string,"p_cooldown": string,"p_entry": string,"p_hours": number,"p_story": string,"p_version": number }; Returns: string
+                           },
+"story_back":
+{ Args: { "p_character": string,"p_run": string }; Returns: string
                            },
 "story_step":
 { Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_from"?: string,"p_key"?: string,"p_next": string,"p_revision"?: number,"p_roll": Json,"p_run": string,"p_text": string,"p_title": string }; Returns: Json

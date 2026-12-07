@@ -422,7 +422,7 @@ export function playthrough(
 }
 
 export interface Warning {
-  kind: "promise" | "memory" | "dead_end" | "sin" | "unreached";
+  kind: "promise" | "memory" | "dead_end" | "sin" | "unreached" | "trap";
   story: string;
   text: string;
 }
@@ -498,6 +498,24 @@ export function storyWarnings(
           text: `${e.npc} minns "${e.mark}" efter ${choice}, men inget möte använder det.`,
         });
       }
+    }
+    // Fällor: ett läge där varje val är att dricka, skada eller tvinga. Det ska alltid finnas ett val att låta bli.
+    for (const n of Object.values(s.nodes)) {
+      const acts = n.choices.filter((c) => {
+        const outs = Object.values(c.outcomes).filter(Boolean);
+        return (
+          !!c.sin ||
+          HARM.test(`${c.label} ${c.intent ?? ""}`) ||
+          /\bdrick|\bdricka/i.test(c.label) ||
+          outs.some((o) => (o!.effects ?? []).some((e) => e.type === "blood" && e.amount > 0))
+        );
+      });
+      if (n.choices.length > 1 && acts.length === n.choices.length)
+        warnings.push({
+          kind: "trap",
+          story: s.id,
+          text: `I ${n.id} är varje val att dricka, skada eller tvinga. Det behövs ett val att låta bli.`,
+        });
     }
     for (const n of Object.values(s.nodes))
       for (const c of n.choices) {

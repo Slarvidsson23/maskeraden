@@ -29,9 +29,11 @@ import {
   reloadTo,
   sectionWith,
   tab,
+  multiplayer,
 } from "./support.ts";
 
 test("Vittnet från kaj 4: en intrig genom hela piloten", async ({ browser }) => {
+  await multiplayer();
   const pages: [string, Page][] = [];
   try {
     await play(browser, pages);

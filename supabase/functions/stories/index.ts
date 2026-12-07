@@ -4,6 +4,7 @@
 //   POST /stories/start    { storyId }    Ett samtal går bara att börja där bifiguren står
 //   POST /stories/choose   { runId, choiceId, revision, key }   key gör valet idempotent
 //   POST /stories/leave    { runId }               Gå därifrån. Storyn pausas och kan fortsätta senare.
+//   POST /stories/back     { runId }               Backa: ta tillbaka ett val utan slag och utan följd
 //   POST /stories/journal                          Dagboken: stories rollpersonen har upplevt, med det som hände
 import { kaj4Receipt, NPCS, STORIES, storyById } from "../../../packages/content/src/index.ts";
 import {
@@ -108,6 +109,12 @@ const NAMES: Record<string, string> = Object.fromEntries(NPCS.map((n) => [n.slug
  * Var rollen står just nu och vilka bifigurer som står där med henne. Samtal går bara att börja med
  * den som är på samma plats.
  */
+/** Spelas Maskeraden som enspelarspel? Så är det om inte krönikan säger annat. */
+async function solo(db: SupabaseClient): Promise<boolean> {
+  const { data } = await db.rpc("game_mode");
+  return data !== "multi";
+}
+
 async function hereNow(
   db: SupabaseClient,
   characterId: string,
@@ -163,8 +170,16 @@ Deno.serve(async (req) => {
     const story = storyById(run.story_id);
     const view = story && viewNode(story, run.node_id, ctx);
     if (!story || !view) return null;
-    const log = (run.log ?? []) as { text: string | null }[];
+    const log = (run.log ?? []) as {
+      text: string | null;
+      from?: string;
+      roll?: unknown;
+      applied?: unknown[];
+    }[];
+    const last = log.length ? log[log.length - 1]! : null;
     return {
+      // Ett val utan slag och utan följd kan tas tillbaka.
+      canBack: !!last?.from && !last.roll && (last.applied ?? []).length === 0,
       runId: run.id,
       storyId: story.id,
       title: story.title,
@@ -259,6 +274,18 @@ Deno.serve(async (req) => {
     });
   }
 
+  if (path === "/back") {
+    if (!active || b.runId !== active.id) return problem("NOT_FOUND", "Ingen berättelse att backa i.");
+    const { error } = await db.rpc("story_back", { p_run: active.id, p_character: characterId });
+    if (error) return dbError(error);
+    const { data: run } = await db
+      .from("story_run")
+      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
+      .eq("id", active.id)
+      .single();
+    return json({ current: run ? viewOf(run, L.ctx) : null });
+  }
+
   if (path === "/leave") {
     // Gå därifrån: storyn pausas. Det som redan hänt står kvar, och den fortsätter där den slutade.
     if (!active || b.runId !== active.id) {
@@ -294,6 +321,16 @@ Deno.serve(async (req) => {
     }
     const tn = await touchNight(db, characterId);
     if (tn) return tn;
+    // En plats i taget: den som börjar en berättelse någon annanstans har lämnat platsen hon var på.
+    if (!story.conversation && (await solo(db))) {
+      const { data: here } = await db
+        .from("scene_participant")
+        .select("scene_id")
+        .eq("character_id", characterId)
+        .is("left_at", null);
+      for (const h of here ?? [])
+        await db.rpc("leave_scene", { p_character: characterId, p_scene: h.scene_id as string });
+    }
     const { data, error } = await db.rpc("start_story", {
       p_character: characterId,
       p_story: story.id,

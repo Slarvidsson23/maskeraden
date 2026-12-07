@@ -188,6 +188,8 @@ export interface StoryChoice {
 }
 
 export interface StoryView {
+  /** Det senaste valet hade inget slag och ingen följd, och kan tas tillbaka. */
+  canBack?: boolean;
   runId: string;
   storyId: string;
   title: string;

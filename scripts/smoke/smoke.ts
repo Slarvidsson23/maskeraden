@@ -65,6 +65,8 @@ async function main() {
   // Människorna på platserna står annars i scenerna och räknas med. De prövas för sig sist.
   const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
   await admin.from("npc_presence").delete().gte("from_hour", 0);
+  // Röktestet prövar också det som finns mellan spelare. Det är avstängt i enspelarläget, men koden finns kvar.
+  await admin.from("chronicle").update({ mode: "multi" }).eq("slug", "vinterhamn");
 
   // Konto och onboarding
   const acc = await a.from("account").select(Q.account).maybeSingle();

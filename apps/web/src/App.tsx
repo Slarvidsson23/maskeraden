@@ -1,4 +1,5 @@
 import { AmbitionCard, HumanityCard, PromisesCard, VowsCard } from "./views/Manniskan.tsx";
+import { ModeContext, useGameModeLoader } from "./lib/mode.ts";
 import { FeatsCard } from "./views/Bedrifter.tsx";
 import { useCallback, useEffect, useState } from "react";
 import { generationLimits } from "@maskeraden/rules-engine";
@@ -187,6 +188,7 @@ export function App() {
   // Det som kräver svar. Samma urval ger navigationens siffror och listan i I natt.
   const attention = useAttention(supabase, active?.id ?? null, `${pilotTick}-${view}-${viewSeq}`);
   // Avsnitten på sidan, för undernavigeringen och högerspalten. Läses om när vyn byts.
+  const mode = useGameModeLoader(supabase);
   const page = usePageSections(`${view}-${active?.id ?? ""}`);
   // Gå till en vy, och sedan till ett ställe i den: "view:map#story-x" eller "inbox:offers".
   const goTo = (to: string) => {
@@ -568,13 +570,15 @@ export function App() {
               }}
             />
             <RaceSection client={client} characterId={active.id} onChanged={refresh} />
-            <SalonSection
-              client={client}
-              characterId={active.id}
-              places={places}
-              contacts={contacts}
-              onChanged={refresh}
-            />
+            {mode === "multi" && (
+              <SalonSection
+                client={client}
+                characterId={active.id}
+                places={places}
+                contacts={contacts}
+                onChanged={refresh}
+              />
+            )}
             <CourtAccess
               client={client}
               characterId={active.id}
@@ -769,45 +773,47 @@ export function App() {
     );
 
   return (
-    <AppShell
-      aside={
-        active ? (
-          <PageRail
-            view={view}
-            sections={page.sections}
-            active={page.active}
-            stories={stories.stories}
-            current={stories.current}
-            attention={attention}
-            onGo={goTo}
-          />
-        ) : undefined
-      }
-      character={
-        persona
-          ? {
-              name: persona.display_name,
-              clan,
-              blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : undefined,
-              capital,
-            }
-          : null
-      }
-      view={view}
-      onNavigate={setView}
-      onSignOut={() => void client.auth.signOut()}
-      nightProgress={nightProgress(new Date())}
-      hoursLeft={active ? (night?.hours_left ?? null) : null}
-      onLots={active ? () => setTour("valkommen") : undefined}
-      badges={{ ...attentionBadges(attention), scenes: windows.length }}
-      fresh={{ inbox: (unread.inbox ?? 0) > 0 }}
-      staff={staffRoles.length > 0}
-    >
-      <SubNav sections={page.sections} active={page.active} />
-      {content}
-      <Toast message={toast} onClose={closeToast} />
-      {tour && <Lotsen tour={tour} view={view} onNavigate={setView} onClose={closeTour} />}
-    </AppShell>
+    <ModeContext.Provider value={mode}>
+      <AppShell
+        aside={
+          active ? (
+            <PageRail
+              view={view}
+              sections={page.sections}
+              active={page.active}
+              stories={stories.stories}
+              current={stories.current}
+              attention={attention}
+              onGo={goTo}
+            />
+          ) : undefined
+        }
+        character={
+          persona
+            ? {
+                name: persona.display_name,
+                clan,
+                blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : undefined,
+                capital,
+              }
+            : null
+        }
+        view={view}
+        onNavigate={setView}
+        onSignOut={() => void client.auth.signOut()}
+        nightProgress={nightProgress(new Date())}
+        hoursLeft={active ? (night?.hours_left ?? null) : null}
+        onLots={active ? () => setTour("valkommen") : undefined}
+        badges={{ ...attentionBadges(attention), scenes: windows.length }}
+        fresh={{ inbox: (unread.inbox ?? 0) > 0 }}
+        staff={staffRoles.length > 0}
+      >
+        <SubNav sections={page.sections} active={page.active} />
+        {content}
+        <Toast message={toast} onClose={closeToast} />
+        {tour && <Lotsen tour={tour} view={view} onNavigate={setView} onClose={closeTour} />}
+      </AppShell>
+    </ModeContext.Provider>
   );
 }
 

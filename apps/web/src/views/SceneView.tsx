@@ -1,4 +1,5 @@
 import { RecognitionEye } from "@maskeraden/ui";
+import { useMultiplayer } from "../lib/mode.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { RECOGNITION_HELP, RECOGNITION_LEVELS } from "@maskeraden/rules-engine";
@@ -583,7 +584,8 @@ function PersonMenu(props: {
   onWhisper: () => void;
   onPower: () => void;
   onName: () => void;
-  onAttack: () => void;
+  /** Saknas i enspelarläget: strid finns bara mellan spelare. */
+  onAttack?: () => void;
   onClose: () => void;
 }) {
   return (
@@ -600,9 +602,11 @@ function PersonMenu(props: {
       <button role="menuitem" className="btn btn-quiet" onClick={props.onName}>
         Ge hen ett namn
       </button>
-      <button role="menuitem" className="btn btn-quiet" onClick={props.onAttack}>
-        Anfall hen
-      </button>
+      {props.onAttack && (
+        <button role="menuitem" className="btn btn-quiet" onClick={props.onAttack}>
+          Anfall hen
+        </button>
+      )}
       <button role="menuitem" className="btn btn-quiet muted" onClick={props.onClose}>
         Inget
       </button>
@@ -684,6 +688,7 @@ export function SceneView(props: {
   const [reason, setReason] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  const multiplayer = useMultiplayer();
   const [naming, setNaming] = useState<string | null>(null);
   const [attacking, setAttacking] = useState<string | null>(null);
   const [nameDraft, setNameDraft] = useState("");
@@ -835,12 +840,14 @@ export function SceneView(props: {
           refresh={props.feed.length}
           onMoved={props.onChanged}
         />
-        <ConflictPanel
-          client={client}
-          characterId={characterId}
-          refresh={props.feed.length}
-          onChanged={props.onChanged}
-        />
+        {multiplayer && (
+          <ConflictPanel
+            client={client}
+            characterId={characterId}
+            refresh={props.feed.length}
+            onChanged={props.onChanged}
+          />
+        )}
         {approachDone && <ApproachOutcome r={approachDone} onClose={() => setApproachDone(null)} />}
         {outcome && (
           <Outcome
@@ -1027,10 +1034,14 @@ export function SceneView(props: {
                     setNaming(p.persona_id);
                     setNameDraft("");
                   }}
-                  onAttack={() => {
-                    setMenuFor(null);
-                    setAttacking(p.persona_id);
-                  }}
+                  onAttack={
+                    multiplayer
+                      ? () => {
+                          setMenuFor(null);
+                          setAttacking(p.persona_id);
+                        }
+                      : undefined
+                  }
                   onClose={() => setMenuFor(null)}
                 />
               )}

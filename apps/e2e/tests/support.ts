@@ -18,6 +18,15 @@ if (!API || !ANON || !SERVICE) throw new Error("Saknar SUPABASE_URL, ANON_KEY el
 /** Servicerollen: bara för uppsättning, tidshopp och kontroller av källdata. Aldrig för spelarens drag. */
 export const admin = createClient(API, SERVICE, { auth: { persistSession: false } });
 
+/**
+ * Godkännandeproven spelar flera spelare mot varandra. Det är avstängt i enspelarläget men finns kvar, så proven
+ * slår på det för sin egen krönika.
+ */
+export async function multiplayer(): Promise<void> {
+  const { error } = await admin.from("chronicle").update({ mode: "multi" }).eq("slug", "vinterhamn");
+  if (error) throw error;
+}
+
 /** Nyckeln som supabase-js använder i localStorage: sb-<första delen av värdnamnet>-auth-token. */
 const STORAGE_KEY = `sb-${new globalThis.URL(API).hostname.split(".")[0]}-auth-token`;
 
