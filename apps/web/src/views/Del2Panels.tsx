@@ -265,7 +265,13 @@ export function CityMap(props: {
                   className="kart-plats-markor"
                 />
               </g>
-              <text x={sx(p.map_x!) + 14} y={sy(p.map_y!) + 5} className="kart-platsnamn">
+              {/* Namnet ligger på den sida där det får plats, så att det inte klipps mot kanten (granskningens F6). */}
+              <text
+                x={sx(p.map_x!) + (p.map_x! > 70 ? -14 : 14)}
+                y={sy(p.map_y!) + 5}
+                textAnchor={p.map_x! > 70 ? "end" : "start"}
+                className="kart-platsnamn"
+              >
                 {p.name}
               </text>
             </g>
