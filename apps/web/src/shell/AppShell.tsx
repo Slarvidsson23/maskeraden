@@ -52,6 +52,8 @@ export function AppShell(props: {
   nightProgress: number;
   /** Nattens timmar som är kvar. Visas som sex markeringar under rollpersonen. */
   hoursLeft?: number | null;
+  /** Nattens längd: sex timmar, eller mer eller mindre i en egen stad efter hunger och Vilja. */
+  hoursMax?: number | null;
   /** Öppna lotsen. */
   onLots?: () => void;
   aside?: ReactNode;
@@ -143,7 +145,11 @@ export function AppShell(props: {
           className="night"
           data-lots="natten"
           role="meter"
-          aria-label={props.hoursLeft != null ? `Natten: ${props.hoursLeft} av ${HOURS} timmar` : "Natten"}
+          aria-label={
+            props.hoursLeft != null
+              ? `Natten: ${props.hoursLeft} av ${props.hoursMax ?? HOURS} timmar`
+              : "Natten"
+          }
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(props.nightProgress * 100)}
@@ -151,12 +157,14 @@ export function AppShell(props: {
           {props.hoursLeft != null ? (
             <>
               <span className="night-pips">
-                {Array.from({ length: HOURS }, (_, i) => (
+                {Array.from({ length: props.hoursMax ?? HOURS }, (_, i) => (
                   <i key={i} className={i < (props.hoursLeft ?? 0) ? "f" : ""} />
                 ))}
               </span>
               <span className="night-label">
-                {props.hoursLeft > 0 ? `${props.hoursLeft} av ${HOURS} timmar` : "Natten förbrukad"}
+                {props.hoursLeft > 0
+                  ? `${props.hoursLeft} av ${props.hoursMax ?? HOURS} timmar`
+                  : "Natten förbrukad"}
               </span>
             </>
           ) : (

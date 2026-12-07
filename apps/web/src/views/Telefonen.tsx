@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@maskeraden/ui";
 import { callFn } from "../lib/api.ts";
 import { rpc } from "../lib/rpc.ts";
@@ -24,6 +24,7 @@ interface Thread {
 }
 interface Message {
   id: string;
+  via?: "sms" | "call" | "letter";
   from_me: boolean;
   body: string;
   created_at: string;
@@ -39,9 +40,16 @@ const APPS: { id: App; label: string; icon: IconName }[] = [
 ];
 
 const PHONE_TEXT: Record<Contact["phone"], string> = {
-  mobil: "Mobil",
-  fast: "Bara fast telefon",
-  ingen: "Ingen telefon",
+  mobil: "Mobil: skriv eller ring",
+  fast: "Fast telefon: ring",
+  ingen: "Ingen telefon: skriv ett brev",
+};
+
+/** Hur man når någon: sms till den med mobil, samtal till den med fast telefon, brev till den som saknar telefon. */
+const VIA: Record<Contact["phone"], "sms" | "call" | "letter"> = {
+  mobil: "sms",
+  fast: "call",
+  ingen: "letter",
 };
 
 /**
@@ -156,12 +164,7 @@ export function PhoneView(props: {
               )}
               {contacts.map((c) => (
                 <li key={c.npc}>
-                  <button
-                    className="phone-row"
-                    disabled={c.phone !== "mobil"}
-                    onClick={() => open(c)}
-                    title={c.phone === "mobil" ? "Skriv till hen" : PHONE_TEXT[c.phone]}
-                  >
+                  <button className="phone-row" onClick={() => open(c)} title={PHONE_TEXT[c.phone]}>
                     <span className="t-ui-label">{c.name}</span>
                     <span className="t-ui-caption muted">
                       {c.shortDesc} · {PHONE_TEXT[c.phone]}
@@ -169,9 +172,10 @@ export function PhoneView(props: {
                   </button>
                 </li>
               ))}
-              {contacts.some((c) => c.phone !== "mobil") && (
+              {contacts.some((c) => c.phone === "ingen") && (
                 <li className="t-ui-caption muted" style={{ padding: "8px 4px" }}>
-                  De äldre har ingen mobil. Dem når du med ett brev, eller genom att gå dit.
+                  De äldre har ingen mobil. Dem når du med ett brev, som besvaras nästa natt, eller genom att
+                  gå dit.
                 </li>
               )}
             </ul>
@@ -234,6 +238,7 @@ function ThreadView(props: {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [via, setVia] = useState<"sms" | "call" | "letter">(VIA[props.contact.phone]);
   const end = useRef<HTMLDivElement>(null);
   const { client, characterId, contact } = props;
 
@@ -252,16 +257,17 @@ function ThreadView(props: {
     if (!body) return;
     setBusy(true);
     setNote(null);
-    const r = await callFn<{ reply: string | null; read: boolean }>(
+    const r = await callFn<{ reply: string | null; read: boolean; later?: boolean }>(
       client,
       "characters/phone/send",
-      { npc: contact.npc, body },
+      { npc: contact.npc, body, via },
       { characterId },
     );
     setBusy(false);
     if (!r.ok) return setNote(r.error.detail);
     setText("");
-    if (r.data.read) setNote("Läst.");
+    if (r.data.later) setNote("Brevet är skickat. Svaret kommer nästa natt.");
+    else if (r.data.read) setNote(via === "call" ? "Ingen svarar." : "Läst.");
     await load();
     props.onSent();
   }
@@ -275,13 +281,30 @@ function ThreadView(props: {
           </p>
         )}
         {msgs.map((m) => (
-          <div key={m.id} className={`bubble ${m.from_me ? "me" : "them"}`}>
+          <div key={m.id} className={`bubble ${m.from_me ? "me" : "them"} via-${m.via ?? "sms"}`}>
+            {m.via === "call" && <span className="bubble-via">Samtal · </span>}
+            {m.via === "letter" && <span className="bubble-via">Brev · </span>}
             {m.body}
           </div>
         ))}
         {note && <div className="t-ui-caption muted phone-note">{note}</div>}
         <div ref={end} />
       </div>
+      {contact.phone === "mobil" && (
+        <div className="tags" role="group" aria-label="Hur du når hen" style={{ paddingTop: 6 }}>
+          {(["sms", "call"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              className={`btn btn-quiet filter-chip${via === v ? " on" : ""}`}
+              aria-pressed={via === v}
+              onClick={() => setVia(v)}
+            >
+              {v === "sms" ? "Skriv" : "Ring"}
+            </button>
+          ))}
+        </div>
+      )}
       <form
         className="phone-input"
         onSubmit={(e) => {
@@ -293,12 +316,18 @@ function ThreadView(props: {
           className="field"
           value={text}
           maxLength={600}
-          placeholder={`Skriv till ${contact.name.split(" ")[0]}`}
+          placeholder={
+            via === "call"
+              ? `Det du säger till ${contact.name.split(" ")[0]}`
+              : via === "letter"
+                ? `Ditt brev till ${contact.name}`
+                : `Skriv till ${contact.name.split(" ")[0]}`
+          }
           aria-label={`Meddelande till ${contact.name}`}
           onChange={(e) => setText(e.target.value)}
         />
         <button className="btn btn-primary" disabled={busy || !text.trim()}>
-          Skicka
+          {via === "call" ? "Säg det" : via === "letter" ? "Skicka brevet" : "Skicka"}
         </button>
       </form>
     </div>
@@ -368,6 +397,34 @@ function Bank(props: { client: SupabaseClient; characterId: string }) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/**
+ * Telefonen bredvid berättelsen på en dator: en knapp nere i hörnet som öppnar den i en låda, så att spelaren kan
+ * skriva till någon utan att lämna det hon gör. På mobilen är telefonen en egen vy i navigationen.
+ */
+export function PhoneDock(props: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`phone-dock${open ? " open" : ""}`}>
+      {open && (
+        <div className="phone-drawer" role="dialog" aria-label="Telefonen">
+          <button
+            className="btn btn-quiet phone-drawer-close"
+            onClick={() => setOpen(false)}
+            aria-label="Stäng telefonen"
+          >
+            ×
+          </button>
+          {props.children}
+        </div>
+      )}
+      <button className="phone-dock-button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Icon name="phone" />
+        <span>Telefonen</span>
+      </button>
     </div>
   );
 }

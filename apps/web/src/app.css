@@ -2232,3 +2232,60 @@ button.mk-card:hover,
     box-shadow: none;
   }
 }
+
+.bubble-via {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.bubble.via-letter {
+  font-family: var(--font-prose, serif);
+  border-radius: 6px;
+}
+/* Telefonen bredvid berättelsen, på en dator. */
+.phone-dock {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.phone-dock-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 500 14px/18px var(--font-ui);
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 40%);
+}
+.phone-drawer {
+  position: relative;
+  width: 360px;
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+}
+.phone-drawer .phone-wrap {
+  padding: 0;
+}
+.phone-drawer .phone {
+  min-height: 600px;
+}
+.phone-drawer-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 1;
+  color: #2a2320;
+}
+@media (max-width: 720px) {
+  .phone-dock {
+    display: none;
+  }
+}

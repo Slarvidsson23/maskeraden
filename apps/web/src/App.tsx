@@ -1,5 +1,5 @@
 import { AmbitionCard, HumanityCard, PromisesCard, VowsCard } from "./views/Manniskan.tsx";
-import { PhoneView } from "./views/Telefonen.tsx";
+import { PhoneDock, PhoneView } from "./views/Telefonen.tsx";
 import { RestButton } from "./views/Vila.tsx";
 import { ModeContext, useGameModeLoader } from "./lib/mode.ts";
 import { FeatsCard } from "./views/Bedrifter.tsx";
@@ -184,11 +184,8 @@ export function App() {
   );
   const season = useSeason(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
   const city = useCityKnowledge(supabase, view === "contacts" ? (active?.id ?? null) : null, pilotTick);
-  const paper = useNews(
-    supabase,
-    view === "tonight" || view === "phone" ? (active?.id ?? null) : null,
-    pilotTick,
-  );
+  // Tidningen läses i alla vyer: den står i I natt och i telefonen, som finns bredvid allt på en dator.
+  const paper = useNews(supabase, active?.id ?? null, pilotTick);
   const settings = useSettings(supabase, view === "sheet" ? (active?.id ?? null) : null, pilotTick);
   const unread = useUnread(supabase, active?.id ?? null, `${pilotTick}-${view}-${paper.length}`);
   // Det som kräver svar. Samma urval ger navigationens siffror och listan i I natt.
@@ -291,6 +288,7 @@ export function App() {
         inScene={scene ? scene.place.name : null}
         news={news}
         hoursLeft={night?.hours_left ?? null}
+        hoursMax={night?.hours_max ?? null}
         events={inbox.events ?? []}
         onCalendar={() => {
           setInboxTab("calendar");
@@ -839,6 +837,7 @@ export function App() {
         onSignOut={() => void client.auth.signOut()}
         nightProgress={nightProgress(new Date())}
         hoursLeft={active ? (night?.hours_left ?? null) : null}
+        hoursMax={active ? (night?.hours_max ?? null) : null}
         onLots={active ? () => setTour("valkommen") : undefined}
         badges={{ ...attentionBadges(attention), scenes: windows.length }}
         fresh={{ inbox: (unread.inbox ?? 0) > 0 }}
@@ -846,6 +845,17 @@ export function App() {
       >
         <SubNav sections={page.sections} active={page.active} />
         {content}
+        {active && view !== "phone" && (
+          <PhoneDock>
+            <PhoneView
+              client={client}
+              characterId={active.id}
+              paper={paper}
+              events={inbox.events ?? []}
+              onMap={() => setView("map")}
+            />
+          </PhoneDock>
+        )}
         <Toast message={toast} onClose={closeToast} />
         {tour && <Lotsen tour={tour} view={view} onNavigate={setView} onClose={closeTour} />}
       </AppShell>

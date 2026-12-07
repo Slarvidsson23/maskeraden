@@ -275,8 +275,22 @@ export type TextReply =
 export function textMessageReply(
   p: NpcProfile,
   mood: NpcMood,
-  opts: { said: string; gameDate: string; seed: number },
+  opts: { said: string; gameDate: string; seed: number; via?: "sms" | "call" | "letter" },
 ): TextReply {
+  const via = opts.via ?? "sms";
+  // Ett brev når alla, också den som saknar telefon. Ett samtal når den som har telefon, fast eller mobil.
+  if (via === "letter" || (via === "call" && p.phone && p.phone !== "ingen")) {
+    const r = npcReply(p, opts.said.trim().endsWith("?") ? "question" : "addressed", mood, opts);
+    if (!r) return { kind: "read" };
+    const text =
+      r.mode === "emote"
+        ? via === "call"
+          ? `(Tystnad i luren. Sedan klickar det.)`
+          : `(Brevet kommer tillbaka oöppnat.)`
+        : r.text.replace(/^”|”$/g, "").trim();
+    return { kind: "text", text, mark: r.mark, delta: r.delta };
+  }
+  if (via === "call") return { kind: "none", why: "Hen har ingen telefon. Skriv ett brev, eller gå dit." };
   if (p.phone !== "mobil")
     return {
       kind: "none",
