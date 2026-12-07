@@ -909,6 +909,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ending_archive": {
+                  Row: {
+                    "account_id": string,"character_id": string | null,"first_at": string,"key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"character_id"?: string | null,"first_at"?: string,"key": string
+                  }
+                  Update: {
+                    "account_id"?: string,"character_id"?: string | null,"first_at"?: string,"key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ending_archive_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ending_archive_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"event": {
                   Row: {
                     "cancelled_at": string | null,"chronicle_id": string,"created_at": string,"description": string,"ends_at": string,"host_character_id": string,"host_persona_id": string,"id": string,"kind": string,"place_id": string,"starts_at": string,"title": string,"visibility": string
@@ -3347,6 +3373,9 @@ isOneToOne: false
                            },
 "appoint_office":
 { Args: { "p_character": string,"p_office": string }; Returns: string
+                           },
+"archive_endings":
+{ Args: { "p_character": string,"p_keys": (string)[] }; Returns: number
                            },
 "asset_yield":
 { Args: { "p_kind": string }; Returns: {
