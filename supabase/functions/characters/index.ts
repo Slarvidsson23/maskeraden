@@ -35,6 +35,7 @@ import {
   isDenied,
   purchase,
   validateCreation,
+  DEFAULT_CREATION_RULES,
   type ClanId,
   type CreationDraft,
   type TraitKind,
@@ -98,9 +99,14 @@ Deno.serve(async (req) => {
   if (!b || typeof b.draft !== "object" || b.draft === null) return problem("BAD_REQUEST", "Utkast saknas.");
   const draft = b.draft as CreationDraft;
 
+  // Klanerna som går att välja just nu står på krönikan (säsong II öppnar en i taget).
+  const { data: openClans } = await serviceClient().rpc("open_clans");
   let report;
   try {
-    report = validateCreation(draft);
+    report = validateCreation(draft, {
+      ...DEFAULT_CREATION_RULES,
+      openClans: (openClans as string[] | null) ?? undefined,
+    });
   } catch {
     return problem("BAD_REQUEST", "Utkastet går inte att läsa.");
   }

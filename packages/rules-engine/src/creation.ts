@@ -16,6 +16,8 @@ import { ATTRIBUTES } from "./sheet.ts";
 export interface CreationRules {
   /** Högsta fas vars klaner är spelbara. Piloten är fas 1. */
   phase: number;
+  /** Klanerna som går att välja i krönikan just nu. Saknas den gäller fasen. */
+  openClans?: readonly string[];
   freebies: number;
   /** Högsta värde i Background Generation vid start. */
   maxGenerationBackground: number;
@@ -128,7 +130,8 @@ export function validateCreation(
   const issue = (field: string, message: string) => issues.push({ field, message });
   const clan = CLANS[draft.clan];
   if (!clan) issue("clan", "Välj en klan.");
-  else if (clan.phase > rules.phase) issue("clan", `${clan.name} går inte att spela än.`);
+  else if (rules.openClans ? !rules.openClans.includes(clan.id) : clan.phase > rules.phase)
+    issue("clan", `${clan.name} går inte att spela än.`);
   if (!(draft.nature in ARCHETYPES)) issue("nature", "Välj en Nature.");
   if (!(draft.demeanor in ARCHETYPES)) issue("demeanor", "Välj en Demeanor.");
 

@@ -5,6 +5,7 @@ import {
   ATTRIBUTE_GROUPS,
   BACKGROUNDS,
   CLANS,
+  DEFAULT_CREATION_RULES,
   CONCEPTS,
   DISCIPLINE_HELP,
   disciplineLevelText,
@@ -25,8 +26,9 @@ import {
 } from "@maskeraden/rules-engine";
 import { ClanMark, type Clan } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { callFn } from "../lib/api.ts";
+import { rpc } from "../lib/rpc.ts";
 import { Term } from "../shell/Term.tsx";
 
 const STEPS = [
@@ -119,7 +121,15 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
   const [limits, setLimits] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const report: CreationReport = useMemo(() => validateCreation(draft), [draft]);
+  // Klanerna som går att välja just nu. Säsong II öppnar Gangrel, Malkavian och Tremere en i taget.
+  const [openClans, setOpenClans] = useState<string[] | null>(null);
+  useEffect(() => {
+    void rpc(client, "open_clans").then(({ data }) => setOpenClans((data as string[] | null) ?? null));
+  }, [client]);
+  const report: CreationReport = useMemo(
+    () => validateCreation(draft, { ...DEFAULT_CREATION_RULES, openClans: openClans ?? undefined }),
+    [draft],
+  );
   const clan = CLANS[draft.clan];
   const maxTrait = report.derived.maxTrait;
 
@@ -190,7 +200,10 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
           <div>
             <h2 className="t-ui-heading">Klan</h2>
             <div className="card-grid">
-              {playableClans(1).map((c) => (
+              {(openClans
+                ? Object.values(CLANS).filter((c) => openClans.includes(c.id))
+                : playableClans(1)
+              ).map((c) => (
                 <button
                   key={c.id}
                   className={`mk-card pick${draft.clan === c.id ? " on" : ""}`}
