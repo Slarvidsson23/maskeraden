@@ -44,6 +44,8 @@ import { SalonSection } from "./views/Salonger.tsx";
 import { HuntSection } from "./views/Skattjakten.tsx";
 import { ContactsView } from "./views/ContactsView.tsx";
 import { CompassHeader, useCompass } from "./views/Kompassen.tsx";
+import { AccountCard, BugDialog } from "./views/Konto.tsx";
+import { useAttentionNotices, useBackgroundTick } from "./lib/notiser.ts";
 import { EndingCard, useEnding } from "./views/Slutet.tsx";
 import { requestOpenPerson } from "./views/Personakter.tsx";
 import { AttentionPanel, CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
@@ -113,6 +115,7 @@ function Game(props: { session: SessionState }) {
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
   const [tour, setTour] = useState<TourId | null>(null);
+  const [bug, setBug] = useState(false);
   const [lotsTick, setLotsTick] = useState(0);
   const closeTour = useCallback(() => setTour(null), []);
   const [contactsTab, setContactsTab] = useState<"people" | "factions" | "clans">("people");
@@ -240,7 +243,9 @@ function Game(props: { session: SessionState }) {
   const settings = useSettings(supabase, view === "sheet" ? (active?.id ?? null) : null, pilotTick);
   const unread = useUnread(supabase, active?.id ?? null, `${pilotTick}-${view}-${paper.length}`);
   // Det som kräver svar. Samma urval ger navigationens siffror och listan i I natt.
-  const attention = useAttention(supabase, active?.id ?? null, `${pilotTick}-${view}-${viewSeq}`);
+  const bgTick = useBackgroundTick();
+  const attention = useAttention(supabase, active?.id ?? null, `${pilotTick}-${view}-${viewSeq}-${bgTick}`);
+  useAttentionNotices(attention);
   // Avsnitten på sidan, för undernavigeringen och högerspalten. Läses om när vyn byts.
   const mode = useGameModeLoader(supabase, active?.id ?? null);
   const page = usePageSections(`${view}-${active?.id ?? ""}`);
@@ -615,6 +620,11 @@ function Game(props: { session: SessionState }) {
           <RestartCard client={client} characterId={active.id} name={persona.display_name} onDone={refresh} />
         )}
         <HumanityCard client={client} character={active} humanity={fullSheet?.humanity ?? 7} />
+        <AccountCard
+          client={client}
+          signum={account?.signum ?? null}
+          onDeleted={() => void client.auth.signOut()}
+        />
         <PromisesCard client={client} characterId={active.id} />
         <PersonasPanel
           client={client}
@@ -931,6 +941,7 @@ function Game(props: { session: SessionState }) {
         hoursLeft={active ? (night?.hours_left ?? null) : null}
         hoursMax={active ? (night?.hours_max ?? null) : null}
         onLots={active ? () => setTour("valkommen") : undefined}
+        onBug={() => setBug(true)}
         badges={{ ...attentionBadges(attention), scenes: windows.length }}
         fresh={{ inbox: (unread.inbox ?? 0) > 0 }}
         staff={staffRoles.length > 0}
@@ -950,6 +961,10 @@ function Game(props: { session: SessionState }) {
           </PhoneDock>
         )}
         <Toast message={toast} onClose={closeToast} />
+        {bug && (
+          <BugDialog client={client} view={toHash(view).replace(/^#\//, "")} onClose={() => setBug(false)} />
+        )}
+        {bug && <BugDialog client={client} view={toHash(view).slice(2)} onClose={() => setBug(false)} />}
         {tour && <Lotsen tour={tour} view={view} onNavigate={setView} onClose={closeTour} />}
       </AppShell>
     </ModeContext.Provider>
