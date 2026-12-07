@@ -49,7 +49,7 @@ import { requestOpenPerson } from "./views/Personakter.tsx";
 import { AttentionPanel, CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
 import { attentionBadges, useAttention, type AttentionItem } from "./lib/attention.ts";
 import { PageRail, SubNav, usePageSections } from "./shell/PageRail.tsx";
-import { fromHash, toHash } from "./lib/route.ts";
+import { fromHash, parseTarget, toHash } from "./lib/route.ts";
 import { useCityKnowledge, useOpenings, useSeason } from "./lib/staden.ts";
 import { CourtView } from "./views/CourtView.tsx";
 import { StaffView } from "./views/StaffView.tsx";
@@ -100,7 +100,14 @@ function Game(props: { session: SessionState }) {
   const { account, reload: reloadAccount } = useAccount(supabase, signedIn);
   const { characters, error, reload: reloadCharacters } = useMyCharacters(supabase, signedIn);
   // Vyn och fliken står i adressen (#/inkorg/kalender), så att bakåtknappen och omladdning fungerar.
-  const [view, setView] = useState<ViewId>(() => fromHash(window.location.hash).view ?? "tonight");
+  const [view, setViewRaw] = useState<ViewId>(() => fromHash(window.location.hash).view ?? "tonight");
+  // Stället i vyn som en genväg leder till (M1): står i adressen, så att omladdning och Tillbaka hamnar rätt.
+  const [item, setItem] = useState<string | undefined>(() => fromHash(window.location.hash).item);
+  // Att byta vy på vanligt sätt lämnar stället bakom sig.
+  const setView = useCallback((v: ViewId) => {
+    setItem(undefined);
+    setViewRaw(v);
+  }, []);
   const [creating, setCreating] = useState(false);
   const [entering, setEntering] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -135,14 +142,43 @@ function Game(props: { session: SessionState }) {
   const [viewSeq, setViewSeq] = useState(0);
   const [inboxTab, setInboxTab] = useState<InboxTab | undefined>(() => fromHash(window.location.hash).tab);
   useEffect(() => {
-    const h = toHash(view, view === "inbox" ? inboxTab : undefined);
+    const h = toHash(view, view === "inbox" ? inboxTab : undefined, item);
     if (window.location.hash !== h) window.history.pushState(null, "", h);
-  }, [view, inboxTab]);
+  }, [view, inboxTab, item]);
+  // Leta upp stället när vyn har ritats. Finns det inte förklarar appen varför, i stället för att lämna spelaren
+  // i en blind gränd.
+  useEffect(() => {
+    if (!item) return;
+    if (item.startsWith("person-")) {
+      requestOpenPerson(item.slice(7));
+      return;
+    }
+    let tries = 0;
+    const t = window.setInterval(() => {
+      const el = document.getElementById(item);
+      tries += 1;
+      if (el) {
+        window.clearInterval(t);
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+        el.focus({ preventScroll: true });
+      } else if (tries >= 15) {
+        window.clearInterval(t);
+        setItem(undefined);
+        setToast({
+          key: Date.now(),
+          text: "Det du letade efter finns inte här just nu. Det kan vara avslutat, låst eller vänta på något annat. Här är det som går att göra.",
+        });
+      }
+    }, 100);
+    return () => window.clearInterval(t);
+  }, [item, view]);
   useEffect(() => {
     const back = () => {
       const r = fromHash(window.location.hash);
-      if (r.view) setView(r.view);
+      if (r.view) setViewRaw(r.view);
       setInboxTab(r.tab);
+      setItem(r.item);
     };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
@@ -217,25 +253,24 @@ function Game(props: { session: SessionState }) {
     return () => clearTimeout(t);
   }, [view, activeId, mode]);
   // Gå till en vy, och sedan till ett ställe i den: "view:map#story-x" eller "inbox:offers".
+  // En gemensam väg för alla genvägar (M1): målet läses, vyn byts, och stället letas upp eller förklaras. Att gå
+  // dit kostar aldrig något; det gör bara en uttrycklig start.
   const goTo = (to: string) => {
-    if (to.startsWith("person:")) {
-      requestOpenPerson(to.slice(7));
+    const t = parseTarget(to);
+    if (t.kind === "person") {
       setContactsTab("people");
-      setView("contacts");
+      setViewRaw("contacts");
+      setItem(`person-${t.slug}`);
       return;
     }
-    if (to.startsWith("inbox:")) {
-      setInboxTab(to.slice(6) as InboxTab);
-      setView("inbox");
+    if (t.kind === "inbox") {
+      setInboxTab(t.tab);
+      setViewRaw("inbox");
+      setItem(t.item);
       return;
     }
-    const [v, anchor] = to.replace(/^view:/, "").split("#");
-    setView(v as ViewId);
-    if (anchor)
-      window.setTimeout(
-        () => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "center" }),
-        300,
-      );
+    setViewRaw(t.view);
+    setItem(t.item);
   };
   const openAttention = (i: AttentionItem) => {
     if (i.view === "inbox" && i.tab) setInboxTab(i.tab as InboxTab);
@@ -330,10 +365,7 @@ function Game(props: { session: SessionState }) {
         hoursLeft={night?.hours_left ?? null}
         hoursMax={night?.hours_max ?? null}
         events={inbox.events ?? []}
-        onCalendar={() => {
-          setInboxTab("calendar");
-          setView("inbox");
-        }}
+        onCalendar={(id) => goTo(`inbox:calendar#event-${id}`)}
         scenarios={scenarios.scenarios}
         clues={scenarios.clues}
         sanctions={sanctions}
@@ -717,12 +749,13 @@ function Game(props: { session: SessionState }) {
         paper={paper}
         events={inbox.events ?? []}
         onMap={() => setView("map")}
+        onGo={goTo}
       />
     );
   else if (view === "contacts" && active)
     content = (
       <>
-        <nav className="mk-row staff-tabs" role="tablist" aria-label="Kontakter">
+        <nav className="mk-row staff-tabs" role="tablist" aria-label="Kontaktbok">
           {(
             [
               ["people", "Personer"],
@@ -902,6 +935,7 @@ function Game(props: { session: SessionState }) {
               paper={paper}
               events={inbox.events ?? []}
               onMap={() => setView("map")}
+              onGo={goTo}
             />
           </PhoneDock>
         )}

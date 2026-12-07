@@ -146,7 +146,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
   });
 
   await test.step("Hedda ber Jon förvara kopian, och läser igenom innan hon skickar", async () => {
-    await go(pHedda, "Kontakter");
+    await go(pHedda, "Kontaktbok");
     const evidence = card(pHedda, ".mk-card", "Viktors kopia av filmen");
     await evidence.getByText("Be någon förvara det").click();
     await evidence.getByRole("combobox", { name: "Vem", exact: true }).selectOption({ label: "Jon Ahl" });
@@ -186,13 +186,13 @@ async function play(browser: Browser, pages: [string, Page][]) {
   });
 
   await test.step("Jon skriver ett motkrav, blir avbruten och har kvar utkastet", async () => {
-    await go(pJon, "Kontakter");
+    await go(pJon, "Kontaktbok");
     const offers = sectionWith(pJon, "Erbjudanden");
     await expect(offers).toContainText("Jag står för skulden om hovet frågar.");
     await offers
       .getByRole("textbox", { name: "Eller ställ ett motkrav" })
       .fill("Om du inte nämner mig för Ruth.");
-    await reloadTo(pJon, "Kontakter");
+    await reloadTo(pJon, "Kontaktbok");
     const again = sectionWith(pJon, "Erbjudanden");
     await expect(again.getByRole("textbox", { name: "Eller ställ ett motkrav" })).toHaveValue(
       "Om du inte nämner mig för Ruth.",
@@ -205,7 +205,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await reloadTo(pHedda, "I natt");
     const since = sectionWith(pHedda, "Sedan sist");
     await expect(since).toContainText("med ett motkrav");
-    await since.getByRole("button", { name: "Öppna i Kontakter" }).first().click();
+    await since.getByRole("button", { name: "Öppna i Kontaktboken" }).first().click();
     const offers = sectionWith(pHedda, "Erbjudanden");
     await expect(offers).toContainText("Om du inte nämner mig för Ruth.");
     await offers.getByRole("button", { name: "Godta motkravet och lämna över det" }).click();
@@ -213,7 +213,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
   });
 
   await test.step("Kopian är hos Jon, och båda ser vad som lovades", async () => {
-    await reloadTo(pJon, "Kontakter");
+    await reloadTo(pJon, "Kontaktbok");
     const offers = sectionWith(pJon, "Erbjudanden");
     await expect(offers).toContainText("Hos dig.");
     await expect(offers).toContainText("Jag står för skulden om hovet frågar.");

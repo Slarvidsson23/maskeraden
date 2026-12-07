@@ -30,13 +30,46 @@ const TAB: Record<InboxTab, string> = {
   search: "sok",
 };
 
-export function toHash(view: ViewId, tab?: InboxTab): string {
-  return `#/${VIEW[view]}${tab ? `/${TAB[tab]}` : ""}`;
+/**
+ * En adress: vy, flik i inkorgen och ett ställe i vyn (`story-<id>`, `person-<slug>`, `event-<id>`). Stället är
+ * alltid något som rollen redan ser i den vyn; finns det inte där förklarar appen det i stället för att gå vilse.
+ */
+export function toHash(view: ViewId, tab?: InboxTab, item?: string | null): string {
+  const it = item && ITEM_RE.test(item) ? `/${item}` : "";
+  return `#/${VIEW[view]}${tab ? `/${TAB[tab]}` : ""}${it}`;
 }
 
-export function fromHash(hash: string): { view?: ViewId; tab?: InboxTab } {
-  const [v, t] = hash.replace(/^#\/?/, "").split("/");
-  const view = (Object.keys(VIEW) as ViewId[]).find((k) => VIEW[k] === v);
-  const tab = view === "inbox" ? (Object.keys(TAB) as InboxTab[]).find((k) => TAB[k] === t) : undefined;
-  return { view, tab };
+const ITEM_RE = /^(story|person|event|place)-[a-z0-9-]{1,80}$/;
+
+export function fromHash(hash: string): { view?: ViewId; tab?: InboxTab; item?: string } {
+  const parts = hash.replace(/^#\/?/, "").split("/");
+  const view = (Object.keys(VIEW) as ViewId[]).find((k) => VIEW[k] === parts[0]);
+  const tab =
+    view === "inbox" ? (Object.keys(TAB) as InboxTab[]).find((k) => TAB[k] === parts[1]) : undefined;
+  const raw = view === "inbox" ? parts[2] : parts[1];
+  const item = view && raw && ITEM_RE.test(raw) ? raw : undefined;
+  return item ? { view, tab, item } : { view, tab };
+}
+
+/** Ett mål för en genväg: vart den leder, i appens egna ord. */
+export type NavTarget =
+  | { kind: "view"; view: ViewId; item?: string }
+  | { kind: "inbox"; tab: InboxTab; item?: string }
+  | { kind: "person"; slug: string };
+
+/** Läser en genvägs mål: "view:map#story-x", "inbox:calendar#event-y" eller "person:nadja". Okänt blir I natt. */
+export function parseTarget(to: string): NavTarget {
+  if (to.startsWith("person:")) return { kind: "person", slug: to.slice(7) };
+  const [head, item] = to.split("#");
+  const okItem = item && ITEM_RE.test(item) ? item : undefined;
+  if (head!.startsWith("inbox:")) {
+    const tab = head!.slice(6) as InboxTab;
+    return tab in TAB
+      ? { kind: "inbox", tab, ...(okItem ? { item: okItem } : {}) }
+      : { kind: "view", view: "inbox" };
+  }
+  const v = head!.replace(/^view:/, "") as ViewId;
+  return v in VIEW
+    ? { kind: "view", view: v, ...(okItem ? { item: okItem } : {}) }
+    : { kind: "view", view: "tonight" };
 }
