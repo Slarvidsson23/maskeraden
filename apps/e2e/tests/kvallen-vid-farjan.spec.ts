@@ -19,11 +19,13 @@ import {
   reloadTo,
   sectionWith,
   type A11yIssue,
+  multiplayer,
 } from "./support.ts";
 
 const KAJ4 = "vittnet-fran-kaj-4";
 
 test("Kvällen vid färjan: en förändring, ett erbjudande och Sedan sist", async ({ browser }) => {
+  await multiplayer();
   const scenario = await admin.from("scenario").select("id, status").eq("slug", KAJ4).single();
   const pages: [string, Page][] = [];
   try {

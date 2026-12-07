@@ -30,6 +30,10 @@ describe("författarens provspel (steg 7)", () => {
     }
   });
 
+  it("inget läge där varje val är att dricka, skada eller tvinga", () => {
+    expect(storyWarnings(STORIES).filter((w) => w.kind === "trap")).toEqual([]);
+  });
+
   it("inga nya löften som aldrig följs upp, och inga nya minnen som inget möte använder", () => {
     const fresh = storyWarnings(STORIES)
       .filter((w) => w.kind === "promise" || w.kind === "memory")

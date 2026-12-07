@@ -1,4 +1,5 @@
 import { RECOGNITION_HELP, RECOGNITION_LEVELS } from "@maskeraden/rules-engine";
+import { useMultiplayer } from "../lib/mode.ts";
 import { Term } from "../shell/Term.tsx";
 import { RecognitionEye, Tag } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -21,6 +22,7 @@ export function ContactsView(props: {
   onChanged: () => void;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
+  const multiplayer = useMultiplayer();
   const [nickname, setNickname] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +80,9 @@ export function ContactsView(props: {
         de bor, vad de äger och vem bland de levande de håller av. Det du vet kan du pressa dem med, eller
         sälja, eller ge till hovet som bevis.
       </p>
-      <BlackmailPanel client={props.client} characterId={props.characterId} onChanged={props.onChanged} />
+      {multiplayer && (
+        <BlackmailPanel client={props.client} characterId={props.characterId} onChanged={props.onChanged} />
+      )}
       {props.contacts === null && <p className="muted">Hämtar…</p>}
       {props.contacts?.length === 0 && (
         <p className="t-prose muted">
@@ -195,6 +199,7 @@ export function ContactsView(props: {
                 personaId={c.persona_id}
                 name={c.nickname ?? name ?? c.short_desc}
                 entries={props.entries ?? []}
+                canPress={multiplayer}
                 onChanged={props.onChanged}
               />
               {editing === c.persona_id ? (

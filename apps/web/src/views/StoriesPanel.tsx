@@ -128,6 +128,23 @@ export function StoriesPanel(props: {
     window.setTimeout(() => result.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
   }
 
+  async function back() {
+    if (!props.current) return;
+    setBusy(true);
+    setError(null);
+    const r = await callFn<{ current: StoryView | null }>(
+      props.client,
+      "stories/back",
+      { runId: props.current.runId },
+      { characterId: props.characterId },
+    );
+    setBusy(false);
+    if (!r.ok) return setError(r.error.detail);
+    setEcho(null);
+    setNotes([]);
+    props.setCurrent(r.data.current);
+  }
+
   async function leave() {
     if (!props.current) return;
     setBusy(true);
@@ -342,9 +359,16 @@ export function StoriesPanel(props: {
               </li>
             ))}
           </ul>
-          <button className="btn btn-quiet" disabled={busy} onClick={leave}>
-            Gå därifrån och fortsätt senare
-          </button>
+          <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }}>
+            {c.canBack && (
+              <button className="btn btn-quiet" disabled={busy} onClick={() => void back()}>
+                ← Backa
+              </button>
+            )}
+            <button className="btn btn-quiet" disabled={busy} onClick={leave}>
+              Gå därifrån och fortsätt senare
+            </button>
+          </div>
         </article>
       ) : (
         <>

@@ -103,6 +103,7 @@ export function TonightView(props: {
           {props.lotsInvite}
           {props.ambitionCard}
           {props.sinceLast}
+          <NewsFeed news={props.paper ?? []} />
           {props.attention}
           {props.hoursLeft === 0 && <NightSpent onNavigate={props.onNavigate} />}
           {props.waiting}
@@ -118,37 +119,30 @@ export function TonightView(props: {
             {props.inScene ? `Tillbaka till ${props.inScene}` : "Gå ut i natten"}
           </button>
           {props.openings}
-          <div className="tonight-columns">
-            <div className="tonight-col">
-              <NewsFeed news={props.paper ?? []} />
-            </div>
-            <div className="tonight-col">
-              <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
-              {props.events && props.events.length > 0 && (
-                <>
-                  <div className="overline" style={{ marginTop: 32 }}>
-                    I kalendern
-                  </div>
-                  <div className="mk-col" style={{ marginTop: 8 }}>
-                    {props.events.slice(0, 3).map((e) => (
-                      <button
-                        key={e.id}
-                        className="mk-card pick"
-                        style={{ textAlign: "left" }}
-                        onClick={props.onCalendar}
-                      >
-                        <div className="t-ui-label">{e.title}</div>
-                        <div className="t-ui-caption muted">
-                          {when(e.starts_at)} · {e.place}
-                          {e.my_status === "yes" && " · du kommer"}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
+          <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
+          {props.events && props.events.length > 0 && (
+            <section aria-labelledby="kalendern" style={{ maxWidth: 640 }}>
+              <h2 id="kalendern" className="overline" style={{ marginTop: 32 }}>
+                I kalendern
+              </h2>
+              <div className="mk-col" style={{ marginTop: 8 }}>
+                {props.events.slice(0, 3).map((e) => (
+                  <button
+                    key={e.id}
+                    className="mk-card pick"
+                    style={{ textAlign: "left" }}
+                    onClick={props.onCalendar}
+                  >
+                    <div className="t-ui-label">{e.title}</div>
+                    <div className="t-ui-caption muted">
+                      {when(e.starts_at)} · {e.place}
+                      {e.my_status === "yes" && " · du kommer"}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
         </>
       )}
       {characters && characters.length > 0 && !active && (

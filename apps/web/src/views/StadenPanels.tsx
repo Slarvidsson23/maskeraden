@@ -1,4 +1,5 @@
 /** Berättelser i staden: öppningar i I natt, och det rollen vet, har och har mött i Kontakter. */
+import { useMultiplayer } from "../lib/mode.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useId, useState } from "react";
 import { Icon } from "@maskeraden/ui";
@@ -143,6 +144,8 @@ export function CityKnowledgePanel(props: {
 }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [offerTick, setOfferTick] = useState(0);
+  // Erbjudanden och begäranden går mellan spelare. I enspelarläget finns de inte.
+  const multiplayer = useMultiplayer();
   const known = props.contacts.filter((c) => c.name_known);
   const call = async (path: string, body: unknown, ok: string) => {
     const r = await callFn(props.client, path, body, { characterId: props.characterId });
@@ -184,20 +187,24 @@ export function CityKnowledgePanel(props: {
             </article>
           ))}
       </section>
-      <OffersPanel
-        client={props.client}
-        characterId={props.characterId}
-        tick={offerTick}
-        contacts={props.contacts}
-        onChanged={props.onChanged}
-      />
-      <RequestsPanel
-        client={props.client}
-        characterId={props.characterId}
-        contacts={props.contacts}
-        facts={props.facts}
-        onChanged={props.onChanged}
-      />
+      {multiplayer && (
+        <OffersPanel
+          client={props.client}
+          characterId={props.characterId}
+          tick={offerTick}
+          contacts={props.contacts}
+          onChanged={props.onChanged}
+        />
+      )}
+      {multiplayer && (
+        <RequestsPanel
+          client={props.client}
+          characterId={props.characterId}
+          contacts={props.contacts}
+          facts={props.facts}
+          onChanged={props.onChanged}
+        />
+      )}
       <section aria-labelledby="evidence-heading">
         <h2 id="evidence-heading" className="t-ui-heading">
           <Icon name="seal" className="heading-icon" />

@@ -588,6 +588,34 @@ export const FN_JAKTEN: Story = {
           },
         },
         {
+          id: "kiosk",
+          label: "Låt honom sova. Gå in i kiosken i stället.",
+          intent: "Inte en sovande, inte i natt.",
+          outcomes: { auto: { next: "elin" } },
+        },
+        {
+          id: "leave",
+          label: "Gå därifrån, hungrig.",
+          intent: "Hellre hungern än det här.",
+          risk: "Hungern följer med dig resten av natten.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du drar upp kragen och går ut i regnet. Hungern går bredvid dig hela vägen hem, som en hund som inte vill bli ensam. Den kommer att vara starkare i morgon.",
+              effects: [
+                { type: "willpower", amount: -1 },
+                {
+                  type: "insight",
+                  key: "fn.lat-honom-sova",
+                  title: "Mannen på bänken",
+                  text: "Jag kunde ha druckit ur en som inte skulle ha märkt det. Jag gick därifrån. Det var den första natten jag valde hungern.",
+                },
+                { type: "flag", key: "fn.3", value: true },
+              ],
+            },
+          },
+        },
+        {
           id: "deep",
           label: "Drick tills hungern tystnar, även om det skadar honom.",
           outcomes: {
