@@ -480,7 +480,11 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await present
       .locator("textarea")
       .fill("Bo Ek, av Brujah. Jag kom hit för hamnens skull och tänker stanna.");
-    await present.getByRole("button", { name: "Begär audiens", exact: true }).click();
+    // Vänta tills begäran har nått servern: annars kan bedömningskön hämtas innan den finns där.
+    await Promise.all([
+      pBo.waitForResponse((r) => r.url().includes("/functions/v1/court/") && r.request().method() === "POST"),
+      present.getByRole("button", { name: "Begär audiens", exact: true }).click(),
+    ]);
 
     await reloadTo(pTor, "Personal");
     await tab(pTor, "Bedömningskö").click();

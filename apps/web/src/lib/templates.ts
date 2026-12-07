@@ -261,6 +261,8 @@ export function render(o: Observation): Line {
         kind: "notice",
         text: "Någon har sett var du verkligen sover. Sheriffen vet nu att tillhållet i protokollet var en lögn.",
       };
+    case "npc.moved":
+      return { kind: "notice", text: `${s(p.text)}${p.sms ? ` ${s(p.npc)} har skrivit till dig.` : ""}` };
     case "retainer.report":
       return { kind: "notice", text: s(p.text) };
     case "npc.struck_back":
