@@ -24,3 +24,4 @@ export * from "./platser.ts";
 export * from "./tjanare.ts";
 export * from "./klan.ts";
 export * from "./drag.ts";
+export * from "./manniskornas-bagar.ts";

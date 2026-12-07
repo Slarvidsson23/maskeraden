@@ -2374,3 +2374,71 @@ button.mk-card:hover,
 .premade-minus {
   color: var(--blood-text, #b8454f);
 }
+
+/* Personakten: relationens fyra sidor och bifigurens egen berättelse i fem steg. */
+.arc-bar {
+  display: inline-flex;
+  gap: 3px;
+  margin-top: 4px;
+}
+.arc-seg {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.arc-seg.on {
+  background: var(--brass);
+}
+.arc-seg.now {
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.rel-dims {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 6px 12px;
+}
+.rel-dim {
+  display: grid;
+  grid-template-columns: 70px auto 1fr;
+  align-items: center;
+  gap: 6px;
+}
+.rel-pips {
+  display: inline-flex;
+  gap: 2px;
+}
+.rel-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.rel-pip.on {
+  background: var(--brass);
+}
+.rel-pip.neg {
+  background: var(--blood);
+}
+.dossier-goals {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.dossier-goals dd {
+  margin: 0;
+}
+.arc-text {
+  border-left: 2px solid var(--brass);
+  padding-left: 10px;
+}
+/* Namn i berättelserna: en prickad linje, som i Förvaltningen. */
+.np {
+  all: unset;
+  cursor: pointer;
+  border-bottom: 1px dotted currentColor;
+}
+.np:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
+}

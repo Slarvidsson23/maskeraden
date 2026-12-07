@@ -46,28 +46,6 @@ const GIVES: Record<NonNullable<DossierFact["gives"]>, string> = {
   tjänst: "hen skulle hellre stå i skuld",
 };
 
-function attitudeWord(a: number): string {
-  return a >= 2
-    ? "tycker om dig"
-    : a === 1
-      ? "vänligt inställd"
-      : a === 0
-        ? "avvaktande"
-        : a === -1
-          ? "misstänksam"
-          : "fientlig";
-}
-
-function trustWord(t: number): string {
-  return t >= 2
-    ? "litar på dig"
-    : t === 1
-      ? "tror dig för det mesta"
-      : t === 0
-        ? "vet inte om hen kan lita på dig"
-        : "litar inte på dig";
-}
-
 function when(at: string): string {
   return new Date(at).toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
 }
@@ -83,6 +61,50 @@ export function useDossiers(client: SupabaseClient | null, characterId: string |
   return dossiers;
 }
 
+/** En person som spelservern ser henne: relationens fyra sidor, målen, oron och berättelsen hittills. */
+export interface Person {
+  slug: string;
+  name: string;
+  short_desc: string;
+  kind: string;
+  rel: Record<"attitude" | "trust" | "respect" | "loyalty", { value: number; word: string }>;
+  beliefs: string[];
+  history: { at: string; note: string }[];
+  looked_into_tonight: boolean;
+  facts: DossierFact[];
+  official: string | null;
+  personal: string | null;
+  worry: string | null;
+  stage: number;
+  stages: string[];
+  arc: string[];
+}
+
+const DIM: Record<keyof Person["rel"], string> = {
+  attitude: "Sympati",
+  trust: "Tilltro",
+  respect: "Respekt",
+  loyalty: "Lojalitet",
+};
+
+export function usePeople(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
+  const [people, setPeople] = useState<Person[] | null>(null);
+  useEffect(() => {
+    if (!client || !characterId) return;
+    void callFn<{ people: Person[] }>(client, "characters/people", {}, { characterId }).then((r) =>
+      setPeople(r.ok ? r.data.people : []),
+    );
+  }, [client, characterId, refresh]);
+  return people;
+}
+
+/** En begäran att öppna en akt, från ett namn i en berättelse. Kontakterna läser den när de visas. */
+let pendingOpen: string | null = null;
+export function requestOpenPerson(slug: string) {
+  pendingOpen = slug;
+  window.dispatchEvent(new CustomEvent("mk-open-person", { detail: slug }));
+}
+
 export function PeopleSection(props: {
   client: SupabaseClient;
   characterId: string;
@@ -90,8 +112,21 @@ export function PeopleSection(props: {
   onChanged: () => void;
 }) {
   const [tick, setTick] = useState(0);
-  const dossiers = useDossiers(props.client, props.characterId, tick);
-  const [open, setOpen] = useState<string | null>(null);
+  const people = usePeople(props.client, props.characterId, tick);
+  const dossiers = people ?? [];
+  const [open, setOpen] = useState<string | null>(() => {
+    const p = pendingOpen;
+    pendingOpen = null;
+    return p;
+  });
+  useEffect(() => {
+    const on = (e: Event) => setOpen((e as CustomEvent<string>).detail);
+    window.addEventListener("mk-open-person", on);
+    return () => window.removeEventListener("mk-open-person", on);
+  }, []);
+  useEffect(() => {
+    if (open) document.getElementById(`akt-${open}`)?.scrollIntoView({ block: "start" });
+  }, [open, people]);
   const [msg, setMsg] = useState<{ slug: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const history = new Map(props.npcs.map((n) => [n.name, n.history]));
@@ -141,11 +176,11 @@ export function PeopleSection(props: {
       {dossiers.length === 0 && <p className="t-prose-small muted">Ingen i staden minns dig ännu.</p>}
       {dossiers.map((n) => {
         const isOpen = open === n.slug;
-        const h = history.get(n.name) ?? [];
+        const h = n.history?.length ? n.history : (history.get(n.name) ?? []);
         const secrets = n.facts.filter((f) => f.field === "secret");
         const rest = n.facts.filter((f) => f.field !== "secret");
         return (
-          <article key={n.slug} className="mk-card dossier">
+          <article key={n.slug} id={`akt-${n.slug}`} className="mk-card dossier">
             <button
               type="button"
               className="dossier-head"
@@ -155,8 +190,9 @@ export function PeopleSection(props: {
               <span className="t-ui-label">{n.name}</span>
               <span className="t-ui-caption muted"> · {n.short_desc}</span>
               <span className="t-ui-caption dossier-mood">
-                {attitudeWord(n.attitude)}, {trustWord(n.trust)}
+                {n.rel.attitude.word.toLowerCase()}, {n.rel.trust.word.toLowerCase()}
               </span>
+              <ArcBar stage={n.stage} stages={n.stages} />
             </button>
             {h.length > 0 && !isOpen && (
               <p className="t-prose-small" style={{ margin: "4px 0 0" }}>
@@ -166,6 +202,46 @@ export function PeopleSection(props: {
             )}
             {isOpen && (
               <div className="mk-col" style={{ gap: 8, marginTop: 8 }}>
+                <dl className="dossier-goals t-prose-small">
+                  <div>
+                    <dt className="t-ui-caption muted">Officiellt mål</dt>
+                    <dd>{n.official ?? "Okänt."}</dd>
+                  </div>
+                  <div>
+                    <dt className="t-ui-caption muted">Personligt mål</dt>
+                    <dd>{n.personal ?? <i className="muted">Du vet inte än.</i>}</dd>
+                  </div>
+                  <div>
+                    <dt className="t-ui-caption muted">Oro</dt>
+                    <dd>{n.worry ?? <i className="muted">Det märks när hen litar på dig.</i>}</dd>
+                  </div>
+                </dl>
+                <div className="rel-dims" role="list" aria-label="Er relation">
+                  {(Object.keys(DIM) as (keyof Person["rel"])[]).map((k) => (
+                    <div key={k} role="listitem" className="rel-dim">
+                      <span className="t-ui-caption muted">{DIM[k]}</span>
+                      <span className="rel-pips" aria-hidden="true">
+                        {[0, 1, 2, 3, 4].map((i) => (
+                          <span
+                            key={i}
+                            className={`rel-pip${i <= Math.max(-2, Math.min(2, n.rel[k].value)) + 2 ? (n.rel[k].value < 0 ? " neg" : " on") : ""}`}
+                          />
+                        ))}
+                      </span>
+                      <span className="t-ui-caption">{n.rel[k].word}</span>
+                    </div>
+                  ))}
+                </div>
+                {n.arc.length > 0 && (
+                  <section className="arc-text" aria-label={`${n.name.split(" ")[0]}s berättelse`}>
+                    <div className="t-ui-caption muted">
+                      {n.name.split(" ")[0]}s berättelse · {n.stages[n.stage - 1]}
+                    </div>
+                    <p className="t-prose-small" style={{ margin: "2px 0 0" }}>
+                      {n.arc[n.arc.length - 1]}
+                    </p>
+                  </section>
+                )}
                 {n.beliefs.length > 0 && (
                   <p className="t-ui-caption">Hen tror att du är: {n.beliefs.join(", ")}.</p>
                 )}
@@ -265,5 +341,59 @@ export function PeopleSection(props: {
         );
       })}
     </section>
+  );
+}
+
+/** Bifigurens egen berättelse i fem steg, som i Förvaltningen: hur långt den har kommit. */
+function ArcBar({ stage, stages }: { stage: number; stages: string[] }) {
+  return (
+    <span className="arc-bar" title={`${stages[stage - 1]} (${stage} av ${stages.length})`}>
+      {stages.map((st, i) => (
+        <span key={st} className={`arc-seg${i < stage ? " on" : ""}${i === stage - 1 ? " now" : ""}`} />
+      ))}
+      <span className="visually-hidden">
+        Berättelsen: {stages[stage - 1]}, steg {stage} av {stages.length}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Text där namnen på människor rollen har mött blir länkar, med en prickad linje som i Förvaltningen. Muspekaren visar
+ * vem det är och var relationen står; ett klick öppnar akten.
+ */
+export function PeopleText(props: { text: string; people: Person[] | null; onOpen: (slug: string) => void }) {
+  const people = props.people ?? [];
+  if (people.length === 0) return <>{props.text}</>;
+  const names = people
+    .flatMap((p) => [
+      { key: p.name, p },
+      ...(p.name.includes(" ") ? [{ key: p.name.split(" ")[0]!, p }] : []),
+    ])
+    .sort((a, b) => b.key.length - a.key.length);
+  const pattern = new RegExp(
+    `(${names.map((n) => n.key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`,
+    "g",
+  );
+  const parts = props.text.split(pattern);
+  return (
+    <>
+      {parts.map((part, i) => {
+        const hit = names.find((n) => n.key === part);
+        if (!hit) return <span key={i}>{part}</span>;
+        const p = hit.p;
+        return (
+          <button
+            key={i}
+            type="button"
+            className="np"
+            title={`${p.name} · ${p.short_desc}. ${p.rel.attitude.word}, ${p.rel.trust.word.toLowerCase()}.`}
+            onClick={() => props.onOpen(p.slug)}
+          >
+            {part}
+          </button>
+        );
+      })}
+    </>
   );
 }

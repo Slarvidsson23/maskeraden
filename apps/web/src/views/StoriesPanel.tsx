@@ -6,6 +6,7 @@ import { Icon, Tag } from "@maskeraden/ui";
 import { STORY } from "../lib/taggar.ts";
 import type { JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
 import { when } from "../lib/templates.ts";
+import { PeopleText, usePeople } from "./Personakter.tsx";
 
 const CHANCE_CLASS: Record<string, string> = {
   Goda: "chip-brass",
@@ -51,6 +52,8 @@ export function StoriesPanel(props: {
   const here = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const running = props.current?.runId ?? null;
+  // Människorna rollen har mött: deras namn i texten blir länkar till akten.
+  const people = usePeople(props.client, props.characterId, running);
   // När en story börjar, till exempel från I natt, ska den synas och få fokus på sin rubrik.
   useEffect(() => {
     if (!running) return;
@@ -218,7 +221,7 @@ export function StoriesPanel(props: {
           </div>
           {echo && (
             <p className="t-prose" style={{ margin: "6px 0" }}>
-              {echo}
+              <PeopleText text={echo} people={people} onOpen={(slug) => props.onGo?.(`person:${slug}`)} />
             </p>
           )}
           {notes.length > 0 && (
@@ -276,7 +279,7 @@ export function StoriesPanel(props: {
             </div>
           )}
           <p className="t-prose" style={{ maxWidth: "65ch" }}>
-            {c.text}
+            <PeopleText text={c.text} people={people} onOpen={(slug) => props.onGo?.(`person:${slug}`)} />
           </p>
           {c.notices && c.notices.length > 0 && (
             <aside className="story-notices" aria-label="Det bara du lägger märke till">

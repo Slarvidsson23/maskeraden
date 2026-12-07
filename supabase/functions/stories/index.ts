@@ -305,6 +305,8 @@ Deno.serve(async (req) => {
           p_trust: e.trust ?? 0,
           p_belief: e.belief ?? "",
           p_note: e.note ?? "",
+          p_respect: e.respect ?? 0,
+          p_loyalty: e.loyalty ?? 0,
         });
     return json({ text: ev.text, seen: false });
   }
@@ -572,6 +574,8 @@ Deno.serve(async (req) => {
             p_trust: e.trust ?? 0,
             p_belief: e.belief ?? "",
             p_note: e.note ?? "",
+            p_respect: e.respect ?? 0,
+            p_loyalty: e.loyalty ?? 0,
           });
           continue;
         }
