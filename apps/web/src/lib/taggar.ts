@@ -86,7 +86,7 @@ export function sinceTarget(template: string): { view: string; tab?: string; lab
     template === "evidence.received" ||
     template === "knowledge.shared"
   )
-    return { view: "contacts", label: "Öppna i Kontakter" };
+    return { view: "contacts", label: "Öppna i Kontaktboken" };
   if (template === "letter.received") return { view: "inbox", tab: "letters", label: "Läs brevet" };
   if (template.startsWith("rumor.")) return { view: "inbox", tab: "rumors", label: "Läs ryktet" };
   if (

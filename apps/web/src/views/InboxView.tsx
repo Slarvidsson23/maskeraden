@@ -363,7 +363,7 @@ function Calendar(props: { events: CalendarEvent[] | null; known: Contact[]; pla
       {props.events === null && <p className="muted">Hämtar…</p>}
       {props.events?.length === 0 && <p className="t-prose muted">Inget planerat de närmaste nätterna.</p>}
       {props.events?.map((e) => (
-        <article key={e.id} className="mk-card">
+        <article key={e.id} id={`event-${e.id}`} className="mk-card">
           <div className="mk-row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
             <div>
               <div className="t-title" style={{ fontSize: 22 }}>
