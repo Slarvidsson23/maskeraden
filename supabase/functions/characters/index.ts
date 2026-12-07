@@ -23,6 +23,10 @@
 //   POST /characters/phone/send   { npc, body, via? }        sms, samtal (call) eller brev (letter); svaret kommer i hens ton
 //   POST /characters/rest          {}                         Gå till vila: natten tar slut (bara i en egen stad)
 //   POST /characters/shadow        { personaId }              Skugga någon man känner igen. Två timmar, en gång per natt
+//   POST /characters/retainers/candidates {}                  Människor som kan börja arbeta för rollen
+//   POST /characters/retainers/recruit { key, kind, approved } Tjänare (lön) eller ghoul (blod; godkänd eller hemlig)
+//   POST /characters/retainers/assign  { id, task, target? }   Uppdrag för natten: spana, tjana, vakta, blod
+//   POST /characters/retainers/feed    { id }                  Ge en ghoul blod
 //   POST /characters/dossier/investigate { npc, method }       Ta reda på något om en bifigur: ask (1 h) eller shadow (2 h)
 //   POST /characters/dossier/press  { npc, secret }           Pressa en bifigur med en hemlighet ur hens akt
 //   POST /characters/dossier/sell   { npc, secret }           Sälj en hemlighet vidare
@@ -45,6 +49,9 @@ import {
   disguise,
   shadow,
   investigateNpc,
+  retainerNight,
+  RETAINER_TASKS,
+  type RetainerTask,
   pressNpc,
   secretPrice,
   INVESTIGATE,
@@ -70,6 +77,9 @@ import {
   bondLevel,
   newsForNight,
   dossierBySlug,
+  RECRUITS,
+  recruitByKey,
+  retainerReport,
   clanStep,
   factionLevel,
 } from "../../../packages/content/src/index.ts";
@@ -504,6 +514,8 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
   if (path === "/rest") {
     const { data, error } = await db.rpc("rest", { p_character: characterId });
     if (error) return dbError(error);
+    // Tjänarna har arbetat medan rollen sov.
+    await retainersWork(db, characterId);
     // Tidningen har kommit ut när rollen vaknar: stadens vardag, vid sidan av följderna av det hon har gjort.
     const { data: c } = await db.from("character").select("chronicle_id").eq("id", characterId).single();
     if (c) {
@@ -548,6 +560,62 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       learned: out.learned.map((f) => ({ field: f.field, value: f.value })),
       noticed: out.noticed,
     });
+  }
+  if (path === "/retainers/candidates") {
+    const { data } = await db.rpc("my_retainers", { p_character: characterId });
+    const mine = new Set(
+      ((data ?? []) as { key: string; status: string }[])
+        .filter((r) => r.status === "active")
+        .map((r) => r.key),
+    );
+    return json({
+      candidates: RECRUITS.filter((r) => !mine.has(r.key)).map((r) => ({
+        key: r.key,
+        name: r.name,
+        who: r.who,
+        place: r.place,
+        skills: r.skills,
+        wageK: r.wageK,
+      })),
+    });
+  }
+  if (path === "/retainers/recruit") {
+    const r = typeof b.key === "string" ? recruitByKey(b.key) : undefined;
+    const kind = b.kind === "ghoul" ? "ghoul" : b.kind === "servant" ? "servant" : null;
+    if (!r || !kind) return problem("BAD_REQUEST", "Vem, och som vad?");
+    const { data, error } = await db.rpc("retainer_recruit", {
+      p_character: characterId,
+      p_key: r.key,
+      p_name: r.name,
+      p_who: r.who,
+      p_kind: kind,
+      p_approved: b.approved === true,
+      p_skills: r.skills,
+      p_wage_k: r.wageK,
+    });
+    if (error) return dbError(error);
+    return json({ id: data, yes: r.yes });
+  }
+  if (path === "/retainers/assign") {
+    const task = b.task === null ? null : (b.task as RetainerTask);
+    if (!isId(b.id) || (task !== null && !(task in RETAINER_TASKS)))
+      return problem("BAD_REQUEST", "Vilket uppdrag?");
+    if (task === "spana" && !(typeof b.target === "string" && dossierBySlug(b.target)))
+      return problem("BAD_REQUEST", "Vem ska hen spana på?");
+    const { error } = await db.rpc("retainer_assign", {
+      p_character: characterId,
+      p_id: b.id,
+      p_task: task,
+      p_target: task === "spana" ? (b.target as string) : null,
+    });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
+  if (path === "/retainers/feed") {
+    if (!isId(b.id)) return problem("BAD_REQUEST", "Vem?");
+    const { error } = await db.rpc("retainer_feed", { p_character: characterId, p_id: b.id });
+    if (error) return dbError(error);
+    return json({ ok: true });
   }
   if (path === "/dossier/investigate") {
     const d = typeof b.npc === "string" ? dossierBySlug(b.npc) : undefined;
@@ -868,4 +936,99 @@ async function clansOf(db: Db, characterId: string) {
       ];
     }),
   };
+}
+
+/** Tjänarnas och ghoulernas natt: varje uppdrag slås och bokförs. Körs när rollen har gått till vila. */
+async function retainersWork(db: ReturnType<typeof serviceClient>, characterId: string): Promise<void> {
+  const [{ data }, { data: c }] = await Promise.all([
+    db.rpc("my_retainers", { p_character: characterId }),
+    db.from("character").select("true_generation, temp_generation").eq("id", characterId).single(),
+  ]);
+  const bloodMax = generationLimits(
+    Number(
+      (c as { temp_generation?: number; true_generation?: number } | null)?.temp_generation ??
+        (c as { true_generation?: number } | null)?.true_generation ??
+        13,
+    ),
+  ).maxBlood;
+  const rows = (data ?? []) as {
+    id: string;
+    name: string;
+    kind: "servant" | "ghoul";
+    approved: boolean;
+    loyalty: number;
+    skills: Record<RetainerTask, number>;
+    task: RetainerTask | null;
+    target: string | null;
+    status: string;
+    unfed_nights: number | null;
+  }[];
+  for (const r of rows) {
+    if (r.status !== "active") continue;
+    const task = r.task;
+    const out = retainerNight(
+      {
+        kind: r.kind,
+        skill: task ? (r.skills[task] ?? 1) : 1,
+        loyalty: r.loyalty,
+        unfedNights: r.unfed_nights ?? 0,
+        secret: r.kind === "ghoul" && !r.approved,
+      },
+      cryptoRng(),
+    );
+    let text = task
+      ? retainerReport(r.name, task, out.success)
+      : `${r.name.split(" ")[0]} väntade på besked från dig hela natten.`;
+    let dossier: Record<string, unknown> | null = null;
+    let capitalK = 0;
+    let blood = 0;
+    if (task && out.success) {
+      if (task === "tjana") capitalK = 1;
+      if (task === "blod") blood = 2;
+      if (task === "spana" && r.target) {
+        const d = dossierBySlug(r.target);
+        const { data: k } = await db.rpc("dossier_known", { p_character: characterId, p_npc: r.target });
+        const known = k as { met: boolean; fields: string[]; secrets: Record<string, string> } | null;
+        if (d && known?.met) {
+          const secret = d.secrets.find((x) => !(x.key in known.secrets));
+          const order: [string, string | undefined][] = [
+            ["home", d.home.text],
+            ["routine", d.routine],
+            ["income", d.income],
+            ["hunts", d.hunts?.text],
+          ];
+          const next = order.find(([f, t]) => t && !known.fields.includes(f));
+          if (out.roll.total >= 3 && secret)
+            dossier = {
+              npc: d.slug,
+              field: "secret",
+              secret_key: secret.key,
+              body: secret.text,
+              value: secret.value,
+              gives: secret.gives,
+            };
+          else if (next) dossier = { npc: d.slug, field: next[0], body: next[1] };
+          text = retainerReport(
+            r.name,
+            "spana",
+            true,
+            dossier ? `Det står i akten nu.` : "Men det fanns inget nytt att hitta.",
+          );
+        }
+      }
+    }
+    if (out.lost) text = `${r.name} har slutat arbeta för dig. Hen lämnade nyckeln på bordet.`;
+    await db.rpc("retainer_report", {
+      p_character: characterId,
+      p_id: r.id,
+      p_text: text,
+      p_capital_k: capitalK,
+      p_blood: blood,
+      p_blood_max: bloodMax,
+      p_loyalty: out.loyalty,
+      p_lost: out.lost,
+      p_noticed: out.noticed,
+      p_dossier: dossier,
+    });
+  }
 }

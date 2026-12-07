@@ -1,4 +1,5 @@
 import type React from "react";
+import { RetainersPanel } from "./Tjanare.tsx";
 import { ABILITY_GROUPS, HUNT_METHODS, TRAIT_LABEL, type HuntMethodId } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useState } from "react";
@@ -138,6 +139,7 @@ export function HavenView(props: {
       {props.sparring}
       <Train training={props.training} hoursLeft={props.hoursLeft} busy={busy} call={call} />
       <Routines routines={props.routines} grounds={props.grounds} busy={busy} call={call} />
+      <RetainersPanel client={props.client} characterId={props.characterId} onChanged={props.onChanged} />
 
       {props.lore.length > 0 && (
         <>

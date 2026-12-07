@@ -71,6 +71,11 @@ const DB_ERRORS: Record<string, [ErrorCode, string]> = {
     "DENIED",
     "Den här rollpersonen bor i den delade staden, där nätterna följer klockan. En ny rollperson får en egen stad där du själv avgör när natten tar slut.",
   ],
+  INSUFFICIENT_BLOOD: ["DENIED", "Du har inget blod att ge."],
+  TOO_MANY_RETAINERS: [
+    "DENIED",
+    "Du har redan tre människor som arbetar för dig. Fler går inte att hålla reda på.",
+  ],
   ALREADY_SEEN: ["DENIED", "Det har du redan sett här."],
   ALREADY_TONIGHT: ["DENIED", "Du har redan tagit reda på något om hen i natt. Fler frågor skulle märkas."],
   ALREADY_SHADOWED: ["DENIED", "Du har redan skuggat hen i natt. Hen skulle märka det."],
