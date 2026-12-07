@@ -2019,3 +2019,216 @@ button.mk-card:hover,
     grid-template-columns: 1fr;
   }
 }
+
+/* Telefonen: rollens mobil. Människornas värld: varmare och ljusare än nattens gränssnitt. */
+.phone-wrap {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-4) 0;
+}
+.phone {
+  --phone-bg: #f3ede4;
+  --phone-ink: #2a2320;
+  --phone-muted: #6f625a;
+  --phone-line: #d9cfc2;
+  --phone-accent: #9e2235;
+  /* Människornas värld: designsystemets färger byts mot telefonens ljusa, så att allt inuti följer med. */
+  --ink: var(--phone-ink);
+  --ink-muted: var(--phone-muted);
+  --ink-faint: var(--phone-muted);
+  --line: var(--phone-line);
+  --line-strong: #bfb2a3;
+  --surface-1: #fffaf3;
+  --surface-2: #fffaf3;
+  --surface-3: #efe6da;
+  --brass: #7a5a14;
+  --blood-text: #9e2235;
+  width: 100%;
+  max-width: 390px;
+  min-height: 680px;
+  border-radius: 36px;
+  border: 10px solid #1c1719;
+  background: var(--phone-bg);
+  color: var(--phone-ink);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 55%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.phone .muted,
+.phone .t-ui-caption.muted {
+  color: var(--phone-muted);
+}
+.phone-status {
+  display: flex;
+  justify-content: space-between;
+  font: 600 12px/16px var(--font-ui);
+  padding: 10px 20px 6px;
+}
+.phone-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 8px;
+  border-bottom: 1px solid var(--phone-line);
+}
+.phone-bar .btn {
+  color: var(--phone-ink);
+}
+.phone-screen {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.phone-home {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 8px;
+  padding-top: 24px;
+}
+.phone-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--phone-ink);
+  cursor: pointer;
+  font: inherit;
+}
+.phone-app-icon {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: #fffaf3;
+  border: 1px solid var(--phone-line);
+  display: grid;
+  place-items: center;
+}
+.phone-app-icon .ico {
+  width: 28px;
+  height: 28px;
+}
+.phone-app-icon .pill {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+}
+.phone-app-label {
+  font: 500 12px/14px var(--font-ui);
+}
+.phone-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.phone-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--phone-line);
+  padding: 10px 4px;
+  color: var(--phone-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.phone-row.static {
+  cursor: default;
+}
+.phone-row:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+.phone-preview {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phone-thread {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.phone-bubbles {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+}
+.bubble {
+  max-width: 78%;
+  padding: 8px 12px;
+  border-radius: 16px;
+  font: 400 15px/20px var(--font-ui);
+}
+.bubble.me {
+  align-self: flex-end;
+  background: var(--phone-accent);
+  color: #fff4ee;
+  border-bottom-right-radius: 4px;
+}
+.bubble.them {
+  align-self: flex-start;
+  background: #fffaf3;
+  border: 1px solid var(--phone-line);
+  border-bottom-left-radius: 4px;
+}
+.phone-note {
+  align-self: flex-end;
+}
+.phone-input {
+  display: flex;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--phone-line);
+}
+.phone-input .field {
+  flex: 1;
+  background: #fffaf3;
+  color: var(--phone-ink);
+  border-color: var(--phone-line);
+}
+.phone-news {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--phone-line);
+}
+.phone .newspaper-headline {
+  color: var(--phone-ink);
+}
+.phone-balance {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fffaf3;
+  border: 1px solid var(--phone-line);
+}
+.phone .asset-value {
+  color: var(--phone-ink);
+}
+@media (max-width: 720px) {
+  .phone-wrap {
+    padding: 0;
+  }
+  .phone {
+    max-width: none;
+    min-height: calc(100vh - 140px);
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+}

@@ -13,6 +13,7 @@ import type { NpcProfile } from "../../rules-engine/src/index.ts";
 
 export const NADJA: NpcProfile = {
   slug: "nadja",
+  phone: "mobil",
   role: "Hon som driver Sista Skiftet och tar emot dem som är nya i staden.",
   voice: {
     tone: "Låg, torr och vänlig på ett sätt som inte bjuder in till frågor.",
@@ -136,6 +137,7 @@ export const NADJA: NpcProfile = {
 
 export const LEA_NORDIN: NpcProfile = {
   slug: "lea-nordin",
+  phone: "mobil",
   role: "Lokalreporter på Vinterhamns Tidning som sitter i hörnet på Sista Skiftet och väntar på tips.",
   voice: {
     tone: "Snabb, nyfiken och lite för rak.",
@@ -214,6 +216,7 @@ export const LEA_NORDIN: NpcProfile = {
 
 export const ANNIKA_SALO: NpcProfile = {
   slug: "annika-salo",
+  phone: "mobil",
   role: "Hamninspektör som godkänner lasten vid kaj 4. Viktors sambo.",
   voice: {
     tone: "Kort, formell och trött.",
@@ -303,6 +306,7 @@ export const ANNIKA_SALO: NpcProfile = {
 
 export const BO_VIK: NpcProfile = {
   slug: "bo-vik",
+  phone: "mobil",
   role: "Nattchef vid reservporten. Hans passerkort öppnade porten en natt då han säger att han var hemma.",
   voice: {
     tone: "Joviald och lite för hög.",
@@ -389,6 +393,7 @@ export const BO_VIK: NpcProfile = {
 
 export const TOVE_SVARTE: NpcProfile = {
   slug: "tove-svarte",
+  phone: "fast",
   role: "Elysiums väktare. Står vid dörren till trapphallen på Stadsmuseet och skriver i en svart bok.",
   voice: {
     tone: "Långsam, exakt och utan värme.",
@@ -471,6 +476,7 @@ export const TOVE_SVARTE: NpcProfile = {
 
 export const ALVA_HED: NpcProfile = {
   slug: "alva-hed",
+  phone: "mobil",
   role: "Toreador i röd kappa som vill bli hovets härold.",
   voice: {
     tone: "Varm, teatralisk och fullt medveten om sin publik.",
@@ -555,6 +561,7 @@ export const ALVA_HED: NpcProfile = {
  */
 export const AGNES_WREDE: NpcProfile = {
   slug: "agnes-wrede",
+  phone: "ingen",
   role: "Vinterhamns furste. Tar emot i Elysium på Stadsmuseet och talar bara när hon har bestämt sig.",
   voice: {
     tone: "Långsam, låg och artig på ett sätt som gör det svårt att andas.",
@@ -631,6 +638,7 @@ export const AGNES_WREDE: NpcProfile = {
 
 export const CARL_HOLM: NpcProfile = {
   slug: "carl-holm",
+  phone: "fast",
   role: "Seneschalen. För hovets protokoll och bestämmer i praktiken vem som kommer fram till fursten.",
   voice: {
     tone: "Exakt och vänlig, som en tjänsteman som aldrig har gett någon något gratis.",
@@ -706,6 +714,7 @@ export const CARL_HOLM: NpcProfile = {
 
 export const RUTH: NpcProfile = {
   slug: "ruth",
+  phone: "mobil",
   role: "Sheriffen, hamnens hund. Biter den hovet pekar på och går kajerna om nätterna.",
   voice: {
     tone: "Kort och rak. Hon slösar inte ord på någon hon inte måste.",

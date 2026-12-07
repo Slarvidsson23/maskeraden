@@ -1,4 +1,5 @@
 import { AmbitionCard, HumanityCard, PromisesCard, VowsCard } from "./views/Manniskan.tsx";
+import { PhoneView } from "./views/Telefonen.tsx";
 import { RestButton } from "./views/Vila.tsx";
 import { ModeContext, useGameModeLoader } from "./lib/mode.ts";
 import { FeatsCard } from "./views/Bedrifter.tsx";
@@ -183,7 +184,11 @@ export function App() {
   );
   const season = useSeason(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
   const city = useCityKnowledge(supabase, view === "contacts" ? (active?.id ?? null) : null, pilotTick);
-  const paper = useNews(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick);
+  const paper = useNews(
+    supabase,
+    view === "tonight" || view === "phone" ? (active?.id ?? null) : null,
+    pilotTick,
+  );
   const settings = useSettings(supabase, view === "sheet" ? (active?.id ?? null) : null, pilotTick);
   const unread = useUnread(supabase, active?.id ?? null, `${pilotTick}-${view}-${paper.length}`);
   // Det som kräver svar. Samma urval ger navigationens siffror och listan i I natt.
@@ -218,7 +223,7 @@ export function App() {
   );
   const inbox = useInbox(
     supabase,
-    view === "inbox" || view === "tonight" ? (active?.id ?? null) : null,
+    view === "inbox" || view === "tonight" || view === "phone" ? (active?.id ?? null) : null,
     tick + viewSeq,
   );
   // Berättelserna läses i alla vyer: högerspalten visar vägar vidare var spelaren än är.
@@ -657,6 +662,17 @@ export function App() {
   else if (view === "staff" && staffRoles.length > 0) content = <StaffView client={client} places={places} />;
   else if (view === "businesses" && active)
     content = <RorelserView key={active.id} client={client} characterId={active.id} />;
+  else if (view === "phone" && active)
+    content = (
+      <PhoneView
+        key={active.id}
+        client={client}
+        characterId={active.id}
+        paper={paper}
+        events={inbox.events ?? []}
+        onMap={() => setView("map")}
+      />
+    );
   else if (view === "contacts" && active)
     content = (
       <>

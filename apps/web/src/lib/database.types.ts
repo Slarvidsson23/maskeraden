@@ -1773,6 +1773,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"phone_message": {
+                  Row: {
+                    "body": string,"character_id": string,"created_at": string,"from_me": boolean,"id": string,"npc_id": string,"read_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"character_id": string,"created_at"?: string,"from_me": boolean,"id"?: string,"npc_id": string,"read_at"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"character_id"?: string,"created_at"?: string,"from_me"?: boolean,"id"?: string,"npc_id"?: string,"read_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "phone_message_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "phone_message_npc_id_fkey"
+      columns: ["npc_id"]
+isOneToOne: false
+      referencedRelation: "npc"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"place": {
                   Row: {
                     "area_id": string | null,"chronicle_id": string,"closes_at": string | null,"created_at": string,"host_character_id": string | null,"id": string,"is_elysium": boolean,"kind": string,"map_x": number | null,"map_y": number | null,"mood": string,"name": string,"rules": NonNullable<Json>,"slug": string,"visibility": string,"witness_sensitivity": number
@@ -3813,6 +3839,18 @@ isOneToOne: false
                            },
 "persona_standing":
 { Args: { "p_character": string,"p_persona": string }; Returns: Json
+                           },
+"phone_exchange":
+{ Args: { "p_body": string,"p_character": string,"p_npc_slug": string,"p_reply": string }; Returns: string
+                           },
+"phone_read":
+{ Args: { "p_character": string,"p_npc_slug": string }; Returns: undefined
+                           },
+"phone_thread":
+{ Args: { "p_character": string,"p_npc_slug": string }; Returns: Json
+                           },
+"phone_threads":
+{ Args: { "p_character": string }; Returns: Json
                            },
 "place_hints":
 { Args: { "p_character": string,"p_place": string }; Returns: {

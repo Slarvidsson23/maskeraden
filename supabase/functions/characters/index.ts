@@ -19,6 +19,8 @@
 //   POST /characters/requests/send { kind, personaId, text, hours }  Be någon gå i god (vouch) eller vittna (witness)
 //   POST /characters/requests/answer { requestId, answer, text?, knowledgeKey? }  accept, decline, counter, withdraw
 //   POST /characters/facts/share   { factId, personaId }      Berätta något man vet; mottagaren får lägre säkerhet
+//   POST /characters/phone/contacts {}                        Telefonens kontakter: de man har mött, och vem som har mobil
+//   POST /characters/phone/send   { npc, body }              Skriv till en bifigur; hen svarar i sin ton, eller inte
 //   POST /characters/rest          {}                         Gå till vila: natten tar slut (bara i en egen stad)
 //   POST /characters/shadow        { personaId }              Skugga någon man känner igen. Två timmar, en gång per natt
 //   POST /characters/blackmail/send   { entryId, amountK, words }  Pressa någon med en uppgift man har
@@ -35,6 +37,8 @@ import {
   VOWS,
   cryptoRng,
   demandProblem,
+  seedOf,
+  textMessageReply,
   disguise,
   shadow,
   type ShadowFact,
@@ -54,6 +58,7 @@ import {
   CLAN_LORE,
   FACTIONS,
   NPCS,
+  personBySlug,
   bondLevel,
   newsForNight,
   clanStep,
@@ -419,6 +424,66 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     });
     if (error) return dbError(error);
     return json({ status: data });
+  }
+  if (path === "/phone/contacts") {
+    // De rollen har mött. Telefonen visar vem som går att skriva till och vem man får nå på annat sätt.
+    const { data: met } = await db
+      .from("npc_memory")
+      .select("attitude, npc:npc_id (slug, name, short_desc)")
+      .eq("character_id", characterId);
+    return json(
+      (met ?? []).flatMap((m) => {
+        const n = m.npc as unknown as { slug: string; name: string; short_desc: string } | null;
+        if (!n) return [];
+        const p = personBySlug(n.slug);
+        return [{ npc: n.slug, name: n.name, shortDesc: n.short_desc, phone: p?.phone ?? "ingen" }];
+      }),
+    );
+  }
+  if (path === "/phone/send") {
+    const npc = typeof b.npc === "string" ? b.npc : "";
+    const body = typeof b.body === "string" ? b.body.trim() : "";
+    if (!npc || body.length < 1 || body.length > 600)
+      return problem("BAD_REQUEST", "Skriv något, högst 600 tecken.");
+    const { data: c } = await db.from("character").select("chronicle_id").eq("id", characterId).single();
+    const { data: n } = await db
+      .from("npc")
+      .select("id, name")
+      .eq("chronicle_id", c?.chronicle_id ?? "")
+      .eq("slug", npc)
+      .maybeSingle();
+    const { data: mem } = n
+      ? await db
+          .from("npc_memory")
+          .select("attitude, marks")
+          .eq("npc_id", n.id)
+          .eq("character_id", characterId)
+          .maybeSingle()
+      : { data: null };
+    const profile = personBySlug(npc);
+    if (!n || !mem || !profile) return problem("NOT_FOUND", "Du har inte hens nummer.");
+    const { data: gameDate } = await db.rpc("character_date", { p_character: characterId });
+    const r = textMessageReply(
+      profile,
+      { attitude: Number(mem.attitude ?? 0), marks: (mem.marks as string[] | null) ?? [] },
+      { said: body, gameDate: String(gameDate ?? ""), seed: seedOf(`${characterId}:${npc}:${body}`) },
+    );
+    if (r.kind === "none") return problem("DENIED", r.why);
+    const { error } = await db.rpc("phone_exchange", {
+      p_character: characterId,
+      p_npc_slug: npc,
+      p_body: body,
+      p_reply: r.kind === "text" ? r.text : null,
+    });
+    if (error) return dbError(error);
+    await db.rpc("remember", {
+      p_npc: n.id,
+      p_character: characterId,
+      p_delta: r.kind === "text" ? (r.delta ?? 0) : 0,
+      p_mark: r.kind === "text" ? (r.mark ?? null) : null,
+      p_note: `Skrev till hen: ”${body.slice(0, 80)}${body.length > 80 ? "…" : ""}”`,
+    });
+    return json({ reply: r.kind === "text" ? r.text : null, read: r.kind === "read" });
   }
   if (path === "/rest") {
     const { data, error } = await db.rpc("rest", { p_character: characterId });
