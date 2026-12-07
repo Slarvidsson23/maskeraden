@@ -2342,6 +2342,10 @@ button.mk-card:hover,
   --surface-3: #efe6da;
   --brass: #7a5a14;
   --blood-text: #9e2235;
+  /* Accentfärgerna mörknar på papper, så att kontrasten håller (WCAG AA). */
+  --amber: #7a4a00;
+  --frost: #2f5d73;
+  --moon: #4a4a5a;
   background: #f3ede4;
   color: #2a2320;
   border-radius: var(--radius-md);

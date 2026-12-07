@@ -1095,14 +1095,14 @@ isOneToOne: false
                   ]
                 },"haven": {
                   Row: {
-                    "area_id": string,"character_id": string,"created_at": string,"daylight": number,"discretion": number,"id": string,"name": string,"rooms": (string)[],"security": number,"storage": number
+                    "area_id": string,"character_id": string,"created_at": string,"daylight": number,"discretion": number,"id": string,"lie_found_at": string | null,"name": string,"official_area_id": string | null,"official_name": string | null,"rooms": (string)[],"security": number,"storage": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "area_id": string,"character_id": string,"created_at"?: string,"daylight"?: number,"discretion"?: number,"id"?: string,"name": string,"rooms"?: (string)[],"security"?: number,"storage"?: number
+                    "area_id": string,"character_id": string,"created_at"?: string,"daylight"?: number,"discretion"?: number,"id"?: string,"lie_found_at"?: string | null,"name": string,"official_area_id"?: string | null,"official_name"?: string | null,"rooms"?: (string)[],"security"?: number,"storage"?: number
                   }
                   Update: {
-                    "area_id"?: string,"character_id"?: string,"created_at"?: string,"daylight"?: number,"discretion"?: number,"id"?: string,"name"?: string,"rooms"?: (string)[],"security"?: number,"storage"?: number
+                    "area_id"?: string,"character_id"?: string,"created_at"?: string,"daylight"?: number,"discretion"?: number,"id"?: string,"lie_found_at"?: string | null,"name"?: string,"official_area_id"?: string | null,"official_name"?: string | null,"rooms"?: (string)[],"security"?: number,"storage"?: number
                   }
                   Relationships: [
                     {
@@ -1116,6 +1116,12 @@ isOneToOne: false
       columns: ["character_id"]
 isOneToOne: false
       referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "haven_official_area_id_fkey"
+      columns: ["official_area_id"]
+isOneToOne: false
+      referencedRelation: "area"
       referencedColumns: ["id"]
     }
                   ]
@@ -2123,6 +2129,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "response_window_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"retainer": {
+                  Row: {
+                    "approved": boolean,"character_id": string,"created_at": string,"fed_on": string | null,"id": string,"key": string,"kind": string,"last_report": string | null,"loyalty": number,"name": string,"skills": NonNullable<Json>,"status": string,"target": string | null,"task": string | null,"who": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved"?: boolean,"character_id": string,"created_at"?: string,"fed_on"?: string | null,"id"?: string,"key": string,"kind": string,"last_report"?: string | null,"loyalty"?: number,"name": string,"skills"?: NonNullable<Json>,"status"?: string,"target"?: string | null,"task"?: string | null,"who"?: string
+                  }
+                  Update: {
+                    "approved"?: boolean,"character_id"?: string,"created_at"?: string,"fed_on"?: string | null,"id"?: string,"key"?: string,"kind"?: string,"last_report"?: string | null,"loyalty"?: number,"name"?: string,"skills"?: NonNullable<Json>,"status"?: string,"target"?: string | null,"task"?: string | null,"who"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "retainer_character_id_fkey"
       columns: ["character_id"]
 isOneToOne: false
       referencedRelation: "character"
@@ -3157,6 +3183,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"usage_view": {
+                  Row: {
+                    "at": string,"id": number,"solo": boolean,"view": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"id"?: never,"solo"?: boolean,"view": string
+                  }
+                  Update: {
+                    "at"?: string,"id"?: never,"solo"?: boolean,"view"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"vow": {
                   Row: {
                     "broken_at": string | null,"broken_line": string | null,"character_id": string,"key": string,"made_at": string
@@ -3620,6 +3660,12 @@ isOneToOne: false
 "harpy_ledger":
 { Args: { "p_character": string }; Returns: Json
                            },
+"haven_lie_found":
+{ Args: { "p_character": string }; Returns: undefined
+                           },
+"haven_official":
+{ Args: { "p_area": string,"p_character": string,"p_name": string }; Returns: undefined
+                           },
 "heal_wounds":
 { Args: { "p_character": string,"p_levels": number }; Returns: Json
                            },
@@ -3696,6 +3742,9 @@ isOneToOne: false
 "lift_wanted":
 { Args: { "p_sheriff": string,"p_wanted": string }; Returns: undefined
                            },
+"log_view":
+{ Args: { "p_solo": boolean,"p_view": string }; Returns: undefined
+                           },
 "mark_read":
 { Args: { "p_channels": (string)[],"p_character": string }; Returns: number
                            },
@@ -3759,9 +3808,6 @@ isOneToOne: false
               "body": string,"delivered_at": string,"direction": string,"id": string,"other_label": string,"other_persona_id": string,"sent_at": string
             }[]
                            },
-"my_retainers":
-{ Args: { "p_character": string }; Returns: Json
-                           },
 "my_npcs":
 { Args: { "p_character": string }; Returns: {
               "attitude": number,"history": Json,"name": string,"short_desc": string,"updated_at": string,"word": string
@@ -3789,6 +3835,9 @@ isOneToOne: false
 { Args: { "p_character": string }; Returns: Json
                            },
 "my_requests":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_retainers":
 { Args: { "p_character": string }; Returns: Json
                            },
 "my_rumors":
@@ -4060,6 +4109,18 @@ isOneToOne: false
 "resume_routine":
 { Args: { "p_character": string,"p_routine": string }; Returns: undefined
                            },
+"retainer_assign":
+{ Args: { "p_character": string,"p_id": string,"p_target": string,"p_task": string }; Returns: undefined
+                           },
+"retainer_feed":
+{ Args: { "p_character": string,"p_id": string }; Returns: undefined
+                           },
+"retainer_recruit":
+{ Args: { "p_approved": boolean,"p_character": string,"p_key": string,"p_kind": string,"p_name": string,"p_skills": Json,"p_wage_k": number,"p_who": string }; Returns: string
+                           },
+"retainer_report":
+{ Args: { "p_blood": number,"p_blood_max": number,"p_capital_k": number,"p_character": string,"p_dossier": Json,"p_id": string,"p_lost": boolean,"p_loyalty": number,"p_noticed": boolean,"p_text": string }; Returns: undefined
+                           },
 "reveal_in_scene":
 { Args: { "p_character": string,"p_scene": string }; Returns: undefined
                            },
@@ -4234,11 +4295,11 @@ isOneToOne: false
 "touch_night":
 { Args: { "p_character": string }; Returns: Json
                            },
-"usage_summary":
-{ Args: { "p_days": number }; Returns: Json
-                           },
 "unread_counts":
 { Args: { "p_character": string }; Returns: Json
+                           },
+"usage_summary":
+{ Args: { "p_days": number }; Returns: Json
                            },
 "uuid_v7":
 { Args: Record<PropertyKey, never>; Returns: string
