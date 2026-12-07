@@ -7,6 +7,7 @@ import type { InboxTab } from "../views/InboxView.tsx";
 
 const VIEW: Record<ViewId, string> = {
   tonight: "i-natt",
+  phone: "telefonen",
   map: "karta",
   scenes: "scener",
   inbox: "inkorg",

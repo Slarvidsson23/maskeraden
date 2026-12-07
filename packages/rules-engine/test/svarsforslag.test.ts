@@ -247,3 +247,30 @@ describe("samtalet går framåt", () => {
     expect(r?.text).toContain("om kamerorna");
   });
 });
+
+describe("sms till bifigurer", () => {
+  it("den som har mobil svarar i sin ton, utan gester och citattecken", async () => {
+    const { textMessageReply } = await import("../src/index.ts");
+    const p: NpcProfile = {
+      ...profile,
+      phone: "mobil",
+      replies: { addressed: ["”Mm. Fortsätt.”"], question: ["”Kanske.”"], greeting: ["”Vem är det?”"] },
+    };
+    const r = textMessageReply(
+      p,
+      { attitude: 0, marks: ["träffat"] },
+      { said: "Är du vaken?", gameDate: "2026-12-07", seed: 1 },
+    );
+    expect(r).toEqual({ kind: "text", text: "Kanske.", mark: undefined, delta: undefined });
+  });
+
+  it("den äldre har ingen telefon", async () => {
+    const { textMessageReply } = await import("../src/index.ts");
+    const r = textMessageReply(
+      { ...profile, phone: "ingen" },
+      { attitude: 0, marks: [] },
+      { said: "Hej", gameDate: "x", seed: 1 },
+    );
+    expect(r.kind).toBe("none");
+  });
+});

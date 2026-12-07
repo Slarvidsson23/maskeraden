@@ -3814,6 +3814,18 @@ isOneToOne: false
 "persona_standing":
 { Args: { "p_character": string,"p_persona": string }; Returns: Json
                            },
+"phone_exchange":
+{ Args: { "p_body": string,"p_character": string,"p_npc_slug": string,"p_reply": string }; Returns: string
+                           },
+"phone_read":
+{ Args: { "p_character": string,"p_npc_slug": string }; Returns: undefined
+                           },
+"phone_thread":
+{ Args: { "p_character": string,"p_npc_slug": string }; Returns: Json
+                           },
+"phone_threads":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "place_hints":
 { Args: { "p_character": string,"p_place": string }; Returns: {
               "hint": string

@@ -66,6 +66,11 @@ export interface NpcPresence {
 export interface NpcProfile {
   /** Samma nyckel som i bifigurregistret och databasens npc-tabell. */
   slug: string;
+  /**
+   * Telefonen: en mobil man kan skriva till, en fast telefon på ett ställe, eller ingen alls. De äldre har ingen;
+   * dem når man med brev eller ett besök. Saknas den räknas det som ingen.
+   */
+  phone?: "mobil" | "fast" | "ingen";
   /** Vad hon gör och var, i en rad. */
   role: string;
   voice: {
@@ -256,4 +261,35 @@ export function npcTopicReply(p: NpcProfile, mood: NpcMood, seed: number): NpcRe
   if (!fresh) return null;
   const t = pick(fresh.replies, seed);
   return t ? { mode: "say", text: t, mark: fresh.mark } : null;
+}
+
+export type TextReply =
+  | { kind: "text"; text: string; mark?: string; delta?: number }
+  | { kind: "read" }
+  | { kind: "none"; why: string };
+
+/**
+ * Ett sms till en bifigur. Den som har en mobil svarar i sin egen ton, med samma minne och samma ämnen som i en scen,
+ * men utan gester: en handling i stället för ett svar blir "läst". Den som saknar mobil kan inte nås så.
+ */
+export function textMessageReply(
+  p: NpcProfile,
+  mood: NpcMood,
+  opts: { said: string; gameDate: string; seed: number },
+): TextReply {
+  if (p.phone !== "mobil")
+    return {
+      kind: "none",
+      why:
+        p.phone === "fast"
+          ? "Hen har bara en fast telefon, och svarar inte på meddelanden. Gå dit, eller skriv ett brev."
+          : "Hen har ingen telefon. Den som vill nå hen skriver ett brev eller går dit.",
+    };
+  const r = npcReply(p, opts.said.trim().endsWith("?") ? "question" : "addressed", mood, opts);
+  if (!r || r.mode === "emote") return { kind: "read" };
+  const text = r.text
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .replace(/^”|”$/g, "")
+    .trim();
+  return text ? { kind: "text", text, mark: r.mark, delta: r.delta } : { kind: "read" };
 }

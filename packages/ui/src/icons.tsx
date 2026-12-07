@@ -160,6 +160,12 @@ export const ICONS = {
     </>
   ),
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  phone: (
+    <>
+      <rect x="7" y="2.5" width="10" height="19" rx="2" />
+      <path d="M11 18.5h2" />
+    </>
+  ),
   info: (
     <>
       <circle cx="12" cy="12" r="9" />
