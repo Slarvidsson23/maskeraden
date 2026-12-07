@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import { Icon, Tag } from "@maskeraden/ui";
 import { STORY } from "../lib/taggar.ts";
-import type { JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
+import type { CourtBrief, JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
 import { when } from "../lib/templates.ts";
 import { PeopleText, usePeople } from "./Personakter.tsx";
 
@@ -278,6 +278,7 @@ export function StoriesPanel(props: {
               ))}
             </div>
           )}
+          {c.brief && <BriefCard brief={c.brief} />}
           <p className="t-prose" style={{ maxWidth: "65ch" }}>
             <PeopleText text={c.text} people={people} onOpen={(slug) => props.onGo?.(`person:${slug}`)} />
           </p>
@@ -338,7 +339,18 @@ export function StoriesPanel(props: {
                   {ch.ends && <span className="muted"> · Avslutar berättelsen</span>}
                   {ch.risk && <span className="t-amber"> · Risk: {ch.risk}</span>}
                   {ch.sin && <span className="sin-warning t-blood"> · {ch.sin}</span>}
+                  {ch.tends && ch.tends.length > 0 && (
+                    <span className="story-tends muted">
+                      {" "}
+                      · Brukar leda till: {ch.tends.join(", ").toLowerCase()}
+                    </span>
+                  )}
                 </div>
+                {ch.beast && (
+                  <p className="t-ui-caption t-blood story-beast" style={{ margin: "2px 0 0" }}>
+                    <Icon name="blood" /> {ch.beast}
+                  </p>
+                )}
                 {ch.binding && confirming === ch.id && (
                   <div className="story-binding mk-col" role="group" aria-label="Bekräfta">
                     <p className="t-ui-caption" style={{ margin: 0 }}>
@@ -430,6 +442,7 @@ export function StoriesPanel(props: {
                   {s.title}
                 </div>
                 <p className="t-prose-small">{s.teaser}</p>
+                {s.brief && s.status === "open" && <BriefCard brief={s.brief} open={false} />}
                 {s.status === "open" && props.hoursLeft != null && props.hoursLeft < s.hours ? (
                   <span className="t-ui-caption muted">
                     Kostar {s.hours} {s.hours === 1 ? "timme" : "timmar"}. Du har {props.hoursLeft} kvar i
@@ -530,6 +543,7 @@ function NextSteps(props: {
                 {s.hours === 0 ? "kostar ingen tid" : `${s.hours} ${s.hours === 1 ? "timme" : "timmar"}`}
               </span>
               <div className="t-prose-small">{s.teaser}</div>
+              {s.brief && s.status === "open" && <BriefCard brief={s.brief} open={false} />}
               {s.conversation && !s.conversation.here ? (
                 <button className="btn" onClick={() => props.onGo?.("view:map")}>
                   {s.conversation.npc} finns i {s.area}. Gå dit på kartan
@@ -544,5 +558,49 @@ function NextSteps(props: {
         </ul>
       )}
     </div>
+  );
+}
+
+/** Mötesunderlaget, som seneschalen skickar inför ett möte vid hovet. */
+export function BriefCard(props: { brief: CourtBrief; open?: boolean }) {
+  const b = props.brief;
+  return (
+    <details className="mk-card brief-card" open={props.open ?? true}>
+      <summary className="t-ui-label">Mötesunderlag från seneschalen</summary>
+      <dl className="t-prose-small brief-list">
+        <dt className="t-ui-caption muted">Mötets fråga</dt>
+        <dd>{b.question}</dd>
+        <dt className="t-ui-caption muted">Vem beslutar</dt>
+        <dd>{b.decides}</dd>
+        <dt className="t-ui-caption muted">Förslagen</dt>
+        <dd>
+          <ul>
+            {b.proposals.map((p) => (
+              <li key={p.text}>
+                {p.text} <span className="muted">{p.status}</span>
+              </li>
+            ))}
+          </ul>
+        </dd>
+        <dt className="t-ui-caption muted">Kända positioner</dt>
+        <dd>
+          <ul>
+            {b.positions.map((p) => (
+              <li key={p.who}>
+                <b>{p.who}:</b> {p.stance}
+              </li>
+            ))}
+          </ul>
+        </dd>
+        <dt className="t-ui-caption muted">Risker</dt>
+        <dd>
+          <ul>
+            {b.risks.map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+        </dd>
+      </dl>
+    </details>
   );
 }
