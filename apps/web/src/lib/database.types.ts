@@ -3131,6 +3131,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"world_template": {
+                  Row: {
+                    "id": number,"script": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: number,"script": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: number,"script"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"xp_ledger": {
                   Row: {
                     "amount": number,"chapter_id": string | null,"character_id": string,"created_at": string,"id": string,"note": string,"type": string
