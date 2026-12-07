@@ -224,6 +224,8 @@ Deno.serve(async (req) => {
           area: areaName.get(s.area) ?? s.area,
           hours: s.hours,
           thread: s.thread ?? null,
+          // Uppdragsväven storyn hör till: ett spår ledde hit.
+          web: s.web ? { title: s.web.title } : null,
           // Ett samtal: med vem, och om hen står där rollen står just nu.
           conversation: s.conversation
             ? {

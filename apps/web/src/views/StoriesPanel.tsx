@@ -416,6 +416,7 @@ export function StoriesPanel(props: {
                 </div>
                 <div className="t-ui-caption muted">
                   {s.thread ? `${s.thread.title}, del ${s.thread.step} · ` : ""}
+                  {s.web ? `Spår: ${s.web.title} · ` : ""}
                   {s.area} ·{" "}
                   {s.hours === 0
                     ? "ett ögonblick, kostar ingen tid"
