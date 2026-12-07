@@ -4307,6 +4307,9 @@ isOneToOne: false
 "staff_test_next_night":
 { Args: { "p_account": string }; Returns: Json
                            },
+"stale_guests":
+{ Args: { "p_limit": number }; Returns: string[]
+                           },
 "start_capital":
 { Args: { "p_resources": number }; Returns: number
                            },

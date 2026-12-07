@@ -76,6 +76,9 @@ async function guest(req: Request): Promise<Response> {
     return problem("BAD_REQUEST", "Du måste vara 18 år eller äldre.", { field: "adult" });
   if (b?.conduct !== true) return problem("BAD_REQUEST", "Godkänn uppförandekoden.", { field: "conduct" });
   const db = serviceClient();
+  // Gästkonton lever i två dygn. Den som kommer nu städar bort några av de gamla.
+  const { data: stale } = await db.rpc("stale_guests", { p_limit: 5 });
+  for (const old of (stale as string[] | null) ?? []) await db.auth.admin.deleteUser(old).catch(() => null);
   const { data: n } = await db.rpc("guests_last_hour");
   if (Number(n ?? 0) >= GUESTS_PER_HOUR)
     return problem("DENIED", "Många prövar just nu. Försök igen om en stund, eller logga in med e-post.");
