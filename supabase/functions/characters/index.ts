@@ -56,6 +56,7 @@ import {
   shadow,
   investigateNpc,
   clanStart,
+  dossierTraitBonus,
   meets,
   EMPTY_WORLD,
   type StoryContext,
@@ -103,6 +104,7 @@ import {
   factionLevel,
 } from "../../../packages/content/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
+import { earnTraits, insightKeys } from "../_shared/fortjanat.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 import { dbError, requireOwnCharacter, requireUser, serviceClient } from "../_shared/supabase.ts";
 
@@ -558,6 +560,8 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     // Tjänarna har arbetat medan rollen sov, och människorna i staden har gjort sina egna drag.
     await retainersWork(db, characterId);
     await npcMoves(db, characterId);
+    // Det rollen har gjort kan ha gett henne en egenskap.
+    const traits = await earnTraits(db, characterId);
     // Den som har ett falskt tillhåll i protokollet kan bli påkommen: en natt på tio.
     const { data: h } = await db
       .from("haven")
@@ -581,7 +585,7 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
           p_items: items.map((n) => ({ headline: n.headline, body: n.body, area: n.area ?? null })),
         });
     }
-    return json(data);
+    return json({ ...(data as Record<string, unknown>), traits });
   }
   if (path === "/shadow") {
     if (!isId(b.personaId)) return problem("BAD_REQUEST", "Vem skuggar du?");
@@ -792,6 +796,7 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       available,
       known.fields,
       cryptoRng(),
+      dossierTraitBonus({ insights: await insightKeys(db, characterId) }, "investigate"),
     );
     const f = out.learned;
     const body =
@@ -848,7 +853,8 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       d,
       secret,
       cryptoRng(),
-      clanStart((c as { true_clan?: string }).true_clan).dice.press,
+      clanStart((c as { true_clan?: string }).true_clan).dice.press +
+        dossierTraitBonus({ insights: await insightKeys(db, characterId) }, "press"),
     );
     const { error } = await db.rpc("npc_press", {
       p_character: characterId,
