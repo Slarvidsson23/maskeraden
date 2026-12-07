@@ -12,6 +12,7 @@ import type { Story } from "../../rules-engine/src/index.ts";
 import { MORE_STORIES } from "./stories2.ts";
 import { VAVEN } from "./vaven.ts";
 import { withClans } from "./klan.ts";
+import { withIntents } from "./avsikter.ts";
 import { STADEN_UTAN_DIG } from "./intrig.ts";
 import { BANDET } from "./bandet.ts";
 import { NODVAGEN } from "./nodvagen.ts";
@@ -443,7 +444,7 @@ export const KRYPTAN: Story = {
   },
 };
 
-export const STORIES: readonly Story[] = [
+const ALL_STORIES: readonly Story[] = [
   ...MANNISKAN_II,
   ...KLANERNA_II,
   ...VERKSAMHETSBAGAR,
@@ -469,6 +470,9 @@ export const STORIES: readonly Story[] = [
   ...MANNISKAN,
   ...withClans([...VAVEN, ...VAVEN_KRANEN]),
 ];
+
+/** Alla berättelser, med avsikten på varje val (scenmallen). */
+export const STORIES: readonly Story[] = ALL_STORIES.map(withIntents);
 
 export function storyById(id: string): Story | undefined {
   return STORIES.find((s) => s.id === id);

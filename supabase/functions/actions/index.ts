@@ -18,7 +18,7 @@ import { npcRespond } from "../_shared/bifigurer.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
-import { runHunt } from "../_shared/hunting.ts";
+import { previewHunt, runHunt } from "../_shared/hunting.ts";
 import { touchNight } from "../_shared/night.ts";
 
 const POWER_IDS: readonly disciplines.PowerId[] = [
@@ -176,6 +176,14 @@ Deno.serve(async (req) => {
   if (!characterId) return problem("NOT_FOUND", "Rollpersonen finns inte.");
   const body = await readJson(req);
   if (!body) return problem("BAD_REQUEST", "Ogiltig JSON.");
+  // Förutsättningarna före en jakt: ingen tärning, ingen tid och inget blod.
+  if (path === "/hunt/preview") {
+    const method = body.method as HuntMethodId;
+    if (typeof body.areaId !== "string" || !UUID_RE.test(body.areaId) || !(method in HUNT_METHODS))
+      return problem("BAD_REQUEST", "Område och sätt att jaga behövs.");
+    const r = await previewHunt(serviceClient(), characterId, body.areaId, method);
+    return "response" in r ? r.response : json(r.data);
+  }
   if (path !== "/preview") {
     // Första aktiviteten under natten kostar 1 blod.
     const e = await touchNight(serviceClient(), characterId);

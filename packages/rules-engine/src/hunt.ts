@@ -9,6 +9,7 @@ import { deny } from "./result.ts";
 import type { Rng } from "./rng.ts";
 import type { Sheet } from "./sheet.ts";
 import { traitPool } from "./physical.ts";
+import { chance, chanceLabel } from "./dice.ts";
 
 export type HuntMethodId = "streetwise" | "siren" | "sandman" | "alleycat";
 
@@ -117,6 +118,41 @@ export function huntDifficulty(input: Omit<HuntInput, "desired" | "willpower">):
   diff -= (bg.fame ?? 0) + (input.rights === "domain" ? (bg.domain ?? 0) : 0);
   diff = Math.max(diff, em.floor);
   return Math.max(3, diff);
+}
+
+/** Förutsättningarna före en jakt (M4 efter granskningen): pott, svårighet och varför, i spelets ord. */
+export interface HuntPreview {
+  pool: number;
+  difficulty: number;
+  /** Chansen att hitta ett byte, i ord. */
+  chance: string;
+  reasons: string[];
+}
+
+export function huntPreview(input: Omit<HuntInput, "desired" | "willpower">): HuntPreview | Denied {
+  if (input.rights === "forbidden") return deny("SCENE_RULE", "Jakt är förbjuden här.");
+  const m = HUNT_METHODS[input.method];
+  if (!m) return deny("INVALID", "Okänt sätt att jaga.");
+  const { sheet, area } = input;
+  const bg = input.backgrounds ?? {};
+  const em = exposureModifier(area.exposure);
+  const reasons: string[] = [];
+  if (em.add) reasons.push(`Området är oroligt (+${em.add})`);
+  if (em.floor) reasons.push(`Polisen är överallt: aldrig under ${em.floor}`);
+  if (area.capacityLeft <= 0) reasons.push("Bytet är slut här i natt (+2)");
+  if (input.failuresTonight)
+    reasons.push(
+      `${input.failuresTonight === 1 ? "Ett misslyckat försök" : `${input.failuresTonight} misslyckade försök`} här i natt (+${input.failuresTonight})`,
+    );
+  if (input.clan === "nosferatu" && (sheet.disciplines.obfuscate ?? 0) === 0)
+    reasons.push("Ditt utseende utan Döljande (+2)");
+  if (sheet.humanity <= 4) reasons.push("Människor drar sig undan dig (+1)");
+  if (bg.fame) reasons.push(`Ditt rykte (−${bg.fame})`);
+  if (input.rights === "domain" && bg.domain) reasons.push(`Din domän (−${bg.domain})`);
+  const pool = traitPool(sheet, m.pool[0], m.pool[1]) + (bg.herd ?? 0);
+  if (bg.herd) reasons.push(`Din hjord (+${bg.herd} tärningar)`);
+  const difficulty = huntDifficulty(input);
+  return { pool, difficulty, chance: chanceLabel(chance({ pool, difficulty }).success), reasons };
 }
 
 export function hunt(input: HuntInput, rng: Rng): HuntOutcome | Denied {

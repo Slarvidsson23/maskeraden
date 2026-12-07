@@ -37,6 +37,8 @@ export interface ShellCharacter {
   blood?: { current: number; max: number };
   /** Kapitalet i K, så att spelaren alltid ser vad hon har att handla för. */
   capital?: number;
+  /** Platsen rollen står på just nu, om hon står någonstans. */
+  here?: string | null;
 }
 
 /**
@@ -122,6 +124,7 @@ export function AppShell(props: {
             <ClanMark clan={character.clan} />
             <div>
               <div className="who-name">{character.name}</div>
+              {character.here && <div className="t-mono-small who-here">◇ {character.here}</div>}
               {character.blood && (
                 <div className="t-mono-small t-blood">
                   ● {character.blood.current}/{character.blood.max} blod

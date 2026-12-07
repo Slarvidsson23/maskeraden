@@ -27,6 +27,13 @@ export function HuntPanel(props: {
   const [willpower, setWillpower] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string | null>(null);
+  // Förutsättningarna för vald plats och vald metod, från spelservern (inga tärningar, ingen tid).
+  const [preview, setPreview] = useState<{
+    pool: number;
+    difficulty: number;
+    chance: string;
+    reasons: string[];
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const key = useRef(crypto.randomUUID());
   const form = useRef<HTMLDivElement>(null);
@@ -35,6 +42,20 @@ export function HuntPanel(props: {
     if (areaId) form.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [areaId]);
   const area = props.grounds.find((g) => g.area_id === areaId) ?? null;
+  useEffect(() => {
+    setPreview(null);
+    if (!areaId) return;
+    let live = true;
+    void callFn<{ pool: number; difficulty: number; chance: string; reasons: string[] }>(
+      props.client,
+      "actions/hunt/preview",
+      { areaId, method },
+      { characterId: props.characterId },
+    ).then((r) => live && r.ok && setPreview(r.data));
+    return () => {
+      live = false;
+    };
+  }, [props.client, props.characterId, areaId, method, props.hoursLeft]);
   const missing = props.blood ? props.blood.max - props.blood.current : 10;
 
   async function go() {
@@ -132,6 +153,13 @@ export function HuntPanel(props: {
             Pott: {HUNT_METHODS[method].pool.join(" + ")}. Tar en timme av natten, också om du inte hittar
             något.
           </p>
+          {preview && (
+            <p className="t-ui-caption" style={{ margin: "4px 0 0" }} aria-live="polite">
+              Du slår {preview.pool} tärningar mot {preview.difficulty}: {preview.chance.toLowerCase()}{" "}
+              chanser att hitta ett byte.
+              {preview.reasons.length > 0 && <span className="muted"> {preview.reasons.join(". ")}.</span>}
+            </p>
+          )}
           {area.rights === "none" && (
             <p className="t-amber t-ui-body" style={{ margin: "8px 0 0" }}>
               Du har ingen jakträtt här. Den som har det kan få veta.
