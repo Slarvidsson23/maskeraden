@@ -369,9 +369,12 @@ describe("hovet sammanträder", () => {
     expect(knowsRuth.notices.join(" ")).toContain("fru Salo");
     expect(knowsTove.notices.join(" ")).toContain("tjugo minuter");
     expect(stranger.notices).toEqual([]);
-    expect(knowsRuth.choices.map((c) => c.id)).toContain("salo");
-    expect(knowsTove.choices.map((c) => c.id)).toContain("door");
-    expect(stranger.choices.map((c) => c.id)).not.toContain("salo");
+    const open = (v: typeof stranger) => v.choices.filter((c) => c.available).map((c) => c.id);
+    expect(open(knowsRuth)).toContain("salo");
+    expect(open(knowsTove)).toContain("door");
+    // Den som inte känner Ruth ser repliken låst, med skälet, men kan inte säga den.
+    expect(open(stranger)).not.toContain("salo");
+    expect(stranger.choices.find((c) => c.id === "salo")?.locked).toContain("Ruth");
   });
   it("valen visar vem som hör dem, och löftet är bindande med vittnen", () => {
     const v = viewNode(hovet, "start", ctx())!;

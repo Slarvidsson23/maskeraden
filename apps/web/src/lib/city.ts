@@ -149,6 +149,8 @@ export interface StoryListItem {
   /** Ett samtal med en bifigur, och om hen står där rollen står just nu. */
   conversation?: { npc: string; here: boolean } | null;
   status: "open" | "resting" | "active" | "paused";
+  /** Mötesunderlaget, för ett möte vid hovet. */
+  brief?: CourtBrief | null;
   /** Kategorier: plot, humanity, conversation och berättelsens typ. Den första är den viktigaste. */
   categories?: string[];
 }
@@ -192,9 +194,24 @@ export interface StoryChoice {
   binding?: { confirm: string; witnesses: string } | null;
   /** Inför alla, eller enskilt. */
   audience?: "public" | "private" | null;
+  /** Vad Odjuret skulle säga i stället, när rollen är hungrig. */
+  beast?: string | null;
+  /** Vid hovet: vad valet brukar leda till. */
+  tends?: string[] | null;
+}
+
+/** Mötesunderlaget inför ett möte vid hovet. */
+export interface CourtBrief {
+  question: string;
+  decides: string;
+  proposals: { text: string; status: string }[];
+  positions: { who: string; stance: string }[];
+  risks: string[];
 }
 
 export interface StoryView {
+  /** Mötesunderlaget, tills första repliken är sagd. */
+  brief?: CourtBrief | null;
   /** Det senaste valet hade inget slag och ingen följd, och kan tas tillbaka. */
   canBack?: boolean;
   runId: string;

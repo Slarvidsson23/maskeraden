@@ -24,6 +24,27 @@ export const HOVET_SAMMANTRADER: Story = {
   hours: 0,
   cooldown: "chapter",
   scenario: KAJ4,
+  brief: {
+    question: "Vad vet hovet om kaj 4, och vem bär ansvaret för filmen?",
+    decides: "Fursten, genom sheriffen Ruth. Seneschalen Carl Holm för protokollet.",
+    proposals: [
+      { text: "Sheriffen redogör för kaj 4.", status: "På dagordningen." },
+      {
+        text: "Filmen stannar i staden tills fursten har sett den.",
+        status: "Inte väckt. Någon behöver säga det.",
+      },
+    ],
+    positions: [
+      { who: "Ruth", stance: "Säger så lite som möjligt inför hovet." },
+      { who: "Carl Holm", stance: "Talar sist. Vill att mötet går lugnt." },
+      { who: "Tove Svarte", stance: "Skriver ner allt. Bestämmer vem som kommer in och när." },
+    ],
+    risks: [
+      "Det som sägs inför hovet går inte att ta tillbaka.",
+      "Den som frågar sheriffen öppet blir ihågkommen för det.",
+      "Är du hungrig kan Odjuret tala åt dig.",
+    ],
+  },
   entry: "start",
   nodes: {
     start: {
@@ -51,10 +72,50 @@ export const HOVET_SAMMANTRADER: Story = {
           intent: "Tvinga fram ett svar inför alla.",
           risk: "Ruth glömmer inte vem som frågade. Hovet glömmer inte hur hon svarade.",
           audience: "public",
+          beast: {
+            label: "Väs åt Ruth att hon ljuger, och visa tänderna medan du säger det.",
+            outcome: {
+              next: "after",
+              text: "Orden kommer innan du hinner välja dem. Någon drar efter andan. Ruth rör sig inte, men handen hon har på ledstången vitnar. ”Seneschalen”, säger hon, mycket lugnt, ”skriv att den nya inte kunde hålla sig.” Carl Holm skriver. Ingen ser på dig när mötet upplöses.",
+              minutes: {
+                decision:
+                  "En av de nya visade tänderna mot sheriffen inför hovet. Saken lämnas till sheriffen.",
+                owner: "Sheriffen",
+                deadline: "före nästa sammanträde",
+              },
+              effects: [
+                {
+                  type: "npc",
+                  npc: "ruth",
+                  delta: -2,
+                  mark: "hotad-inför-hovet",
+                  note: "Visade tänderna mot henne inför hovet.",
+                },
+                {
+                  type: "relation",
+                  npc: "carl-holm",
+                  respect: -1,
+                  note: "Kunde inte hålla sig inför hovet.",
+                },
+                {
+                  type: "rumor",
+                  claim: "En av de nya tappade masken inför hovet och visade tänderna mot sheriffen.",
+                  source: "något du hörde på Elysium",
+                  teller: "en röst i trapphallen",
+                },
+              ],
+            },
+          },
           outcomes: {
             auto: {
               next: "after",
               text: "Det blir tyst. Ruth ser på dig länge. ”Filmen är i säkert förvar”, säger hon. ”Mer än så säger jag inte inför hovet.” Carl Holm skriver något. Annika Salo går.",
+              minutes: {
+                decision:
+                  "Sheriffen förklarar filmen från kaj 4 vara i säkert förvar. Frågan ställdes inför hovet.",
+                owner: "Sheriffen",
+                deadline: "när fursten begär att se filmen",
+              },
               effects: [
                 {
                   type: "npc",
@@ -123,6 +184,8 @@ export const HOVET_SAMMANTRADER: Story = {
           risk: "Det du säger kan komma tillbaka till Ruth.",
           audience: "private",
           requires: [{ type: "npc", npc: "ruth", min: 1 }],
+          showWhenUnavailable: true,
+          lockedText: "Du känner inte Ruth tillräckligt för att höra skillnaden.",
           outcomes: {
             auto: {
               next: "after",
@@ -152,6 +215,8 @@ export const HOVET_SAMMANTRADER: Story = {
           risk: "Tove skriver ner att du frågade.",
           audience: "private",
           requires: [{ type: "npc", npc: "tove-svarte", met: true }],
+          showWhenUnavailable: true,
+          lockedText: "Du har inte träffat Tove Svarte vid dörren.",
           roll: { pool: ["attributes.manipulation", "abilities.etiquette"], difficulty: 7 },
           outcomes: {
             success: {
@@ -174,6 +239,40 @@ export const HOVET_SAMMANTRADER: Story = {
           },
         },
         {
+          id: "witness",
+          label: "Säg högt att det fanns ett vittne på kaj 4, och att han såg mer än en båt.",
+          intent: "Använda Viktors berättelse inför hovet.",
+          risk: "Viktor blir någon hovet vet om. Det kan han inte ta tillbaka.",
+          audience: "public",
+          requires: [{ type: "knows", key: "kaj4.viktors-vittnesmal" }],
+          showWhenUnavailable: true,
+          lockedText: "Du vet inte vad som hände på kaj 4.",
+          outcomes: {
+            auto: {
+              next: "after",
+              text: "Ruth avbryter sig inte den här gången. Hon låter dig tala till punkt och säger sedan: ”Vittnet är känt för mig.” Carl Holm skriver långsammare än förut. Från dörren ser Tove Svarte på dig som man ser på någon man ska komma ihåg.",
+              minutes: {
+                decision:
+                  "Det har uppgetts inför hovet att det fanns ett vittne på kaj 4. Sheriffen säger att vittnet är känt.",
+                owner: "Sheriffen",
+                deadline: "före nästa sammanträde",
+              },
+              effects: [
+                {
+                  type: "relation",
+                  npc: "ruth",
+                  trust: -1,
+                  respect: 1,
+                  note: "Talade om vittnet inför hovet.",
+                },
+                { type: "relation", npc: "carl-holm", respect: 1, note: "Visste om vittnet på kaj 4." },
+                { type: "npc", npc: "viktor", delta: -1, note: "Du gjorde honom till någon hovet vet om." },
+                { type: "contribution", scenario: KAJ4, note: "Talade om vittnet inför hovet." },
+              ],
+            },
+          },
+        },
+        {
           id: "promise",
           label: "Lova inför hovet att filmen inte lämnar Vinterhamn.",
           intent: "Ställa dig bakom Ruth, eller binda henne vid ditt ord.",
@@ -187,6 +286,12 @@ export const HOVET_SAMMANTRADER: Story = {
           outcomes: {
             auto: {
               next: "after",
+              minutes: {
+                decision:
+                  "Filmen från kaj 4 lämnar inte Vinterhamn. Löftet gavs inför hovet och skrevs ner ordagrant.",
+                owner: "Den som lovade",
+                deadline: "så länge kaj 4 är olöst",
+              },
               text: "Du säger det högt. Ruth vänder sig om. Carl Holm ler, som åt något han redan räknat med. Tove Svarte skriver, och läser sedan upp det hon skrev: ”Filmen lämnar inte Vinterhamn. Det har jag lovat inför hovet.”",
               effects: [
                 {
@@ -238,6 +343,10 @@ export const HOVET_SAMMANTRADER: Story = {
             auto: {
               next: "END",
               text: "När du går står Annika Salo kvar på trappan, som om hon väntade på att någon skulle fråga henne något.",
+              minutes: {
+                decision: "Sheriffen redogjorde för kaj 4. Inga frågor ställdes. Inget beslut fattades.",
+                owner: "Sheriffen",
+              },
               effects: [
                 {
                   type: "knowledge",
@@ -261,7 +370,18 @@ export const HOVET_SAMMANTRADER: Story = {
     after: {
       id: "after",
       text: "Mötet upplöses. Folk går två och två och talar lågt. Någon har redan börjat berätta om kvällen på sitt eget sätt.",
-      choices: [{ id: "go", label: "Gå ut i natten.", outcomes: { auto: { next: "END" } } }],
+      choices: [
+        {
+          id: "go",
+          label: "Gå ut i natten.",
+          outcomes: {
+            auto: {
+              next: "END",
+              minutes: { decision: "Sheriffen redogjorde för kaj 4. Mötet upplöstes.", owner: "Sheriffen" },
+            },
+          },
+        },
+      ],
     },
   },
 };
