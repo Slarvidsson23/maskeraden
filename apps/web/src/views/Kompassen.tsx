@@ -1,4 +1,12 @@
-import { CLANS, humanityWord, TIE_STATES, type ClanId, type TieState } from "@maskeraden/rules-engine";
+import {
+  CLANS,
+  costLine,
+  humanityWord,
+  TIE_STATES,
+  type ClanId,
+  type TieState,
+} from "@maskeraden/rules-engine";
+import type { StoryListItem } from "../lib/city.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { rpc } from "../lib/rpc.ts";
@@ -58,7 +66,14 @@ export function exposureWord(e: number): string {
 const clan = (c: string | null) => (c ? (CLANS[c as ClanId]?.name ?? c) : "okänd");
 const nightsText = (n: number) => (n <= 0 ? "i natt" : n === 1 ? "i morgon natt" : `om ${n} nätter`);
 
-export function CompassHeader(props: { compass: Compass | null }) {
+export function CompassHeader(props: {
+  compass: Compass | null;
+  /** Nästa tillfälle med bandet, när ett möte går att börja eller fortsätta. */
+  tieNext?: StoryListItem;
+  hoursLeft?: number | null;
+  hoursMax?: number | null;
+  onGo?: (to: string) => void;
+}) {
   const c = props.compass;
   if (!c) return null;
   const next = [...c.next].sort((a, b) => a.nights - b.nights);
@@ -111,6 +126,27 @@ export function CompassHeader(props: { compass: Compass | null }) {
         </div>
       )}
       <MasqueradeBox compass={c} />
+      {c.truth.tie && (
+        <div className="mk-card tie-card" aria-label={`Bandet: ${c.truth.tie}`}>
+          <div className="overline">{c.truth.tie}</div>
+          <p className="t-prose-small" style={{ margin: "2px 0 6px" }}>
+            {TIE_STATES[c.truth.tie_state ?? "tryggt"]}
+            {c.truth.tie_threat && <b> {TIE_STATES.hotat}</b>}
+          </p>
+          {props.tieNext ? (
+            <button className="btn" onClick={() => props.onGo?.(`view:map#story-${props.tieNext!.id}`)}>
+              {props.tieNext.status === "paused" ? "Fortsätt" : "Nästa tillfälle"}: {props.tieNext.title} ·{" "}
+              {props.tieNext.status === "paused"
+                ? "redan betald"
+                : costLine(props.tieNext.hours, props.hoursLeft, props.hoursMax).toLowerCase()}
+            </button>
+          ) : (
+            <p className="t-ui-caption muted" style={{ margin: 0 }}>
+              Inget möte väntar just nu. Telefonen kostar ingen tid.
+            </p>
+          )}
+        </div>
+      )}
     </section>
   );
 }

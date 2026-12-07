@@ -30,7 +30,10 @@ export const FODELSEDAGEN: Story = {
           label: "Gå dit.",
           intent: "Sitta vid samma bord som {band} en kväll till.",
           risk: "Du kan inte äta. Hen kommer att se det.",
-          outcomes: { auto: { next: "dinner" } },
+          // Att komma är att hålla det du lovade i Svara innan hen slutar fråga.
+          outcomes: {
+            auto: { next: "dinner", effects: [{ type: "flag", key: "band.kom-forbi", value: true }] },
+          },
         },
         {
           id: "gift",

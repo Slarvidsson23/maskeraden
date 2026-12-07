@@ -98,6 +98,7 @@ import {
   relWord,
   RECRUITS,
   NPC_MOVES,
+  BAND_MOVES,
   recruitByKey,
   retainerReport,
   clanStep,
@@ -1195,17 +1196,37 @@ async function npcMoves(db: ReturnType<typeof serviceClient>, characterId: strin
   const [{ data: world }, { data: seen }, { data: c }, { data: flags }] = await Promise.all([
     db.rpc("story_world", { p_character: characterId }),
     db.rpc("place_events_seen", { p_character: characterId }),
-    db.from("character").select("true_clan, true_generation, temp_generation").eq("id", characterId).single(),
+    db
+      .from("character")
+      .select("true_clan, true_generation, temp_generation, tie_name, tie_relation, tie_state, tie_threat")
+      .eq("id", characterId)
+      .single(),
     db.rpc("my_flags", { p_character: characterId }),
   ]);
+  const t = c as {
+    tie_name?: string | null;
+    tie_relation?: string;
+    tie_state?: string;
+    tie_threat?: boolean;
+  } | null;
   const ctx = {
+    tie: t?.tie_name
+      ? {
+          name: t.tie_name,
+          relation: t.tie_relation ?? "van",
+          state: t.tie_state ?? "tryggt",
+          threat: !!t.tie_threat,
+        }
+      : null,
     clan: (c as { true_clan?: string } | null)?.true_clan ?? "",
     selfControl: 0,
     flags: (flags ?? {}) as Record<string, boolean>,
     world: { ...EMPTY_WORLD, ...((world ?? {}) as Partial<StoryWorld>) },
   } as unknown as StoryContext;
   const done = new Set((seen as string[] | null) ?? []);
-  const open = NPC_MOVES.filter((m) => !done.has(m.key) && m.requires.every((r) => meets(ctx, r)));
+  const open = [...NPC_MOVES, ...BAND_MOVES].filter(
+    (m) => !done.has(m.key) && m.requires.every((r) => meets(ctx, r)),
+  );
   const rng = cryptoRng();
   const picked: typeof open = [];
   for (const m of [...open].sort(() => rng.d10() - 5.5)) {

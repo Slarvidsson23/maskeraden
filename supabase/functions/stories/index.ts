@@ -64,7 +64,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     db
       .from("character")
       .select(
-        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state",
+        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat",
       )
       .eq("id", characterId)
       .single(),
@@ -110,6 +110,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
             name: c.tie_name as string,
             relation: (c.tie_relation as string) ?? "van",
             state: ((c.tie_state as string) ?? "tryggt") as "tryggt" | "oroligt" | "hotat" | "forlorat",
+            threat: c.tie_threat === true,
           }
         : null,
       insights: (insights ?? []).map((i) => i.key as string),
@@ -244,6 +245,8 @@ Deno.serve(async (req) => {
       thread: s.thread ?? null,
       brief: s.brief ?? null,
       perspective: s.perspective ?? null,
+      // Ett möte med bandet: visas som nästa tillfälle på bandkortet i I natt.
+      tie: (s.requires ?? []).some((r) => r.type === "tie" || r.type === "tie_threat"),
       web: s.web ? { title: s.web.title } : null,
       conversation: s.conversation
         ? {
@@ -302,7 +305,8 @@ Deno.serve(async (req) => {
         line: have.has(e.key) ? e.line : null,
       }));
     };
-    if (!sc || !["epilogue", "archived"].includes(sc.status))
+    // Slutet kommer när kaj 4 är avgjord, eller när Odjuret har tagit rollen (Humanity 0).
+    if (L.ctx.sheet.humanity > 0 && (!sc || !["epilogue", "archived"].includes(sc.status)))
       return json({ ending: null, archive: await archiveOf() });
     const areas = Object.values(L.ctx.world?.areas ?? {}) as { exposure?: number }[];
     const r = reckoning({
@@ -313,7 +317,7 @@ Deno.serve(async (req) => {
       tieState: L.ctx.tie?.state ?? null,
       standing: String(c?.court_standing ?? "newcomer"),
       insights: L.ctx.insights ?? [],
-      outcome: sc.outcome ?? null,
+      outcome: sc?.outcome ?? null,
       exposure: Math.max(0, ...areas.map((a) => Number(a.exposure ?? 0))),
     });
     await db.rpc("archive_endings", { p_character: characterId, p_keys: r.endings });

@@ -97,3 +97,12 @@ describe("slutet (steg 20)", () => {
     for (const e of ENDINGS.filter((x) => x.group === "kaj4")) expect(freq[e.key], e.key).toBeGreaterThan(0);
   });
 });
+
+describe("Humanity 0 (M3)", () => {
+  it("Odjuret tar rollen: ett eget slut och en väg vidare", () => {
+    const r = reckoning(input({}, { humanity: 0 }));
+    expect(r.title).toBe("Odjuret tog dig");
+    expect(r.endings).toContain("manniskan.borta");
+    expect(r.sections.find((s) => s.heading === "Du")!.lines.join(" ")).toContain("börja om");
+  });
+});
