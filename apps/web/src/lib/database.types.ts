@@ -3851,6 +3851,9 @@ isOneToOne: false
 "propose_side_room":
 { Args: { "p_character": string,"p_name": string,"p_personas": (string)[],"p_scene": string }; Returns: Json
                            },
+"publish_daily_news":
+{ Args: { "p_chronicle": string,"p_items": Json }; Returns: number
+                           },
 "publish_edict":
 { Args: { "p_body": string,"p_chronicle": string,"p_label": string,"p_title": string }; Returns: string
                            },

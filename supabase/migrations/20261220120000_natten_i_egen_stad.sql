@@ -374,3 +374,28 @@ grant execute on function public.rest(uuid) to service_role;
 
 -- Städer som redan finns i enspelarläget får sitt datum.
 update public.chronicle set solo_date = public.game_date() where mode = 'solo' and slug <> 'vinterhamn' and solo_date is null;
+
+-- Nattens tidning: stadens vardag, som spelservern väljer ur innehållet när rollen vaknar.
+create or replace function public.publish_daily_news(p_chronicle uuid, p_items jsonb)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  e jsonb;
+  n integer := 0;
+begin
+  for e in select * from jsonb_array_elements(p_items) loop
+    insert into public.news_item (chronicle_id, medium, headline, body, area_id, truth)
+    values (p_chronicle, 'Vinterhamns Tidning', e ->> 'headline', coalesce(e ->> 'body', ''),
+            (select a.id from public.area a join public.district d on d.id = a.district_id
+              where d.chronicle_id = p_chronicle and a.slug = e ->> 'area'),
+            jsonb_build_object('daily', true));
+    n := n + 1;
+  end loop;
+  return n;
+end;
+$$;
+revoke execute on function public.publish_daily_news(uuid, jsonb) from public, anon, authenticated;
+grant execute on function public.publish_daily_news(uuid, jsonb) to service_role;

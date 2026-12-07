@@ -55,6 +55,7 @@ import {
   FACTIONS,
   NPCS,
   bondLevel,
+  newsForNight,
   clanStep,
   factionLevel,
 } from "../../../packages/content/src/index.ts";
@@ -422,6 +423,21 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
   if (path === "/rest") {
     const { data, error } = await db.rpc("rest", { p_character: characterId });
     if (error) return dbError(error);
+    // Tidningen har kommit ut när rollen vaknar: stadens vardag, vid sidan av följderna av det hon har gjort.
+    const { data: c } = await db.from("character").select("chronicle_id").eq("id", characterId).single();
+    if (c) {
+      const { data: old } = await db.from("news_item").select("headline").eq("chronicle_id", c.chronicle_id);
+      const date = String((data as { date?: string } | null)?.date ?? "");
+      const items = newsForNight(
+        [...date].reduce((a, ch) => a + ch.charCodeAt(0), 0),
+        (old ?? []).map((o) => o.headline as string),
+      );
+      if (items.length)
+        await db.rpc("publish_daily_news", {
+          p_chronicle: c.chronicle_id,
+          p_items: items.map((n) => ({ headline: n.headline, body: n.body, area: n.area ?? null })),
+        });
+    }
     return json(data);
   }
   if (path === "/shadow") {
