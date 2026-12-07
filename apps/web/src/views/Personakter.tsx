@@ -259,10 +259,12 @@ export function PeopleSection(props: {
                       <dd>{f.body}</dd>
                     </div>
                   ))}
-                  {rest.length === 0 && secrets.length === 0 && (
-                    <p className="muted">Akten är tom. Du vet bara det hen själv har visat dig.</p>
-                  )}
                 </dl>
+                {rest.length === 0 && secrets.length === 0 && (
+                  <p className="t-prose-small muted">
+                    Akten är tom. Du vet bara det hen själv har visat dig.
+                  </p>
+                )}
                 {secrets.map((f) => (
                   <div key={f.key} className="dossier-secret">
                     <div className="t-ui-caption muted">
