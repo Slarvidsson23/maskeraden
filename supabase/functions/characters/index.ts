@@ -54,6 +54,10 @@ import {
   shadow,
   investigateNpc,
   clanStart,
+  meets,
+  EMPTY_WORLD,
+  type StoryContext,
+  type StoryWorld,
   premadeDraft,
   premadeFor,
   type Gender,
@@ -86,6 +90,7 @@ import {
   newsForNight,
   dossierBySlug,
   RECRUITS,
+  NPC_MOVES,
   recruitByKey,
   retainerReport,
   clanStep,
@@ -544,8 +549,9 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
   if (path === "/rest") {
     const { data, error } = await db.rpc("rest", { p_character: characterId });
     if (error) return dbError(error);
-    // Tjänarna har arbetat medan rollen sov.
+    // Tjänarna har arbetat medan rollen sov, och människorna i staden har gjort sina egna drag.
     await retainersWork(db, characterId);
+    await npcMoves(db, characterId);
     // Den som har ett falskt tillhåll i protokollet kan bli påkommen: en natt på tio.
     const { data: h } = await db
       .from("haven")
@@ -1088,5 +1094,61 @@ async function retainersWork(db: ReturnType<typeof serviceClient>, characterId: 
       p_noticed: out.noticed,
       p_dossier: dossier,
     });
+  }
+}
+
+/**
+ * Bifigurernas egna drag medan rollen sov: högst två per natt, bland dem vars villkor är uppfyllda och som inte har hänt
+ * förut. Vem som rör sig avgörs av slumpen, men aldrig samma bifigur två gånger samma natt.
+ */
+async function npcMoves(db: ReturnType<typeof serviceClient>, characterId: string): Promise<void> {
+  const [{ data: world }, { data: seen }, { data: c }] = await Promise.all([
+    db.rpc("story_world", { p_character: characterId }),
+    db.rpc("place_events_seen", { p_character: characterId }),
+    db.from("character").select("true_clan, true_generation, temp_generation").eq("id", characterId).single(),
+  ]);
+  const ctx = {
+    clan: (c as { true_clan?: string } | null)?.true_clan ?? "",
+    selfControl: 0,
+    flags: {},
+    world: { ...EMPTY_WORLD, ...((world ?? {}) as Partial<StoryWorld>) },
+  } as unknown as StoryContext;
+  const done = new Set((seen as string[] | null) ?? []);
+  const open = NPC_MOVES.filter((m) => !done.has(m.key) && m.requires.every((r) => meets(ctx, r)));
+  const rng = cryptoRng();
+  const picked: typeof open = [];
+  for (const m of [...open].sort(() => rng.d10() - 5.5)) {
+    if (picked.length >= 2) break;
+    if (picked.some((p) => p.npc === m.npc)) continue;
+    picked.push(m);
+  }
+  const bloodMax = generationLimits(
+    Number(
+      (c as { temp_generation?: number; true_generation?: number } | null)?.temp_generation ??
+        (c as { true_generation?: number } | null)?.true_generation ??
+        13,
+    ),
+  ).maxBlood;
+  for (const m of picked) {
+    const effects = m.effects ?? [];
+    const { error } = await db.rpc("npc_move", {
+      p_character: characterId,
+      p_key: m.key,
+      p_npc: m.npc,
+      p_text: m.text,
+      p_sms: m.sms ?? null,
+      p_effects: effects.filter((e) => e.type !== "relation"),
+      p_blood_max: bloodMax,
+    });
+    if (error) continue;
+    for (const e of effects)
+      if (e.type === "relation")
+        await db.rpc("relate", {
+          p_character: characterId,
+          p_npc: e.npc,
+          p_trust: e.trust ?? 0,
+          p_belief: e.belief ?? "",
+          p_note: e.note ?? "",
+        });
   }
 }
