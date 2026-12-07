@@ -5,13 +5,15 @@
 //   POST /stories/choose   { runId, choiceId, revision, key }   key gör valet idempotent
 //   POST /stories/leave    { runId }               Gå därifrån. Storyn pausas och kan fortsätta senare.
 //   POST /stories/back     { runId }               Backa: ta tillbaka ett val utan slag och utan följd
+//   POST /stories/wait                             Vänta och se på platsen där rollen står. En timme
 //   POST /stories/journal                          Dagboken: stories rollpersonen har upplevt, med det som hände
-import { kaj4Receipt, NPCS, STORIES, storyById } from "../../../packages/content/src/index.ts";
+import { kaj4Receipt, NPCS, STORIES, storyById, unseenEvents } from "../../../packages/content/src/index.ts";
 import {
   type AppliedEffect,
   choose,
   cryptoRng,
   EMPTY_WORLD,
+  meets,
   generationLimits,
   innerVoice,
   isDenied,
@@ -247,6 +249,55 @@ Deno.serve(async (req) => {
   }
 
   if (path === "/current") return json({ current: currentView() });
+
+  if (path === "/wait") {
+    // Vänta och se: något händer på platsen där rollen står, som hon inte har sett förut.
+    const here = await hereNow(db, characterId);
+    if (!here.place) return problem("DENIED", "Du står inte på någon plats. Gå dit först.");
+    const [{ data: seen }, L2] = await Promise.all([
+      db.rpc("place_events_seen", { p_character: characterId }),
+      load(db, characterId),
+    ]);
+    if (!L2) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+    const candidates = unseenEvents(here.place, (seen as string[] | null) ?? []).filter((e) =>
+      (e.requires ?? []).every((c) => meets(L2.ctx, c)),
+    );
+    if (candidates.length === 0)
+      return json({
+        text: "Du väntar en stund. Det som händer här har du redan sett. Staden får röra sig någon annanstans.",
+        seen: true,
+      });
+    const tn = await touchNight(db, characterId);
+    if (tn) return tn;
+    const rng = cryptoRng();
+    const ev = candidates[((rng.d10() - 1) * 10 + rng.d10() - 1) % candidates.length]!;
+    const { data: place } = await db
+      .from("place")
+      .select("name, area:area_id (slug)")
+      .eq("chronicle_id", L2.chronicleId)
+      .eq("slug", here.place)
+      .single();
+    const effects = ev.effects ?? [];
+    const { error } = await db.rpc("place_wait", {
+      p_character: characterId,
+      p_event: ev.key,
+      p_effects: effects.filter((e) => e.type !== "relation"),
+      p_area_slug: (place?.area as unknown as { slug: string } | null)?.slug ?? null,
+      p_blood_max: L2.bloodMax,
+      p_title: (place?.name as string | undefined) ?? "Att vänta",
+    });
+    if (error) return dbError(error);
+    for (const e of effects)
+      if (e.type === "relation")
+        await db.rpc("relate", {
+          p_character: characterId,
+          p_npc: e.npc,
+          p_trust: e.trust ?? 0,
+          p_belief: e.belief ?? "",
+          p_note: e.note ?? "",
+        });
+    return json({ text: ev.text, seen: false });
+  }
 
   if (path === "/journal") {
     // Förvandlingen: löften från första natten som rollen har brutit, med det hon sa och det hon gjorde.

@@ -49,6 +49,11 @@ export function PlacesView(props: {
             <div className="t-prose-emote muted" style={{ fontSize: 15 }}>
               {p.mood}
             </div>
+            {p.description && (
+              <p className="t-prose-small" style={{ margin: "8px 0 0" }}>
+                {p.description}
+              </p>
+            )}
             <div className="mk-row" style={{ flexWrap: "wrap", gap: 6, margin: "10px 0" }}>
               {p.is_elysium ? (
                 <span className="chip chip-brass">Fredat</span>
@@ -663,6 +668,49 @@ function FeedLine({ o, onReport }: { o: Observation; onReport?: (o: Observation)
 const cap = (t?: string) => (t ? t[0]!.toUpperCase() + t.slice(1) : "");
 
 /** Scenen: scenhuvud, logg, inmatning och de som rollpersonen uppfattar. */
+/**
+ * Vänta och se: en timme på platsen, och något händer som rollen inte har sett här förut. Bara i en egen stad, där
+ * staden inte rör sig av andra spelare.
+ */
+function WaitHere(props: { client: SupabaseClient; characterId: string; onChanged: () => void }) {
+  const [seen, setSeen] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const wait = async () => {
+    setBusy(true);
+    setErr(null);
+    const r = await callFn<{ text: string; seen: boolean }>(
+      props.client,
+      "stories/wait",
+      {},
+      {
+        characterId: props.characterId,
+      },
+    );
+    setBusy(false);
+    if (!r.ok) return setErr(r.error.detail);
+    setSeen((s) => [...s, r.data.text]);
+    if (!r.data.seen) props.onChanged();
+  };
+  return (
+    <div className="wait-here">
+      {seen.map((t, i) => (
+        <p key={i} className="t-prose wait-event">
+          {t}
+        </p>
+      ))}
+      {err && (
+        <p className="t-ui-caption" role="status">
+          {err}
+        </p>
+      )}
+      <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => void wait()}>
+        Vänta och se · 1 h
+      </button>
+    </div>
+  );
+}
+
 export function SceneView(props: {
   client: SupabaseClient;
   characterId: string;
@@ -797,6 +845,7 @@ export function SceneView(props: {
           <div className="t-prose-emote muted" style={{ fontSize: 15 }}>
             {scene.place.mood}
           </div>
+          {!multiplayer && <WaitHere client={client} characterId={characterId} onChanged={props.onChanged} />}
         </header>
         {notice && (
           <div className="mk-ooc" role="status" style={{ margin: "8px 0" }}>

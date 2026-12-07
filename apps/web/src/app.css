@@ -2316,3 +2316,13 @@ button.mk-card:hover,
   border-left: 2px solid var(--blood);
   padding-left: 10px;
 }
+
+/* Vänta och se: det som händer på platsen, som ett stycke berättelse i scenens huvud. */
+.wait-here {
+  margin-top: 10px;
+}
+.wait-event {
+  border-left: 2px solid var(--brass);
+  padding-left: 12px;
+  margin: 8px 0;
+}

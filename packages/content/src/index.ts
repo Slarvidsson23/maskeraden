@@ -20,3 +20,4 @@ export * from "./manniskan-ii.ts";
 export * from "./klanerna-ii.ts";
 export * from "./tidningen.ts";
 export * from "./akter.ts";
+export * from "./platser.ts";
