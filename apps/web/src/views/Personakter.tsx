@@ -125,8 +125,14 @@ export function PeopleSection(props: {
     return () => window.removeEventListener("mk-open-person", on);
   }, []);
   useEffect(() => {
-    if (open) document.getElementById(`akt-${open}`)?.scrollIntoView({ block: "start" });
+    if (open) document.getElementById(`akt-${open}`)?.scrollIntoView({ block: "nearest" });
   }, [open, people]);
+  // Nattboken: på en bred skärm är Människorna ett register med akten bredvid, så den första akten står öppen.
+  useEffect(() => {
+    if (open || !people || people.length === 0) return;
+    if (typeof window.matchMedia === "function" && window.matchMedia("(min-width: 1024px)").matches)
+      setOpen(people[0]!.slug);
+  }, [people, open]);
   const [msg, setMsg] = useState<{ slug: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const history = new Map(props.npcs.map((n) => [n.name, n.history]));
@@ -168,7 +174,7 @@ export function PeopleSection(props: {
   };
 
   return (
-    <section aria-labelledby="npcs-heading">
+    <section aria-labelledby="npcs-heading" className="registret">
       <h2 id="npcs-heading" className="t-ui-heading">
         <Icon name="person" className="heading-icon" />
         Människor du har mött
@@ -180,7 +186,7 @@ export function PeopleSection(props: {
         const secrets = n.facts.filter((f) => f.field === "secret");
         const rest = n.facts.filter((f) => f.field !== "secret");
         return (
-          <article key={n.slug} id={`akt-${n.slug}`} className="mk-card dossier">
+          <article key={n.slug} id={`akt-${n.slug}`} className={`mk-card dossier${isOpen ? " oppen" : ""}`}>
             <button
               type="button"
               className="dossier-head"
@@ -201,7 +207,8 @@ export function PeopleSection(props: {
               </p>
             )}
             {isOpen && (
-              <div className="mk-col" style={{ gap: 8, marginTop: 8 }}>
+              <div className="mk-col akten" style={{ gap: 8, marginTop: 8 }}>
+                <h3 className="akten-namn">{n.name}</h3>
                 <dl className="dossier-goals t-prose-small">
                   <div>
                     <dt className="t-ui-caption muted">Officiellt mål</dt>
