@@ -1,3 +1,4 @@
+import { TIME_RULE } from "@maskeraden/rules-engine";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ViewId } from "./AppShell.tsx";
 
@@ -30,7 +31,7 @@ export const TOURS: Record<TourId, { title: string; steps: LotsStep[] }> = {
         view: "tonight",
         target: "natten",
         title: "Nattens timmar",
-        text: "Varje natt har sex timmar. Jakt, berättelser och övning kostar timmar. Att tala, skriva brev och gå mellan platser kostar inget. Nya timmar kommer kl. 06.00.",
+        text: `Timmarna i natt står här. ${TIME_RULE}`,
       },
       {
         view: "tonight",

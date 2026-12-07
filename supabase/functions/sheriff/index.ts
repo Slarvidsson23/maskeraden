@@ -12,6 +12,7 @@ import {
   IDENTIFY_SUCCESSES,
   investigateScene,
   wantedLevelAllowed,
+  TIME,
 } from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
@@ -91,7 +92,7 @@ Deno.serve(async (req) => {
       if (!sheet) return problem("NOT_FOUND", "Rollpersonen finns inte.");
       const r = crossReference(sheet, cryptoRng());
       if (!r.ok) {
-        const { error } = await db.rpc("spend_hours", { p_character: characterId, p_hours: 1 });
+        const { error } = await db.rpc("spend_hours", { p_character: characterId, p_hours: TIME.sheriffAsk });
         if (error) return dbError(error);
         return json({ roll: { dice: r.roll.dice, result: r.roll.result }, seen: [] });
       }

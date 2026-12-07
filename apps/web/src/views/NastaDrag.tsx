@@ -1,3 +1,4 @@
+import { hoursWord, TIME } from "@maskeraden/rules-engine";
 import type { StoryListItem } from "../lib/city.ts";
 import type { ViewId } from "../shell/AppShell.tsx";
 import type { TourId } from "../shell/Lotsen.tsx";
@@ -35,7 +36,7 @@ export function nextMoves(s: {
       stake: "Blodet räcker inte natten ut.",
       why: `Du har ${s.blood.current} av ${s.blood.max}. Under hälften blir hungern svårare att hålla undan, och varje förmåga kostar blod.`,
       action: "Jaga",
-      cost: "1 timme",
+      cost: `${hoursWord(TIME.hunt)}, också om du inte hittar något`,
       view: "map",
       tour: "jakt",
     });

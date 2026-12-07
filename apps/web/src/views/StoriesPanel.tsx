@@ -1,3 +1,4 @@
+import { cannotAfford, costLine } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Kronikan } from "./Kronikan.tsx";
 import { useEffect, useRef, useState } from "react";
@@ -28,6 +29,8 @@ export function StoriesPanel(props: {
   current: StoryView | null;
   /** Nattens kvarvarande timmar. En story som kostar mer går inte att börja. */
   hoursLeft?: number | null;
+  /** Nattens längd i timmar. */
+  hoursMax?: number | null;
   setCurrent: (v: StoryView | null) => void;
   onDone: () => void;
   /**
@@ -47,6 +50,8 @@ export function StoriesPanel(props: {
   const [notes, setNotes] = useState<string[]>([]);
   // Berättelserna som var öppna när den förra slutade: det som har tillkommit sedan är vägen vidare.
   const [before, setBefore] = useState<Set<string> | null>(null);
+  // Vägarna vidare som servern sa att valet öppnade. Saknas de (ett äldre svar) jämförs listan före och efter.
+  const [opened, setOpened] = useState<StoryListItem[] | null>(null);
   const result = useRef<HTMLDivElement>(null);
   const [journal, setJournal] = useState<JournalEntry[] | null>(null);
   const [changes, setChanges] = useState<{ at: string; line: string }[]>([]);
@@ -82,6 +87,7 @@ export function StoriesPanel(props: {
     setEcho(null);
     setNotes([]);
     setBefore(null);
+    setOpened(null);
     const r = await callFn<{ current: StoryView }>(
       props.client,
       "stories/start",
@@ -109,6 +115,8 @@ export function StoriesPanel(props: {
       done: boolean;
       notes?: string[];
       current: StoryView | null;
+      /** Det som valet öppnade, enligt servern. */
+      opened?: StoryListItem[];
     };
     let r = await callFn<Res>(props.client, "stories/choose", body, { characterId: props.characterId });
     if (!r.ok && r.error.code === "NETWORK")
@@ -126,8 +134,10 @@ export function StoriesPanel(props: {
       : null;
     setEcho([roll, r.data.text].filter(Boolean).join(" ") || null);
     setNotes(r.data.notes ?? []);
-    if (r.data.done)
+    if (r.data.done) {
       setBefore(new Set((props.stories ?? []).filter((s) => s.status === "open").map((s) => s.id)));
+      setOpened(r.data.opened ?? null);
+    }
     props.setCurrent(r.data.current);
     props.onDone();
     // Utfallet ska synas där spelaren är, inte någonstans ovanför.
@@ -216,6 +226,7 @@ export function StoriesPanel(props: {
                 setEcho(null);
                 setNotes([]);
                 setBefore(null);
+                setOpened(null);
               }}
             >
               ×
@@ -235,7 +246,9 @@ export function StoriesPanel(props: {
           )}
           {!c && before && (
             <NextSteps
-              opened={(props.stories ?? []).filter((s) => s.status === "open" && !before.has(s.id))}
+              opened={opened ?? (props.stories ?? []).filter((s) => s.status === "open" && !before.has(s.id))}
+              hoursLeft={props.hoursLeft}
+              hoursMax={props.hoursMax}
               busy={busy}
               onStart={(id) => void start(id)}
               onGo={props.onGo}
@@ -443,7 +456,9 @@ export function StoriesPanel(props: {
                   {s.area} ·{" "}
                   {s.hours === 0
                     ? "ett ögonblick, kostar ingen tid"
-                    : `${s.hours} ${s.hours === 1 ? "timme" : "timmar"}`}
+                    : s.status === "paused"
+                      ? "redan betald, att fortsätta kostar inget"
+                      : costLine(s.hours, props.hoursLeft, props.hoursMax)}
                 </div>
                 <div className="t-title" style={{ fontSize: 20 }}>
                   {s.title}
@@ -457,8 +472,7 @@ export function StoriesPanel(props: {
                 {s.brief && s.status === "open" && <BriefCard brief={s.brief} open={false} />}
                 {s.status === "open" && props.hoursLeft != null && props.hoursLeft < s.hours ? (
                   <span className="t-ui-caption muted">
-                    Kostar {s.hours} {s.hours === 1 ? "timme" : "timmar"}. Du har {props.hoursLeft} kvar i
-                    natt. Nya timmar kl. 06.00.
+                    {cannotAfford(s.hours, props.hoursLeft, "Den här berättelsen")}
                   </span>
                 ) : s.status === "paused" ? (
                   <button className="btn" disabled={busy} onClick={() => start(s.id)}>
@@ -526,6 +540,8 @@ export function StoriesPanel(props: {
  */
 function NextSteps(props: {
   opened: StoryListItem[];
+  hoursLeft?: number | null;
+  hoursMax?: number | null;
   busy: boolean;
   onStart: (id: string) => void;
   onGo?: (to: string) => void;
@@ -535,7 +551,7 @@ function NextSteps(props: {
       <div className="t-ui-label">Vägar vidare</div>
       {props.opened.length === 0 ? (
         <p className="t-ui-caption muted" style={{ margin: 0 }}>
-          Inget nytt öppnades just nu. Se vad som väntar i högerspalten, eller gå ut på kartan.
+          Det här öppnade inget nytt. Det som väntar står i I natt, och kartan visar vart du kan gå.
           {props.onGo && (
             <>
               {" "}
@@ -552,8 +568,7 @@ function NextSteps(props: {
               <span className="t-ui-label">{s.title}</span>
               <span className="t-ui-caption muted">
                 {" "}
-                · {s.area} ·{" "}
-                {s.hours === 0 ? "kostar ingen tid" : `${s.hours} ${s.hours === 1 ? "timme" : "timmar"}`}
+                · {s.area} · {costLine(s.hours, props.hoursLeft, props.hoursMax)}
               </span>
               <div className="t-prose-small">{s.teaser}</div>
               {s.brief && s.status === "open" && <BriefCard brief={s.brief} open={false} />}

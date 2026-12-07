@@ -1,6 +1,6 @@
 -- Nattens grund: nattkostnad, timmar, jakt, nattbyte, kapitelskifte och XP-köp.
 begin;
-select plan(27);
+select plan(28);
 
 insert into public.chronicle (id, slug, name) values ('00000000-0000-7000-8000-0000000000c4', 'test4', 'Test');
 insert into public.chapter (id, chronicle_id, number, starts_at, ends_at)
@@ -74,6 +74,8 @@ select is((select hours_left from public.character_night where character_id = '0
 select pg_temp.hunt('00000000-0000-7000-8000-000000000102', 0, 'failure', 0, '[]');
 select is((select (hunt_failures ->> '00000000-0000-7000-8000-0000000000e1')::int from public.character_night
             where character_id = '00000000-0000-7000-8000-0000000000f4'), 1, 'misslyckandet räknas för natten');
+select is((select hours_left from public.character_night where character_id = '00000000-0000-7000-8000-0000000000f4'),
+          4::smallint, 'en misslyckad jakt tar också en timme (Björn 7 december, V20)');
 
 select pg_temp.hunt('00000000-0000-7000-8000-000000000103', 0, 'botch', 1, '[{"kind": "witness", "severity": 1}]');
 select is((select exposure from public.area where id = '00000000-0000-7000-8000-0000000000e1'), 1::smallint,
