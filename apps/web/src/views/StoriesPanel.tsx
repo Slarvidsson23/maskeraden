@@ -480,7 +480,7 @@ export function StoriesPanel(props: {
                   </button>
                 ) : s.status === "open" ? (
                   <button className="btn" disabled={busy} onClick={() => start(s.id)}>
-                    {s.conversation ? `Tala med ${s.conversation.npc}` : `Börja: ${s.title}`}
+                    {s.conversation ? `Tala med ${s.conversation.npc}` : "Gå dit"}
                   </button>
                 ) : (
                   <span className="t-ui-caption muted">
