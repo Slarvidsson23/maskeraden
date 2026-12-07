@@ -175,7 +175,7 @@
   background: var(--surface-2);
 }
 .btn-primary:hover:not(:disabled) {
-  border-color: var(--blood-text);
+  border-color: var(--focus);
 }
 .btn:active:not(:disabled) {
   transform: translateY(1px);
@@ -190,10 +190,11 @@
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+/* Nattboken: det spelaren kan göra är mässing; blodrött är förbehållet blodet, bandet och fara. */
 .btn-primary {
-  background: var(--blood);
-  color: var(--on-blood);
-  border-color: var(--blood);
+  background: var(--brass);
+  color: var(--on-brass);
+  border-color: var(--brass);
 }
 .btn-quiet {
   background: transparent;

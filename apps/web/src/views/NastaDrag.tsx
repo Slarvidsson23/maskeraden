@@ -89,9 +89,9 @@ export function NextMoves(props: { moves: Move[]; onGo: (v: ViewId) => void; onS
   if (props.moves.length === 0) return null;
   return (
     <section className="next-moves" data-lots="nasta-drag" aria-labelledby="next-moves-heading">
-      <h2 id="next-moves-heading" className="overline">
+      <h3 id="next-moves-heading" className="overline">
         Det som står på spel
-      </h2>
+      </h3>
       <ul className="next-list">
         {/* Högst två förslag i taget, så att det viktigaste syns (granskningens F5). */}
         {props.moves.slice(0, 2).map((m) => (

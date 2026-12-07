@@ -74,94 +74,129 @@ export function exposureWord(e: number): string {
 const clan = (c: string | null) => (c ? (CLANS[c as ClanId]?.name ?? c) : "okänd");
 const nightsText = (n: number) => (n <= 0 ? "i natt" : n === 1 ? "i morgon natt" : `om ${n} nätter`);
 
-export function CompassHeader(props: {
+const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+
+/**
+ * Nattbokens vänstra marginal i Natten: kapitlet, dess fråga, nätterna och det som avgörs vid hovet
+ * (designsystemets Navigation.md).
+ */
+export function ChapterMargin(props: { compass: Compass | null; syncing?: boolean }) {
+  const c = props.compass;
+  if (!c) return null;
+  const court = [...c.next].filter((n) => n.kind === "court").sort((a, b) => a.nights - b.nights);
+  const nights = Array.from({ length: c.chapter.nights }, (_, i) => i + 1);
+  return (
+    <div className={`marginal${props.syncing ? " syncing" : ""}`} aria-busy={props.syncing}>
+      <div className="marginal-rubrik">Kapitel {ROMAN[c.chapter.number] ?? c.chapter.number}</div>
+      <p className="marginal-titel">{c.chapter.title ?? c.question?.title ?? "Kapitlet"}</p>
+      {c.question && (
+        <>
+          <p className="marginal-fraga">{c.question.question || c.question.title}</p>
+          <div className="compass-share">
+            <progress
+              max={100}
+              value={c.question.decided ? 100 : c.question.share}
+              aria-label="Hur mycket av kapitlets fråga som är avgjort"
+            />
+            <span className="t-ui-caption muted">
+              {c.question.decided ? "Avgjort" : `${c.question.share} % avgjort`}
+            </span>
+          </div>
+        </>
+      )}
+      <ol className="marginal-natter" aria-label="Kapitlets nätter">
+        {nights.map((n) => (
+          <li key={n} className={n === c.chapter.night ? "nu" : n < c.chapter.night ? "forbi" : undefined}>
+            Natt {n}
+            {n === c.chapter.night && <span className="visually-hidden"> (i natt)</span>}
+          </li>
+        ))}
+        <li>Hovet sammanträder</li>
+      </ol>
+      {court.length > 0 && (
+        <div className="marginal-del">
+          <div className="marginal-rubrik">Vid hovet</div>
+          <ul className="marginal-lista">
+            {court.slice(0, 2).map((n, i) => (
+              <li key={i}>
+                <b>{nightsText(n.nights).replace(/^./, (x) => x.toUpperCase())}:</b> {n.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {c.pending > 0 && (
+        <p className="t-ui-caption muted" style={{ margin: 0 }}>
+          {c.pending === 1 ? "Något du har gjort" : `${c.pending} saker du har gjort`} får följder längre
+          fram.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Nattbokens högra marginal i Natten: bandet, dina löften och människan. Kalendern och vilan lägger sidan själv till
+ * under.
+ */
+export function NightMargin(props: {
   compass: Compass | null;
-  /** Nästa tillfälle med bandet, när ett möte går att börja eller fortsätta. */
   tieNext?: StoryListItem;
   hoursLeft?: number | null;
   hoursMax?: number | null;
   onGo?: (to: string) => void;
-  /** Servern har inte bekräftat läget efter den senaste handlingen än. */
   syncing?: boolean;
 }) {
   const c = props.compass;
   if (!c) return null;
-  const next = [...c.next].sort((a, b) => a.nights - b.nights);
+  const promises = c.next.filter((n) => n.kind === "promise").sort((a, b) => a.nights - b.nights);
+  const h = humanityWord(c.truth.humanity);
   return (
-    <section
-      className={`compass${props.syncing ? " syncing" : ""}`}
-      aria-label="Kapitlet"
-      aria-busy={props.syncing}
-    >
-      {c.question && (
-        <div className="compass-question">
-          <div className="overline">Kapitlets fråga</div>
-          <p className="t-title" style={{ fontSize: 20, margin: "2px 0 6px" }}>
-            {c.question.question || c.question.title}
-          </p>
-          <div
-            className="compass-share"
-            title={c.question.clocks.map((k) => `${k.label}: ${k.value} av ${k.steps}`).join(" · ")}
-          >
-            <progress
-              max={100}
-              value={c.question.decided ? 100 : c.question.share}
-              aria-label="Hur mycket som är avgjort"
-            />
-            <span className="t-ui-caption muted">
-              {c.question.decided ? "Avgjort" : `${c.question.share} % avgjort`} · natt {c.chapter.night} av{" "}
-              {c.chapter.nights} i kapitel {c.chapter.number}
-            </span>
-          </div>
-        </div>
-      )}
-      {next.length > 0 && (
-        <div className="compass-next">
-          <div className="overline">Nästa avgörande</div>
-          <ul className="t-prose-small">
-            {next.slice(0, 3).map((n, i) => (
-              <li key={i}>
-                <b>
-                  {n.kind === "promise"
-                    ? "Ditt löfte"
-                    : nightsText(n.nights).replace(/^./, (x) => x.toUpperCase())}
-                </b>
-                {n.kind === "promise" ? ` (senast ${nightsText(n.nights)}): ` : ": "}
-                {n.text}
-              </li>
-            ))}
-          </ul>
-          {c.pending > 0 && (
-            <p className="t-ui-caption muted" style={{ margin: 0 }}>
-              {c.pending === 1 ? "Något du har gjort" : `${c.pending} saker du har gjort`} får följder längre
-              fram.
-            </p>
-          )}
-        </div>
-      )}
-      <MasqueradeBox compass={c} />
+    <div className={`marginal${props.syncing ? " syncing" : ""}`} aria-busy={props.syncing}>
       {c.truth.tie && (
-        <div className="mk-card tie-card" aria-label={`Bandet: ${c.truth.tie}`}>
-          <div className="overline">{c.truth.tie}</div>
-          <p className="t-prose-small" style={{ margin: "2px 0 6px" }}>
+        <section className="marginal-del" aria-label={`Bandet: ${c.truth.tie}`}>
+          <div className="marginal-rubrik">Bandet</div>
+          <p className="marginal-titel" style={{ fontSize: 22 }}>
+            {c.truth.tie}
+          </p>
+          <p className="marginal-text">
             {TIE_STATES[c.truth.tie_state ?? "tryggt"]}
             {c.truth.tie_threat && <b> {TIE_STATES.hotat}</b>}
           </p>
-          {props.tieNext ? (
+          {props.tieNext && (
             <button className="btn" onClick={() => props.onGo?.(`view:map#story-${props.tieNext!.id}`)}>
               Visa scenkort: {props.tieNext.title} ·{" "}
               {props.tieNext.status === "paused"
                 ? "redan betald"
                 : costLine(props.tieNext.hours, props.hoursLeft, props.hoursMax).toLowerCase()}
             </button>
-          ) : (
-            <p className="t-ui-caption muted" style={{ margin: 0 }}>
-              Inget möte väntar just nu. Telefonen kostar ingen tid.
-            </p>
           )}
-        </div>
+        </section>
       )}
-    </section>
+      {promises.length > 0 && (
+        <section className="marginal-del" aria-label="Dina löften">
+          <div className="marginal-rubrik">{promises.length === 1 ? "Ditt löfte" : "Dina löften"}</div>
+          <ul className="marginal-lista">
+            {promises.slice(0, 3).map((n, i) => (
+              <li key={i}>
+                {n.text} <span className="muted">Senast {nightsText(n.nights)}.</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section className="marginal-del" aria-label="Människan">
+        <div className="marginal-rubrik">Människan</div>
+        <p className="marginal-text">
+          Mänsklighet {c.truth.humanity}: {h.word.toLowerCase()}. Maskeraden i staden:{" "}
+          {exposureWord(c.truth.exposure)}.
+        </p>
+        <details className="marginal-mer">
+          <summary>Vad hovet tror om dig</summary>
+          <MasqueradeBox compass={c} />
+        </details>
+      </section>
+    </div>
   );
 }
 

@@ -43,7 +43,7 @@ import { RaceSection } from "./views/Valet.tsx";
 import { SalonSection } from "./views/Salonger.tsx";
 import { HuntSection } from "./views/Skattjakten.tsx";
 import { ContactsView } from "./views/ContactsView.tsx";
-import { CompassHeader, useCompass } from "./views/Kompassen.tsx";
+import { ChapterMargin, NightMargin, useCompass } from "./views/Kompassen.tsx";
 import { AccountCard, BugDialog } from "./views/Konto.tsx";
 import { useAttentionNotices, useBackgroundTick } from "./lib/notiser.ts";
 import { EndingCard, useEnding } from "./views/Slutet.tsx";
@@ -408,8 +408,10 @@ function Game(props: { session: SessionState }) {
         sanctions={sanctions}
         paper={paper}
         season={season}
-        compass={
-          <CompassHeader
+        chapterNight={compass ? { night: compass.chapter.night, nights: compass.chapter.nights } : null}
+        chapter={<ChapterMargin compass={compass} syncing={syncing !== null || !compassFresh} />}
+        margin={
+          <NightMargin
             compass={compass}
             tieNext={(stories.stories ?? []).find(
               (s) => s.tie && (s.status === "open" || s.status === "paused"),
@@ -958,7 +960,7 @@ function Game(props: { session: SessionState }) {
     <ModeContext.Provider value={mode}>
       <AppShell
         aside={
-          active ? (
+          active && view !== "tonight" ? (
             <PageRail
               view={view}
               sections={page.sections}
