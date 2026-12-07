@@ -28,12 +28,13 @@ export function HuntSection(props: { client: SupabaseClient; characterId: string
   const [err, setErr] = useState<string | null>(null);
   const load = useCallback(async () => {
     const { data } = await rpc(props.client, "hunt_view", { p_character: props.characterId });
-    setHunts((data as Hunt[] | null) ?? []);
+    // Bara pågående jakter står i I natt. En avslutad flyttar till Bedrifter om rollen vann den.
+    setHunts(((data as Hunt[] | null) ?? []).filter((h) => h.status === "open"));
   }, [props.client, props.characterId]);
   useEffect(() => {
     void load();
   }, [load]);
-  if (!hunts || hunts.length === 0) return null;
+  if (!hunts || (hunts.length === 0 && !msg)) return null;
 
   const claim = async (slug: string) => {
     setBusy(true);
@@ -47,7 +48,9 @@ export function HuntSection(props: { client: SupabaseClient; characterId: string
     );
     setBusy(false);
     if (!r.ok) return setErr(r.error.detail);
-    setMsg(`Du lämnade fram det. Priset är ditt: ${r.data.prize}.`);
+    setMsg(
+      `Du lämnade fram det. Priset är ditt: ${r.data.prize}. Jakten finns nu bland dina bedrifter i rollformuläret.`,
+    );
     await load();
     props.onChanged();
   };
@@ -95,11 +98,6 @@ export function HuntSection(props: { client: SupabaseClient; characterId: string
               </button>
             </div>
           )}
-          {msg && (
-            <p className="t-ui-caption" role="status" style={{ margin: 0 }}>
-              {msg}
-            </p>
-          )}
           {err && (
             <p className="t-ui-caption" role="alert" style={{ margin: 0 }}>
               {err}
@@ -107,6 +105,11 @@ export function HuntSection(props: { client: SupabaseClient; characterId: string
           )}
         </section>
       ))}
+      {msg && (
+        <p className="mk-card outcome outcome-took" role="status" style={{ marginBottom: 16 }}>
+          {msg}
+        </p>
+      )}
     </>
   );
 }

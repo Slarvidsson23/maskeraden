@@ -1779,3 +1779,40 @@ button.mk-card:hover,
   font-weight: 600;
   color: var(--ink-muted);
 }
+
+/* Tillgångarna överst i Rörelser. */
+.assets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.asset {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.asset-value {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 1.35rem;
+  color: var(--brass);
+}
+.who-capital {
+  color: var(--brass);
+}
+
+/* Bedrifterna. */
+.feat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.feat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  padding-left: 10px;
+  border-left: 2px solid var(--brass);
+}

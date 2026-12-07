@@ -166,7 +166,7 @@ select is(jsonb_array_length(public.harpy_ledger('00000000-0000-7000-8000-000000
 reset role;
 
 -- ---------- Ekonomi och domäner ----------
-select is((select capital from public.purse where character_id = '00000000-0000-7000-8000-00000000a007'), 400,
+select is((select capital from public.purse where character_id = '00000000-0000-7000-8000-00000000a007'), 600,
   'startkapital efter Resources 2');
 create temp table dc (id uuid);
 insert into dc select public.request_domain('00000000-0000-7000-8000-00000000a007', '00000000-0000-7000-8000-0000000000e7', 'Jag vill ha varvet.');
@@ -194,7 +194,7 @@ select is((select capital from public.economy_ledger where character_id = '00000
 select is((select (influence ->> 'industri')::int from public.purse where character_id = '00000000-0000-7000-8000-00000000a007'),
   300, 'T38: 3 I Industri');
 select is((select capital from public.purse where character_id = '00000000-0000-7000-8000-00000000a007'),
-  400 + 540 + 400 - 200, 'inkomst och underhåll för ett område');
+  600 + 540 + 400 - 200, 'inkomst och underhåll för ett område');
 select is(public.settle_economy('00000000-0000-7000-8000-0000000000c7', '00000000-0000-7000-8000-0000000000a7'), 0,
   'T39: en andra körning ändrar ingenting');
 select throws_ok($$select public.give_capital('00000000-0000-7000-8000-00000000a007', '00000000-0000-7000-8000-0000000b0007', 999, '')$$,

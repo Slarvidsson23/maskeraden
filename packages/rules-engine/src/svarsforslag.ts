@@ -35,7 +35,14 @@ export interface ApproachContext {
     knows?: readonly string[];
   };
   /** Bifigurens ämnen, när målet är en bifigur. */
-  topics?: readonly { ask?: { label: string; line: string; needs?: string } }[];
+  topics?: readonly { mark?: string; ask?: { label: string; line: string; needs?: string } }[];
+  /**
+   * Det bifiguren redan minns av rollen: förslag som prövats i natt (förslag:id@datum) och ämnen som tagits
+   * upp. Det som redan är gjort föreslås inte igen, och en fråga som bygger på ett tidigare svar dyker upp.
+   */
+  memory?: { marks: readonly string[]; gameDate: string };
+  /** Ett frö som varierar ordningen, så att det rimligaste inte alltid står först. */
+  seed?: number;
 }
 
 export interface ApproachView {
@@ -548,30 +555,55 @@ function view(d: ApproachDef, ctx: ApproachContext): ApproachView {
   };
 }
 
-/** Förslagen för rollen i den här situationen, de starkaste först. Alltid minst ett. */
+/** Har rollen redan prövat förslaget mot bifiguren i natt? */
+function triedTonight(ctx: ApproachContext, id: string): boolean {
+  const m = ctx.memory;
+  return !!m && m.marks.includes(`förslag:${id}@${m.gameDate}`);
+}
+
+/** En ordning som beror på fröet men inte på slumpen: samma läge ger samma lista. */
+function vary<T>(items: readonly T[], seed: number): T[] {
+  const out = [...items];
+  let x = seed >>> 0 || 1;
+  for (let i = out.length - 1; i > 0; i--) {
+    x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+    const j = x % (i + 1);
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
+/**
+ * Förslagen för rollen i den här situationen. Det rollen redan har prövat mot bifiguren i natt försvinner,
+ * frågor som bygger på ett tidigare svar kommer fram, och ordningen varierar så att det rimligaste inte
+ * alltid står först. Att säga som det är finns alltid kvar, sist.
+ */
 export function approachesFor(ctx: ApproachContext): ApproachView[] {
+  const fresh = (d: ApproachDef) => available(d, ctx) && !triedTonight(ctx, d.id);
   // Läget och Naturen först: det rollen är ute efter just nu. Sedan det hon är bäst på.
-  const situational = A.filter((d) => available(d, ctx) && (d.needsHunger || d.natures)).map((d) =>
-    view(d, ctx),
-  );
-  const skills = A.filter((d) => available(d, ctx) && !d.needsHunger && !d.natures)
+  const situational = A.filter((d) => fresh(d) && (d.needsHunger || d.natures)).map((d) => view(d, ctx));
+  const skills = A.filter((d) => fresh(d) && !d.needsHunger && !d.natures)
     .map((d) => ({ d, v: level(ctx, d.needs) }))
     .sort((a, b) => b.v - a.v)
     .slice(0, 5 - Math.min(2, situational.length))
     .map(({ d }) => view(d, ctx));
-  return [...asks(ctx), ...situational.slice(0, 2), ...skills, view(PLAIN, ctx)];
+  const list = [...asks(ctx), ...situational.slice(0, 2), ...skills];
+  return [...(ctx.seed === undefined ? list : vary(list, ctx.seed)), view(PLAIN, ctx)];
 }
 
 /**
  * Frågor om det bifiguren kan något om. En fråga med `needs` föreslås bara för den som vet något om
- * saken: det är så rollens mål och kunskap formar vad hon har att välja på. Frågorna är utkast utan slag:
- * repliken hamnar i skrivfältet, och bifiguren svarar på ämnet när den skickas.
+ * saken, eller som redan har fått ett svar hen bygger vidare på (en markering som "frågade om porten"). Det
+ * rollen redan har frågat om föreslås inte igen. Frågorna är utkast utan slag: repliken hamnar i
+ * skrivfältet, och bifiguren svarar på ämnet när den skickas.
  */
 function asks(ctx: ApproachContext): ApproachView[] {
   if (ctx.target.kind !== "npc" || !ctx.topics) return [];
   const known = new Set(ctx.state?.knows ?? []);
+  const marks = new Set(ctx.memory?.marks ?? []);
   return ctx.topics
-    .filter((t) => t.ask && (!t.ask.needs || known.has(t.ask.needs)))
+    .filter((t) => t.ask && (!t.ask.needs || known.has(t.ask.needs) || marks.has(t.ask.needs)))
+    .filter((t) => !t.mark || !marks.has(t.mark))
     .slice(0, 3)
     .map((t, i) => ({
       id: `ask.${i}`,
@@ -579,7 +611,9 @@ function asks(ctx: ApproachContext): ApproachView[] {
       line: t.ask!.line,
       mode: "say" as const,
       why: t.ask!.needs
-        ? "Det du vet: du har en anledning att fråga om just det här."
+        ? marks.has(t.ask!.needs)
+          ? "Det hen sa sist: du kan fråga vidare."
+          : "Det du vet: du har en anledning att fråga om just det här."
         : "Något hen kan något om. Frågan hamnar i skrivfältet, så att du kan skriva om den.",
       tags: ["Kunskap" as ApproachTag],
     }));

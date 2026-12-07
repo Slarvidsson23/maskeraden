@@ -162,22 +162,27 @@ export function CityKnowledgePanel(props: {
           Människor du har mött
         </h2>
         {props.npcs.length === 0 && <p className="t-prose-small muted">Ingen i staden minns dig ännu.</p>}
-        {props.npcs.map((n) => (
-          <article key={n.name} className="mk-card">
-            <div className="t-ui-label">
-              {n.name} <span className="t-ui-caption muted">· {n.short_desc}</span>
-            </div>
-            <div className="t-ui-caption">{n.word}</div>
-            <ul className="t-prose-small" style={{ margin: "4px 0 0" }}>
-              {n.history.slice(-3).map((h) => (
-                <li key={h.at}>
-                  <span className="t-ui-caption muted">{when(h.at)}: </span>
-                  {h.note}
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
+        {[...props.npcs]
+          .sort((a, b) => (latest(b) > latest(a) ? 1 : latest(b) < latest(a) ? -1 : 0))
+          .map((n) => (
+            <article key={n.name} className="mk-card">
+              <div className="t-ui-label">
+                {n.name} <span className="t-ui-caption muted">· {n.short_desc}</span>
+              </div>
+              <div className="t-ui-caption">{n.word}</div>
+              <ul className="t-prose-small" style={{ margin: "4px 0 0" }}>
+                {n.history
+                  .slice(-3)
+                  .reverse()
+                  .map((h) => (
+                    <li key={h.at}>
+                      <span className="t-ui-caption muted">{when(h.at)}: </span>
+                      {h.note}
+                    </li>
+                  ))}
+              </ul>
+            </article>
+          ))}
       </section>
       <OffersPanel
         client={props.client}
@@ -453,4 +458,9 @@ function writeGuided(characterId: string, on: boolean) {
   } catch {
     // Utan lagring gäller valet bara tills sidan laddas om.
   }
+}
+
+/** Senaste gången rollen hade med bifiguren att göra, för att visa de senaste först. */
+function latest(n: KnownNpc): string {
+  return n.history.reduce((m, h) => (h.at > m ? h.at : m), "");
 }

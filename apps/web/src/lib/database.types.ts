@@ -3550,6 +3550,9 @@ isOneToOne: false
               "body": string,"created_at": string,"id": string,"points_to": string,"source": string,"summary": string
             }[]
                            },
+"my_feats":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_flags":
 { Args: { "p_character": string }; Returns: Json
                            },

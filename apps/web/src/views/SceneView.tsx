@@ -408,16 +408,17 @@ export function Approaches(props: {
   characterId: string;
   sceneId: string;
   target: SceneParticipant;
+  /** Ändras när något har hänt i scenen: förslagen hämtas igen, så att det redan gjorda försvinner. */
+  refresh?: unknown;
   onDraft: (mode: "say" | "emote", text: string) => void;
   onDone: (r: ApproachDone) => void;
 }) {
   const [list, setList] = useState<ApproachView[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { client, characterId, sceneId, target } = props;
+  const { client, characterId, sceneId, target, refresh } = props;
   useEffect(() => {
     let live = true;
-    setList(null);
     setError(null);
     void callFn<{ approaches: ApproachView[] }>(
       client,
@@ -430,7 +431,7 @@ export function Approaches(props: {
     return () => {
       live = false;
     };
-  }, [client, characterId, sceneId, target.persona_id]);
+  }, [client, characterId, sceneId, target.persona_id, refresh]);
 
   async function act(a: ApproachView) {
     if (!a.roll) {
@@ -629,7 +630,7 @@ function FeedLine({ o, onReport }: { o: Observation; onReport?: (o: Observation)
           {l.to && <span className="muted"> till {l.to}</span>}
           {report}
         </div>
-        <div className="say">”{l.text}”</div>
+        <div className="say">{quoted(l.text)}</div>
       </div>
     );
   if (l.kind === "emote")
@@ -877,6 +878,7 @@ export function SceneView(props: {
               characterId={characterId}
               sceneId={scene.scene_id}
               target={others.find((p) => p.persona_id === to)!}
+              refresh={props.feed.length}
               onDraft={(m, line) => {
                 setMode(m);
                 setText(line);
@@ -1115,4 +1117,10 @@ export function SceneView(props: {
       </aside>
     </div>
   );
+}
+
+/** En replik inom citattecken, utan att dubbla dem när repliken redan har egna. */
+export function quoted(text: string): string {
+  const t = text.trim();
+  return t.startsWith("”") ? t : `”${t}”`;
 }

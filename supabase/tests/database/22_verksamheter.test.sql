@@ -41,8 +41,8 @@ insert into public.place (id, chronicle_id, slug, name, kind, is_elysium) values
 -- Köpet.
 select is(public.business_acquire('00000000-0000-7000-8000-00000000a022', 'kafe-sundet') ->> 'result', 'acquired',
   'Ada köper in sig');
-select is((select capital from public.purse where character_id = '00000000-0000-7000-8000-00000000a022'), 1000,
-  '10 K för nivå 2');
+select is((select capital from public.purse where character_id = '00000000-0000-7000-8000-00000000a022'), 1400,
+  '6 K för nivå 2');
 select is(public.business_acquire('00000000-0000-7000-8000-00000000b022', 'kafe-sundet') ->> 'result', 'taken',
   'Bo får bara veta att någon redan äger den');
 select is((select capital from public.purse where character_id = '00000000-0000-7000-8000-00000000b022'), 2000,
@@ -91,7 +91,7 @@ select is((select count(*)::int from public.business_knowledge where character_i
 -- Avkastning: utsugning ger dubbelt (nivå 2 + klan = 3, nattliv 1 K per nivå) och sänker lojaliteten.
 select public.business_set_extraction('00000000-0000-7000-8000-00000000a022', 'kafe-sundet', 'utsugning');
 select public.settle_businesses('00000000-0000-7000-8000-0000000002c1');
-select is((select capital from public.purse where character_id = '00000000-0000-7000-8000-00000000a022'), 1600,
+select is((select capital from public.purse where character_id = '00000000-0000-7000-8000-00000000a022'), 2000,
   'utsugning ger 6 K');
 select is((select keeper_loyalty from public.business where id = '00000000-0000-7000-8000-0000000002b1'), 1::smallint, 'Marja tröttnar');
 

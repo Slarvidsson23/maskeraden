@@ -455,13 +455,31 @@ function NpcMemory({ call }: { call: Call }) {
       {met.map((r) => (
         <div key={r.slug} className="mk-card" style={{ marginBottom: 8 }}>
           <div className="t-ui-label">{r.npc}</div>
-          {r.memories.map((m) => (
-            <p key={m.who} className="t-prose-small" style={{ margin: "4px 0" }}>
-              <b>{m.who}</b> ({m.attitude > 0 ? "+" : ""}
-              {m.attitude}){m.marks.length > 0 && ` · ${m.marks.join(", ")}`}:{" "}
-              {m.history.map((h) => h.note).join(" ")}
-            </p>
-          ))}
+          {r.memories.map((m) => {
+            const marks = readableMarks(m.marks);
+            return (
+              <div key={m.who} style={{ margin: "6px 0" }}>
+                <div className="t-prose-small">
+                  <b>{m.who}</b> · {attitudeWord(m.attitude)} ({m.attitude > 0 ? "+" : ""}
+                  {m.attitude})
+                </div>
+                {marks.length > 0 && (
+                  <div className="t-ui-caption muted">Minns särskilt: {marks.join(", ")}</div>
+                )}
+                <ul className="t-prose-small" style={{ margin: "2px 0 0", paddingLeft: 18 }}>
+                  {[...m.history]
+                    .reverse()
+                    .slice(0, 6)
+                    .map((h, i) => (
+                      <li key={i}>
+                        <span className="t-ui-caption muted">{h.at.slice(0, 10)}: </span>
+                        {h.note}
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       ))}
     </section>
@@ -836,4 +854,27 @@ function AreasTab({ call }: { call: Call }) {
       </tbody>
     </table>
   );
+}
+
+/** Bifigurens inställning i ord. */
+function attitudeWord(a: number): string {
+  if (a >= 3) return "litar på hen";
+  if (a >= 1) return "tycker om hen";
+  if (a === 0) return "neutral";
+  if (a >= -2) return "ogillar hen";
+  return "hatar hen";
+}
+
+/**
+ * Markeringarna så som en människa läser dem. Tekniska markeringar (vilka förslag som prövats i natt) och
+ * tillfälliga markeringar med datum visas inte; ”träffat” säger historiken redan.
+ */
+export function readableMarks(marks: readonly string[]): string[] {
+  const out = new Set<string>();
+  for (const m of marks) {
+    if (m.startsWith("förslag:") || m === "träffat") continue;
+    const [text] = m.split("@");
+    out.add(text!.replace(/-/g, " "));
+  }
+  return [...out];
 }

@@ -344,9 +344,11 @@ async function approachSetup(db: SupabaseClient, me: string, sceneId: string, pe
   if (!mine || !c || !sh || !(here ?? []).some((p) => p.persona_id === personaId && p.character_id !== me))
     return null;
   const npc = await npcInScene(db, sceneId, personaId);
-  const [{ data: name }, { data: known }] = await Promise.all([
+  const [{ data: name }, { data: known }, { data: gameDate }, mood] = await Promise.all([
     db.rpc("persona_label", { p_observer: me, p_persona: personaId }),
     db.from("knowledge_item").select("key").eq("character_id", me),
+    db.rpc("game_date"),
+    npc ? npcMood(db, npc.npcId, me) : Promise.resolve(null),
   ]);
   const bloodMax = generationLimits((c.temp_generation ?? c.true_generation ?? 13) as number).maxBlood;
   const ctx: ApproachContext = {
@@ -364,6 +366,10 @@ async function approachSetup(db: SupabaseClient, me: string, sceneId: string, pe
       knows: (known ?? []).map((k) => k.key as string),
     },
     topics: npc ? (personBySlug(npc.slug)?.topics ?? []) : undefined,
+    // Det hen redan minns: prövade förslag försvinner och följdfrågor kommer fram.
+    memory: mood ? { marks: mood.marks, gameDate: String(gameDate ?? "") } : undefined,
+    // Ordningen varierar med scenen och hur mycket som redan sagts, inte med slumpen.
+    seed: seedOf(`${sceneId}:${personaId}:${mood?.marks.length ?? 0}`),
   };
   return { ctx, npc, actorPersonaId: mine.persona_id as string };
 }

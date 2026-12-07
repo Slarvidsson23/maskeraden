@@ -3,10 +3,13 @@ import {
   ASSETS,
   businessPrice,
   businessYield,
+  capitalCap,
   EXTRACTION,
   EXTRACTION_LEVELS,
   inChain,
   KNOWLEDGE,
+  RESOURCES_INCOME,
+  SPHERE_LABEL,
   type ExtractionLevel,
 } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -521,6 +524,8 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
         </p>
       </header>
 
+      <Assets client={props.client} characterId={props.characterId} owned={mine.length} />
+
       {empire && (mine.length > 0 || empire.heat > 0) && <EmpirePanel empire={empire} />}
 
       <section className="mk-col" style={{ gap: 10 }} aria-labelledby="mina-rorelser">
@@ -612,5 +617,87 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
         })}
       </section>
     </div>
+  );
+}
+
+/**
+ * Tillgångarna: det rollen har att handla för, och varifrån det kommer. Pengar mäts i K (tusentals kronor);
+ * Resources bestämmer inkomsten per kapitel, taket och hur många rörelser rollen kan hålla.
+ */
+function Assets(props: { client: SupabaseClient; characterId: string; owned: number }) {
+  const [a, setA] = useState<{
+    capital: number;
+    intel: number;
+    influence: Record<string, number>;
+    resources: number;
+  } | null>(null);
+  useEffect(() => {
+    void Promise.all([
+      props.client
+        .from("purse")
+        .select("capital, intel, influence")
+        .eq("character_id", props.characterId)
+        .maybeSingle(),
+      props.client
+        .from("character_sheet")
+        .select("backgrounds")
+        .eq("character_id", props.characterId)
+        .maybeSingle(),
+    ]).then(([p, s]) => {
+      const bg = ((s.data?.backgrounds ?? {}) as Record<string, number>) ?? {};
+      setA({
+        capital: Number(p.data?.capital ?? 0),
+        intel: Number(p.data?.intel ?? 0),
+        influence: (p.data?.influence ?? {}) as Record<string, number>,
+        resources: Number(bg.resources ?? 0),
+      });
+    });
+  }, [props.client, props.characterId]);
+  if (!a) return null;
+  const r = Math.max(0, Math.min(5, a.resources));
+  const limit = 1 + r;
+  const affordable = [3, 2, 1].find((lvl) => businessPrice(lvl) <= a.capital) ?? 0;
+  const influence = Object.entries(a.influence).filter(([, v]) => v > 0);
+  return (
+    <section className="mk-card mk-col assets" style={{ gap: 8 }} aria-labelledby="tillgangar">
+      <h2 id="tillgangar" className="t-ui-label" style={{ margin: 0 }}>
+        <Icon name="capital" className="heading-icon" />
+        Dina tillgångar
+      </h2>
+      <div className="assets-row">
+        <div className="asset">
+          <span className="asset-value">{k(a.capital)} K</span>
+          <span className="t-ui-caption muted">kapital att köpa och betala med</span>
+        </div>
+        <div className="asset">
+          <span className="asset-value">{k(a.intel)} U</span>
+          <span className="t-ui-caption muted">underrättelser</span>
+        </div>
+        <div className="asset">
+          <span className="asset-value">
+            {"●".repeat(r)}
+            <span className="muted">{"○".repeat(5 - r)}</span>
+          </span>
+          <span className="t-ui-caption muted">Resources {r}</span>
+        </div>
+      </div>
+      {influence.length > 0 && (
+        <p className="t-ui-caption" style={{ margin: 0 }}>
+          Inflytande:{" "}
+          {influence
+            .map(([s, v]) => `${(SPHERE_LABEL as Record<string, string>)[s] ?? s} ${k(v)} I`)
+            .join(", ")}
+          .
+        </p>
+      )}
+      <p className="t-ui-caption muted" style={{ margin: 0 }}>
+        Resources {r} ger {RESOURCES_INCOME[r]} K varje kapitel, tak {capitalCap(r)} K, och låter dig hålla{" "}
+        {limit} {limit === 1 ? "rörelse" : "rörelser"} (du håller {props.owned}). En rörelse kostar 3 K per
+        nivå.{" "}
+        {affordable > 0
+          ? `Just nu har du råd med en på nivå ${affordable} eller lägre.`
+          : "Just nu har du inte råd med någon: vänta på kapitelskiftet, eller sälj en tjänst."}
+      </p>
+    </section>
   );
 }

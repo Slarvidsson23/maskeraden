@@ -24,6 +24,8 @@ export interface ShellCharacter {
   name: string;
   clan?: Clan;
   blood?: { current: number; max: number };
+  /** Kapitalet i K, så att spelaren alltid ser vad hon har att handla för. */
+  capital?: number;
 }
 
 /**
@@ -108,6 +110,11 @@ export function AppShell(props: {
               {character.blood && (
                 <div className="t-mono-small t-blood">
                   ● {character.blood.current}/{character.blood.max} blod
+                </div>
+              )}
+              {character.capital !== undefined && (
+                <div className="t-mono-small who-capital">
+                  ◆ {character.capital.toLocaleString("sv-SE")} K kapital
                 </div>
               )}
               <span className="visually-hidden">, öppna rollformuläret</span>
