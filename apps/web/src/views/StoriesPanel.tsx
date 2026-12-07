@@ -249,6 +249,11 @@ export function StoriesPanel(props: {
           style={{ marginTop: 12 }}
           aria-labelledby="story-title"
         >
+          {c.perspective && (
+            <div className="register-court-head perspective-head">
+              <Icon name="mask" />I natt är du {c.perspective.name}
+            </div>
+          )}
           {c.register === "court" && (
             <div className="register-court-head" aria-hidden="true">
               <Icon name="crown" />
@@ -444,6 +449,11 @@ export function StoriesPanel(props: {
                   {s.title}
                 </div>
                 <p className="t-prose-small">{s.teaser}</p>
+                {s.perspective && (
+                  <Tag tone="moon" icon="mask">
+                    Perspektiv: {s.perspective.name}
+                  </Tag>
+                )}
                 {s.brief && s.status === "open" && <BriefCard brief={s.brief} open={false} />}
                 {s.status === "open" && props.hoursLeft != null && props.hoursLeft < s.hours ? (
                   <span className="t-ui-caption muted">

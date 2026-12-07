@@ -10,7 +10,7 @@ describe("bifigurernas egna drag", () => {
     for (const m of NPC_MOVES) {
       expect(keys.has(m.key), m.key).toBe(false);
       keys.add(m.key);
-      expect(m.key.startsWith("drag."), m.key).toBe(true);
+      expect(m.key.startsWith("drag.") || m.key.startsWith("borta."), m.key).toBe(true);
       expect(slugs.has(m.npc), m.npc).toBe(true);
       expect(m.requires.length, m.key).toBeGreaterThan(0);
     }

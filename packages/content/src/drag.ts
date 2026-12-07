@@ -148,6 +148,52 @@ export const NPC_MOVES: readonly NpcMove[] = [
     requires: [{ type: "npc", npc: "annika-salo", met: true }],
     text: "Annika Salos dotter har sjungit i skolans luciatåg. Annika har lagt upp en film. Hon ser lycklig ut, för en gångs skull.",
   },
+  // När du inte var där: staden utan dig, sedd från någon annans sida.
+  {
+    key: "borta.carl.protokollet",
+    npc: "carl-holm",
+    requires: [
+      { type: "flag", key: "fn.6" },
+      { type: "npc", npc: "carl-holm", met: true },
+    ],
+    text: "När du inte var där: Carl Holm satt kvar i trapphallen efter att alla gått och skrev om ett protokoll. Tove Svarte såg honom bränna det första.",
+  },
+  {
+    key: "borta.agnes.hyran",
+    npc: "agnes-wrede",
+    requires: [
+      { type: "flag", key: "fn.6" },
+      { type: "npc", npc: "viktor", met: true },
+    ],
+    text: "När du inte var där: en kvinna i pälskappa lämnade ett kuvert hos Viktors hyresvärd. Hyresvärden säger att det inte var första gången.",
+  },
+  {
+    key: "borta.inez.kylrummet",
+    npc: "inez-sand",
+    requires: [{ type: "flag", key: "intrig.belagg" }],
+    text: "När du inte var där: någon bytte låset till Nattklinikens kylrum. Inez Sand fick en ny nyckel. Ingen annan fick det.",
+  },
+  {
+    key: "borta.tove.boken",
+    npc: "tove-svarte",
+    requires: [{ type: "flag", key: "intrig.belagg.holder" }],
+    text: "När du inte var där: Tove Svarte bad om en ny bok. Den gamla, säger hon, blev full. Det var bara halva sidorna som var skrivna.",
+  },
+  {
+    key: "borta.ruth.bilen",
+    npc: "ruth",
+    requires: [
+      { type: "flag", key: "fn.6" },
+      { type: "npc", npc: "ruth", met: true },
+    ],
+    text: "När du inte var där: Ruths bil stod vid kaj 4 hela natten, med motorn avstängd. Hon satt i den till gryningen.",
+  },
+  {
+    key: "borta.alva.brevet",
+    npc: "alva-hed",
+    requires: [{ type: "flag", key: "intrig.belagg.liar" }],
+    text: "När du inte var där: Alva Hed skickade ett brev till fursten, och ett till seneschalen. Kuverten var likadana. Breven var det inte.",
+  },
 ];
 
 /** Dragen en bifigur kan göra nu, i den ordning de står. */
