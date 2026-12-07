@@ -21,7 +21,7 @@ export const HOVET_SAMMANTRADER: Story = {
   register: "court",
   area: "gamla-stan",
   themes: [],
-  hours: 1,
+  hours: 0,
   cooldown: "chapter",
   scenario: KAJ4,
   entry: "start",

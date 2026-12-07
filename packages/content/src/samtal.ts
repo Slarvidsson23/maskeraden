@@ -14,7 +14,7 @@ export const SAMTAL_NADJA: Story = {
   area: "soderport",
   conversation: { place: "sista-skiftet", npc: "nadja" },
   themes: [],
-  hours: 1,
+  hours: 0,
   cooldown: "chapter",
   entry: "start",
   nodes: {
@@ -264,7 +264,7 @@ export const SAMTAL_BO_VIK: Story = {
   area: "kajerna",
   conversation: { place: "kaj-4", npc: "bo-vik" },
   themes: [],
-  hours: 1,
+  hours: 0,
   cooldown: "chapter",
   entry: "start",
   nodes: {
@@ -478,7 +478,7 @@ export const SAMTAL_TOVE: Story = {
   area: "gamla-stan",
   conversation: { place: "stadsmuseet", npc: "tove-svarte" },
   themes: [],
-  hours: 1,
+  hours: 0,
   cooldown: "chapter",
   entry: "start",
   nodes: {

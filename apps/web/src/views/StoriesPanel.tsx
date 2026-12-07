@@ -32,6 +32,8 @@ export function StoriesPanel(props: {
    * Ett samtal som pågår visas där det började.
    */
   scope?: "city" | "here";
+  /** Gå till en vy: "view:map" när nästa steg finns på en annan plats. */
+  onGo?: (to: string) => void;
 }) {
   const scope = props.scope ?? "city";
   const [busy, setBusy] = useState(false);
@@ -40,6 +42,9 @@ export function StoriesPanel(props: {
   const [error, setError] = useState<string | null>(null);
   const [echo, setEcho] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
+  // Berättelserna som var öppna när den förra slutade: det som har tillkommit sedan är vägen vidare.
+  const [before, setBefore] = useState<Set<string> | null>(null);
+  const result = useRef<HTMLDivElement>(null);
   const [journal, setJournal] = useState<JournalEntry[] | null>(null);
   const [changes, setChanges] = useState<{ at: string; line: string }[]>([]);
   const here = useRef<HTMLElement>(null);
@@ -70,6 +75,7 @@ export function StoriesPanel(props: {
     setError(null);
     setEcho(null);
     setNotes([]);
+    setBefore(null);
     const r = await callFn<{ current: StoryView }>(
       props.client,
       "stories/start",
@@ -114,8 +120,12 @@ export function StoriesPanel(props: {
       : null;
     setEcho([roll, r.data.text].filter(Boolean).join(" ") || null);
     setNotes(r.data.notes ?? []);
+    if (r.data.done)
+      setBefore(new Set((props.stories ?? []).filter((s) => s.status === "open").map((s) => s.id)));
     props.setCurrent(r.data.current);
     props.onDone();
+    // Utfallet ska synas där spelaren är, inte någonstans ovanför.
+    window.setTimeout(() => result.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
   }
 
   async function leave() {
@@ -172,23 +182,43 @@ export function StoriesPanel(props: {
           {error}
         </p>
       )}
-      {echo && (
-        <p className="t-prose" role="status">
-          {echo}
-        </p>
-      )}
-      {notes.length > 0 && (
-        <ul
-          className="mk-row"
-          aria-label="Det här ändrades"
-          style={{ flexWrap: "wrap", gap: 6, padding: 0, listStyle: "none" }}
-        >
-          {notes.map((n) => (
-            <li key={n} className="chip">
-              {n}
-            </li>
-          ))}
-        </ul>
+      {(echo || notes.length > 0) && (
+        <div ref={result} className={`mk-card outcome result-card${c ? "" : " result-final"}`} role="status">
+          <div className="mk-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
+            <span className="overline">{c ? "Det som hände" : "Så gick det"}</span>
+            <button
+              className="btn btn-quiet"
+              aria-label="Stäng"
+              onClick={() => {
+                setEcho(null);
+                setNotes([]);
+                setBefore(null);
+              }}
+            >
+              ×
+            </button>
+          </div>
+          {echo && (
+            <p className="t-prose" style={{ margin: "6px 0" }}>
+              {echo}
+            </p>
+          )}
+          {notes.length > 0 && (
+            <ul className="result-notes" aria-label="Det här ändrades">
+              {notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
+          {!c && before && (
+            <NextSteps
+              opened={(props.stories ?? []).filter((s) => s.status === "open" && !before.has(s.id))}
+              busy={busy}
+              onStart={(id) => void start(id)}
+              onGo={props.onGo}
+            />
+          )}
+        </div>
       )}
       {c ? (
         <article
@@ -431,5 +461,58 @@ export function StoriesPanel(props: {
         </section>
       )}
     </section>
+  );
+}
+
+/**
+ * Vägen vidare när en berättelse är slut: det som öppnades av den. Ett samtal med någon som står på en annan
+ * plats går inte att börja härifrån, så då leder knappen till kartan.
+ */
+function NextSteps(props: {
+  opened: StoryListItem[];
+  busy: boolean;
+  onStart: (id: string) => void;
+  onGo?: (to: string) => void;
+}) {
+  return (
+    <div className="next-steps">
+      <div className="t-ui-label">Vägar vidare</div>
+      {props.opened.length === 0 ? (
+        <p className="t-ui-caption muted" style={{ margin: 0 }}>
+          Inget nytt öppnades just nu. Se vad som väntar i högerspalten, eller gå ut på kartan.
+          {props.onGo && (
+            <>
+              {" "}
+              <button className="btn btn-quiet" onClick={() => props.onGo!("view:map")}>
+                Till kartan
+              </button>
+            </>
+          )}
+        </p>
+      ) : (
+        <ul className="next-list">
+          {props.opened.slice(0, 4).map((s) => (
+            <li key={s.id}>
+              <span className="t-ui-label">{s.title}</span>
+              <span className="t-ui-caption muted">
+                {" "}
+                · {s.area} ·{" "}
+                {s.hours === 0 ? "kostar ingen tid" : `${s.hours} ${s.hours === 1 ? "timme" : "timmar"}`}
+              </span>
+              <div className="t-prose-small">{s.teaser}</div>
+              {s.conversation && !s.conversation.here ? (
+                <button className="btn" onClick={() => props.onGo?.("view:map")}>
+                  {s.conversation.npc} finns i {s.area}. Gå dit på kartan
+                </button>
+              ) : (
+                <button className="btn" disabled={props.busy} onClick={() => props.onStart(s.id)}>
+                  {s.conversation ? `Tala med ${s.conversation.npc}` : "Gå dit"}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

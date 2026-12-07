@@ -845,7 +845,9 @@ button.sq:focus-visible {
 /* I scenen: utfallet av en förmåga och personerna i rummet. */
 .outcome {
   margin: var(--space-2) 0;
-  border-left: 3px solid var(--line-strong);
+  border-left: 4px solid var(--line-strong);
+  background: var(--surface-2);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 35%);
   animation: toast-in 180ms ease-out;
 }
 .outcome-took {
@@ -1815,4 +1817,191 @@ button.mk-card:hover,
   align-items: start;
   padding-left: 10px;
   border-left: 2px solid var(--brass);
+}
+
+/* Undernavigeringen: följer med när spelaren skrollar. Högerspalten tar över när den får plats. */
+.subnav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-12)) var(--space-4);
+  padding: 8px var(--space-12);
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+.subnav-link {
+  flex: none;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 4px 12px;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.subnav-link:hover {
+  border-color: var(--line);
+}
+.subnav-link.on {
+  border-color: var(--brass);
+  color: var(--brass);
+}
+
+.aside {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .shell:has(.aside) {
+    grid-template-columns: 220px minmax(0, 1fr) 280px;
+  }
+  .aside {
+    display: block;
+  }
+  .subnav {
+    display: none;
+  }
+}
+@media (max-width: 1279px) {
+  .shell:has(.aside) {
+    grid-template-columns: 220px 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .shell:has(.aside) {
+    grid-template-columns: 1fr;
+  }
+  .subnav {
+    margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-4)) var(--space-3);
+    padding: 8px var(--space-4);
+  }
+}
+.page-rail {
+  position: sticky;
+  top: var(--space-4);
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.rail-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail-head {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 4px;
+}
+.rail-link {
+  display: block;
+  text-align: left;
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  padding: 4px 8px;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.rail-link:hover {
+  border-left-color: var(--line);
+}
+.rail-link.on {
+  border-left-color: var(--brass);
+  color: var(--brass);
+}
+.rail-link.strong {
+  color: var(--brass);
+}
+.rail-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.rail-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blood-text);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.rail-tip {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
+
+/* Utfallet av ett val: syns där spelaren är, med det som ändrades och vägen vidare. */
+.result-card {
+  margin-top: 12px;
+  border-left: 3px solid var(--brass);
+  animation: result-in 240ms ease-out;
+}
+.result-final {
+  border-left-color: var(--sage);
+}
+.result-notes {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.result-notes li {
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.next-steps {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.next-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.next-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .result-card {
+    animation: none;
+  }
 }

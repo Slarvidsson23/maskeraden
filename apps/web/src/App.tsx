@@ -42,6 +42,7 @@ import { HuntSection } from "./views/Skattjakten.tsx";
 import { ContactsView } from "./views/ContactsView.tsx";
 import { AttentionPanel, CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
 import { attentionBadges, useAttention, type AttentionItem } from "./lib/attention.ts";
+import { PageRail, SubNav, usePageSections } from "./shell/PageRail.tsx";
 import { fromHash, toHash } from "./lib/route.ts";
 import { useCityKnowledge, useOpenings, useSeason } from "./lib/staden.ts";
 import { CourtView } from "./views/CourtView.tsx";
@@ -185,6 +186,23 @@ export function App() {
   const unread = useUnread(supabase, active?.id ?? null, `${pilotTick}-${view}-${paper.length}`);
   // Det som kräver svar. Samma urval ger navigationens siffror och listan i I natt.
   const attention = useAttention(supabase, active?.id ?? null, `${pilotTick}-${view}-${viewSeq}`);
+  // Avsnitten på sidan, för undernavigeringen och högerspalten. Läses om när vyn byts.
+  const page = usePageSections(`${view}-${active?.id ?? ""}`);
+  // Gå till en vy, och sedan till ett ställe i den: "view:map#story-x" eller "inbox:offers".
+  const goTo = (to: string) => {
+    if (to.startsWith("inbox:")) {
+      setInboxTab(to.slice(6) as InboxTab);
+      setView("inbox");
+      return;
+    }
+    const [v, anchor] = to.replace(/^view:/, "").split("#");
+    setView(v as ViewId);
+    if (anchor)
+      window.setTimeout(
+        () => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "center" }),
+        300,
+      );
+  };
   const openAttention = (i: AttentionItem) => {
     if (i.view === "inbox" && i.tab) setInboxTab(i.tab as InboxTab);
     if (i.view === "court" && i.tab) setCourtTab(i.tab as typeof courtTab);
@@ -200,11 +218,8 @@ export function App() {
     view === "inbox" || view === "tonight" ? (active?.id ?? null) : null,
     tick + viewSeq,
   );
-  const stories = useStories(
-    supabase,
-    view === "map" || view === "tonight" || view === "scenes" ? (active?.id ?? null) : null,
-    tick + viewSeq,
-  );
+  // Berättelserna läses i alla vyer: högerspalten visar vägar vidare var spelaren än är.
+  const stories = useStories(supabase, active?.id ?? null, tick + viewSeq);
   const court = useCourt(supabase, view === "court" ? (active?.id ?? null) : null, tick);
   const staffRoles = useStaffRoles(supabase, signedIn);
   const refresh = () => {
@@ -425,6 +440,7 @@ export function App() {
             hoursLeft={night?.hours_left ?? null}
             setCurrent={stories.setCurrent}
             onDone={refresh}
+            onGo={goTo}
           />
         )}
       </>
@@ -710,6 +726,7 @@ export function App() {
             hoursLeft={night?.hours_left ?? null}
             setCurrent={stories.setCurrent}
             onDone={refresh}
+            onGo={goTo}
             scope="here"
           />
           <div className="scene-tools">
@@ -753,6 +770,19 @@ export function App() {
 
   return (
     <AppShell
+      aside={
+        active ? (
+          <PageRail
+            view={view}
+            sections={page.sections}
+            active={page.active}
+            stories={stories.stories}
+            current={stories.current}
+            attention={attention}
+            onGo={goTo}
+          />
+        ) : undefined
+      }
       character={
         persona
           ? {
@@ -773,6 +803,7 @@ export function App() {
       fresh={{ inbox: (unread.inbox ?? 0) > 0 }}
       staff={staffRoles.length > 0}
     >
+      <SubNav sections={page.sections} active={page.active} />
       {content}
       <Toast message={toast} onClose={closeToast} />
       {tour && <Lotsen tour={tour} view={view} onNavigate={setView} onClose={closeTour} />}
