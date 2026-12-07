@@ -1827,14 +1827,14 @@ isOneToOne: false
                   ]
                 },"place": {
                   Row: {
-                    "area_id": string | null,"chronicle_id": string,"closes_at": string | null,"created_at": string,"host_character_id": string | null,"id": string,"is_elysium": boolean,"kind": string,"map_x": number | null,"map_y": number | null,"mood": string,"name": string,"rules": NonNullable<Json>,"slug": string,"visibility": string,"witness_sensitivity": number
+                    "area_id": string | null,"chronicle_id": string,"closes_at": string | null,"created_at": string,"description": string,"host_character_id": string | null,"id": string,"is_elysium": boolean,"kind": string,"map_x": number | null,"map_y": number | null,"mood": string,"name": string,"rules": NonNullable<Json>,"slug": string,"visibility": string,"witness_sensitivity": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "area_id"?: string | null,"chronicle_id": string,"closes_at"?: string | null,"created_at"?: string,"host_character_id"?: string | null,"id"?: string,"is_elysium"?: boolean,"kind": string,"map_x"?: number | null,"map_y"?: number | null,"mood"?: string,"name": string,"rules"?: NonNullable<Json>,"slug": string,"visibility"?: string,"witness_sensitivity"?: number
+                    "area_id"?: string | null,"chronicle_id": string,"closes_at"?: string | null,"created_at"?: string,"description"?: string,"host_character_id"?: string | null,"id"?: string,"is_elysium"?: boolean,"kind": string,"map_x"?: number | null,"map_y"?: number | null,"mood"?: string,"name": string,"rules"?: NonNullable<Json>,"slug": string,"visibility"?: string,"witness_sensitivity"?: number
                   }
                   Update: {
-                    "area_id"?: string | null,"chronicle_id"?: string,"closes_at"?: string | null,"created_at"?: string,"host_character_id"?: string | null,"id"?: string,"is_elysium"?: boolean,"kind"?: string,"map_x"?: number | null,"map_y"?: number | null,"mood"?: string,"name"?: string,"rules"?: NonNullable<Json>,"slug"?: string,"visibility"?: string,"witness_sensitivity"?: number
+                    "area_id"?: string | null,"chronicle_id"?: string,"closes_at"?: string | null,"created_at"?: string,"description"?: string,"host_character_id"?: string | null,"id"?: string,"is_elysium"?: boolean,"kind"?: string,"map_x"?: number | null,"map_y"?: number | null,"mood"?: string,"name"?: string,"rules"?: NonNullable<Json>,"slug"?: string,"visibility"?: string,"witness_sensitivity"?: number
                   }
                   Relationships: [
                     {
@@ -1852,6 +1852,26 @@ isOneToOne: false
     },{
       foreignKeyName: "place_host_character_id_fkey"
       columns: ["host_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"place_event_seen": {
+                  Row: {
+                    "character_id": string,"event_key": string,"seen_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"event_key": string,"seen_at"?: string
+                  }
+                  Update: {
+                    "character_id"?: string,"event_key"?: string,"seen_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "place_event_seen_character_id_fkey"
+      columns: ["character_id"]
 isOneToOne: false
       referencedRelation: "character"
       referencedColumns: ["id"]
@@ -3899,6 +3919,9 @@ isOneToOne: false
 "phone_threads":
 { Args: { "p_character": string }; Returns: Json
                            },
+"place_events_seen":
+{ Args: { "p_character": string }; Returns: (string)[]
+                           },
 "place_hints":
 { Args: { "p_character": string,"p_place": string }; Returns: {
               "hint": string
@@ -3911,6 +3934,9 @@ isOneToOne: false
 { Args: { "p_place": string,"p_sheriff": string }; Returns: {
               "label": string,"last_seen": string
             }[]
+                           },
+"place_wait":
+{ Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_event": string,"p_title": string }; Returns: Json
                            },
 "pledge_blocked":
 { Args: { "p_character": string,"p_npc": string,"p_race": string }; Returns: string

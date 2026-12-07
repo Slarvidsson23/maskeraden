@@ -35,6 +35,8 @@ export interface Place {
   kind: string;
   is_elysium: boolean;
   mood: string;
+  /** Vad platsen är, för den som inte har varit där. */
+  description?: string;
   rules: Record<string, unknown>;
   area_id?: string | null;
   map_x?: number | null;

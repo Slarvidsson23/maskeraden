@@ -340,6 +340,11 @@ export interface Story {
    * bifiguren är där.
    */
   conversation?: { place: string; npc: string };
+  /**
+   * Storyn hör till en väv av sidouppdrag. Varje slut leder vidare till en annan story i väven genom ett spår (en
+   * kunskap med nyckeln `spår.<story>`), utom i vävens sista. Se `webProblems`.
+   */
+  web?: { id: string; title: string; final?: boolean };
 }
 
 export interface StoryContext {
@@ -988,4 +993,90 @@ export function promise(opts: {
     note: opts.note,
     effects: [{ type: "unless", flag: opts.kept, promise: opts.text }, ...opts.broken],
   };
+}
+
+/* ---------------------------------------------------------------------------------------------------------------
+ * Uppdragsväven. Sidouppdrag som leder till varandra: inga återvändsgränder, inga upprepade scener.
+ * ------------------------------------------------------------------------------------------------------------- */
+
+/** Spårets nyckel för en story i en väv. */
+export function leadKey(storyId: string): string {
+  return `spår.${storyId}`;
+}
+
+/** Ett spår till en annan story: en kunskap rollen får, som öppnar nästa uppdrag. */
+export function lead(storyId: string, title: string, text: string): Effect {
+  return { type: "knowledge", key: leadKey(storyId), title, text, certainty: "trolig" };
+}
+
+/** Villkoret för en story som man bara hittar genom ett spår. */
+export function followsLead(storyId: string): Condition {
+  return { type: "knows", key: leadKey(storyId) };
+}
+
+function normalized(text: string): string {
+  return text.toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Vad som är fel i uppdragsvävarna. Körs i CI.
+ * - Varje story i en väv upplevs en gång.
+ * - Varje slut i en story som inte är vävens sista lämnar ett spår till en annan story i samma väv.
+ * - Varje spår pekar på en story som finns, hör till väven och kräver spåret.
+ * - Varje story i väven utom den första nås genom ett spår.
+ * - Ingen scen upprepas: ingen nodtext förekommer två gånger bland alla stories.
+ */
+export function webProblems(stories: readonly Story[]): string[] {
+  const out: string[] = [];
+  const byId = new Map(stories.map((s) => [s.id, s]));
+  const reached = new Set<string>();
+  for (const s of stories) {
+    if (!s.web) continue;
+    if (s.cooldown !== "once") out.push(`${s.id}: en story i en väv upplevs en gång (cooldown "once").`);
+    for (const node of Object.values(s.nodes)) {
+      for (const c of node.choices) {
+        for (const o of Object.values(c.outcomes)) {
+          if (!o) continue;
+          const leads = (o.effects ?? []).flatMap((e) =>
+            e.type === "knowledge" && e.key.startsWith("spår.") ? [e.key.slice("spår.".length)] : [],
+          );
+          for (const target of leads) {
+            const t = byId.get(target);
+            if (!t) out.push(`${s.id}/${node.id}/${c.id}: spåret leder till ${target}, som inte finns.`);
+            else if (t.web?.id !== s.web.id) out.push(`${s.id}: spåret till ${target} leder ut ur väven.`);
+            else if (!(t.requires ?? []).some((r) => r.type === "knows" && r.key === leadKey(target)))
+              out.push(`${target}: storyn kräver inte sitt spår och syns för tidigt.`);
+            else reached.add(target);
+          }
+          if (o.next === "END" && !s.web.final && leads.length === 0)
+            out.push(`${s.id}/${node.id}/${c.id}: slutet leder ingenstans. Lämna ett spår vidare i väven.`);
+        }
+      }
+    }
+  }
+  const webs = new Map<string, Story[]>();
+  for (const s of stories) if (s.web) webs.set(s.web.id, [...(webs.get(s.web.id) ?? []), s]);
+  for (const [id, list] of webs) {
+    const firsts = list.filter(
+      (s) => !(s.requires ?? []).some((r) => r.type === "knows" && r.key.startsWith("spår.")),
+    );
+    if (firsts.length !== 1) out.push(`väven ${id}: ska ha precis en första story, har ${firsts.length}.`);
+    if (!list.some((s) => s.web?.final)) out.push(`väven ${id}: saknar en sista story.`);
+    for (const s of list)
+      if (!firsts.includes(s) && !reached.has(s.id)) out.push(`${s.id}: inget spår leder hit.`);
+  }
+  const seen = new Map<string, string>();
+  for (const s of stories) {
+    for (const node of Object.values(s.nodes)) {
+      const texts = [node.text, ...(node.variants ?? []).map((v) => v.text)];
+      for (const t of texts) {
+        const k = normalized(t);
+        if (k.length < 40) continue;
+        const prev = seen.get(k);
+        if (prev && prev !== `${s.id}/${node.id}`) out.push(`${s.id}/${node.id}: samma scen som ${prev}.`);
+        else seen.set(k, `${s.id}/${node.id}`);
+      }
+    }
+  }
+  return out;
 }
