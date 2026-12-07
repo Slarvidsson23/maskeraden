@@ -559,14 +559,14 @@ isOneToOne: false
                   ]
                 },"character_night": {
                   Row: {
-                    "blood_paid": boolean,"character_id": string,"first_active_at": string,"hours_left": number,"hours_max": number,"hunt_failures": NonNullable<Json>,"night_id": string
+                    "blood_paid": boolean,"character_id": string,"exposure": number | null,"first_active_at": string,"hours_left": number,"hours_max": number,"humanity": number | null,"hunt_failures": NonNullable<Json>,"night_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "blood_paid"?: boolean,"character_id": string,"first_active_at"?: string,"hours_left"?: number,"hours_max"?: number,"hunt_failures"?: NonNullable<Json>,"night_id": string
+                    "blood_paid"?: boolean,"character_id": string,"exposure"?: number | null,"first_active_at"?: string,"hours_left"?: number,"hours_max"?: number,"humanity"?: number | null,"hunt_failures"?: NonNullable<Json>,"night_id": string
                   }
                   Update: {
-                    "blood_paid"?: boolean,"character_id"?: string,"first_active_at"?: string,"hours_left"?: number,"hours_max"?: number,"hunt_failures"?: NonNullable<Json>,"night_id"?: string
+                    "blood_paid"?: boolean,"character_id"?: string,"exposure"?: number | null,"first_active_at"?: string,"hours_left"?: number,"hours_max"?: number,"humanity"?: number | null,"hunt_failures"?: NonNullable<Json>,"night_id"?: string
                   }
                   Relationships: [
                     {
@@ -3789,9 +3789,6 @@ isOneToOne: false
 "my_court":
 { Args: { "p_character": string }; Returns: Json
                            },
-"night_compass":
-{ Args: { "p_character": string }; Returns: Json
-                           },
 "my_dossiers":
 { Args: { "p_character": string }; Returns: Json
                            },
@@ -3896,6 +3893,9 @@ isOneToOne: false
                            },
 "night_budget":
 { Args: { "p_blood": number,"p_blood_max": number,"p_willpower": number,"p_willpower_perm": number }; Returns: number
+                           },
+"night_compass":
+{ Args: { "p_character": string }; Returns: Json
                            },
 "note_knowledge":
 { Args: { "p_certainty": string,"p_character": string,"p_field": string,"p_persona": string,"p_value": string }; Returns: undefined
