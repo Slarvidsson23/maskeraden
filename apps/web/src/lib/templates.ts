@@ -558,6 +558,33 @@ export function render(o: Observation): Line {
         kind: "notice",
         text: `Du gick i god för ${label(o, "who")}, och hen höll inte. Harpyorna har noterat det, också om dig.`,
       };
+    case "shadow.felt":
+      return {
+        kind: "notice",
+        text: "Någon följde efter dig i natt. Du såg aldrig vem, men du kände blicken i nacken hela vägen.",
+      };
+    case "shadow.seen":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "who"))} följde efter dig i natt. Du vände dig om och såg hen.`,
+      };
+    case "blackmail.received":
+      return {
+        kind: "notice",
+        text: `${cap(label(o, "from"))} vet något om dig: ${s(p.secret).toLowerCase()}. Hen kräver ${s(p.amount)} K för att tiga. Svara under Kontakter.`,
+      };
+    case "blackmail.answered":
+      return {
+        kind: "notice",
+        text: p.paid
+          ? `${cap(label(o, "from"))} betalade ${s(p.amount)} K.`
+          : `${cap(label(o, "from"))} vägrar betala. Du kan sprida det du vet.`,
+      };
+    case "blackmail.revealed":
+      return {
+        kind: "notice",
+        text: `Det går ett rykte om dig i staden: ${s(p.secret).toLowerCase()}. Fler tittar åt ditt håll nu.`,
+      };
     case "offer.betrayed":
       return {
         kind: "notice",

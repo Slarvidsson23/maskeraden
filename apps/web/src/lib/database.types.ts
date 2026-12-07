@@ -163,6 +163,50 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"blackmail": {
+                  Row: {
+                    "amount": number,"answered_at": string | null,"chronicle_id": string,"created_at": string,"due_at": string,"field": string,"from_character_id": string,"from_persona_id": string,"id": string,"secret": string,"status": string,"to_character_id": string,"to_persona_id": string,"words": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"answered_at"?: string | null,"chronicle_id": string,"created_at"?: string,"due_at": string,"field": string,"from_character_id": string,"from_persona_id": string,"id"?: string,"secret": string,"status"?: string,"to_character_id": string,"to_persona_id": string,"words": string
+                  }
+                  Update: {
+                    "amount"?: number,"answered_at"?: string | null,"chronicle_id"?: string,"created_at"?: string,"due_at"?: string,"field"?: string,"from_character_id"?: string,"from_persona_id"?: string,"id"?: string,"secret"?: string,"status"?: string,"to_character_id"?: string,"to_persona_id"?: string,"words"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "blackmail_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blackmail_from_character_id_fkey"
+      columns: ["from_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blackmail_from_persona_id_fkey"
+      columns: ["from_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blackmail_to_character_id_fkey"
+      columns: ["to_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blackmail_to_persona_id_fkey"
+      columns: ["to_persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"board_post": {
                   Row: {
                     "body": string,"character_id": string,"chronicle_id": string,"created_at": string,"id": string,"persona_id": string,"place_id": string,"removed_at": string | null
@@ -2713,6 +2757,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"shadowing": {
+                  Row: {
+                    "created_at": string,"learned": number,"night_date": string,"observer_character_id": string,"persona_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"learned"?: number,"night_date": string,"observer_character_id": string,"persona_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"learned"?: number,"night_date"?: string,"observer_character_id"?: string,"persona_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shadowing_observer_character_id_fkey"
+      columns: ["observer_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shadowing_persona_id_fkey"
+      columns: ["persona_id"]
+isOneToOne: false
+      referencedRelation: "persona"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"side_room_invite": {
                   Row: {
                     "answered_at": string | null,"created_at": string,"from_character_id": string,"from_persona_id": string,"group_id": string,"id": string,"name": string,"room_scene_id": string | null,"scene_id": string,"status": string,"to_character_id": string,"to_persona_id": string
@@ -3157,6 +3227,15 @@ isOneToOne: false
               "capital": number,"influence": number,"intel": number,"sphere": string
             }[]
                            },
+"blackmail_answer":
+{ Args: { "p_character": string,"p_id": string,"p_pay": boolean }; Returns: string
+                           },
+"blackmail_reveal":
+{ Args: { "p_character": string,"p_id": string }; Returns: undefined
+                           },
+"blackmail_send":
+{ Args: { "p_amount_k": number,"p_character": string,"p_entry": string,"p_words": string }; Returns: string
+                           },
 "block_persona":
 { Args: { "p_block": boolean,"p_character": string,"p_persona": string }; Returns: undefined
                            },
@@ -3520,6 +3599,9 @@ isOneToOne: false
 { Args: { "p_character": string }; Returns: {
               "detail": string,"due_at": string,"key": string,"kind": string,"ref": string,"tab": string,"title": string,"view": string
             }[]
+                           },
+"my_blackmail":
+{ Args: { "p_character": string }; Returns: Json
                            },
 "my_boons":
 { Args: { "p_character": string }; Returns: {
@@ -3932,6 +4014,12 @@ isOneToOne: false
                            },
 "settle_npcs":
 { Args: { "p_scene": string }; Returns: undefined
+                           },
+"shadow_apply":
+{ Args: { "p_character": string,"p_learned": Json,"p_noticed": string,"p_persona": string }; Returns: undefined
+                           },
+"shadow_setup":
+{ Args: { "p_character": string,"p_persona": string }; Returns: Json
                            },
 "share_knowledge":
 { Args: { "p_character": string,"p_item": string,"p_persona": string }; Returns: undefined

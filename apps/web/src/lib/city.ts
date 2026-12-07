@@ -1,6 +1,6 @@
 /** Läsningar för livet i staden: tillhåll, rutiner, brev, rykten, kalender och stories. */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { callFn } from "./api.ts";
 import { Q } from "./queries.ts";
 import { rpc } from "./rpc.ts";
@@ -224,8 +224,11 @@ export function useStories(client: SupabaseClient | null, characterId: string | 
   const [stories, setStories] = useState<StoryListItem[] | null>(null);
   const [receipt, setReceipt] = useState<ChapterReceipt | null>(null);
   const [current, setCurrent] = useState<StoryView | null>(null);
+  // Bara det senaste svaret gäller. Ett äldre svar som kommer sent får inte skriva över ett val spelaren just gjort.
+  const seq = useRef(0);
   const reload = useCallback(async () => {
     if (!client || !characterId) return;
+    const mine = ++seq.current;
     const [l, c] = await Promise.all([
       callFn<{ stories: StoryListItem[]; receipt?: ChapterReceipt | null }>(
         client,
@@ -235,6 +238,7 @@ export function useStories(client: SupabaseClient | null, characterId: string | 
       ),
       callFn<{ current: StoryView | null }>(client, "stories/current", {}, { characterId }),
     ]);
+    if (mine !== seq.current) return;
     if (l.ok) {
       setStories(l.data.stories);
       setReceipt(l.data.receipt ?? null);
@@ -244,5 +248,10 @@ export function useStories(client: SupabaseClient | null, characterId: string | 
   useEffect(() => {
     void reload();
   }, [reload, refresh]);
-  return { stories, current, setCurrent, reload, receipt };
+  // Ett val som spelaren gör sätter läget direkt; ett svar som redan var på väg gäller då inte längre.
+  const set = useCallback((v: StoryView | null) => {
+    seq.current += 1;
+    setCurrent(v);
+  }, []);
+  return { stories, current, setCurrent: set, reload, receipt };
 }
