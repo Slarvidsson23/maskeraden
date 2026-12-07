@@ -4,7 +4,7 @@
  * en tvetydig relation upptäcks i CI och inte först i webbläsaren.
  */
 export const Q = {
-  account: "id, signum, adult_confirmed_at, conduct_accepted_at",
+  account: "id, signum, adult_confirmed_at, conduct_accepted_at, is_guest",
   places: "id, slug, name, kind, is_elysium, mood, description, rules, area_id, map_x, map_y",
   observation: "id, scene_id, template, params, channel, observed_at, shown_persona_ids, read_at",
   characterNight: "hours_left, hours_max, night:night_id (date, closed_at)",

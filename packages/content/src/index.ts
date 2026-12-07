@@ -22,3 +22,4 @@ export * from "./tidningen.ts";
 export * from "./akter.ts";
 export * from "./platser.ts";
 export * from "./tjanare.ts";
+export * from "./klan.ts";

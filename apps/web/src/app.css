@@ -2366,3 +2366,11 @@ button.mk-card:hover,
   margin-top: 12px;
   padding-top: 12px;
 }
+
+/* Färdiga rollpersoner: det som är lätt och det som är svårt, som på korten i Förvaltningen. */
+.premade-plus {
+  color: var(--sage, #3d7a5a);
+}
+.premade-minus {
+  color: var(--blood-text, #b8454f);
+}

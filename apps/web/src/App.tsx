@@ -1,6 +1,6 @@
 import { AmbitionCard, HumanityCard, PromisesCard, VowsCard } from "./views/Manniskan.tsx";
 import { PhoneDock, PhoneView } from "./views/Telefonen.tsx";
-import { RestButton } from "./views/Vila.tsx";
+import { RestartCard, RestButton } from "./views/Vila.tsx";
 import { ModeContext, useGameModeLoader } from "./lib/mode.ts";
 import { FeatsCard } from "./views/Bedrifter.tsx";
 import { useCallback, useEffect, useState } from "react";
@@ -50,7 +50,7 @@ import { fromHash, toHash } from "./lib/route.ts";
 import { useCityKnowledge, useOpenings, useSeason } from "./lib/staden.ts";
 import { CourtView } from "./views/CourtView.tsx";
 import { StaffView } from "./views/StaffView.tsx";
-import { CreatorView } from "./views/CreatorView.tsx";
+import { CreatorView, GuestStart } from "./views/CreatorView.tsx";
 import { HuntPanel } from "./views/HuntPanel.tsx";
 import { HavenView } from "./views/HavenView.tsx";
 import { RorelserView } from "./views/RorelserView.tsx";
@@ -257,6 +257,17 @@ export function App() {
     );
   if (!account?.signum || !account.adult_confirmed_at)
     return <OnboardingView client={supabase} onDone={reloadAccount} />;
+  // En gäst får standardrollpersonen direkt, utan rollskaparen.
+  if (account?.is_guest && characters.length === 0 && !error)
+    return (
+      <GuestStart
+        client={supabase}
+        onCreated={() => {
+          reloadCharacters();
+          setView("tonight");
+        }}
+      />
+    );
   if (creating || (characters.length === 0 && !error))
     return (
       <CreatorView
@@ -532,6 +543,9 @@ export function App() {
           onChanged={refresh}
         />
         <FeatsCard client={client} characterId={active.id} />
+        {mode === "solo" && (
+          <RestartCard client={client} characterId={active.id} name={persona.display_name} onDone={refresh} />
+        )}
         <HumanityCard client={client} character={active} humanity={fullSheet?.humanity ?? 7} />
         <PromisesCard client={client} characterId={active.id} />
         <PersonasPanel

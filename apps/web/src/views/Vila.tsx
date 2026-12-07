@@ -64,3 +64,56 @@ export function RestButton(props: {
     </div>
   );
 }
+
+/**
+ * Börja om från början: rollpersonen avslutas och staden stannar som den är. Den som vill göra andra val skapar en ny
+ * rollperson, som får en ny stad. Det går inte att ångra, så knappen frågar en gång till.
+ */
+export function RestartCard(props: {
+  client: SupabaseClient;
+  characterId: string;
+  name: string;
+  onDone: () => void;
+}) {
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function restart() {
+    setBusy(true);
+    setError(null);
+    const r = await callFn(props.client, "characters/restart", {}, { characterId: props.characterId });
+    setBusy(false);
+    if (!r.ok) return setError(r.error.detail);
+    props.onDone();
+  }
+  return (
+    <section className="mk-card mk-col" style={{ gap: 8, marginTop: 24 }} aria-labelledby="restart-h">
+      <h2 id="restart-h" className="t-ui-heading" style={{ margin: 0 }}>
+        Börja om från början
+      </h2>
+      <p className="t-prose-small" style={{ margin: 0 }}>
+        Vill du göra andra val? Då avslutas {props.name}, och du skapar en ny rollperson i en ny stad. Allt
+        börjar om: människorna, berättelserna och natten.
+      </p>
+      {asking ? (
+        <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }} role="group" aria-label="Börja om">
+          <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void restart()}>
+            Ja, avsluta {props.name.split(" ")[0]} och börja om
+          </button>
+          <button className="btn btn-quiet" type="button" onClick={() => setAsking(false)}>
+            Nej, fortsätt spela
+          </button>
+        </div>
+      ) : (
+        <button className="btn btn-quiet" type="button" onClick={() => setAsking(true)}>
+          Börja om
+        </button>
+      )}
+      {error && (
+        <p className="t-blood" role="alert" style={{ margin: 0 }}>
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}

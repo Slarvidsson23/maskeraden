@@ -9,6 +9,8 @@ export interface Account {
   signum: string | null;
   adult_confirmed_at: string | null;
   conduct_accepted_at: string | null;
+  /** Ett gästkonto från gästläget: en färdig rollperson, ingen e-post. */
+  is_guest?: boolean;
 }
 
 export function useAccount(client: SupabaseClient | null, signedIn: boolean) {

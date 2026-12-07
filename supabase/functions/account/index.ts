@@ -1,6 +1,7 @@
 // Konto: onboarding med signum, bekräftelse av 18 år och uppförandekoden.
 //   POST /account/onboarding  { signum, adult: true, conduct: true }
 //   POST /account/report      { observationId, reason }   Anmäl något till moderatorerna. Ingen annan spelare får veta.
+//   POST /account/guest       { adult: true, conduct: true }  Ett gästkonto utan registrering. Svarar med inloggningen
 //   POST /account/usage       { view, solo }              En vy öppnades. Bara summor sparas: varken konto eller roll
 import { corsHeaders, json, problem, readJson, subpath } from "../_shared/http.ts";
 import { dbError, requireUser, serviceClient } from "../_shared/supabase.ts";
@@ -10,6 +11,9 @@ const SIGNUM_RE = /^[A-Za-zÅÄÖåäö0-9_-]{3,24}$/;
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return problem("BAD_REQUEST", "Bara POST.");
+  // Gästläget: den som vill pröva får ett konto utan e-post och loggar in med det. Kontot skapas av spelservern, som
+  // sätter ett tak på hur många gäster som kommer i timmen.
+  if (subpath(req, "account") === "/guest") return await guest(req);
   const accountId = await requireUser(req);
   if (!accountId) return problem("UNAUTHENTICATED", "Logga in först.");
 
@@ -63,3 +67,28 @@ Deno.serve(async (req) => {
   }
   return problem("NOT_FOUND", "Okänd väg.");
 });
+
+const GUESTS_PER_HOUR = 60;
+
+async function guest(req: Request): Promise<Response> {
+  const b = await readJson(req);
+  if (b?.adult !== true)
+    return problem("BAD_REQUEST", "Du måste vara 18 år eller äldre.", { field: "adult" });
+  if (b?.conduct !== true) return problem("BAD_REQUEST", "Godkänn uppförandekoden.", { field: "conduct" });
+  const db = serviceClient();
+  const { data: n } = await db.rpc("guests_last_hour");
+  if (Number(n ?? 0) >= GUESTS_PER_HOUR)
+    return problem("DENIED", "Många prövar just nu. Försök igen om en stund, eller logga in med e-post.");
+  const id = crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  const password = btoa(String.fromCharCode(...bytes));
+  const email = `gast-${id}@gast.maskeraden.invalid`;
+  const { data: user, error } = await db.auth.admin.createUser({ email, password, email_confirm: true });
+  if (error || !user?.user) return problem("INTERNAL", "Gästkontot gick inte att skapa.");
+  const { error: e2 } = await db.rpc("mark_guest", {
+    p_account: user.user.id,
+    p_signum: `Gäst-${id.slice(0, 8)}`,
+  });
+  if (e2) return dbError(e2);
+  return json({ email, password }, 201);
+}

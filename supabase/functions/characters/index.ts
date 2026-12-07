@@ -1,6 +1,9 @@
 // Rollpersoner.
 //   POST /characters/validate  { draft }                       Kontrollera ett utkast (samma regler som klienten visar)
-//   POST /characters           { draft, concept, persona, contentLimits }  Skapa rollpersonen
+//   POST /characters           { draft, concept, persona, contentLimits, gender? }  Skapa rollpersonen
+//   POST /characters           { premade, gender, contentLimits? }  En av de fyra färdiga rollpersonerna (en gäst får alltid
+//                                                               standardrollpersonen)
+//   POST /characters/restart   {}                               Börja om: rollpersonen avslutas (bara i en egen stad)
 //   POST /characters/xp        { group, key }  Köp en punkt för XP (X-Character-Id)
 //   POST /characters/alias     { name, shortDesc, description?, cover: "none"|"disguise"|"mask" }  Nytt alias
 //   POST /characters/persona   { personaId|null }  Bär ett alias (null = det egna namnet)
@@ -50,6 +53,10 @@ import {
   disguise,
   shadow,
   investigateNpc,
+  clanStart,
+  premadeDraft,
+  premadeFor,
+  type Gender,
   retainerNight,
   RETAINER_TASKS,
   type RetainerTask,
@@ -104,33 +111,26 @@ Deno.serve(async (req) => {
   if (!accountId) return problem("UNAUTHENTICATED", "Logga in först.");
   const b = await readJson(req);
   if (b && subpath(req, "characters") === "/xp") return await buyXp(req, b);
-  if (
-    b &&
-    [
-      "/alias",
-      "/persona",
-      "/knowledge",
-      "/story",
-      "/consequence",
-      "/heal",
-      "/ambition",
-      "/vows",
-      "/block",
-      "/evidence/give",
-      "/evidence/offer",
-      "/evidence/answer",
-      "/evidence/fallback",
-      "/evidence/betray",
-      "/requests/send",
-      "/requests/answer",
-      "/facts/share",
-      "/openings/answer",
-      "/openings/decline",
-      "/factions",
-      "/clans",
-    ].includes(subpath(req, "characters"))
-  )
+  // Allt utom att skapa och kontrollera en rollperson görs som en rollperson (X-Character-Id). En fast lista här
+  // glömdes en gång bort för nya vägar, så att de svarade "Utkast saknas": därför går allt annat vidare.
+  if (b && !["/", "/validate"].includes(subpath(req, "characters")))
     return await personas(req, subpath(req, "characters"), b);
+  // En gäst får alltid standardrollpersonen. Den som väljer en färdig rollperson får dess utkast och namn.
+  const { data: acc } = await serviceClient().from("account").select("is_guest").eq("id", accountId).single();
+  const guest = acc?.is_guest === true;
+  const gender: Gender | null = b?.gender === "man" ? "man" : b?.gender === "kvinna" ? "kvinna" : null;
+  const premade = guest
+    ? premadeFor(GUEST_CLAN)
+    : typeof b?.premade === "string"
+      ? premadeFor(b.premade)
+      : undefined;
+  if (b && premade && subpath(req, "characters") === "/") {
+    const g: Gender = guest ? GUEST_GENDER : (gender ?? "kvinna");
+    b.draft = premadeDraft(premade);
+    b.concept = premade.concept;
+    b.persona = { name: premade.name[g], shortDesc: premade.shortDesc[g], appearance: premade.appearance[g] };
+    b.gender = g;
+  }
   if (!b || typeof b.draft !== "object" || b.draft === null) return problem("BAD_REQUEST", "Utkast saknas.");
   const draft = b.draft as CreationDraft;
 
@@ -189,8 +189,32 @@ Deno.serve(async (req) => {
     p_data: data,
   });
   if (error) return dbError(error);
+  // Klanens försprång: vem som redan känner rollen, vad hon vet och vad hon vet om några i staden.
+  const start = clanStart(draft.clan);
+  await db.rpc("start_character", {
+    p_character: id,
+    p_gender: (b.gender as string | undefined) ?? gender,
+    p_knows: start.knows,
+    p_facts: start.facts,
+    p_dossier: start.dossier.map((d) => {
+      const akt = dossierBySlug(d.npc);
+      const body =
+        d.field === "home"
+          ? akt?.home.text
+          : d.field === "routine"
+            ? akt?.routine
+            : d.field === "income"
+              ? akt?.income
+              : akt?.hunts?.text;
+      return { npc: d.npc, field: d.field, body: body ?? "" };
+    }),
+  });
   return json({ id }, 201);
 });
+
+/** Standardrollpersonen för gäster: en enda, så att alla som prövar möter samma början. */
+const GUEST_CLAN = "toreador";
+const GUEST_GENDER: Gender = "kvinna";
 
 const GROUPS = ["attributes", "abilities", "disciplines", "virtues", "humanity", "willpower"] as const;
 type Group = (typeof GROUPS)[number];
@@ -512,6 +536,11 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       later: via === "letter",
     });
   }
+  if (path === "/restart") {
+    const { error } = await db.rpc("retire_character", { p_character: characterId });
+    if (error) return dbError(error);
+    return json({ ok: true });
+  }
   if (path === "/rest") {
     const { data, error } = await db.rpc("rest", { p_character: characterId });
     if (error) return dbError(error);
@@ -724,7 +753,13 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       db.from("character_sheet").select("*").eq("character_id", characterId).single(),
     ]);
     if (!c || !sh) return problem("NOT_FOUND", "Rollpersonen finns inte.");
-    const out = pressNpc(toSheet(c as CharacterRow, sh as SheetRow), d, secret, cryptoRng());
+    const out = pressNpc(
+      toSheet(c as CharacterRow, sh as SheetRow),
+      d,
+      secret,
+      cryptoRng(),
+      clanStart((c as { true_clan?: string }).true_clan).dice.press,
+    );
     const { error } = await db.rpc("npc_press", {
       p_character: characterId,
       p_npc: d.slug,
@@ -832,6 +867,7 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     if (error) return dbError(error);
     return json({ ok: true });
   }
+  if (path !== "/alias") return problem("NOT_FOUND", "Okänd väg.");
   const name = str(b.name, 2, 60);
   const shortDesc = str(b.shortDesc, 3, 140);
   if (!name || !shortDesc) return problem("BAD_REQUEST", "Ge aliaset ett namn och en kort beskrivning.");

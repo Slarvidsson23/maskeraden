@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useState, type FormEvent } from "react";
+import { callFn } from "../lib/api.ts";
 
 /** Inloggning med e-postlänk, som är standard. Sidan ligger utanför fiktionen men har spelets ton. */
 export function LoginView({ client }: { client: SupabaseClient | null }) {
@@ -60,6 +61,59 @@ export function LoginView({ client }: { client: SupabaseClient | null }) {
           )}
         </form>
       )}
+      {client && state !== "sent" && <GuestEntry client={client} />}
     </main>
+  );
+}
+
+/**
+ * Gästläget: den som vill pröva kommer in utan e-post och får en färdig rollperson. Det enda som krävs är att man är
+ * 18 år och följer uppförandekoden, som för alla andra.
+ */
+function GuestEntry({ client }: { client: SupabaseClient }) {
+  const [ok, setOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function enter() {
+    setBusy(true);
+    setError(null);
+    const r = await callFn<{ email: string; password: string }>(client, "account/guest", {
+      adult: true,
+      conduct: true,
+    });
+    if (!r.ok) {
+      setBusy(false);
+      return setError(r.error.detail);
+    }
+    const { error: e } = await client.auth.signInWithPassword(r.data);
+    setBusy(false);
+    if (e) setError("Det gick inte att komma in som gäst. Försök igen om en stund.");
+  }
+  return (
+    <section
+      className="mk-col guest-entry"
+      style={{ marginTop: 40, maxWidth: 420 }}
+      aria-labelledby="guest-h"
+    >
+      <h2 id="guest-h" className="t-ui-heading">
+        Pröva utan att registrera dig
+      </h2>
+      <p className="t-prose-small muted" style={{ margin: 0 }}>
+        Du får en färdig rollperson, Mira Lind, och en egen stad. Inget sparas om dig utom det du gör i
+        spelet.
+      </p>
+      <label className="mk-row t-ui-caption" style={{ gap: 8, alignItems: "flex-start" }}>
+        <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+        <span>Jag är 18 år eller äldre och följer uppförandekoden.</span>
+      </label>
+      <button className="btn" type="button" disabled={!ok || busy} onClick={() => void enter()}>
+        {busy ? "Öppnar staden…" : "Gå in som gäst"}
+      </button>
+      {error && (
+        <p className="t-blood" role="alert" style={{ margin: 0, fontSize: 14 }}>
+          {error}
+        </p>
+      )}
+    </section>
   );
 }
