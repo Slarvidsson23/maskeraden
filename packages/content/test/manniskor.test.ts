@@ -45,7 +45,7 @@ describe("människorna på platserna", () => {
         s.id,
       ).toBe(true);
       expect(s.area).toBe(areaOf[c.place]);
-      expect(STORIES).toContain(s);
+      expect(STORIES.map((x) => x.id)).toContain(s.id);
     }
   });
 

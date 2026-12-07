@@ -99,6 +99,7 @@ import {
   RECRUITS,
   NPC_MOVES,
   BAND_MOVES,
+  seasonEpilogue,
   recruitByKey,
   retainerReport,
   clanStep,
@@ -563,6 +564,11 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     await npcMoves(db, characterId);
     // Det rollen har gjort kan ha gett henne en egenskap.
     const traits = await earnTraits(db, characterId);
+    // Säsongens slut i en egen stad: när säsongens huvudfrågor är avgjorda och kapitlet tar slut stänger spelservern
+    // säsongen, med en epilog ur det som hände, och nästa säsong börjar. Ingen spelledare behövs.
+    const season = (data as { chapter_done?: boolean } | null)?.chapter_done
+      ? await closeSoloSeason(db, characterId)
+      : null;
     // Den som har ett falskt tillhåll i protokollet kan bli påkommen: en natt på tio.
     const { data: h } = await db
       .from("haven")
@@ -586,7 +592,7 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
           p_items: items.map((n) => ({ headline: n.headline, body: n.body, area: n.area ?? null })),
         });
     }
-    return json({ ...(data as Record<string, unknown>), traits });
+    return json({ ...(data as Record<string, unknown>), traits, season });
   }
   if (path === "/shadow") {
     if (!isId(b.personaId)) return problem("BAD_REQUEST", "Vem skuggar du?");
@@ -1265,4 +1271,36 @@ async function npcMoves(db: ReturnType<typeof serviceClient>, characterId: strin
           p_loyalty: e.loyalty ?? 0,
         });
   }
+}
+
+/** Stänger säsongen i rollens egen stad när dess huvudfrågor är avgjorda. Svarar med säsongens nummer, eller null. */
+async function closeSoloSeason(
+  db: ReturnType<typeof serviceClient>,
+  characterId: string,
+): Promise<number | null> {
+  const { data: c } = await db.from("character").select("chronicle_id").eq("id", characterId).single();
+  if (!c) return null;
+  const { data: ch } = await db.from("chronicle").select("mode").eq("id", c.chronicle_id).single();
+  if (ch?.mode !== "solo") return null;
+  const { data: se } = await db
+    .from("season")
+    .select("id, number, title")
+    .eq("chronicle_id", c.chronicle_id)
+    .eq("status", "active")
+    .maybeSingle();
+  if (!se) return null;
+  const { data: mains } = await db
+    .from("scenario")
+    .select("slug, status, outcome:outcome_id (key)")
+    .eq("season_id", se.id)
+    .eq("kind", "main");
+  if (
+    !mains?.length ||
+    mains.some((m) => ["draft", "planned", "active", "resolution"].includes(m.status as string))
+  )
+    return null;
+  const outcome = (mains[0]!.outcome as unknown as { key: string } | null)?.key ?? null;
+  const epilogue = seasonEpilogue(Number(se.number), outcome);
+  const { error } = await db.rpc("close_season", { p_chronicle: c.chronicle_id, p_epilogue: epilogue });
+  return error ? null : Number(se.number);
 }

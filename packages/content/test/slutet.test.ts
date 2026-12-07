@@ -106,3 +106,12 @@ describe("Humanity 0 (M3)", () => {
     expect(r.sections.find((s) => s.heading === "Du")!.lines.join(" ")).toContain("börja om");
   });
 });
+
+describe("säsongens slut i en egen stad", () => {
+  it("epilogen bygger på hur huvudfrågan gick", async () => {
+    const { seasonEpilogue } = await import("../src/slutet.ts");
+    expect(seasonEpilogue(1, "revoke")).toContain("drog in sheriffens mandat");
+    expect(seasonEpilogue(1, null)).toContain("avgjordes aldrig");
+    expect(seasonEpilogue(2, null).length).toBeGreaterThan(3);
+  });
+});

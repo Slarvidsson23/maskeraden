@@ -8,7 +8,9 @@ import {
   hunt,
   isDenied,
   huntConsequences,
+  huntPreview,
   type HuntMethodId,
+  type HuntPreview,
   type HuntRights,
 } from "../../../packages/rules-engine/src/index.ts";
 import { problem } from "./http.ts";
@@ -155,4 +157,45 @@ export async function runHunt(db: SupabaseClient, characterId: string, r: HuntRe
     return { data: { ...saved, conscience: moral.conscience?.result ?? null } };
   }
   return { data: saved };
+}
+
+/** Förutsättningarna före en jakt: pott, svårighet och skälen. Inga tärningar, ingen tid. */
+export async function previewHunt(
+  db: SupabaseClient,
+  characterId: string,
+  areaId: string,
+  method: HuntMethodId,
+): Promise<{ data: HuntPreview } | { response: Response }> {
+  const [{ data: c }, { data: s }, { data: area }, { data: grounds }] = await Promise.all([
+    db.from("character").select("*").eq("id", characterId).single(),
+    db.from("character_sheet").select("*").eq("character_id", characterId).single(),
+    db
+      .from("area")
+      .select("id, hunt_difficulty, capacity_left, exposure, district:district_id (chronicle_id)")
+      .eq("id", areaId)
+      .maybeSingle(),
+    db.rpc("hunting_grounds", { p_character: characterId }),
+  ]);
+  if (!c || !s) return { response: problem("NOT_FOUND", "Rollpersonen finns inte.") };
+  const district = area?.district as unknown as { chronicle_id: string } | null;
+  if (!area || district?.chronicle_id !== c.chronicle_id)
+    return { response: problem("NOT_FOUND", "Området finns inte.") };
+  const ground = (
+    grounds as { area_id: string; rights: HuntRights; failures_tonight: number }[] | null
+  )?.find((g) => g.area_id === area.id);
+  const sheet = toSheet(c as CharacterRow, s as SheetRow);
+  const bg = (s.backgrounds ?? {}) as Record<string, number>;
+  const out = huntPreview({
+    sheet,
+    clan: c.true_clan ?? "",
+    bloodMax: generationLimits(c.temp_generation ?? c.true_generation ?? 13).maxBlood,
+    selfControl: Number((s.virtues as Record<string, number>)?.self_control ?? 1),
+    area: { huntDifficulty: area.hunt_difficulty, capacityLeft: area.capacity_left, exposure: area.exposure },
+    rights: ground?.rights ?? "none",
+    method,
+    failuresTonight: ground?.failures_tonight ?? 0,
+    backgrounds: { fame: bg.fame ?? 0, domain: bg.domain ?? 0, herd: bg.herd ?? 0 },
+  });
+  if (isDenied(out)) return { response: problem("DENIED", out.reason, { reason: out.code }) };
+  return { data: out };
 }

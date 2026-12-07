@@ -350,3 +350,18 @@ export function reckoning(i: EndingInput): Reckoning {
     ],
   };
 }
+
+/**
+ * Säsongens epilog i en egen stad, när säsongens huvudfrågor är avgjorda. Säsong I avslutas med hur frågan om kaj 4
+ * gick. Det rollen själv gjorde står i redovisningen; epilogen är stadens version.
+ */
+export function seasonEpilogue(season: number, outcome: string | null): string {
+  if (season === 1)
+    return [
+      outcome ? (CITY[outcome] ?? "Frågan om kaj 4 avgjordes.") : "Frågan om kaj 4 avgjordes aldrig.",
+      "Vinterhamn går in i en ny vinter. Hamnens arrende ska säljas, och alla som har något att förlora har börjat räkna.",
+    ].join(" ");
+  if (season === 2)
+    return "Arrendet är sålt, och någon har gått i borgen. Camarillan har hört talas om Vinterhamn.";
+  return "Staden har fått svar på frågan om vem som äger natten. Det är inte ett svar alla tycker om.";
+}
