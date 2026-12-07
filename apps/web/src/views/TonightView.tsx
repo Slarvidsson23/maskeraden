@@ -43,8 +43,12 @@ export function TonightView(props: {
   /** Finns ett nästa drag? Då är det huvudknappen, och "Gå ut i natten" blir ett alternativ. */
   hasNextMove?: boolean;
   blood?: { current: number; max: number } | null;
-  /** Kapitlets fråga, nästa avgörande och Maskeraden och människan. */
-  compass?: React.ReactNode;
+  /** Vänster marginal: kapitlet, dess fråga och nätterna. */
+  chapter?: React.ReactNode;
+  /** Höger marginal: bandet, löftena och människan. Kalendern och vilan läggs till under. */
+  margin?: React.ReactNode;
+  /** Kapitlets natt, för överrubriken. */
+  chapterNight?: { night: number; nights: number } | null;
   /** Säsongen som pågår. Utan säsong visas bara kapitlet. */
   season?: Season | null;
   /** Rollen har vilat och den nya natten hämtas: inget annat visas förrän den är spelklar. */
@@ -59,125 +63,105 @@ export function TonightView(props: {
   const { characters, error } = props;
   const active = characters?.find((c) => c.status === "active");
   const primary = active?.persona.find((p) => p.is_primary) ?? active?.persona[0];
+  const calendar = props.events && props.events.length > 0 && (
+    <section className="marginal-del" aria-labelledby="kalendern">
+      <h2 id="kalendern" className="marginal-rubrik">
+        I kalendern
+      </h2>
+      <ul className="marginal-lista">
+        {props.events.slice(0, 3).map((e) => (
+          <li key={e.id}>
+            <button className="lank-knapp" onClick={() => props.onCalendar?.(e.id)}>
+              {e.title}
+            </button>
+            <span className="muted">
+              {" "}
+              {when(e.starts_at)} · {e.place}
+              {e.my_status === "yes" && " · du kommer"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
   return (
-    <section>
-      <SanctionBanner sanctions={props.sanctions ?? []} />
-      <div className="overline">
-        {props.season
-          ? `Säsong ${roman(props.season.number)} · ${props.season.title} · kapitel ${props.season.chapter}`
-          : "Kapitel 1 · Isläggning"}
+    <section className="natt-uppslag">
+      <div className="natt-sidan">
+        <SanctionBanner sanctions={props.sanctions ?? []} />
+        <div className="overline natt-overrubrik">
+          {props.season
+            ? `Säsong ${roman(props.season.number)} · ${props.season.title} · kapitel ${props.season.chapter}`
+            : "Vinterhamn"}
+          {props.chapterNight && ` · natt ${props.chapterNight.night} av ${props.chapterNight.nights}`}
+        </div>
+        <h1 className="t-display-l natt-rubrik">
+          {primary ? `God natt, ${primary.display_name.split(" ")[0]}.` : "God natt."}
+        </h1>
+        {error && (
+          <p className="t-blood" role="alert">
+            {error}
+          </p>
+        )}
+        {active && props.preparing && (
+          <p className="t-prose" role="status" aria-busy="true">
+            Natten förbereds. Staden räknar det som hände medan du sov …
+          </p>
+        )}
+        {active && !props.preparing && (
+          <>
+            {props.ambitionCard}
+            {props.sinceLast}
+            {/* Nattboken: en fråga per sida. Det pågående först, sedan det som kräver svar och högst två förslag. */}
+            <section className="natt-val" aria-labelledby="natt-val-h">
+              <h2 id="natt-val-h" className="overline">
+                Vad gör du i natt?
+              </h2>
+              {props.waiting}
+              {props.attention}
+              {props.hoursLeft === 0 && (
+                <NightSpent onNavigate={props.onNavigate} solo={!!props.rest} hoursMax={props.hoursMax} />
+              )}
+              {props.nextMoves}
+              <button className="lank-knapp natt-ut" onClick={props.onGo}>
+                {props.inScene ? `Tillbaka till ${props.inScene} →` : "Gå ut i staden på egen hand →"}
+              </button>
+            </section>
+            {/* Någon i staden behöver något: det kräver ett svar och står kvar synligt. */}
+            {props.openings}
+            <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
+            {props.lotsInvite}
+          </>
+        )}
+        {characters && characters.length > 0 && !active && (
+          <div className="mk-card" style={{ marginTop: 24, maxWidth: 520 }}>
+            <p className="t-prose" style={{ marginTop: 0 }}>
+              Du har ingen aktiv rollperson.
+            </p>
+            <button className="btn btn-primary" onClick={props.onCreate}>
+              Skapa rollperson
+            </button>
+          </div>
+        )}
       </div>
-      <h1 className="t-display-l" style={{ margin: "6px 0 4px" }}>
-        {primary ? `God natt, ${primary.display_name.split(" ")[0]}.` : "God natt."}
-      </h1>
-      {error && (
-        <p className="t-blood" role="alert">
-          {error}
-        </p>
-      )}
-      {active && props.preparing && (
-        <p className="mk-card t-prose" role="status" aria-busy="true">
-          Natten förbereds. Staden räknar det som hände medan du sov …
-        </p>
-      )}
       {active && !props.preparing && (
         <>
-          {(props.hoursLeft != null || props.blood) && (
-            <div className="night-strip" aria-label="Nattens läge">
-              {props.blood && (
-                <div className="night-stat">
-                  <span className="overline">Blod</span>
-                  <span className="vials vials-small" aria-hidden="true">
-                    {Array.from({ length: props.blood.max }, (_, i) => (
-                      <i key={i} className={i < props.blood!.current ? "f" : ""} />
-                    ))}
-                  </span>
-                  <span className="t-mono">
-                    Blod {props.blood.current} av {props.blood.max}
-                  </span>
-                </div>
-              )}
-              {props.hoursLeft != null && (
-                <div className="night-stat">
-                  <span className="overline">Timmar</span>
-                  <span className="hour-pips" aria-hidden="true">
-                    {Array.from({ length: props.hoursMax ?? HOURS_PER_NIGHT }, (_, i) => (
-                      <i key={i} className={i < (props.hoursLeft ?? 0) ? "f" : ""} />
-                    ))}
-                  </span>
-                  <span className="t-amber t-ui-body">
-                    {props.rest
-                      ? props.hoursLeft > 0
-                        ? `${props.hoursLeft} av ${props.hoursMax ?? HOURS_PER_NIGHT} timmar kvar i natt`
-                        : "Natten är förbrukad"
-                      : props.hoursLeft > 0
-                        ? `${props.hoursLeft} av ${HOURS_PER_NIGHT} timmar kvar i natt · nya timmar kl. 06.00`
-                        : `Natten är förbrukad · nya timmar ${untilNextNightText()}`}
-                  </span>
-                  {props.rest}
-                </div>
-              )}
-            </div>
-          )}
-          {/* Det pågående eller nästa ärendet först, sedan det som kräver svar och högst två förslag. Kompassen,
-              valen som hör till första natten och återblicken kommer efter (granskningens F5). */}
-          {props.waiting}
-          {props.attention}
-          {props.hoursLeft === 0 && (
-            <NightSpent onNavigate={props.onNavigate} solo={!!props.rest} hoursMax={props.hoursMax} />
-          )}
-          {props.nextMoves}
-          {props.compass}
-          {props.lotsInvite}
-          {props.ambitionCard}
-          {props.sinceLast}
-          <NewsFeed news={props.paper ?? []} />
-          <p className="t-prose muted" style={{ maxWidth: 560, marginTop: 24 }}>
-            {props.inScene
-              ? `Du är på ${props.inScene}.`
-              : props.hasNextMove
-                ? "Eller gå ut i staden på egen hand."
-                : "Staden väntar. Vart går du först?"}
-          </p>
-          <button className={props.hasNextMove ? "btn" : "btn btn-primary"} onClick={props.onGo}>
-            {props.inScene ? `Tillbaka till ${props.inScene}` : "Gå ut i natten"}
-          </button>
-          {props.openings}
-          <ScenarioCards scenarios={props.scenarios ?? []} clues={props.clues ?? []} />
-          {props.events && props.events.length > 0 && (
-            <section aria-labelledby="kalendern" style={{ maxWidth: 640 }}>
-              <h2 id="kalendern" className="overline" style={{ marginTop: 32 }}>
-                I kalendern
-              </h2>
-              <div className="mk-col" style={{ marginTop: 8 }}>
-                {props.events.slice(0, 3).map((e) => (
-                  <button
-                    key={e.id}
-                    className="mk-card pick"
-                    style={{ textAlign: "left" }}
-                    onClick={() => props.onCalendar?.(e.id)}
-                  >
-                    <div className="t-ui-label">{e.title}</div>
-                    <div className="t-ui-caption muted">
-                      {when(e.starts_at)} · {e.place}
-                      {e.my_status === "yes" && " · du kommer"}
-                    </div>
-                  </button>
-                ))}
+          <aside className="natt-kapitel" aria-label="Kapitlet">
+            {props.chapter}
+          </aside>
+          <aside className="natt-marginal" aria-label="Marginalen">
+            {props.margin}
+            {calendar}
+            <NewsFeed news={props.paper ?? []} />
+            {props.rest && (
+              <div className="marginal-del natt-vila">
+                {props.rest}
+                <p className="t-ui-caption muted" style={{ margin: 0 }}>
+                  Natten slutar när du säger det.
+                </p>
               </div>
-            </section>
-          )}
+            )}
+          </aside>
         </>
-      )}
-      {characters && characters.length > 0 && !active && (
-        <div className="mk-card" style={{ marginTop: 24, maxWidth: 520 }}>
-          <p className="t-prose" style={{ marginTop: 0 }}>
-            Du har ingen aktiv rollperson.
-          </p>
-          <button className="btn btn-primary" onClick={props.onCreate}>
-            Skapa rollperson
-          </button>
-        </div>
       )}
     </section>
   );

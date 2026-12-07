@@ -291,10 +291,10 @@ export function WaitingPanel(props: {
       </p>
     );
   return (
-    <section aria-labelledby="waiting-heading" style={{ marginTop: 32, maxWidth: 640 }}>
-      <h2 id="waiting-heading" className="overline" style={{ margin: 0 }}>
+    <section aria-labelledby="waiting-heading" className="natt-del">
+      <h3 id="waiting-heading" className="overline" style={{ margin: 0 }}>
         Väntar på dig
-      </h2>
+      </h3>
       {error && (
         <p role="alert" className="t-blood">
           {error}
