@@ -430,6 +430,8 @@ export interface StoryContext {
   insights?: readonly string[];
   /** Löftena från första natten som rollen har gett och ännu inte brutit. */
   vows?: readonly string[];
+  /** Löften rollen redan har brutit en gång. Förvandlingen visar första gången; kvittot säger när det händer igen. */
+  brokenVows?: readonly string[];
 }
 
 /** Får spelaren möta valet med sina innehållsgränser? "Tonas ned" tillåter, "Inte alls" döljer. */
@@ -757,6 +759,8 @@ export interface StepResult {
    * när ett försök aldrig blev en gärning.
    */
   moral: MoralReceipt | null;
+  /** Löften som bröts igen: de står redan i Förvandlingen, och kvittot hänvisar dit. */
+  vowsAgain: readonly string[];
 }
 
 export interface MoralReceipt {
@@ -775,6 +779,14 @@ export function moralLine(m: MoralReceipt): string {
   const act = m.act.replace(/^./, (x) => x.toLowerCase()).replace(/[.!]$/, "");
   const rule = `Vid mänsklighet ${m.humanity} prövar synder på nivå ${m.humanity} och lägre samvetet`;
   return `Det du gjorde: ${act}. En synd på nivå ${m.level}. ${rule}, så det prövades${m.tested ? "" : " inte"}.`;
+}
+
+/** Kvittots rad när ett redan brutet löfte bryts igen (omtestet 7 december). */
+export function vowAgainLine(vow: string, tie?: Tie | null): string {
+  const line = VOWS[vow] ? personalize(VOWS[vow]!, tie) : null;
+  return line
+    ? `Du bröt löftet ”${line}” igen. Första gången står i Förvandlingen, i din dagbok.`
+    : "Du bröt ett löfte igen. Första gången står i Förvandlingen, i din dagbok.";
 }
 
 export function choose(
@@ -854,6 +866,7 @@ export function choose(
     beast,
     minutes: out.minutes ?? null,
     moral,
+    vowsAgain: breaks.filter((v) => ctx.brokenVows?.includes(v)),
   };
 }
 

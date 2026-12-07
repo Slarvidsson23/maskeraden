@@ -74,6 +74,8 @@ export function RestartCard(props: {
   characterId: string;
   name: string;
   onDone: () => void;
+  /** En gäst börjar om som Mira; att välja en annan rollperson kräver ett eget konto (omtestet, NG5). */
+  guest?: boolean;
 }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -92,13 +94,25 @@ export function RestartCard(props: {
         Börja om från början
       </h2>
       <p className="t-prose-small" style={{ margin: 0 }}>
-        Vill du göra andra val? Då avslutas {props.name}, och du skapar en ny rollperson i en ny stad. Allt
-        börjar om: människorna, berättelserna och natten.
+        {props.guest
+          ? `Vill du göra andra val? Då avslutas ${props.name}, och du börjar om som Mira Lind i en ny stad. Som gäst spelar du alltid Mira; med ett eget konto kan du välja en annan rollperson.`
+          : `Vill du göra andra val? Då avslutas ${props.name}, och du skapar en ny rollperson i en ny stad.`}{" "}
+        Allt börjar om: människorna, berättelserna och natten.
       </p>
       {asking ? (
         <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }} role="group" aria-label="Börja om">
-          <button className="btn btn-primary" type="button" disabled={busy} onClick={() => void restart()}>
-            Ja, avsluta {props.name.split(" ")[0]} och börja om
+          <button
+            className="btn btn-primary"
+            type="button"
+            disabled={busy}
+            aria-busy={busy}
+            onClick={() => void restart()}
+          >
+            {busy
+              ? "Staden byggs om …"
+              : props.guest
+                ? "Ja, starta om som Mira"
+                : `Ja, avsluta ${props.name.split(" ")[0]} och börja om`}
           </button>
           <button className="btn btn-quiet" type="button" onClick={() => setAsking(false)}>
             Nej, fortsätt spela
@@ -106,7 +120,7 @@ export function RestartCard(props: {
         </div>
       ) : (
         <button className="btn btn-quiet" type="button" onClick={() => setAsking(true)}>
-          Börja om
+          {props.guest ? "Starta om som Mira" : "Börja om"}
         </button>
       )}
       {error && (

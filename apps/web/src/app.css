@@ -1334,22 +1334,35 @@ button.mk-card:hover,
   position: relative;
   overflow: visible;
 }
+/* Kartbild och ruta sida vid sida på bred skärm, rutan under kartan på smal (NG2). */
+.kart-yta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4, 16px);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .kart-yta {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .kart-info {
+    position: sticky;
+    top: 72px;
+  }
+}
 .kart-info {
-  position: absolute;
-  z-index: 5;
-  width: min(320px, 80vw);
-  transform: translate(16px, -16px);
-  box-shadow: var(--shadow-2, 0 8px 24px rgba(0, 0, 0, 0.35));
-  animation: kart-info-in 140ms ease-out;
+  min-width: 0;
 }
-.kart-info.vanster {
-  transform: translate(calc(-100% - 16px), -16px);
+.kart-info.tom {
+  border-style: dashed;
 }
-.kart-info.uppat {
-  transform: translate(16px, calc(-100% + 16px));
+.kart-traff {
+  fill: transparent;
+  pointer-events: all;
 }
-.kart-info.vanster.uppat {
-  transform: translate(calc(-100% - 16px), calc(-100% + 16px));
+.kart-instruktion {
+  font: 14px/1.5 var(--font-ui);
+  margin: 8px 0 0;
 }
 .kart-info-rad {
   justify-content: space-between;
@@ -1358,30 +1371,6 @@ button.mk-card:hover,
 }
 .kart-plats.on .kart-plats-markor {
   fill: var(--brass);
-}
-@keyframes kart-info-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kart-info {
-    animation: none;
-  }
-}
-@media (max-width: 720px) {
-  .kart-info,
-  .kart-info.vanster,
-  .kart-info.uppat,
-  .kart-info.vanster.uppat {
-    position: static;
-    transform: none;
-    width: auto;
-    margin-top: 8px;
-  }
 }
 .map-frame {
   border: 1px solid var(--line);
@@ -1645,7 +1634,7 @@ button.mk-card:hover,
   stroke-width: 2.5;
 }
 .kart-omrade:focus-visible circle {
-  stroke: var(--frost);
+  stroke: var(--focus);
 }
 .kart-plats-markor {
   fill: var(--blood);
@@ -1887,6 +1876,8 @@ button.mk-card:hover,
   top: var(--space-4);
   max-height: calc(100vh - 2 * var(--space-4));
   overflow-y: auto;
+  /* Telefonknappen står i nedre högra hörnet: ingen text får hamna under den (NG3). */
+  padding-bottom: 80px;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -1912,12 +1903,18 @@ button.mk-card:hover,
   padding: 4px 8px;
   color: inherit;
   font: inherit;
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: 14px;
+  line-height: 1.4;
   cursor: pointer;
 }
+/* Tre olika signaler: hovring ger en tunn linje, fokus en ring, aktiv mässing (NG3). */
 .rail-link:hover {
-  border-left-color: var(--line);
+  border-left-color: var(--line-strong, var(--line));
+  background: var(--surface-2);
+}
+.rail-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
 }
 .rail-link.on {
   border-left-color: var(--brass);
@@ -1928,8 +1925,8 @@ button.mk-card:hover,
 }
 .rail-sub {
   display: block;
-  font-size: 11px;
-  color: var(--ink-faint);
+  font-size: 12px;
+  color: var(--ink-muted);
 }
 .rail-dot {
   display: inline-block;
@@ -2289,6 +2286,12 @@ button.mk-card:hover,
     display: none;
   }
 }
+@media (min-width: 721px) {
+  /* Huvudytan slutar ovanför telefonknappen (NG3). */
+  .main {
+    padding-bottom: 88px;
+  }
+}
 
 /* Personakterna: en rad per människa, akten fälls ut. */
 .dossier-head {
@@ -2625,4 +2628,20 @@ button.mk-card:hover,
   float: right;
   margin: -6px -6px 0 6px;
   min-width: 44px;
+}
+
+/* Medan ett ställe öppnas efter ett klick (NG1). */
+.landing-note {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  z-index: 60;
+}
+/* Ett ställe som en genväg landar på har luft ovanför sig, under statusraden. */
+[id^="story-"],
+[id^="event-"],
+[id^="place-"] {
+  scroll-margin-top: 72px;
 }

@@ -1,4 +1,4 @@
-import { HUNT_METHODS, TRAIT_LABEL, type HuntMethodId } from "@maskeraden/rules-engine";
+import { HUNT_METHODS, TRAIT_LABEL, type HuntMethodId, hoursWord } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
@@ -98,7 +98,7 @@ export function HuntPanel(props: {
             </span>
           )}
           {props.hoursLeft !== null && (
-            <span className="chip chip-amber">{props.hoursLeft} timmar kvar i natt</span>
+            <span className="chip chip-amber">{hoursWord(props.hoursLeft)} kvar i natt</span>
           )}
         </span>
       </div>

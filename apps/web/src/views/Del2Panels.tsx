@@ -2,7 +2,7 @@ import { KartBild } from "./KartBild.tsx";
 import { Icon } from "@maskeraden/ui";
 import { layoutMap } from "../lib/kartlayout.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { CityMapData, Evidence, NewsItem, Settings, SheriffDesk, Summons, Wanted } from "../lib/del2.ts";
 import type { Contact, HuntingGround, Place, SceneParticipant } from "../lib/game.ts";
@@ -72,12 +72,19 @@ export function CityMap(props: {
     leaving.current = window.setTimeout(() => setHover(null), 300);
   };
   // En fastnålad ruta stängs med Escape och med sin egen knapp (omtestet 7 december).
+  // Escape och stängknappen lämnar fokus på markören som öppnade rutan, även när fokus var inne i rutan (NG2).
+  const close = useCallback(() => {
+    setPinned((p) => {
+      if (p) window.setTimeout(() => document.getElementById(`kart-${p.kind}-${p.id}`)?.focus(), 0);
+      return null;
+    });
+  }, []);
   useEffect(() => {
     if (!pinned) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setPinned(null);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
-  }, [pinned]);
+  }, [pinned, close]);
   if (!props.map) return <p className="muted">Hämtar kartan…</p>;
   const layout = layoutMap(props.map, props.places);
   const areas = props.map.areas
@@ -105,20 +112,23 @@ export function CityMap(props: {
     };
   });
   const focus = hover ?? pinned;
-  const toggle = (f: MapFocus) => setPinned((p) => (p && p.kind === f.kind && p.id === f.id ? null : f));
+  // Ett klick visar det som klickades, inte det muspekaren passerade nyss.
+  const toggle = (f: MapFocus) => {
+    if (leaving.current) window.clearTimeout(leaving.current);
+    setHover(null);
+    setPinned((p) => (p && p.kind === f.kind && p.id === f.id ? null : f));
+  };
   const isOn = (kind: MapFocus["kind"], id: string) =>
     (pinned?.kind === kind && pinned.id === id) || (hover?.kind === kind && hover.id === id);
 
   // Informationsrutan: placeras vid platsen på kartan, eller under kartan på smala skärmar.
   let info: ReactNode = null;
-  let at: { x: number; y: number } | null = null;
   if (focus?.kind === "area") {
     const area = areas.find((a) => a.id === focus.id);
     if (area) {
       const ground = props.grounds.find((g) => g.area_id === area.id);
       const here = shownPlaces.filter((p) => p.area_id === area.id);
       const stories = (props.stories ?? []).filter((s) => s.area === area.name && s.status !== "resting");
-      at = { x: area.x!, y: area.y! };
       info = (
         <>
           <div className="t-title" style={{ fontSize: 20 }}>
@@ -170,7 +180,6 @@ export function CityMap(props: {
     const p = shownPlaces.find((x) => x.id === focus.id);
     if (p) {
       const area = areas.find((a) => a.id === p.area_id);
-      at = { x: p.map_x!, y: p.map_y! };
       info = (
         <>
           <div className="t-title" style={{ fontSize: 20 }}>
@@ -195,124 +204,166 @@ export function CityMap(props: {
 
   return (
     <section style={{ marginBottom: 16 }}>
-      <div className="map-frame kart-ram">
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          role="group"
-          aria-label="Karta över Vinterhamn"
-          style={{ width: "100%" }}
-          className="kart-svg"
-        >
-          <KartBild />
-          {districts.map(
-            (d) =>
-              d && (
-                <text key={d.id} x={d.x + d.w / 2} y={d.y + 22} textAnchor="middle" className="kart-stadsdel">
-                  {d.name.toUpperCase()}
-                </text>
-              ),
-          )}
-          {areas.map((a) => (
-            <g
-              key={a.id}
-              className={`kart-omrade${isOn("area", a.id) ? " on" : ""}`}
-              onClick={() => toggle({ kind: "area", id: a.id })}
-              onMouseEnter={() => enter({ kind: "area", id: a.id })}
-              onMouseLeave={leave}
-              role="button"
-              tabIndex={0}
-              aria-label={`${a.name}, ${STATUS_TEXT[a.status] ?? a.status}`}
-              aria-pressed={pinned?.kind === "area" && pinned.id === a.id}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  toggle({ kind: "area", id: a.id });
-                }
-              }}
-            >
-              <circle
-                cx={sx(a.x!)}
-                cy={sy(a.y!)}
-                r={40}
-                fill={STATUS_FILL[a.status] ?? "var(--surface-2)"}
-                fillOpacity={0.22}
-                stroke={a.mine ? "var(--brass)" : (STATUS_FILL[a.status] ?? "var(--line)")}
-                strokeWidth={a.mine ? 3 : 1.4}
-                strokeDasharray={a.status === "vacant" ? "5 4" : undefined}
-              />
-              <text x={sx(a.x!)} y={sy(a.y!) + 58} textAnchor="middle" className="kart-namn">
-                {a.name}
-              </text>
-            </g>
-          ))}
-          {shownPlaces.map((p) => (
-            <g
-              key={p.id}
-              className={`kart-plats${isOn("place", p.id) ? " on" : ""}`}
-              onClick={() => toggle({ kind: "place", id: p.id })}
-              onMouseEnter={() => enter({ kind: "place", id: p.id })}
-              onMouseLeave={leave}
-              role="button"
-              tabIndex={0}
-              aria-label={`${p.name}: visa mer`}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  toggle({ kind: "place", id: p.id });
-                }
-              }}
-            >
-              <g transform={`translate(${sx(p.map_x!)} ${sy(p.map_y!)})`}>
-                <rect
-                  x={-7}
-                  y={-7}
-                  width={14}
-                  height={14}
-                  transform="rotate(45)"
-                  className="kart-plats-markor"
-                />
-              </g>
-              {/* Namnet ligger på den sida där det får plats, så att det inte klipps mot kanten (granskningens F6). */}
-              <text
-                x={sx(p.map_x!) + (p.map_x! > 70 ? -14 : 14)}
-                y={sy(p.map_y!) + 5}
-                textAnchor={p.map_x! > 70 ? "end" : "start"}
-                className="kart-platsnamn"
-              >
-                {p.name}
-              </text>
-            </g>
-          ))}
-        </svg>
-        {info && at && (
-          <div
-            className={`mk-card kart-info${at.x > 55 ? " vanster" : ""}${at.y > 55 ? " uppat" : ""}`}
-            style={{ left: `${at.x}%`, top: `${at.y}%` }}
-            role="region"
-            aria-label="Om stället på kartan"
-            onMouseEnter={() => leaving.current && window.clearTimeout(leaving.current)}
-            onMouseLeave={leave}
+      <div className="kart-yta">
+        <div className="map-frame kart-ram">
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            role="group"
+            aria-label="Karta över Vinterhamn"
+            style={{ width: "100%" }}
+            className="kart-svg"
           >
-            {pinned && !hover && (
-              <button
-                type="button"
-                className="btn btn-quiet kart-info-stang"
-                aria-label="Stäng rutan"
-                onClick={() => setPinned(null)}
-              >
-                ×
-              </button>
+            <KartBild />
+            {districts.map(
+              (d) =>
+                d && (
+                  <text
+                    key={d.id}
+                    x={d.x + d.w / 2}
+                    y={d.y + 22}
+                    textAnchor="middle"
+                    className="kart-stadsdel"
+                  >
+                    {d.name.toUpperCase()}
+                  </text>
+                ),
             )}
-            {info}
-          </div>
-        )}
+            {areas.map((a) => (
+              <g
+                key={a.id}
+                id={`kart-area-${a.id}`}
+                className={`kart-omrade${isOn("area", a.id) ? " on" : ""}`}
+                onClick={() => toggle({ kind: "area", id: a.id })}
+                onMouseEnter={() => enter({ kind: "area", id: a.id })}
+                onMouseLeave={leave}
+                role="button"
+                tabIndex={0}
+                aria-label={`${a.name}, ${STATUS_TEXT[a.status] ?? a.status}`}
+                aria-pressed={pinned?.kind === "area" && pinned.id === a.id}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggle({ kind: "area", id: a.id });
+                  }
+                }}
+              >
+                {/* Området tar emot klick på ringen och namnet, inte i mitten där platserna ligger (NG2). */}
+                <circle
+                  cx={sx(a.x!)}
+                  cy={sy(a.y!)}
+                  r={40}
+                  fill="none"
+                  stroke="transparent"
+                  strokeWidth={16}
+                  pointerEvents="stroke"
+                />
+                <circle
+                  cx={sx(a.x!)}
+                  cy={sy(a.y!)}
+                  r={40}
+                  pointerEvents="none"
+                  fill={STATUS_FILL[a.status] ?? "var(--surface-2)"}
+                  fillOpacity={0.22}
+                  stroke={a.mine ? "var(--brass)" : (STATUS_FILL[a.status] ?? "var(--line)")}
+                  strokeWidth={a.mine ? 3 : 1.4}
+                  strokeDasharray={a.status === "vacant" ? "5 4" : undefined}
+                />
+                <text x={sx(a.x!)} y={sy(a.y!) + 58} textAnchor="middle" className="kart-namn">
+                  {a.name}
+                </text>
+              </g>
+            ))}
+            {shownPlaces.map((p) => (
+              <g
+                key={p.id}
+                id={`kart-place-${p.id}`}
+                className={`kart-plats${isOn("place", p.id) ? " on" : ""}`}
+                onClick={() => toggle({ kind: "place", id: p.id })}
+                onMouseEnter={() => enter({ kind: "place", id: p.id })}
+                onMouseLeave={leave}
+                role="button"
+                tabIndex={0}
+                aria-label={`${p.name}: visa mer`}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggle({ kind: "place", id: p.id });
+                  }
+                }}
+              >
+                {/* Markören och namnet är en gemensam träffyta, minst 32 px hög (NG2). */}
+                <rect
+                  className="kart-traff"
+                  x={p.map_x! > 70 ? sx(p.map_x!) - 14 - labelWidth(p.name) : sx(p.map_x!) - 12}
+                  y={sy(p.map_y!) - 16}
+                  width={labelWidth(p.name) + 26}
+                  height={32}
+                  rx={4}
+                />
+                <g transform={`translate(${sx(p.map_x!)} ${sy(p.map_y!)})`} pointerEvents="none">
+                  <rect
+                    x={-7}
+                    y={-7}
+                    width={14}
+                    height={14}
+                    transform="rotate(45)"
+                    className="kart-plats-markor"
+                  />
+                </g>
+                {/* Namnet ligger på den sida där det får plats, så att det inte klipps mot kanten (granskningens F6). */}
+                <text
+                  x={sx(p.map_x!) + (p.map_x! > 70 ? -14 : 14)}
+                  y={sy(p.map_y!) + 5}
+                  textAnchor={p.map_x! > 70 ? "end" : "start"}
+                  className="kart-platsnamn"
+                  pointerEvents="none"
+                >
+                  {p.name}
+                </text>
+              </g>
+            ))}
+          </svg>
+        </div>
+        {/* Rutan står bredvid kartan på bred skärm och under den på smal, så att den aldrig skymmer en markör (NG2). */}
+        <div
+          className={`mk-card kart-info${info ? "" : " tom"}`}
+          role="region"
+          aria-label="Om stället på kartan"
+          aria-live="polite"
+          onMouseEnter={() => leaving.current && window.clearTimeout(leaving.current)}
+          onMouseLeave={leave}
+        >
+          {info ? (
+            <>
+              {pinned && !hover && (
+                <button
+                  type="button"
+                  className="btn btn-quiet kart-info-stang"
+                  aria-label="Stäng rutan"
+                  onClick={close}
+                >
+                  ×
+                </button>
+              )}
+              {info}
+            </>
+          ) : (
+            <p className="t-ui-caption muted" style={{ margin: 0 }}>
+              Välj ett område eller en plats.
+            </p>
+          )}
+        </div>
       </div>
-      <p className="t-ui-caption muted">
-        Håll muspekaren över ett område eller en plats för att se mer. Klicka för att nåla fast rutan, och gå
-        dit därifrån. Escape stänger den.
+      <p className="kart-instruktion muted">
+        Välj en plats på kartan eller i listan. Enter öppnar. Escape stänger.
       </p>
     </section>
   );
+}
+
+/** Ungefärlig bredd på ett platsnamn i kartans typsnitt, för träffytan. */
+function labelWidth(name: string): number {
+  return Math.round(name.length * 8.6);
 }
 
 const PLACE_KIND: Record<string, string> = {

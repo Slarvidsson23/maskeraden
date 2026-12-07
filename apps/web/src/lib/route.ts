@@ -73,3 +73,60 @@ export function parseTarget(to: string): NavTarget {
     ? { kind: "view", view: v, ...(okItem ? { item: okItem } : {}) }
     : { kind: "view", view: "tonight" };
 }
+
+/**
+ * Ursprunget för en navigering: kontrollen som skickade spelaren vidare. Sparas i den historikpost hon lämnar, så
+ * att Tillbaka kan ge den fokus igen (omtestet 7 december, NG1). Bär bara det som redan står på skärmen.
+ */
+export interface NavOrigin {
+  id?: string;
+  text?: string;
+}
+
+/** Sparar kontrollen som har fokus i den nuvarande historikposten, innan vyn byts. */
+export function rememberOrigin(): void {
+  const el = document.activeElement as HTMLElement | null;
+  if (!el || el === document.body) return;
+  const origin: NavOrigin = el.id
+    ? { id: el.id }
+    : { text: (el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 120) };
+  if (!origin.id && !origin.text) return;
+  window.history.replaceState(origin, "", window.location.hash || "#/");
+}
+
+/** Ger fokus åt den sparade kontrollen när den har ritats, annars åt vyns rubrik. */
+export function restoreOrigin(origin: NavOrigin | null): void {
+  let tries = 0;
+  const t = window.setInterval(() => {
+    tries += 1;
+    const el = findOrigin(origin);
+    const fallback = tries >= 15 ? document.querySelector<HTMLElement>("main h1, main h2") : null;
+    const target = el ?? fallback;
+    if (!target) return;
+    window.clearInterval(t);
+    if (!target.matches("button, a, input, select, textarea, [tabindex]"))
+      target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView?.({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
+  }, 100);
+}
+
+function findOrigin(origin: NavOrigin | null): HTMLElement | null {
+  if (!origin) return null;
+  if (origin.id) return document.getElementById(origin.id);
+  if (!origin.text) return null;
+  const all = document.querySelectorAll<HTMLElement>(
+    "main button, main a, nav button, nav a, aside button, aside a",
+  );
+  for (const el of all) {
+    const name = (el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 120);
+    if (name === origin.text) return el;
+  }
+  return null;
+}
+
+export function prefersReducedMotion(): boolean {
+  return (
+    typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}

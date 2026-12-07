@@ -1,3 +1,4 @@
+import { hoursWord } from "@maskeraden/rules-engine";
 /** Berättelser i staden: öppningar i I natt, och det rollen vet, har och har mött i Kontakter. */
 import { useMultiplayer } from "../lib/mode.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -46,7 +47,7 @@ export function OpeningsPanel(props: {
             <div className="t-ui-caption muted">
               {o.from_label}
               {o.place && ` · ${o.place}`} · svara senast {when(o.deadline)}
-              {o.cost_hours > 0 ? ` · kostar ${o.cost_hours} timmar` : " · kostar inga timmar"}
+              {o.cost_hours > 0 ? ` · kostar ${hoursWord(o.cost_hours)}` : " · kostar ingen tid"}
             </div>
             <div className="t-ui-label" style={{ marginTop: 4 }}>
               {o.title}
