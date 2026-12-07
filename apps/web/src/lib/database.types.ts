@@ -625,14 +625,14 @@ isOneToOne: true
                   ]
                 },"chronicle": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"open_clans": (string)[],"slug": string,"timezone": string,"updated_at": string
+                    "created_at": string,"id": string,"mode": string,"name": string,"open_clans": (string)[],"slug": string,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"open_clans"?: (string)[],"slug": string,"timezone"?: string,"updated_at"?: string
+                    "created_at"?: string,"id"?: string,"mode"?: string,"name": string,"open_clans"?: (string)[],"slug": string,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"open_clans"?: (string)[],"slug"?: string,"timezone"?: string,"updated_at"?: string
+                    "created_at"?: string,"id"?: string,"mode"?: string,"name"?: string,"open_clans"?: (string)[],"slug"?: string,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
