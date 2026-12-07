@@ -266,6 +266,25 @@ export interface Outcome {
   /** Text som visas innan nästa nod, till exempel vad slaget ledde till. */
   text?: string;
   effects?: readonly Effect[];
+  /**
+   * Det som skrivs i hovets protokoll när det här händer: beslutet, vem som ansvarar och när det ska vara gjort.
+   * Seneschalen skickar protokollet när mötet är slut.
+   */
+  minutes?: { decision: string; owner: string; deadline?: string };
+}
+
+/** Mötesunderlaget inför ett möte vid hovet, som seneschalen skickar ut i förväg. */
+export interface CourtBrief {
+  /** Mötets fråga. */
+  question: string;
+  /** Vem som beslutar. */
+  decides: string;
+  /** Förslagen, med hur långt de har kommit. */
+  proposals: readonly { text: string; status: string }[];
+  /** Kända positioner: vem som står var. */
+  positions: readonly { who: string; stance: string }[];
+  /** Det rollen bör tänka på. */
+  risks: readonly string[];
 }
 
 export interface Choice {
@@ -302,6 +321,11 @@ export interface Choice {
   showWhenUnavailable?: boolean;
   roll?: { pool: readonly TraitRef[]; difficulty: number };
   outcomes: { success?: Outcome; failure?: Outcome; botch?: Outcome; auto?: Outcome };
+  /**
+   * Odjuret kan ta över repliken när rollen är hungrig. Hon slår Självbehärskning mot 7 innan hon talar; går det
+   * illa säger Odjuret `label` i stället, och `outcome` gäller.
+   */
+  beast?: { label: string; outcome: Outcome };
 }
 
 export interface StoryNode {
@@ -359,6 +383,8 @@ export interface Story {
    * kunskap med nyckeln `spår.<story>`), utom i vävens sista. Se `webProblems`.
    */
   web?: { id: string; title: string; final?: boolean };
+  /** Mötesunderlaget, för ett möte vid hovet. Visas innan mötet börjar. */
+  brief?: CourtBrief;
 }
 
 export interface StoryContext {
@@ -546,6 +572,31 @@ export interface ChoiceView {
   binding: { confirm: string; witnesses: string } | null;
   /** Inför alla, eller enskilt. */
   audience: "public" | "private" | null;
+  /** Vad Odjuret skulle säga i stället, när rollen är hungrig och valet kan tas över. */
+  beast: string | null;
+  /** Vid hovet: vad valet brukar leda till för Maskeraden, Människligheten och förtroendet. */
+  tends: string[] | null;
+}
+
+/** Vad ett val brukar leda till, läst ur det vanliga utfallet. Bara riktningen, aldrig detaljerna. */
+function tendsOf(c: Choice): string[] {
+  const out = c.outcomes.auto ?? c.outcomes.success;
+  const fx = out?.effects ?? [];
+  const tends: string[] = [];
+  const exposure = fx.reduce(
+    (n, e) => n + (e.type === "exposure" ? e.amount : e.type === "trace" ? 1 : 0),
+    0,
+  );
+  if (exposure > 0) tends.push("Maskeraden tunnas ut");
+  else if (exposure < 0) tends.push("Maskeraden stärks");
+  if (c.sin || fx.some((e) => e.type === "humanity" && e.amount < 0)) tends.push("Människligheten prövas");
+  const trust = fx.reduce(
+    (n, e) => n + (e.type === "npc" ? (e.delta ?? 0) : e.type === "relation" ? (e.trust ?? 0) : 0),
+    0,
+  );
+  if (trust > 0) tends.push("Förtroendet växer");
+  else if (trust < 0) tends.push("Förtroendet sjunker");
+  return tends;
 }
 
 /** En begriplig förklaring till ett känt krav. Dolda krav förklaras aldrig. */
@@ -607,6 +658,11 @@ export function viewNode(
       binding: c.binding
         ? { confirm: personalize(c.binding.confirm, tie), witnesses: personalize(c.binding.witnesses, tie) }
         : null,
+      beast:
+        c.beast && ok && isHungry(ctx)
+          ? `Du är hungrig. Sviker Självbehärskningen säger Odjuret: ${personalize(c.beast.label, tie)}`
+          : null,
+      tends: story.register === "court" ? tendsOf(c) : null,
       helps: c.roll
         ? `${c.roll.pool.map((r) => TRAIT_LABEL[r.split(".")[1] ?? ""] ?? r).join(" + ")} mot ${c.roll.difficulty}. ` +
           `Du slår ${poolOf(ctx, c.roll.pool)} tärningar.`
@@ -642,6 +698,10 @@ export interface StepResult {
   next: string | "END";
   text: string | null;
   effects: Effect[];
+  /** Odjuret: höll rollen emot, eller tog det över repliken? Null när det inte prövades. */
+  beast: "held" | "took" | null;
+  /** Det som skrivs i hovets protokoll. */
+  minutes: Outcome["minutes"] | null;
 }
 
 export function choose(
@@ -659,11 +719,20 @@ export function choose(
   if (!(c.requires ?? []).every((r) => meets(ctx, r))) return deny("REQUIREMENT", "Det kan du inte göra.");
   let r: Roll | null = null;
   let key: StepResult["outcome"] = "auto";
-  if (c.roll) {
+  // Odjuret först: en hungrig roll slår Självbehärskning innan hon talar.
+  let beast: StepResult["beast"] = null;
+  if (c.beast && isHungry(ctx)) {
+    const held = roll({ pool: Math.max(1, ctx.selfControl), difficulty: 7 }, rng);
+    beast = held.result === "success" ? "held" : "took";
+  }
+  if (c.roll && beast !== "took") {
     r = roll({ pool: poolOf(ctx, c.roll.pool), difficulty: c.roll.difficulty }, rng);
     key = r.result;
   }
-  const out = c.outcomes[key] ?? (key === "botch" ? c.outcomes.failure : undefined) ?? c.outcomes.auto;
+  const out =
+    beast === "took"
+      ? c.beast!.outcome
+      : (c.outcomes[key] ?? (key === "botch" ? c.outcomes.failure : undefined) ?? c.outcomes.auto);
   if (!out) return deny("INVALID", "Storyn saknar ett utfall här.");
   // Bandets namn i det som visas efteråt: lägen och insikter.
   const effects: Effect[] = (out.effects ?? []).map((e) => personalizeEffect(e, ctx.tie));
@@ -693,13 +762,20 @@ export function choose(
     next: out.next,
     text: out.text ? personalize(out.text, ctx.tie) : null,
     effects,
+    beast,
+    minutes: out.minutes ?? null,
   };
 }
 
 /** Noderna som ett val i noden kan leda till (inte END). */
+/** Alla utfall ett val kan få, också när Odjuret tar över. */
+function outcomesOf(c: Choice): Outcome[] {
+  return [...Object.values(c.outcomes), c.beast?.outcome].filter((o): o is Outcome => !!o);
+}
+
 function exits(node: StoryNode): string[] {
   return node.choices.flatMap((c) =>
-    Object.values(c.outcomes)
+    outcomesOf(c)
       .filter((o): o is Outcome => !!o && o.next !== "END")
       .map((o) => o.next),
   );
@@ -707,7 +783,7 @@ function exits(node: StoryNode): string[] {
 
 /** Kan noden leda direkt till ett slut? */
 function endsHere(node: StoryNode): boolean {
-  return node.choices.some((c) => Object.values(c.outcomes).some((o) => o?.next === "END"));
+  return node.choices.some((c) => outcomesOf(c).some((o) => o.next === "END"));
 }
 
 /**
@@ -754,8 +830,9 @@ export function validateStory(story: Story): string[] {
         problems.push(`Valet ${node.id}/${c.id} har slag men inget utfall för framgång.`);
       if (c.roll && !c.outcomes.failure)
         problems.push(`Valet ${node.id}/${c.id} har slag men inget utfall för misslyckande.`);
-      for (const o of outs) {
-        if (!o) continue;
+      if (c.beast && !c.beast.label.trim())
+        problems.push(`Valet ${node.id}/${c.id} har ett odjur utan replik.`);
+      for (const o of outcomesOf(c)) {
         if (o.next !== "END" && !story.nodes[o.next])
           problems.push(`Valet ${node.id}/${c.id} leder till ${o.next}, som saknas.`);
       }
@@ -766,8 +843,8 @@ export function validateStory(story: Story): string[] {
     else if (!canEnd.has(id)) problems.push(`Från noden ${id} finns ingen väg till ett slut.`);
   for (const node of Object.values(story.nodes))
     for (const c of node.choices)
-      for (const o of Object.values(c.outcomes))
-        for (const e of o?.effects ?? [])
+      for (const o of outcomesOf(c))
+        for (const e of o.effects ?? [])
           if (
             e.type === "later" &&
             (e.nights < 1 || e.nights > 28 || e.effects.some((x) => x.type === "later"))
@@ -791,8 +868,8 @@ export function validateStory(story: Story): string[] {
       // Ett nedtonat val får inte avslöja dolda lägen: klockor, ämbeten eller vem bifiguren litar på.
       if (c.showWhenUnavailable && (c.requires ?? []).some(hidden))
         problems.push(`Valet ${node.id}/${c.id} visas nedtonat men beror på ett dolt läge.`);
-      for (const o of Object.values(c.outcomes))
-        for (const e of o?.effects ?? []) {
+      for (const o of outcomesOf(c))
+        for (const e of o.effects ?? []) {
           const why = effectProblem(e);
           if (why) problems.push(`Valet ${node.id}/${c.id}: ${why}`);
         }

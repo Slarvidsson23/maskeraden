@@ -2497,3 +2497,22 @@ button.mk-card:hover,
 .spark-dot.spark-blood {
   fill: var(--blood);
 }
+
+/* Mötesunderlaget inför hovet. */
+.brief-card {
+  margin: 8px 0 12px;
+  max-width: 65ch;
+}
+.brief-card summary {
+  cursor: pointer;
+}
+.brief-list {
+  margin: 8px 0 0;
+}
+.brief-list dd {
+  margin: 0 0 6px;
+}
+.brief-list ul {
+  margin: 2px 0;
+  padding-left: 18px;
+}

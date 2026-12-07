@@ -200,6 +200,8 @@ Deno.serve(async (req) => {
       revision: Number(run.revision ?? 0),
       register: story.register ?? (story.type === "personal" ? "private" : "street"),
       lastText: log.length ? log[log.length - 1]!.text : null,
+      // Underlaget står kvar tills första repliken är sagd.
+      brief: log.length === 0 ? (story.brief ?? null) : null,
       // En inre röst tar ordet. Samma steg ger samma röst, också efter en omladdning.
       voice: innerVoice(ctx, `${run.id}:${run.node_id}`),
       ...view,
@@ -236,6 +238,8 @@ Deno.serve(async (req) => {
           area: areaName.get(s.area) ?? s.area,
           hours: s.hours,
           thread: s.thread ?? null,
+          // Mötesunderlaget inför ett möte vid hovet.
+          brief: s.brief ?? null,
           // Uppdragsväven storyn hör till: ett spår ledde hit.
           web: s.web ? { title: s.web.title } : null,
           // Ett samtal: med vem, och om hen står där rollen står just nu.
@@ -591,6 +595,26 @@ Deno.serve(async (req) => {
         });
       }
     }
+    // Hovets protokoll: seneschalen skickar det när mötet är slut, en gång per möte.
+    if (!r.replay && step.minutes) {
+      const m = step.minutes;
+      const sms = [
+        `Protokoll, ${story.title.toLowerCase()}.`,
+        `Beslut: ${m.decision}`,
+        `Ansvarig: ${m.owner}.`,
+        ...(m.deadline ? [`Senast: ${m.deadline}.`] : []),
+        "C. H.",
+      ].join("\n");
+      await db.rpc("npc_move", {
+        p_character: characterId,
+        p_key: `protokoll.${active.id}`,
+        p_npc: "carl-holm",
+        p_text: `Seneschalen Carl Holm har skickat protokollet från ${story.title.toLowerCase()}.`,
+        p_sms: sms,
+        p_effects: [],
+        p_blood_max: L.bloodMax,
+      });
+    }
     // Det nya läget läses om, så att valen speglar blod och flaggor efter steget.
     const after = r.done ? null : await load(db, characterId);
     const { data: run } = await db
@@ -608,10 +632,17 @@ Deno.serve(async (req) => {
         ...(step.conscience?.result === "held"
           ? ["Ditt samvete höll. Du känner skulden, men du är fortfarande du."]
           : []),
+        ...(step.beast === "took"
+          ? ["Hungern talade åt dig. Det var Odjuret som tog ordet."]
+          : step.beast === "held"
+            ? ["Odjuret ville tala. Du höll det tillbaka."]
+            : []),
+        ...(step.minutes && !r.replay ? ["Seneschalen skriver det i protokollet."] : []),
         ...resultNotes(r.applied ?? [], NAMES),
         ...step.effects.flatMap((e) => (e.type === "business" ? [e.note] : [])),
       ],
       conscience: step.conscience ? step.conscience.result : null,
+      beast: step.beast,
       current: !r.done && after && run ? viewOf(run as Run, after.ctx) : null,
     });
   }
