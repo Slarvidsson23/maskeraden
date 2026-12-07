@@ -3547,7 +3547,7 @@ isOneToOne: false
 { Args: { "p_harpy": string,"p_marker": string,"p_reason": string }; Returns: undefined
                            },
 "court_board":
-{ Args: Record<PropertyKey, never>; Returns: {
+{ Args: { "p_character": string }; Returns: {
               "holder_epithet": string,"holder_name": string,"holder_persona_id": string,"kind": string,"name": string,"office_id": string,"piece": string,"scope_clan": string
             }[]
                            },

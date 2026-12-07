@@ -57,22 +57,26 @@ export interface MyCharacter {
 export function useMyCharacters(client: SupabaseClient | null, signedIn: boolean) {
   const [characters, setCharacters] = useState<MyCharacter[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const reload = useCallback(() => {
-    if (!client || !signedIn) return;
-    client
-      .from("character")
-      .select(Q.myCharacters)
-      // En avslutad rollperson (Börja om) finns kvar i databasen men spelas inte längre.
-      .neq("status", "retired")
-      .order("created_at")
-      .then(({ data, error: e }) => {
-        if (e) {
-          console.error(e);
-          setError("Det gick inte att hämta dina rollpersoner.");
-          setCharacters([]);
-        } else setCharacters((data ?? []) as unknown as MyCharacter[]);
-      });
+  const reload = useCallback((): Promise<void> => {
+    if (!client || !signedIn) return Promise.resolve();
+    return Promise.resolve(
+      client
+        .from("character")
+        .select(Q.myCharacters)
+        // En avslutad rollperson (Börja om) finns kvar i databasen men spelas inte längre.
+        .neq("status", "retired")
+        .order("created_at")
+        .then(({ data, error: e }) => {
+          if (e) {
+            console.error(e);
+            setError("Det gick inte att hämta dina rollpersoner.");
+            setCharacters([]);
+          } else setCharacters((data ?? []) as unknown as MyCharacter[]);
+        }),
+    );
   }, [client, signedIn]);
-  useEffect(reload, [reload]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
   return { characters, error, reload };
 }

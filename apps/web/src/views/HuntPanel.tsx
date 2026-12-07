@@ -1,4 +1,4 @@
-import { HUNT_METHODS, type HuntMethodId } from "@maskeraden/rules-engine";
+import { HUNT_METHODS, TRAIT_LABEL, type HuntMethodId } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
@@ -150,8 +150,8 @@ export function HuntPanel(props: {
             {HUNT_METHODS[method].pitch}
           </p>
           <p className="t-ui-caption muted" style={{ margin: 0 }}>
-            Pott: {HUNT_METHODS[method].pool.join(" + ")}. Tar en timme av natten, också om du inte hittar
-            något.
+            Pott: {HUNT_METHODS[method].pool.map((t) => TRAIT_LABEL[t] ?? t).join(" och ")}. Tar en timme av
+            natten, också om du inte hittar något.
           </p>
           {preview && (
             <p className="t-ui-caption" style={{ margin: "4px 0 0" }} aria-live="polite">

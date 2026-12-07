@@ -116,6 +116,9 @@ function Game(props: { session: SessionState }) {
   const closeToast = useCallback(() => setToast(null), []);
   const [tour, setTour] = useState<TourId | null>(null);
   const [bug, setBug] = useState(false);
+  const [syncing, setSyncing] = useState<null | "action" | "night">(null);
+  const openBug = useCallback(() => setBug(true), []);
+  const closeBug = useCallback(() => setBug(false), []);
   const [lotsTick, setLotsTick] = useState(0);
   const closeTour = useCallback(() => setTour(null), []);
   const [contactsTab, setContactsTab] = useState<"people" | "factions" | "clans">("people");
@@ -235,7 +238,11 @@ function Game(props: { session: SessionState }) {
     pilotTick + viewSeq,
   );
   const ending = useEnding(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
-  const compass = useCompass(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
+  const { compass, fresh: compassFresh } = useCompass(
+    supabase,
+    view === "tonight" ? (active?.id ?? null) : null,
+    pilotTick + viewSeq,
+  );
   const season = useSeason(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick + viewSeq);
   const city = useCityKnowledge(supabase, view === "contacts" ? (active?.id ?? null) : null, pilotTick);
   // Tidningen läses i alla vyer: den står i I natt och i telefonen, som finns bredvid allt på en dator.
@@ -298,11 +305,15 @@ function Game(props: { session: SessionState }) {
   const firstMeetingDone = !nadjaStory || nadjaStory.status === "resting";
   const court = useCourt(supabase, view === "court" ? (active?.id ?? null) : null, tick);
   const staffRoles = useStaffRoles(supabase, signedIn);
-  const refresh = () => {
+  // Efter en handling: allt som visar rollens läge hämtas om, och tills servern har svarat står det att staden
+  // uppdateras i stället för gamla siffror bredvid ett nytt kvitto (R2 i omtestet).
+  const refresh = (kind: "action" | "night" = "action"): Promise<void> => {
+    setSyncing(kind);
     setTick((t) => t + 1);
     setPilotTick((t) => t + 1);
-    reloadCharacters();
-    void reloadNews();
+    return Promise.all([reloadCharacters(), reloadNews()])
+      .then(() => undefined)
+      .finally(() => setSyncing(null));
   };
 
   if (session.status === "loading")
@@ -387,15 +398,18 @@ function Game(props: { session: SessionState }) {
             hoursLeft={night?.hours_left ?? null}
             hoursMax={night?.hours_max ?? null}
             onGo={goTo}
+            syncing={syncing !== null || !compassFresh}
           />
         }
+        preparing={syncing === "night"}
         rest={
           active && mode === "solo" ? (
             <RestButton
               client={client}
               characterId={active.id}
               hoursLeft={night?.hours_left ?? null}
-              onRested={(r) => {
+              onRested={async (r) => {
+                await Promise.all([refresh("night"), reloadScene()]);
                 setToast({
                   key: Date.now(),
                   text:
@@ -407,8 +421,6 @@ function Game(props: { session: SessionState }) {
                       : "") +
                     (r.traits?.length ? ` ${r.traits.join(" ")}` : ""),
                 });
-                refresh();
-                reloadScene();
               }}
             />
           ) : undefined
@@ -565,6 +577,7 @@ function Game(props: { session: SessionState }) {
             setCurrent={stories.setCurrent}
             onDone={refresh}
             onGo={goTo}
+            vowsPending={active.kind === "vampire" && !active.vows_chosen_at}
           />
         )}
       </>
@@ -875,6 +888,7 @@ function Game(props: { session: SessionState }) {
             onDone={refresh}
             onGo={goTo}
             scope="here"
+            vowsPending={active.kind === "vampire" && !active.vows_chosen_at}
           />
           <div className="scene-tools">
             <ObservePanel
@@ -948,8 +962,9 @@ function Game(props: { session: SessionState }) {
         nightProgress={nightProgress(new Date())}
         hoursLeft={active ? (night?.hours_left ?? null) : null}
         hoursMax={active ? (night?.hours_max ?? null) : null}
+        syncing={syncing !== null}
         onLots={active ? () => setTour("valkommen") : undefined}
-        onBug={() => setBug(true)}
+        onBug={openBug}
         badges={{ ...attentionBadges(attention), scenes: windows.length }}
         fresh={{ inbox: (unread.inbox ?? 0) > 0 }}
         staff={staffRoles.length > 0}
@@ -969,10 +984,7 @@ function Game(props: { session: SessionState }) {
           </PhoneDock>
         )}
         <Toast message={toast} onClose={closeToast} />
-        {bug && (
-          <BugDialog client={client} view={toHash(view).replace(/^#\//, "")} onClose={() => setBug(false)} />
-        )}
-        {bug && <BugDialog client={client} view={toHash(view).slice(2)} onClose={() => setBug(false)} />}
+        {bug && <BugDialog client={client} view={toHash(view).replace(/^#\//, "")} onClose={closeBug} />}
         {tour && <Lotsen tour={tour} view={view} onNavigate={setView} onClose={closeTour} />}
       </AppShell>
     </ModeContext.Provider>

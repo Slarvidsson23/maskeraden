@@ -431,7 +431,9 @@ export function useCourt(client: SupabaseClient | null, characterId: string | nu
   const [inbox, setInbox] = useState<CourtCase[]>([]);
   useEffect(() => {
     if (!client || !characterId) return;
-    rpc(client, "court_board").then(({ data }) => setBoard((data ?? []) as CourtSeat[]));
+    rpc(client, "court_board", { p_character: characterId }).then(({ data }) =>
+      setBoard((data ?? []) as CourtSeat[]),
+    );
     client
       .from("edict")
       .select(Q.edicts)

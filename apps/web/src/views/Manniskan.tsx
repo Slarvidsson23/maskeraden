@@ -217,7 +217,8 @@ export function VowsCard(props: { client: SupabaseClient; character: MyCharacter
       </h2>
       <p className="t-prose-small muted" style={{ margin: 0, maxWidth: 620 }}>
         Välj högst tre. Ingen annan ser dem. Om du en natt gör det du sa att du aldrig skulle göra, står båda
-        meningarna i din dagbok, bredvid varandra.
+        meningarna i din dagbok, bredvid varandra. Löftena gäller från det att du sparar dem; det du redan har
+        gjort räknas inte som ett brott mot dem.
       </p>
       <fieldset className="mk-col" style={{ border: 0, padding: 0, gap: 4 }}>
         <legend className="t-ui-label">Jag skulle aldrig …</legend>

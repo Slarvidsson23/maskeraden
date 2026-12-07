@@ -68,7 +68,7 @@ export function PhoneView(props: {
   onGo?: (to: string) => void;
 }) {
   const [app, setApp] = useState<App>("home");
-  const compass = useCompass(app === "calendar" ? props.client : null, props.characterId, app);
+  const { compass } = useCompass(app === "calendar" ? props.client : null, props.characterId, app);
   const [with_, setWith] = useState<Contact | null>(null);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -431,8 +431,22 @@ function Bank(props: { client: SupabaseClient; characterId: string }) {
  * Telefonen bredvid berättelsen på en dator: en knapp nere i hörnet som öppnar den i en låda, så att spelaren kan
  * skriva till någon utan att lämna det hon gör. På mobilen är telefonen en egen vy i navigationen.
  */
+/** Stänger telefonlådan, till exempel när lotsen tar spelaren vidare (omtestet 7 december). */
+export const CLOSE_PHONE = "maskeraden:stang-telefonen";
+
 export function PhoneDock(props: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const close = () => setOpen(false);
+    window.addEventListener(CLOSE_PHONE, close);
+    return () => window.removeEventListener(CLOSE_PHONE, close);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [open]);
   return (
     <div className={`phone-dock${open ? " open" : ""}`}>
       {open && (

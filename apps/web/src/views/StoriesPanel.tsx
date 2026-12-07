@@ -40,6 +40,8 @@ export function StoriesPanel(props: {
   scope?: "city" | "here";
   /** Gå till en vy: "view:map" när nästa steg finns på en annan plats. */
   onGo?: (to: string) => void;
+  /** Rollen har inte valt sina löften än. Mänskliga scener säger då när löftena börjar gälla. */
+  vowsPending?: boolean;
 }) {
   const scope = props.scope ?? "city";
   const [busy, setBusy] = useState(false);
@@ -434,6 +436,11 @@ export function StoriesPanel(props: {
               ))}
             </div>
           )}
+          {props.hoursLeft === 0 && (
+            <p className="mk-card t-prose-small" role="note" style={{ marginTop: 12 }}>
+              {cannotAfford(1, 0)}
+            </p>
+          )}
           <div className="card-grid" style={{ marginTop: 12 }}>
             {props.stories === null && <p className="muted">Hämtar…</p>}
             {shown.map((s) => (
@@ -471,9 +478,17 @@ export function StoriesPanel(props: {
                   </Tag>
                 )}
                 {s.brief && s.status === "open" && <BriefCard brief={s.brief} open={false} />}
+                {props.vowsPending && s.status === "open" && s.categories?.includes("humanity") && (
+                  <p className="t-ui-caption muted" style={{ margin: 0 }}>
+                    Du har inte valt dina löften än. De gäller från natten du sparar dem i I natt; det du gör
+                    före dess bryter inget löfte, men samvetet minns det ändå.
+                  </p>
+                )}
                 {s.status === "open" && props.hoursLeft != null && props.hoursLeft < s.hours ? (
                   <span className="t-ui-caption muted">
-                    {cannotAfford(s.hours, props.hoursLeft, "Den här berättelsen")}
+                    {props.hoursLeft === 0
+                      ? "Väntar till nästa natt."
+                      : cannotAfford(s.hours, props.hoursLeft, "Den här berättelsen")}
                   </span>
                 ) : s.status === "paused" ? (
                   <button className="btn" disabled={busy} onClick={() => start(s.id)}>
@@ -481,7 +496,7 @@ export function StoriesPanel(props: {
                   </button>
                 ) : s.status === "open" ? (
                   <button className="btn" disabled={busy} onClick={() => start(s.id)}>
-                    {s.conversation ? `Tala med ${s.conversation.npc}` : "Gå dit"}
+                    {s.conversation ? `Tala med ${s.conversation.npc}` : "Starta"}
                   </button>
                 ) : (
                   <span className="t-ui-caption muted">
@@ -579,7 +594,7 @@ function NextSteps(props: {
                 </button>
               ) : (
                 <button className="btn" disabled={props.busy} onClick={() => props.onStart(s.id)}>
-                  {s.conversation ? `Tala med ${s.conversation.npc}` : "Gå dit"}
+                  {s.conversation ? `Tala med ${s.conversation.npc}` : "Starta"}
                 </button>
               )}
             </li>

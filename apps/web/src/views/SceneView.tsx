@@ -40,7 +40,7 @@ export function PlacesView(props: {
           <div
             key={p.id}
             data-lots={`plats-${p.slug}`}
-            className={`mk-card place${p.is_elysium ? " elysium" : ""}`}
+            className={`mk-card place card-with-foot${p.is_elysium ? " elysium" : ""}`}
           >
             <div className="overline">{p.is_elysium ? "Elysium" : p.kind === "club" ? "Klubb" : "Plats"}</div>
             <div className="t-display-l" style={{ fontSize: 26, lineHeight: "30px" }}>
@@ -61,7 +61,7 @@ export function PlacesView(props: {
                 <span className="chip chip-blood">Ej fredat</span>
               )}
             </div>
-            <span className="mk-row">
+            <span className="card-foot">
               <button className="btn" disabled={props.busy} onClick={() => props.onEnter(p.id)}>
                 Gå in
               </button>

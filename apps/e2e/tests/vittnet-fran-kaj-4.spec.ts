@@ -274,13 +274,13 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await go(pAda, "Karta");
     const stories = sectionWith(pAda, "I staden i natt");
     await card(pAda, ".mk-card", "Garderobskvittot")
-      .getByRole("button", { name: "Gå dit", exact: true })
+      .getByRole("button", { name: "Starta", exact: true })
       .click();
     await stories.getByRole("button", { name: "Ta kvittot.", exact: true }).click();
     await stories.getByRole("button", { name: "Ring och fråga hur han mår.", exact: true }).click();
     await expect(stories.getByRole("status")).toContainText("Viktor svarar");
     await card(pAda, ".mk-card", "Två koppar kvar")
-      .getByRole("button", { name: "Gå dit", exact: true })
+      .getByRole("button", { name: "Starta", exact: true })
       .click();
     await stories.getByRole("button", { name: "Erbjud hjälp i eget namn.", exact: true }).click();
     await expect(stories.getByRole("status")).toContainText("Tre skift");
@@ -290,7 +290,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await reloadTo(pCleo, "I natt");
     const waiting = sectionWith(pCleo, "Väntar på dig");
     await expect(waiting).toContainText("Nadja på Sista Skiftet");
-    await waiting.getByRole("button", { name: "Gå dit", exact: true }).click();
+    await waiting.getByRole("button", { name: "Starta", exact: true }).click();
     const story = sectionWith(pCleo, "I staden i natt");
     await expect(story).toContainText("1 timme betald när du började");
     await expect(story.getByRole("list", { name: "Dina val" })).toContainText("Inget slag");
@@ -539,7 +539,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     for (const p of [pAda, pBo]) {
       await reloadTo(p, "Karta");
       const stories = sectionWith(p, "I staden i natt");
-      await card(p, ".mk-card", "Två källor").getByRole("button", { name: "Gå dit", exact: true }).click();
+      await card(p, ".mk-card", "Två källor").getByRole("button", { name: "Starta", exact: true }).click();
       await stories
         .getByRole("button", { name: "Berätta vad Viktor Ed såg vid kaj 4.", exact: true })
         .click();

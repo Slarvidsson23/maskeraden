@@ -2592,3 +2592,37 @@ button.mk-card:hover,
 .bug-dialog textarea {
   width: 100%;
 }
+
+/* Medan servern bekräftar en handling: gamla siffror tonas ned i stället för att stå som om de gällde (R2). */
+.syncing {
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .syncing {
+    transition: none;
+  }
+}
+
+/* Kortets fot: knapparna står längst ned i kortet, bryts aldrig inuti och får egen rad när kortet är smalt
+   (omtestet 7 december: "Gå in" delades över två rader). */
+.card-with-foot {
+  display: flex;
+  flex-direction: column;
+}
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.card-foot .btn {
+  white-space: nowrap;
+}
+
+.kart-info-stang {
+  float: right;
+  margin: -6px -6px 0 6px;
+  min-width: 44px;
+}
