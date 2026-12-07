@@ -259,6 +259,7 @@ export function usePlaceHints(
 }
 
 export interface KnowledgeEntry {
+  id?: string;
   persona_id: string;
   field: string;
   value: string;

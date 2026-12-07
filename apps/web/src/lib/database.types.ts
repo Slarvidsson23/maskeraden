@@ -3521,6 +3521,9 @@ isOneToOne: false
               "detail": string,"due_at": string,"key": string,"kind": string,"ref": string,"tab": string,"title": string,"view": string
             }[]
                            },
+"my_blackmail":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_boons":
 { Args: { "p_character": string }; Returns: {
               "deadline": string,"id": string,"level": string,"limits": string,"my_role": string,"other_label": string,"other_persona_id": string,"proposed_by": string,"request": string,"response": string,"secret": boolean,"status": string,"terms": string,"transferable": boolean,"trigger_text": string,"updated_at": string,"witness_label": string,"witness_status": string

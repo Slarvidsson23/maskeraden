@@ -19,6 +19,10 @@
 //   POST /characters/requests/send { kind, personaId, text, hours }  Be någon gå i god (vouch) eller vittna (witness)
 //   POST /characters/requests/answer { requestId, answer, text?, knowledgeKey? }  accept, decline, counter, withdraw
 //   POST /characters/facts/share   { factId, personaId }      Berätta något man vet; mottagaren får lägre säkerhet
+//   POST /characters/shadow        { personaId }              Skugga någon man känner igen. Två timmar, en gång per natt
+//   POST /characters/blackmail/send   { entryId, amountK, words }  Pressa någon med en uppgift man har
+//   POST /characters/blackmail/answer { blackmailId, pay }          Betala, eller vägra
+//   POST /characters/blackmail/reveal { blackmailId }               Sprid hemligheten efter ett nej eller när tiden gått
 //   POST /characters/openings/answer  { openingId, text }     Svara på en öppning
 //   POST /characters/openings/decline { openingId }           Tacka nej, utan att någon får veta det
 //
@@ -29,7 +33,11 @@ import {
   TIE_RELATIONS,
   VOWS,
   cryptoRng,
+  demandProblem,
   disguise,
+  shadow,
+  type ShadowFact,
+  type ShadowField,
   mask,
   generationLimits,
   isDenied,
@@ -407,6 +415,64 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     });
     if (error) return dbError(error);
     return json({ status: data });
+  }
+  if (path === "/shadow") {
+    if (!isId(b.personaId)) return problem("BAD_REQUEST", "Vem skuggar du?");
+    const [{ data: setup, error: e1 }, { data: c }, { data: sh }] = await Promise.all([
+      db.rpc("shadow_setup", { p_character: characterId, p_persona: b.personaId }),
+      db.from("character").select("*").eq("id", characterId).single(),
+      db.from("character_sheet").select("*").eq("character_id", characterId).single(),
+    ]);
+    if (e1) return dbError(e1);
+    if (!c || !sh) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+    // Timmarna dras när skuggningen verkställs. Räcker natten inte svarar databasen NO_HOURS.
+    const t = setup as { perception: number; alertness: number; facts: ShadowFact[]; known: ShadowField[] };
+    const out = shadow(toSheet(c as CharacterRow, sh as SheetRow), t, t.known, cryptoRng());
+    const { error: e2 } = await db.rpc("shadow_apply", {
+      p_character: characterId,
+      p_persona: b.personaId,
+      p_learned: out.learned,
+      p_noticed: out.noticed,
+    });
+    if (e2) return dbError(e2);
+    // Bara det rollen såg går tillbaka. Rörelsens nyckel är en intern hänvisning och stannar här.
+    return json({
+      result: out.roll.result,
+      dice: out.roll.dice,
+      difficulty: out.roll.difficulty,
+      learned: out.learned.map((f) => ({ field: f.field, value: f.value })),
+      noticed: out.noticed,
+    });
+  }
+  if (path === "/blackmail/send") {
+    const amount = Number(b.amountK);
+    const bad = demandProblem(amount);
+    if (!isId(b.entryId) || typeof b.words !== "string" || bad)
+      return problem("BAD_REQUEST", bad ?? "Vad vet du, vad kräver du och vad säger du?");
+    const { data, error } = await db.rpc("blackmail_send", {
+      p_character: characterId,
+      p_entry: b.entryId,
+      p_amount_k: amount,
+      p_words: b.words.trim().slice(0, 600),
+    });
+    if (error) return dbError(error);
+    return json({ id: data });
+  }
+  if (path === "/blackmail/answer") {
+    if (!isId(b.blackmailId) || typeof b.pay !== "boolean") return problem("BAD_REQUEST", "Betalar du?");
+    const { data, error } = await db.rpc("blackmail_answer", {
+      p_character: characterId,
+      p_id: b.blackmailId,
+      p_pay: b.pay,
+    });
+    if (error) return dbError(error);
+    return json({ status: data });
+  }
+  if (path === "/blackmail/reveal") {
+    if (!isId(b.blackmailId)) return problem("BAD_REQUEST", "Vilken?");
+    const { error } = await db.rpc("blackmail_reveal", { p_character: characterId, p_id: b.blackmailId });
+    if (error) return dbError(error);
+    return json({ ok: true });
   }
   if (path === "/facts/share") {
     if (!isId(b.factId) || !isId(b.personaId)) return problem("BAD_REQUEST", "Vad, och till vem?");

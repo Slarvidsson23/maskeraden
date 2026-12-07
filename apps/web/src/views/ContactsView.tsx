@@ -7,6 +7,7 @@ import { callFn } from "../lib/api.ts";
 import type { Contact } from "../lib/game.ts";
 import type { KnowledgeEntry, Link } from "../lib/pilot.ts";
 import { KnowledgeList } from "./PilotPanels.tsx";
+import { BlackmailPanel, SecretsActions } from "./Hemligheter.tsx";
 
 const LEVEL_TEXT = ["Okänd", "Sedd", "Sedd igen", "Pratat", "Interagerat", "Känd"];
 
@@ -72,6 +73,12 @@ export function ContactsView(props: {
       <h1 className="t-display-l" style={{ margin: "6px 0 16px" }}>
         De du känner igen
       </h1>
+      <p className="t-prose-small muted" style={{ maxWidth: 680, marginTop: 0 }}>
+        Det du vet om andra står under varje person. Mer får du veta genom att skugga dem: var de jagar, var
+        de bor, vad de äger och vem bland de levande de håller av. Det du vet kan du pressa dem med, eller
+        sälja, eller ge till hovet som bevis.
+      </p>
+      <BlackmailPanel client={props.client} characterId={props.characterId} onChanged={props.onChanged} />
       {props.contacts === null && <p className="muted">Hämtar…</p>}
       {props.contacts?.length === 0 && (
         <p className="t-prose muted">
@@ -180,6 +187,14 @@ export function ContactsView(props: {
                 personaId={c.persona_id}
                 entries={props.entries ?? []}
                 links={props.links ?? []}
+                onChanged={props.onChanged}
+              />
+              <SecretsActions
+                client={props.client}
+                characterId={props.characterId}
+                personaId={c.persona_id}
+                name={c.nickname ?? name ?? c.short_desc}
+                entries={props.entries ?? []}
                 onChanged={props.onChanged}
               />
               {editing === c.persona_id ? (
