@@ -46,6 +46,8 @@ export type Condition =
       /** Bifigurens förtroende för rollen (−3 till 3), skilt från om hen tycker om henne. */
       trustMin?: number;
       trustMax?: number;
+      respectMin?: number;
+      loyaltyMin?: number;
       /** Något bifiguren tror om rollen, eller (med `value: false`) inte tror. */
       believes?: string;
       value?: boolean;
@@ -99,6 +101,8 @@ export interface NpcMemory {
   attitude: number;
   marks: readonly string[];
   trust?: number;
+  respect?: number;
+  loyalty?: number;
   beliefs?: readonly string[];
   dossier?: readonly string[];
 }
@@ -210,7 +214,17 @@ export type Effect =
    * Relationsmotorn: bifigurens förtroende ändras (−3 till 3), och hen börjar eller slutar tro något om rollen
    * (`belief`; ett ledande minus tar bort det). `note` hamnar i bifigurens historik.
    */
-  | { type: "relation"; npc: string; trust?: number; belief?: string; note?: string }
+  | {
+      type: "relation";
+      npc: string;
+      trust?: number;
+      /** Respekt: tar bifiguren rollen på allvar? */
+      respect?: number;
+      /** Lojalitet: står bifiguren på rollens sida när det kostar? */
+      loyalty?: number;
+      belief?: string;
+      note?: string;
+    }
   /** Ett bidrag till ett scenario. Räknas för XP vid berättelseavslut. */
   | { type: "contribution"; scenario: string; note: string }
   /** Flytta en klocka i ett scenario, högst ett steg åt gången. */
@@ -419,6 +433,8 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       const trust = m?.trust ?? 0;
       if (c.trustMin !== undefined && trust < c.trustMin) return false;
       if (c.trustMax !== undefined && trust > c.trustMax) return false;
+      if (c.respectMin !== undefined && (m?.respect ?? 0) < c.respectMin) return false;
+      if (c.loyaltyMin !== undefined && (m?.loyalty ?? 0) < c.loyaltyMin) return false;
       if (c.believes !== undefined && (m?.beliefs ?? []).includes(c.believes) !== (c.value ?? true))
         return false;
       if (c.dossier !== undefined && !(m?.dossier ?? []).includes(c.dossier)) return false;
@@ -812,8 +828,10 @@ export function effectProblem(e: Effect): string | null {
       if (!e.note.trim()) return "ett minne hos en bifigur behöver en rad i historiken.";
       return null;
     case "relation":
-      if ((e.trust ?? 0) < -2 || (e.trust ?? 0) > 2) return "förtroendet ändras högst två steg åt gången.";
-      if (!e.trust && !e.belief) return "en relationsändring behöver förtroende eller något bifiguren tror.";
+      if ([e.trust, e.respect, e.loyalty].some((v) => (v ?? 0) < -2 || (v ?? 0) > 2))
+        return "förtroende, respekt och lojalitet ändras högst två steg åt gången.";
+      if (!e.trust && !e.respect && !e.loyalty && !e.belief)
+        return "en relationsändring behöver förtroende, respekt, lojalitet eller något bifiguren tror.";
       if (e.belief !== undefined && !/^-?[a-zåäö ]{2,30}$/.test(e.belief))
         return "det bifiguren tror skrivs med små bokstäver, högst trettio tecken.";
       return null;

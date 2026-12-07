@@ -344,6 +344,8 @@ function applyToContext(ctx: StoryContext, effects: readonly Effect[]): StoryCon
               [e.npc]: {
                 ...m,
                 trust: Math.max(-3, Math.min(3, (m.trust ?? 0) + (e.trust ?? 0))),
+                respect: Math.max(-3, Math.min(3, (m.respect ?? 0) + (e.respect ?? 0))),
+                loyalty: Math.max(-3, Math.min(3, (m.loyalty ?? 0) + (e.loyalty ?? 0))),
                 beliefs: !b
                   ? beliefs
                   : b.startsWith("-")

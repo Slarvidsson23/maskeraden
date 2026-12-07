@@ -43,6 +43,7 @@ import { RaceSection } from "./views/Valet.tsx";
 import { SalonSection } from "./views/Salonger.tsx";
 import { HuntSection } from "./views/Skattjakten.tsx";
 import { ContactsView } from "./views/ContactsView.tsx";
+import { requestOpenPerson } from "./views/Personakter.tsx";
 import { AttentionPanel, CityKnowledgePanel, OpeningsPanel, WaitingPanel } from "./views/StadenPanels.tsx";
 import { attentionBadges, useAttention, type AttentionItem } from "./lib/attention.ts";
 import { PageRail, SubNav, usePageSections } from "./shell/PageRail.tsx";
@@ -203,6 +204,12 @@ export function App() {
   }, [view, activeId, mode]);
   // Gå till en vy, och sedan till ett ställe i den: "view:map#story-x" eller "inbox:offers".
   const goTo = (to: string) => {
+    if (to.startsWith("person:")) {
+      requestOpenPerson(to.slice(7));
+      setContactsTab("people");
+      setView("contacts");
+      return;
+    }
     if (to.startsWith("inbox:")) {
       setInboxTab(to.slice(6) as InboxTab);
       setView("inbox");

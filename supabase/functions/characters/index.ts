@@ -26,6 +26,8 @@
 //   POST /characters/phone/send   { npc, body, via? }        sms, samtal (call) eller brev (letter); svaret kommer i hens ton
 //   POST /characters/rest          {}                         Gå till vila: natten tar slut (bara i en egen stad)
 //   POST /characters/shadow        { personaId }              Skugga någon man känner igen. Två timmar, en gång per natt
+//   POST /characters/people        {}                         Personakterna: relationens fyra sidor, mål, oro och
+//                                                               bifigurens egen berättelse så långt rollen har kommit
 //   POST /characters/haven/official { areaId|null, name }      Uppge ett tillhåll för hovet. null: sanningen igen
 //   POST /characters/retainers/candidates {}                  Människor som kan börja arbeta för rollen
 //   POST /characters/retainers/recruit { key, kind, approved } Tjänare (lön) eller ghoul (blod; godkänd eller hemlig)
@@ -89,6 +91,10 @@ import {
   bondLevel,
   newsForNight,
   dossierBySlug,
+  arcFor,
+  arcStage,
+  ARC_STAGES,
+  relWord,
   RECRUITS,
   NPC_MOVES,
   recruitByKey,
@@ -603,6 +609,84 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       difficulty: out.roll.difficulty,
       learned: out.learned.map((f) => ({ field: f.field, value: f.value })),
       noticed: out.noticed,
+    });
+  }
+  if (path === "/people") {
+    const [{ data: mem }, { data: facts }, { data: runs }, { data: c }] = await Promise.all([
+      db
+        .from("npc_memory")
+        .select(
+          "attitude, trust, respect, loyalty, marks, beliefs, history, looked_into, updated_at, npc:npc_id (id, slug, name, short_desc, kind)",
+        )
+        .eq("character_id", characterId)
+        .order("updated_at", { ascending: false }),
+      db
+        .from("npc_dossier_fact")
+        .select("npc_id, field, secret_key, body, value, gives, used, learned_at")
+        .eq("character_id", characterId)
+        .order("learned_at"),
+      db.from("story_run").select("story_id").eq("character_id", characterId).eq("status", "done"),
+      db.rpc("character_date", { p_character: characterId }),
+    ]);
+    const done = (runs ?? []).map((r) => r.story_id as string);
+    return json({
+      people: (mem ?? []).map((m) => {
+        const n = m.npc as unknown as {
+          id: string;
+          slug: string;
+          name: string;
+          short_desc: string;
+          kind: string;
+        };
+        const f = (facts ?? []).filter((x) => x.npc_id === n.id);
+        const arc = arcFor(n.slug);
+        const rel = {
+          attitude: Number(m.attitude),
+          trust: Number(m.trust),
+          respect: Number(m.respect),
+          loyalty: Number(m.loyalty),
+        };
+        const stage = arcStage(
+          {
+            ...rel,
+            marks: (m.marks as string[]) ?? [],
+            beliefs: (m.beliefs as string[]) ?? [],
+            facts: f.map((x) => ({ field: x.field as string, used: (x.used as string | null) ?? null })),
+            storiesDone: done,
+          },
+          arc?.finale,
+        );
+        return {
+          slug: n.slug,
+          name: n.name,
+          short_desc: n.short_desc,
+          kind: n.kind,
+          rel: Object.fromEntries(
+            (Object.keys(rel) as (keyof typeof rel)[]).map((k) => [
+              k,
+              { value: rel[k], word: relWord(k, rel[k]) },
+            ]),
+          ),
+          beliefs: m.beliefs,
+          history: m.history,
+          looked_into_tonight: m.looked_into != null && m.looked_into === c,
+          facts: f.map((x) => ({
+            field: x.field,
+            key: x.secret_key || null,
+            body: x.body,
+            value: x.value,
+            gives: x.gives,
+            used: x.used,
+          })),
+          // Det officiella målet vet alla. Det personliga och oron når klienten först när rollen har kommit nära.
+          official: arc?.official ?? null,
+          personal: arc && stage >= 3 ? arc.personal : null,
+          worry: arc && stage >= 2 && rel.trust >= 1 ? arc.worry : null,
+          stage,
+          stages: ARC_STAGES,
+          arc: arc ? arc.arc.slice(0, stage) : [],
+        };
+      }),
     });
   }
   if (path === "/haven/official") {
@@ -1149,6 +1233,8 @@ async function npcMoves(db: ReturnType<typeof serviceClient>, characterId: strin
           p_trust: e.trust ?? 0,
           p_belief: e.belief ?? "",
           p_note: e.note ?? "",
+          p_respect: e.respect ?? 0,
+          p_loyalty: e.loyalty ?? 0,
         });
   }
 }
