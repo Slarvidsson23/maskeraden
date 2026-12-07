@@ -3,6 +3,9 @@
 //   POST /account/report      { observationId, reason }   Anmäl något till moderatorerna. Ingen annan spelare får veta.
 //   POST /account/guest       { adult: true, conduct: true }  Ett gästkonto utan registrering. Svarar med inloggningen
 //   POST /account/usage       { view, solo }              En vy öppnades. Bara summor sparas: varken konto eller roll
+//   POST /account/export      {}                          Registerutdraget: det spelaren har gett och skrivit
+//   POST /account/delete      { confirm: signum }         Radera kontot och allt som hör till det. Går inte att ångra
+//   POST /account/bug         { view, body }              En felrapport, högst tio om dygnet
 import { corsHeaders, json, problem, readJson, subpath } from "../_shared/http.ts";
 import { dbError, requireUser, serviceClient } from "../_shared/supabase.ts";
 
@@ -57,6 +60,42 @@ Deno.serve(async (req) => {
     if (error) return dbError(error);
     return json({ ok: true });
   }
+  if (subpath(req, "account") === "/export") {
+    const { data, error } = await serviceClient().rpc("my_data_export", { p_account: accountId });
+    if (error) return dbError(error);
+    return json(data);
+  }
+  if (subpath(req, "account") === "/delete") {
+    const b = await readJson(req);
+    const db = serviceClient();
+    const { data: acc } = await db.from("account").select("signum").eq("id", accountId).single();
+    // Spelaren skriver sitt signum för att bekräfta. Det går inte att ångra.
+    if (!acc?.signum || b?.confirm !== acc.signum)
+      return problem("BAD_REQUEST", "Skriv ditt signum exakt som det står för att radera kontot.", {
+        field: "confirm",
+      });
+    const { error } = await db.rpc("purge_account", { p_account: accountId });
+    if (error) return dbError(error);
+    return json({ deleted: true });
+  }
+  if (subpath(req, "account") === "/bug") {
+    const b = await readJson(req);
+    const view = typeof b?.view === "string" ? b.view : "";
+    const body = typeof b?.body === "string" ? b.body.trim() : "";
+    if (!/^[a-z-]{2,24}$/.test(view)) return problem("BAD_REQUEST", "Vilken vy?");
+    if (body.length < 3 || body.length > 2000)
+      return problem("BAD_REQUEST", "Beskriv felet med 3–2000 tecken.", { field: "body" });
+    const { data, error } = await serviceClient().rpc("report_bug", {
+      p_account: accountId,
+      p_view: view,
+      p_body: body,
+      p_agent: (req.headers.get("user-agent") ?? "").slice(0, 300),
+    });
+    if (error?.message?.includes("TOO_MANY"))
+      return problem("DENIED", "Du har skickat många rapporter i dag. Tack! Vi läser dem.");
+    if (error) return dbError(error);
+    return json({ id: data }, 201);
+  }
   if (subpath(req, "account") === "/usage") {
     const b = await readJson(req);
     const view = typeof b?.view === "string" ? b.view : "";
@@ -78,7 +117,8 @@ async function guest(req: Request): Promise<Response> {
   const db = serviceClient();
   // Gästkonton lever i två dygn. Den som kommer nu städar bort några av de gamla.
   const { data: stale } = await db.rpc("stale_guests", { p_limit: 5 });
-  for (const old of (stale as string[] | null) ?? []) await db.auth.admin.deleteUser(old).catch(() => null);
+  // Radera med samma väg som när en spelare raderar sitt konto, så att inget i staden stoppar det.
+  for (const old of (stale as string[] | null) ?? []) await db.rpc("purge_account", { p_account: old });
   const { data: n } = await db.rpc("guests_last_hour");
   if (Number(n ?? 0) >= GUESTS_PER_HOUR)
     return problem("DENIED", "Många prövar just nu. Försök igen om en stund, eller logga in med e-post.");
