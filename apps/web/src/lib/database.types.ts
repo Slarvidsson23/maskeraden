@@ -3704,6 +3704,9 @@ isOneToOne: false
               "body": string,"delivered_at": string,"direction": string,"id": string,"other_label": string,"other_persona_id": string,"sent_at": string
             }[]
                            },
+"my_dossiers":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_npcs":
 { Args: { "p_character": string }; Returns: {
               "attitude": number,"history": Json,"name": string,"short_desc": string,"updated_at": string,"word": string

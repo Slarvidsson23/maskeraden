@@ -36,7 +36,22 @@ export type Condition =
   /** Rollen har ett bevis med den nyckeln. */
   | { type: "holds"; key: string; value?: boolean }
   /** Bifigurens inställning till rollen, och eventuellt ett minne. */
-  | { type: "npc"; npc: string; min?: number; max?: number; mark?: string; met?: boolean }
+  | {
+      type: "npc";
+      npc: string;
+      min?: number;
+      max?: number;
+      mark?: string;
+      met?: boolean;
+      /** Bifigurens förtroende för rollen (−3 till 3), skilt från om hen tycker om henne. */
+      trustMin?: number;
+      trustMax?: number;
+      /** Något bifiguren tror om rollen, eller (med `value: false`) inte tror. */
+      believes?: string;
+      value?: boolean;
+      /** Ett fält i akten om bifiguren som rollen har tagit reda på: home, routine, income, hunts eller secret. */
+      dossier?: string;
+    }
   /** Rollen äger rörelsen, eventuellt med föreståndaren inom vissa lägen. */
   | {
       type: "business";
@@ -79,11 +94,20 @@ export type Condition =
   /** Rollen har en insikt med den nyckeln. */
   | { type: "insight"; key: string; value?: boolean };
 
+/** Vad en bifigur minns av rollen: inställning, minnen, förtroende, vad hen tror och vad rollen vet om hen. */
+export interface NpcMemory {
+  attitude: number;
+  marks: readonly string[];
+  trust?: number;
+  beliefs?: readonly string[];
+  dossier?: readonly string[];
+}
+
 /** Stadens läge så som servern ger det till storymotorn för en viss roll. */
 export interface StoryWorld {
   knowledge: readonly string[];
   evidence: readonly string[];
-  npc: Readonly<Record<string, { attitude: number; marks: readonly string[] }>>;
+  npc: Readonly<Record<string, NpcMemory>>;
   vouched: readonly string[];
   scenarios: Readonly<
     Record<
@@ -182,6 +206,11 @@ export type Effect =
     }
   /** Bifigurens minne av rollen: ändrad inställning (−3 till 3), ett minne och en rad i historiken. */
   | { type: "npc"; npc: string; delta?: number; mark?: string; note: string }
+  /**
+   * Relationsmotorn: bifigurens förtroende ändras (−3 till 3), och hen börjar eller slutar tro något om rollen
+   * (`belief`; ett ledande minus tar bort det). `note` hamnar i bifigurens historik.
+   */
+  | { type: "relation"; npc: string; trust?: number; belief?: string; note?: string }
   /** Ett bidrag till ett scenario. Räknas för XP vid berättelseavslut. */
   | { type: "contribution"; scenario: string; note: string }
   /** Flytta en klocka i ett scenario, högst ett steg åt gången. */
@@ -382,6 +411,12 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       if (c.mark !== undefined && !(m?.marks ?? []).includes(c.mark)) return false;
       // Har rollen mött bifiguren alls? Ett minne finns först när de har haft med varandra att göra.
       if (c.met !== undefined && !!m !== c.met) return false;
+      const trust = m?.trust ?? 0;
+      if (c.trustMin !== undefined && trust < c.trustMin) return false;
+      if (c.trustMax !== undefined && trust > c.trustMax) return false;
+      if (c.believes !== undefined && (m?.beliefs ?? []).includes(c.believes) !== (c.value ?? true))
+        return false;
+      if (c.dossier !== undefined && !(m?.dossier ?? []).includes(c.dossier)) return false;
       return true;
     }
     case "npc_vouched":
@@ -770,6 +805,12 @@ export function effectProblem(e: Effect): string | null {
       if ((e.delta ?? 0) < -2 || (e.delta ?? 0) > 2)
         return "en bifigurs inställning ändras högst två steg åt gången.";
       if (!e.note.trim()) return "ett minne hos en bifigur behöver en rad i historiken.";
+      return null;
+    case "relation":
+      if ((e.trust ?? 0) < -2 || (e.trust ?? 0) > 2) return "förtroendet ändras högst två steg åt gången.";
+      if (!e.trust && !e.belief) return "en relationsändring behöver förtroende eller något bifiguren tror.";
+      if (e.belief !== undefined && !/^-?[a-zåäö ]{2,30}$/.test(e.belief))
+        return "det bifiguren tror skrivs med små bokstäver, högst trettio tecken.";
       return null;
     case "opening": {
       const p: string[] = [];

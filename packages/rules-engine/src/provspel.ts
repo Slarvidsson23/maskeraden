@@ -199,6 +199,11 @@ function perspectives(effects: readonly Effect[]): { role: string[]; npcs: strin
           `${e.npc}${e.delta ? ` ${e.delta > 0 ? "+" : ""}${e.delta}` : ""}${e.mark ? `, minns "${e.mark}"` : ""}: ${e.note}`,
         );
         break;
+      case "relation":
+        npcs.push(
+          `${e.npc}${e.trust ? ` förtroende ${e.trust > 0 ? "+" : ""}${e.trust}` : ""}${e.belief ? `, tror "${e.belief}"` : ""}${e.note ? `: ${e.note}` : ""}`,
+        );
+        break;
       case "boon":
         npcs.push(
           `Tjänst med ${e.npc} (${e.direction === "npc_owes" ? "hen står i skuld" : "rollen står i skuld"}): ${e.terms}`,
@@ -317,8 +322,35 @@ function applyToContext(ctx: StoryContext, effects: readonly Effect[]): StoryCon
             npc: {
               ...w.npc,
               [e.npc]: {
+                ...m,
                 attitude: Math.max(-3, Math.min(3, m.attitude + (e.delta ?? 0))),
                 marks: e.mark ? [...m.marks, e.mark] : m.marks,
+              },
+            },
+          },
+        };
+        break;
+      }
+      case "relation": {
+        const m = w.npc[e.npc] ?? { attitude: 0, marks: [] };
+        const beliefs = m.beliefs ?? [];
+        const b = e.belief;
+        next = {
+          ...next,
+          world: {
+            ...w,
+            npc: {
+              ...w.npc,
+              [e.npc]: {
+                ...m,
+                trust: Math.max(-3, Math.min(3, (m.trust ?? 0) + (e.trust ?? 0))),
+                beliefs: !b
+                  ? beliefs
+                  : b.startsWith("-")
+                    ? beliefs.filter((x) => x !== b.slice(1))
+                    : beliefs.includes(b)
+                      ? beliefs
+                      : [...beliefs, b],
               },
             },
           },

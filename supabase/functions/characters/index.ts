@@ -23,6 +23,9 @@
 //   POST /characters/phone/send   { npc, body, via? }        sms, samtal (call) eller brev (letter); svaret kommer i hens ton
 //   POST /characters/rest          {}                         Gå till vila: natten tar slut (bara i en egen stad)
 //   POST /characters/shadow        { personaId }              Skugga någon man känner igen. Två timmar, en gång per natt
+//   POST /characters/dossier/investigate { npc, method }       Ta reda på något om en bifigur: ask (1 h) eller shadow (2 h)
+//   POST /characters/dossier/press  { npc, secret }           Pressa en bifigur med en hemlighet ur hens akt
+//   POST /characters/dossier/sell   { npc, secret }           Sälj en hemlighet vidare
 //   POST /characters/blackmail/send   { entryId, amountK, words }  Pressa någon med en uppgift man har
 //   POST /characters/blackmail/answer { blackmailId, pay }          Betala, eller vägra
 //   POST /characters/blackmail/reveal { blackmailId }               Sprid hemligheten efter ett nej eller när tiden gått
@@ -41,6 +44,11 @@ import {
   textMessageReply,
   disguise,
   shadow,
+  investigateNpc,
+  pressNpc,
+  secretPrice,
+  INVESTIGATE,
+  type DossierField,
   type ShadowFact,
   type ShadowField,
   mask,
@@ -61,6 +69,7 @@ import {
   personBySlug,
   bondLevel,
   newsForNight,
+  dossierBySlug,
   clanStep,
   factionLevel,
 } from "../../../packages/content/src/index.ts";
@@ -538,6 +547,113 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       difficulty: out.roll.difficulty,
       learned: out.learned.map((f) => ({ field: f.field, value: f.value })),
       noticed: out.noticed,
+    });
+  }
+  if (path === "/dossier/investigate") {
+    const d = typeof b.npc === "string" ? dossierBySlug(b.npc) : undefined;
+    const method = b.method === "shadow" ? "shadow" : b.method === "ask" ? "ask" : null;
+    if (!d || !method) return problem("BAD_REQUEST", "Vem, och hur?");
+    const [{ data: k, error: e1 }, { data: c }, { data: sh }] = await Promise.all([
+      db.rpc("dossier_known", { p_character: characterId, p_npc: d.slug }),
+      db.from("character").select("*").eq("id", characterId).single(),
+      db.from("character_sheet").select("*").eq("character_id", characterId).single(),
+    ]);
+    if (e1) return dbError(e1);
+    if (!c || !sh) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+    const known = k as {
+      met: boolean;
+      tonight: boolean;
+      fields: DossierField[];
+      secrets: Record<string, string>;
+    };
+    if (!known?.met) return problem("DENIED", "Du vet för lite om hen för att veta var du ska börja.");
+    if (known.tonight)
+      return problem("DENIED", "Du har redan tagit reda på något om hen i natt. Fler frågor skulle märkas.");
+    const unknownSecret = d.secrets.find((x) => !(x.key in known.secrets));
+    const available: DossierField[] = [
+      "home",
+      "routine",
+      "income",
+      ...(d.hunts ? (["hunts"] as const) : []),
+      ...(unknownSecret ? (["secret"] as const) : []),
+    ];
+    const out = investigateNpc(
+      toSheet(c as CharacterRow, sh as SheetRow),
+      method,
+      available,
+      known.fields,
+      cryptoRng(),
+    );
+    const f = out.learned;
+    const body =
+      f === "home"
+        ? d.home.text
+        : f === "routine"
+          ? d.routine
+          : f === "income"
+            ? d.income
+            : f === "hunts"
+              ? (d.hunts?.text ?? "")
+              : f === "secret"
+                ? (unknownSecret?.text ?? "")
+                : null;
+    const { error: e2 } = await db.rpc("dossier_learn", {
+      p_character: characterId,
+      p_npc: d.slug,
+      p_hours: INVESTIGATE[method].hours,
+      p_field: f,
+      p_secret_key: f === "secret" ? (unknownSecret?.key ?? "") : "",
+      p_body: body,
+      p_value: f === "secret" ? (unknownSecret?.value ?? null) : null,
+      p_gives: f === "secret" ? (unknownSecret?.gives ?? null) : null,
+    });
+    if (e2) return dbError(e2);
+    return json({
+      result: out.roll.result,
+      dice: out.roll.dice,
+      difficulty: out.roll.difficulty,
+      learned: f ? { field: f, body } : null,
+    });
+  }
+  if (path === "/dossier/press" || path === "/dossier/sell") {
+    const d = typeof b.npc === "string" ? dossierBySlug(b.npc) : undefined;
+    const secret = d?.secrets.find((x) => x.key === b.secret);
+    if (!d || !secret) return problem("BAD_REQUEST", "Vilken hemlighet?");
+    if (path === "/dossier/sell") {
+      const { data, error } = await db.rpc("npc_sell_secret", {
+        p_character: characterId,
+        p_npc: d.slug,
+        p_secret: secret.key,
+        p_price_k: secretPrice(secret.value),
+      });
+      if (error) return dbError(error);
+      return json({ priceK: secretPrice(secret.value), found: data === true });
+    }
+    const [{ data: c }, { data: sh }] = await Promise.all([
+      db.from("character").select("*").eq("id", characterId).single(),
+      db.from("character_sheet").select("*").eq("character_id", characterId).single(),
+    ]);
+    if (!c || !sh) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+    const out = pressNpc(toSheet(c as CharacterRow, sh as SheetRow), d, secret, cryptoRng());
+    const { error } = await db.rpc("npc_press", {
+      p_character: characterId,
+      p_npc: d.slug,
+      p_secret: secret.key,
+      p_yields: out.yields,
+      p_retaliates: out.retaliates,
+      p_pays_k: out.pays,
+      p_tells: out.yields && secret.gives === "berättar" && secret.tells ? secret.tells : null,
+    });
+    if (error) return dbError(error);
+    return json({
+      result: out.roll.result,
+      dice: out.roll.dice,
+      difficulty: out.roll.difficulty,
+      yields: out.yields,
+      retaliates: out.retaliates,
+      gives: out.yields ? secret.gives : null,
+      paysK: out.pays,
+      tells: out.yields && secret.gives === "berättar" ? (secret.tells ?? null) : null,
     });
   }
   if (path === "/blackmail/send") {

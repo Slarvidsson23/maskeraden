@@ -407,7 +407,7 @@ Deno.serve(async (req) => {
       p_text: step.text,
       p_roll: step.roll,
       // Följder för rörelser verkställs för sig nedan; resten i databasen som vanligt.
-      p_effects: step.effects.filter((e) => e.type !== "business"),
+      p_effects: step.effects.filter((e) => e.type !== "business" && e.type !== "relation"),
       p_area_slug: story.area,
       p_blood_max: L.bloodMax,
       p_title: story.title,
@@ -424,6 +424,16 @@ Deno.serve(async (req) => {
     };
     if (!r.replay) {
       for (const e of step.effects) {
+        if (e.type === "relation") {
+          await db.rpc("relate", {
+            p_character: characterId,
+            p_npc: e.npc,
+            p_trust: e.trust ?? 0,
+            p_belief: e.belief ?? "",
+            p_note: e.note ?? "",
+          });
+          continue;
+        }
         if (e.type !== "business") continue;
         await db.rpc("business_story_effect", {
           p_character: characterId,

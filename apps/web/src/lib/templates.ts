@@ -256,6 +256,14 @@ export function render(o: Observation): Line {
       return { kind: "notice", text: courtDecision(p) };
     case "court.edict":
       return { kind: "notice", text: `Nytt påbud från ${s(p.by)}: ${s(p.title)}.` };
+    case "npc.struck_back":
+      return {
+        kind: "notice",
+        text:
+          Number(p.cost) > 0
+            ? `Medan du sov slog ${s(p.npc)} tillbaka. Det kostade dig ${s(p.cost)} K.`
+            : `Medan du sov slog ${s(p.npc)} tillbaka, men det fanns inget att ta.`,
+      };
     case "night.rested":
       return {
         kind: "notice",
