@@ -3789,6 +3789,9 @@ isOneToOne: false
 "my_court":
 { Args: { "p_character": string }; Returns: Json
                            },
+"night_compass":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_dossiers":
 { Args: { "p_character": string }; Returns: Json
                            },
