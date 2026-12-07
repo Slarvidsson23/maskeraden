@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { Place } from "../lib/game.ts";
 import { render, type Observation } from "../lib/templates.ts";
+import { PlaytestTab } from "./Forfattarprov.tsx";
 
 type Tab =
   | "queue"
@@ -26,7 +27,8 @@ type Tab =
   | "edicts"
   | "areas"
   | "moderation"
-  | "test";
+  | "test"
+  | "playtest";
 const TABS: [Tab, string][] = [
   ["queue", "Bedömningskö"],
   ["scenarios", "Scenarier"],
@@ -39,6 +41,7 @@ const TABS: [Tab, string][] = [
   ["areas", "Områden"],
   ["moderation", "Moderering"],
   ["test", "Provspel"],
+  ["playtest", "Författarens provspel"],
 ];
 
 interface Queue {
@@ -157,6 +160,7 @@ export function StaffView(props: { client: SupabaseClient; places: Place[] }) {
       {tab === "moderation" && <ModerationTab call={call} />}
       {tab === "test" && <TestTab call={call} />}
       {tab === "stories" && <StoriesTab call={call} />}
+      {tab === "playtest" && <PlaytestTab call={call} />}
     </section>
   );
 }

@@ -2,10 +2,15 @@
 //
 //   POST /staff/stories                                  Alla stories med lägen och tråd
 //   POST /staff/stories/preview { storyId, nodeId, profile, flags?, knowledge? }
+//   POST /staff/playtest { storyId, role, picks?, seed? }  Provspela ett helt förlopp med en provroll
+//   POST /staff/warnings                                   Provspelets varningar över alla berättelser
 //
 // Profilerna är påhittade rollpersoner. Ingen riktig rollperson läses, och inget skrivs.
 import {
   EMPTY_WORLD,
+  playthrough,
+  storyWarnings,
+  TEST_ROLES,
   storyAvailable,
   validateStory,
   viewNode,
@@ -80,6 +85,23 @@ const describe = (c: Condition): string => {
 };
 
 export function previewRoutes(path: string, b: Record<string, unknown>): Response | null {
+  if (path === "/playtest") {
+    const story = typeof b.storyId === "string" ? storyById(b.storyId) : undefined;
+    if (!story) return problem("NOT_FOUND", "Storyn finns inte.");
+    const role = TEST_ROLES.find((r) => r.id === b.role) ?? TEST_ROLES[0]!;
+    const picks: Record<number, string> = {};
+    if (b.picks && typeof b.picks === "object")
+      for (const [k, v] of Object.entries(b.picks as Record<string, unknown>))
+        if (/^\d+$/.test(k) && typeof v === "string") picks[Number(k)] = v.slice(0, 60);
+    const seed = Number.isInteger(b.seed) ? Number(b.seed) : 1;
+    return json({
+      roles: TEST_ROLES.map((r) => ({ id: r.id, label: r.label, tests: r.tests })),
+      role: role.id,
+      ...playthrough(story, role, picks, seed),
+      warnings: storyWarnings([story]),
+    });
+  }
+  if (path === "/warnings") return json(storyWarnings(STORIES));
   if (path === "/stories") {
     return json(
       STORIES.map((s) => ({
