@@ -392,6 +392,9 @@ function Game(props: { session: SessionState }) {
   }
 
   let content;
+  const cityScene =
+    !!stories.current &&
+    !(stories.stories ?? []).find((x) => x.id === stories.current!.storyId)?.conversation;
   if (view === "tonight")
     content = (
       <TonightView
@@ -551,42 +554,47 @@ function Game(props: { session: SessionState }) {
   else if (view === "map")
     content = (
       <>
-        <div className="map-layout">
-          <div data-lots="karta">
-            <CityMap
-              map={cityMap}
-              places={places}
-              grounds={grounds}
-              stories={stories.stories}
-              onStory={(id) =>
-                document
-                  .getElementById(`story-${id}`)
-                  ?.scrollIntoView({ behavior: "smooth", block: "center" })
-              }
-              onEnter={(id) => void enter(id)}
-              busy={entering}
-            />
-          </div>
-          <div data-lots="platser">
-            <PlacesView
-              places={places}
-              onEnter={enter}
-              busy={entering}
-              canHide={(sheet?.disciplines?.obfuscate ?? 0) >= 2}
-            />
-          </div>
-        </div>
-        {active && (
-          <HuntPanel
-            client={client}
-            characterId={active.id}
-            grounds={grounds}
-            blood={sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : null}
-            hoursLeft={night?.hours_left ?? null}
-            onDone={refresh}
-          />
+        {/* Nattboken: en pågående scen tar hela sidan; kartan, platserna och jakten väntar tills den är slut. */}
+        {!cityScene && (
+          <>
+            <div className="map-layout">
+              <div data-lots="karta">
+                <CityMap
+                  map={cityMap}
+                  places={places}
+                  grounds={grounds}
+                  stories={stories.stories}
+                  onStory={(id) =>
+                    document
+                      .getElementById(`story-${id}`)
+                      ?.scrollIntoView({ behavior: "smooth", block: "center" })
+                  }
+                  onEnter={(id) => void enter(id)}
+                  busy={entering}
+                />
+              </div>
+              <div data-lots="platser">
+                <PlacesView
+                  places={places}
+                  onEnter={enter}
+                  busy={entering}
+                  canHide={(sheet?.disciplines?.obfuscate ?? 0) >= 2}
+                />
+              </div>
+            </div>
+            {active && (
+              <HuntPanel
+                client={client}
+                characterId={active.id}
+                grounds={grounds}
+                blood={sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : null}
+                hoursLeft={night?.hours_left ?? null}
+                onDone={refresh}
+              />
+            )}
+            {active && <HuntSection client={client} characterId={active.id} onChanged={refresh} />}
+          </>
         )}
-        {active && <HuntSection client={client} characterId={active.id} onChanged={refresh} />}
         {active && (
           <StoriesPanel
             client={client}
@@ -960,7 +968,7 @@ function Game(props: { session: SessionState }) {
     <ModeContext.Provider value={mode}>
       <AppShell
         aside={
-          active && view !== "tonight" ? (
+          active && view !== "tonight" && !(view === "map" && cityScene) ? (
             <PageRail
               view={view}
               sections={page.sections}

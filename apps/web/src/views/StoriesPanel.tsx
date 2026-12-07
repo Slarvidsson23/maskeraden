@@ -207,13 +207,57 @@ export function StoriesPanel(props: {
   if (scope === "here" && !c && list.length === 0 && !echo) return null;
   // En annan berättelse pågår: samtalen får vänta.
   if (scope === "here" && !c && props.current) return null;
+  const resultCard = (echo || notes.length > 0) && (
+    <div ref={result} className={`mk-card outcome result-card${c ? "" : " result-final"}`} role="status">
+      <div className="mk-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
+        <span className="overline">{c ? "Det som hände" : "Så gick det"}</span>
+        <button
+          className="btn btn-quiet"
+          aria-label="Stäng"
+          onClick={() => {
+            setEcho(null);
+            setNotes([]);
+            setBefore(null);
+            setOpened(null);
+          }}
+        >
+          ×
+        </button>
+      </div>
+      {echo && (
+        <p className="t-prose" style={{ margin: "6px 0" }}>
+          <PeopleText text={echo} people={people} onOpen={(slug) => props.onGo?.(`person:${slug}`)} />
+        </p>
+      )}
+      {notes.length > 0 && (
+        <ul className="result-notes" aria-label="Det här ändrades">
+          {notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      )}
+      {!c && before && (
+        <NextSteps
+          opened={opened ?? (props.stories ?? []).filter((s) => s.status === "open" && !before.has(s.id))}
+          hoursLeft={props.hoursLeft}
+          hoursMax={props.hoursMax}
+          busy={busy}
+          onStart={(id) => void start(id)}
+          onGo={props.onGo}
+        />
+      )}
+    </div>
+  );
   return (
     <section
       ref={here}
       id={scope === "here" ? "samtalet" : "berattelsen"}
       style={{ marginTop: scope === "here" ? 16 : 40, scrollMarginTop: 16 }}
     >
-      <h2 className="t-display-l" style={{ fontSize: scope === "here" ? 22 : 28, margin: 0 }}>
+      <h2
+        className={c && scope === "city" ? "visually-hidden" : "t-display-l"}
+        style={c && scope === "city" ? undefined : { fontSize: scope === "here" ? 22 : 28, margin: 0 }}
+      >
         {scope === "here" ? "Samtal här" : "I staden i natt"}
       </h2>
       {error && (
@@ -221,198 +265,173 @@ export function StoriesPanel(props: {
           {error}
         </p>
       )}
-      {(echo || notes.length > 0) && (
-        <div ref={result} className={`mk-card outcome result-card${c ? "" : " result-final"}`} role="status">
-          <div className="mk-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
-            <span className="overline">{c ? "Det som hände" : "Så gick det"}</span>
-            <button
-              className="btn btn-quiet"
-              aria-label="Stäng"
-              onClick={() => {
-                setEcho(null);
-                setNotes([]);
-                setBefore(null);
-                setOpened(null);
-              }}
-            >
-              ×
-            </button>
-          </div>
-          {echo && (
-            <p className="t-prose" style={{ margin: "6px 0" }}>
-              <PeopleText text={echo} people={people} onOpen={(slug) => props.onGo?.(`person:${slug}`)} />
-            </p>
-          )}
-          {notes.length > 0 && (
-            <ul className="result-notes" aria-label="Det här ändrades">
-              {notes.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
-          )}
-          {!c && before && (
-            <NextSteps
-              opened={opened ?? (props.stories ?? []).filter((s) => s.status === "open" && !before.has(s.id))}
-              hoursLeft={props.hoursLeft}
-              hoursMax={props.hoursMax}
-              busy={busy}
-              onStart={(id) => void start(id)}
-              onGo={props.onGo}
-            />
-          )}
-        </div>
-      )}
+      {!(c && scope === "city") && resultCard}
       {c ? (
-        <article
-          className={`mk-card story-card register-${c.register ?? "street"}`}
-          style={{ marginTop: 12 }}
-          aria-labelledby="story-title"
-        >
-          {c.perspective && (
-            <div className="register-court-head perspective-head">
-              <Icon name="mask" />I natt är du {c.perspective.name}
-            </div>
-          )}
-          {c.register === "court" && (
-            <div className="register-court-head" aria-hidden="true">
-              <Icon name="crown" />
-              Inför hovet
-            </div>
-          )}
-          <div className="t-ui-caption muted">
-            {props.stories?.find((x) => x.id === c.storyId)?.area ?? c.area} ·{" "}
-            {c.hours === 0
-              ? "ett ögonblick"
-              : `${c.hours} ${c.hours === 1 ? "timme" : "timmar"} betald när du började`}
-          </div>
-          <h3
-            id="story-title"
-            ref={heading}
-            tabIndex={-1}
-            className="t-title"
-            style={{ fontSize: 22, margin: "4px 0" }}
+        <div className={scope === "city" ? "scen-uppslag" : undefined}>
+          <article
+            className={`${scope === "city" ? "scen-sidan" : "mk-card"} story-card register-${c.register ?? "street"}`}
+            style={{ marginTop: 12 }}
+            aria-labelledby="story-title"
           >
-            {c.title}
-          </h3>
-          {c.present && c.present.length > 0 && (
-            <div className="tags story-present" aria-label="Närvarande">
-              <span className="t-ui-caption muted">Här är:</span>
-              {c.present.map((p) => (
-                <Tag key={p} tone="muted" icon="person">
-                  {p}
-                </Tag>
-              ))}
+            {c.perspective && (
+              <div className="register-court-head perspective-head">
+                <Icon name="mask" />I natt är du {c.perspective.name}
+              </div>
+            )}
+            {c.register === "court" && (
+              <div className="register-court-head" aria-hidden="true">
+                <Icon name="crown" />
+                Inför hovet
+              </div>
+            )}
+            <div className="t-ui-caption muted">
+              {props.stories?.find((x) => x.id === c.storyId)?.area ?? c.area} ·{" "}
+              {c.hours === 0
+                ? "ett ögonblick"
+                : `${c.hours} ${c.hours === 1 ? "timme" : "timmar"} betald när du började`}
             </div>
-          )}
-          {c.brief && <BriefCard brief={c.brief} />}
-          <p className="t-prose" style={{ maxWidth: "65ch" }}>
-            <PeopleText text={c.text} people={people} onOpen={(slug) => props.onGo?.(`person:${slug}`)} />
-          </p>
-          {c.notices && c.notices.length > 0 && (
-            <aside className="story-notices" aria-label="Det bara du lägger märke till">
-              {c.notices.map((n) => (
-                <p key={n} className="t-prose-small">
-                  <Tag tone="moon" icon="eye">
-                    Bara du
-                  </Tag>{" "}
-                  {n}
-                </p>
+            <h3
+              id="story-title"
+              ref={heading}
+              tabIndex={-1}
+              className={scope === "city" ? "t-display-l scen-titel" : "t-title"}
+              style={scope === "city" ? undefined : { fontSize: 22, margin: "4px 0" }}
+            >
+              {c.title}
+            </h3>
+            {c.present && c.present.length > 0 && (
+              <div className="tags story-present" aria-label="Närvarande">
+                <span className="t-ui-caption muted">Här är:</span>
+                {c.present.map((p) => (
+                  <Tag key={p} tone="muted" icon="person">
+                    {p}
+                  </Tag>
+                ))}
+              </div>
+            )}
+            {c.brief && <BriefCard brief={c.brief} />}
+            <p className="t-prose" style={{ maxWidth: "65ch" }}>
+              <PeopleText text={c.text} people={people} onOpen={(slug) => props.onGo?.(`person:${slug}`)} />
+            </p>
+            {c.notices && c.notices.length > 0 && (
+              <aside className="story-notices" aria-label="Det bara du lägger märke till">
+                {c.notices.map((n) => (
+                  <p key={n} className="t-prose-small">
+                    <Tag tone="moon" icon="eye">
+                      Bara du
+                    </Tag>{" "}
+                    {n}
+                  </p>
+                ))}
+              </aside>
+            )}
+            {c.voice && (
+              <p className={`inner-voice voice-${c.voice.id} t-prose-small`} style={{ maxWidth: "65ch" }}>
+                <span className="t-ui-label">{c.voice.name}:</span> <i>{c.voice.line}</i>
+              </p>
+            )}
+            <ol
+              className="mk-col scen-val"
+              style={{ gap: 10, padding: 0, listStyle: "none" }}
+              aria-label="Dina val"
+            >
+              {c.choices.map((ch) => (
+                <li key={ch.id} className={`story-choice${ch.available ? "" : " locked"}`}>
+                  <button
+                    className="btn btn-quiet story-choice-button"
+                    disabled={busy || !ch.available}
+                    aria-describedby={`choice-${ch.id}-meta`}
+                    aria-expanded={ch.binding ? confirming === ch.id : undefined}
+                    onClick={() =>
+                      ch.binding ? setConfirming(confirming === ch.id ? null : ch.id) : pick(ch.id)
+                    }
+                  >
+                    {ch.label}
+                  </button>
+                  <div id={`choice-${ch.id}-meta`} className="t-ui-caption story-choice-meta">
+                    {ch.intent && <span>{ch.intent} </span>}
+                    {ch.available ? (
+                      ch.roll ? (
+                        <span className={`chip ${CHANCE_CLASS[ch.chance ?? "Rimliga"]}`}>
+                          Slag · {ch.chance} chanser
+                        </span>
+                      ) : (
+                        <span className="chip">Inget slag</span>
+                      )
+                    ) : (
+                      <span className="muted">{ch.locked ?? "Inte möjligt just nu."}</span>
+                    )}
+                    {ch.audience === "public" && (
+                      <Tag tone="brass" icon="people">
+                        Inför alla
+                      </Tag>
+                    )}
+                    {ch.audience === "private" && (
+                      <Tag tone="moon" icon="person">
+                        Enskilt
+                      </Tag>
+                    )}
+                    {ch.ends && <span className="muted"> · Avslutar berättelsen</span>}
+                    {ch.risk && <span className="t-amber"> · Risk: {ch.risk}</span>}
+                    {ch.sin && <span className="sin-warning t-blood"> · {ch.sin}</span>}
+                    {ch.breaks && <span className="sin-warning t-blood"> · {ch.breaks}</span>}
+                    {ch.tends && ch.tends.length > 0 && (
+                      <span className="story-tends muted">
+                        {" "}
+                        · Brukar leda till: {ch.tends.join(", ").toLowerCase()}
+                      </span>
+                    )}
+                  </div>
+                  {ch.beast && (
+                    <p className="t-ui-caption t-blood story-beast" style={{ margin: "2px 0 0" }}>
+                      <Icon name="blood" /> {ch.beast}
+                    </p>
+                  )}
+                  {ch.binding && confirming === ch.id && (
+                    <div className="story-binding mk-col" role="group" aria-label="Bekräfta">
+                      <p className="t-ui-caption" style={{ margin: 0 }}>
+                        Det här är bindande. {ch.binding.witnesses}
+                      </p>
+                      <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }}>
+                        <button className="btn btn-primary" disabled={busy} onClick={() => pick(ch.id)}>
+                          {ch.binding.confirm}
+                        </button>
+                        <button className="btn btn-quiet" disabled={busy} onClick={() => setConfirming(null)}>
+                          Inte än
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {ch.helps && ch.available && (
+                    <details className="t-ui-caption story-choice-helps">
+                      <summary>Visa förutsättningar</summary>
+                      {ch.helps}
+                    </details>
+                  )}
+                </li>
               ))}
+            </ol>
+            <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }}>
+              {c.canBack && (
+                <button className="btn btn-quiet" disabled={busy} onClick={() => void back()}>
+                  ← Backa
+                </button>
+              )}
+              <button className="btn btn-quiet" disabled={busy} onClick={leave}>
+                Gå därifrån och fortsätt senare
+              </button>
+            </div>
+          </article>
+          {scope === "city" && (
+            <aside className="scen-marginal" aria-label="Kvittot">
+              {resultCard || (
+                <p className="t-ui-caption muted" style={{ margin: 0 }}>
+                  Det som händer efter varje val står här. Scenen sparas efter varje val.
+                </p>
+              )}
             </aside>
           )}
-          {c.voice && (
-            <p className={`inner-voice voice-${c.voice.id} t-prose-small`} style={{ maxWidth: "65ch" }}>
-              <span className="t-ui-label">{c.voice.name}:</span> <i>{c.voice.line}</i>
-            </p>
-          )}
-          <ul className="mk-col" style={{ gap: 10, padding: 0, listStyle: "none" }} aria-label="Dina val">
-            {c.choices.map((ch) => (
-              <li key={ch.id} className={`story-choice${ch.available ? "" : " locked"}`}>
-                <button
-                  className="btn btn-quiet story-choice-button"
-                  disabled={busy || !ch.available}
-                  aria-describedby={`choice-${ch.id}-meta`}
-                  aria-expanded={ch.binding ? confirming === ch.id : undefined}
-                  onClick={() =>
-                    ch.binding ? setConfirming(confirming === ch.id ? null : ch.id) : pick(ch.id)
-                  }
-                >
-                  {ch.label}
-                </button>
-                <div id={`choice-${ch.id}-meta`} className="t-ui-caption story-choice-meta">
-                  {ch.intent && <span>{ch.intent} </span>}
-                  {ch.available ? (
-                    ch.roll ? (
-                      <span className={`chip ${CHANCE_CLASS[ch.chance ?? "Rimliga"]}`}>
-                        Slag · {ch.chance} chanser
-                      </span>
-                    ) : (
-                      <span className="chip">Inget slag</span>
-                    )
-                  ) : (
-                    <span className="muted">{ch.locked ?? "Inte möjligt just nu."}</span>
-                  )}
-                  {ch.audience === "public" && (
-                    <Tag tone="brass" icon="people">
-                      Inför alla
-                    </Tag>
-                  )}
-                  {ch.audience === "private" && (
-                    <Tag tone="moon" icon="person">
-                      Enskilt
-                    </Tag>
-                  )}
-                  {ch.ends && <span className="muted"> · Avslutar berättelsen</span>}
-                  {ch.risk && <span className="t-amber"> · Risk: {ch.risk}</span>}
-                  {ch.sin && <span className="sin-warning t-blood"> · {ch.sin}</span>}
-                  {ch.breaks && <span className="sin-warning t-blood"> · {ch.breaks}</span>}
-                  {ch.tends && ch.tends.length > 0 && (
-                    <span className="story-tends muted">
-                      {" "}
-                      · Brukar leda till: {ch.tends.join(", ").toLowerCase()}
-                    </span>
-                  )}
-                </div>
-                {ch.beast && (
-                  <p className="t-ui-caption t-blood story-beast" style={{ margin: "2px 0 0" }}>
-                    <Icon name="blood" /> {ch.beast}
-                  </p>
-                )}
-                {ch.binding && confirming === ch.id && (
-                  <div className="story-binding mk-col" role="group" aria-label="Bekräfta">
-                    <p className="t-ui-caption" style={{ margin: 0 }}>
-                      Det här är bindande. {ch.binding.witnesses}
-                    </p>
-                    <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }}>
-                      <button className="btn btn-primary" disabled={busy} onClick={() => pick(ch.id)}>
-                        {ch.binding.confirm}
-                      </button>
-                      <button className="btn btn-quiet" disabled={busy} onClick={() => setConfirming(null)}>
-                        Inte än
-                      </button>
-                    </div>
-                  </div>
-                )}
-                {ch.helps && ch.available && (
-                  <details className="t-ui-caption story-choice-helps">
-                    <summary>Visa förutsättningar</summary>
-                    {ch.helps}
-                  </details>
-                )}
-              </li>
-            ))}
-          </ul>
-          <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }}>
-            {c.canBack && (
-              <button className="btn btn-quiet" disabled={busy} onClick={() => void back()}>
-                ← Backa
-              </button>
-            )}
-            <button className="btn btn-quiet" disabled={busy} onClick={leave}>
-              Gå därifrån och fortsätt senare
-            </button>
-          </div>
-        </article>
+        </div>
       ) : (
         <>
           {scope === "city" && kinds.length > 2 && (
