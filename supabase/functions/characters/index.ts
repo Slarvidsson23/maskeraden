@@ -1,8 +1,8 @@
 // Rollpersoner.
 //   POST /characters/validate  { draft }                       Kontrollera ett utkast (samma regler som klienten visar)
 //   POST /characters           { draft, concept, persona, contentLimits, gender? }  Skapa rollpersonen
-//   POST /characters           { premade, gender, contentLimits? }  En av de fyra färdiga rollpersonerna (en gäst får alltid
-//                                                               standardrollpersonen)
+//   POST /characters           { premade, gender, contentLimits? }  En av de fyra färdiga rollpersonerna (en gäst väljer bland
+//                                                               dem; utan val blir det Mira)
 //   POST /characters/restart   {}                               Börja om: rollpersonen avslutas (bara i en egen stad)
 //   POST /characters/xp        { group, key }  Köp en punkt för XP (X-Character-Id)
 //   POST /characters/alias     { name, shortDesc, description?, cover: "none"|"disguise"|"mask" }  Nytt alias
@@ -132,17 +132,15 @@ Deno.serve(async (req) => {
   // glömdes en gång bort för nya vägar, så att de svarade "Utkast saknas": därför går allt annat vidare.
   if (b && !["/", "/validate"].includes(subpath(req, "characters")))
     return await personas(req, subpath(req, "characters"), b);
-  // En gäst får alltid standardrollpersonen. Den som väljer en färdig rollperson får dess utkast och namn.
+  // En gäst väljer en av de fyra färdiga rollpersonerna (Björn, 7 december); utan val blir det Mira. Den som väljer en
+  // färdig rollperson får dess utkast och namn.
   const { data: acc } = await serviceClient().from("account").select("is_guest").eq("id", accountId).single();
   const guest = acc?.is_guest === true;
   const gender: Gender | null = b?.gender === "man" ? "man" : b?.gender === "kvinna" ? "kvinna" : null;
-  const premade = guest
-    ? premadeFor(GUEST_CLAN)
-    : typeof b?.premade === "string"
-      ? premadeFor(b.premade)
-      : undefined;
+  const picked = typeof b?.premade === "string" ? premadeFor(b.premade) : undefined;
+  const premade = guest ? (picked ?? premadeFor(GUEST_CLAN)) : picked;
   if (b && premade && subpath(req, "characters") === "/") {
-    const g: Gender = guest ? GUEST_GENDER : (gender ?? "kvinna");
+    const g: Gender = gender ?? GUEST_GENDER;
     b.draft = premadeDraft(premade);
     b.concept = premade.concept;
     b.persona = { name: premade.name[g], shortDesc: premade.shortDesc[g], appearance: premade.appearance[g] };
@@ -229,7 +227,7 @@ Deno.serve(async (req) => {
   return json({ id }, 201);
 });
 
-/** Standardrollpersonen för gäster: en enda, så att alla som prövar möter samma början. */
+/** Gästens rollperson när hon inte har valt någon: Mira Lind. */
 const GUEST_CLAN = "toreador";
 const GUEST_GENDER: Gender = "kvinna";
 

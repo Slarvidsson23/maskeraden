@@ -657,16 +657,22 @@ function Premades(props: {
   busy: boolean;
   error: string | null;
   onPick: (clan: string) => void;
+  /** Gäster väljer bara bland de färdiga; ingen egen rollperson. */
+  guest?: boolean;
+  /** Klanen som håller på att skapas, så att rätt knapp säger det. */
+  picking?: string | null;
 }) {
   return (
     <div className="mk-col premades" style={{ gap: 12 }}>
       <div className="mk-row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
         <div>
           <h2 className="t-ui-heading" style={{ margin: 0 }}>
-            Börja med en färdig rollperson
+            {props.guest ? "Välj vem du spelar" : "Börja med en färdig rollperson"}
           </h2>
           <p className="t-ui-caption muted" style={{ margin: 0 }}>
-            Den färdiga har ett försprång: människor som redan känner dig och saker du redan vet.
+            {props.guest
+              ? "Fyra rollpersoner, en ur varje klan. Var och en har människor som redan känner henne eller honom, och saker hen redan vet."
+              : "Den färdiga har ett försprång: människor som redan känner dig och saker du redan vet."}
           </p>
         </div>
         <div className="mk-row" role="radiogroup" aria-label="Kvinna eller man" style={{ gap: 6 }}>
@@ -713,9 +719,12 @@ function Premades(props: {
                 type="button"
                 className="btn btn-primary"
                 disabled={props.busy}
+                aria-busy={props.picking === p.clan}
                 onClick={() => props.onPick(p.clan)}
               >
-                Börja som {p.name[props.gender].split(" ")[0]}
+                {props.picking === p.clan
+                  ? "Staden byggs …"
+                  : `Börja som ${p.name[props.gender].split(" ")[0]}`}
               </button>
             </article>
           );
@@ -726,9 +735,11 @@ function Premades(props: {
           {props.error}
         </p>
       )}
-      <h2 className="t-ui-heading" style={{ margin: "12px 0 0" }}>
-        Eller skapa din egen
-      </h2>
+      {!props.guest && (
+        <h2 className="t-ui-heading" style={{ margin: "12px 0 0" }}>
+          Eller skapa din egen
+        </h2>
+      )}
     </div>
   );
 }
@@ -746,26 +757,46 @@ const NPC_NAMES: Record<string, string> = {
 };
 
 /** Gästen får standardrollpersonen direkt. Spelservern väljer den; klienten ber bara om den. */
-export function GuestStart({ client, onCreated }: { client: SupabaseClient; onCreated: () => void }) {
+/**
+ * Gästens början: en av de fyra färdiga rollpersonerna, en ur varje klan (Björn, 7 december). Gästen skapar ingen egen;
+ * det kräver ett konto.
+ */
+export function GuestStart({
+  client,
+  onCreated,
+}: {
+  client: SupabaseClient;
+  onCreated: (name: string) => void;
+}) {
+  const [gender, setGender] = useState<Gender>("kvinna");
+  const [picking, setPicking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    let done = false;
-    void callFn<{ id: string }>(client, "characters", { premade: "toreador" }).then((r) => {
-      if (done) return;
-      if (r.ok) onCreated();
-      else setError(r.error.detail);
-    });
-    return () => {
-      done = true;
-    };
-  }, [client]);
+  async function pick(clan: string) {
+    setPicking(clan);
+    setError(null);
+    const r = await callFn<{ id: string }>(client, "characters", { premade: clan, gender });
+    setPicking(null);
+    const p = PREMADE.find((x) => x.clan === clan);
+    if (r.ok) onCreated(p ? p.name[gender] : "Din rollperson");
+    else setError(r.error.detail);
+  }
   return (
     <main className="page">
       <div className="overline">Vinterhamn</div>
-      <h1 className="t-display-l">Staden byggs</h1>
+      <h1 className="t-display-l">Vem vaknar i natt?</h1>
       <p className="t-prose muted">
-        {error ?? "Mira Lind vaknar i en stad som är bara hennes. Ett ögonblick."}
+        Du får en stad som är bara din. Som gäst spelar du en av de färdiga rollpersonerna; med ett eget konto
+        kan du skapa en egen.
       </p>
+      <Premades
+        gender={gender}
+        setGender={setGender}
+        busy={picking !== null}
+        error={error}
+        onPick={(c) => void pick(c)}
+        guest
+        picking={picking}
+      />
     </main>
   );
 }

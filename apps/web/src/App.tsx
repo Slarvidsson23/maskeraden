@@ -352,15 +352,15 @@ function Game(props: { session: SessionState }) {
     );
   if (!account?.signum || !account.adult_confirmed_at)
     return <OnboardingView client={supabase} onDone={reloadAccount} />;
-  // En gäst får standardrollpersonen direkt, utan rollskaparen.
+  // En gäst väljer bland de fyra färdiga rollpersonerna, utan rollskaparen.
   if (account?.is_guest && characters.length === 0 && !error)
     return (
       <GuestStart
         client={supabase}
-        onCreated={() => {
+        onCreated={(name) => {
           reloadCharacters();
           setView("tonight");
-          setToast({ key: Date.now(), text: "Mira Lind är redo. Första natten börjar i en ny stad." });
+          setToast({ key: Date.now(), text: `${name} är redo. Första natten börjar i en ny stad.` });
         }}
       />
     );

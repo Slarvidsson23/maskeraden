@@ -1354,10 +1354,41 @@ async function main() {
   );
   const { error: gIn } = await anon.auth.signInWithPassword({ email: cred.email!, password: cred.password! });
   check(!gIn, "gästen loggar in", gIn);
-  const gc = await fn<{ id: string }>(anon, "characters", { premade: "nosferatu", gender: "man" });
+  const gc = await fn<{ id: string }>(anon, "characters", { premade: "toreador" });
   check(gc.status === 201, "gästen får en rollperson", gc);
   const gp = await anon.from("persona").select("display_name").eq("character_id", gc.data.id).single();
-  check(gp.data?.display_name === "Mira Lind", "en gäst får alltid standardrollpersonen", gp.data);
+  check(gp.data?.display_name === "Mira Lind", "gästen som väljer Toreador blir Mira Lind", gp.data);
+  // Gästkaraktärer för de tre andra klanerna (Björn, 7 december): var och en får sin stad och sin första natt.
+  for (const [clan, gender, name] of [
+    ["brujah", "kvinna", "Sanna Brink"],
+    ["nosferatu", "man", "Isak Saar"],
+    ["ventrue", "kvinna", "Viktoria Lilliehöök"],
+  ] as const) {
+    const other = createClient(URL, ANON, { auth: { persistSession: false } });
+    const res = await fetch(`${URL}/functions/v1/account/guest`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: ANON },
+      body: JSON.stringify({ adult: true, conduct: true }),
+    });
+    const c = (await res.json().catch(() => ({}))) as { email?: string; password?: string };
+    const { error: e } = await other.auth.signInWithPassword({ email: c.email!, password: c.password! });
+    check(!e, `gästen som väljer ${clan} loggar in`, e);
+    const made = await fn<{ id: string }>(other, "characters", { premade: clan, gender });
+    check(made.status === 201, `gästen får ${name}`, made);
+    const pp = await other.from("persona").select("display_name").eq("character_id", made.data.id).single();
+    check(pp.data?.display_name === name, `${name} heter rätt`, pp.data);
+    const first = await fn<{ current: { runId: string } }>(
+      other,
+      "stories/start",
+      { storyId: "fn-nadja" },
+      { characterId: made.data.id },
+    );
+    check(first.status === 201, `${name} börjar hos Nadja`, first.data);
+    const { data: who } = await other.auth.getUser();
+    const acc = await other.from("account").select("signum").eq("id", who.user!.id).single();
+    const gone = await fn<{ deleted: boolean }>(other, "account/delete", { confirm: acc.data?.signum });
+    check(gone.status === 200, `${name}s gästkonto raderas efter provet`, gone);
+  }
   for (const path of ["characters/phone/contacts", "characters/retainers/candidates"]) {
     const r = await fn(anon, path, {}, { characterId: gc.data.id });
     check(r.status === 200, `${path} når fram`, r);

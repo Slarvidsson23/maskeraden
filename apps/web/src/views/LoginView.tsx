@@ -99,8 +99,8 @@ function GuestEntry({ client }: { client: SupabaseClient }) {
         Pröva utan att registrera dig
       </h2>
       <p className="t-prose-small muted" style={{ margin: 0 }}>
-        Du får en färdig rollperson, Mira Lind, och en egen stad. Inget sparas om dig utom det du gör i
-        spelet.
+        Du väljer en av fyra färdiga rollpersoner, en ur varje klan, och får en egen stad. Inget sparas om dig
+        utom det du gör i spelet.
       </p>
       <label className="mk-row t-ui-caption" style={{ gap: 8, alignItems: "flex-start" }}>
         <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
