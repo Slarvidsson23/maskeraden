@@ -32,6 +32,20 @@ async function noSideways(page: Page, where: string) {
   const over = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
+  if (over > 1) {
+    // Det som sticker ut, så att felet går att hitta utan att köra om provet.
+    const wide = await page.evaluate(() => {
+      const w = document.documentElement.clientWidth;
+      return [...document.querySelectorAll("body *")]
+        .filter((e) => e.getBoundingClientRect().right > w + 1)
+        .slice(-8)
+        .map((e) => {
+          const r = e.getBoundingClientRect();
+          return `${e.tagName.toLowerCase()}.${String(e.className).replace(/ /g, ".")} [${Math.round(r.left)}–${Math.round(r.right)}]`;
+        });
+    });
+    console.log(`SIDLED ${where}: ${wide.join(" | ")}`);
+  }
   expect(over, `${where} rullar i sidled`).toBeLessThanOrEqual(1);
 }
 
