@@ -846,17 +846,6 @@ button.sq:focus-visible {
 .main {
   max-width: 1180px;
 }
-.hour-pips i {
-  flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--line);
-  transition: background 400ms ease;
-}
-.hour-pips i.f {
-  background: var(--amber);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--amber) 45%, transparent);
-}
 
 /* Rubriker och kort får mer luft och en tydligare hierarki. */
 .t-display-l {
@@ -886,35 +875,6 @@ button.mk-card:hover,
   border-color: var(--line-strong);
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-}
-
-/* I natt: nattens läge överst, sedan det som står på spel. */
-.night-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-8);
-  align-items: flex-start;
-  margin: var(--space-3) 0 var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--surface-1) 80%, transparent);
-  max-width: 760px;
-}
-.night-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 180px;
-}
-.hour-pips {
-  display: flex;
-  gap: 5px;
-  width: 180px;
-}
-.vials-small i {
-  width: 9px;
-  height: 16px;
 }
 .vials i {
   transition: background 500ms ease;
@@ -1181,8 +1141,7 @@ button.mk-card:hover,
   .lots,
   .lots-mark,
   .mk-card,
-  .vials i,
-  .hour-pips i {
+  .vials i {
     animation: none !important;
     transition: none !important;
   }
@@ -2280,10 +2239,6 @@ button.mk-card:hover,
   align-items: center;
   justify-content: center;
   gap: 6px;
-}
-/* Bandkortet i I natt. */
-.tie-card .btn {
-  text-align: left;
 }
 
 /* Felrapporten: en liten ruta nere till höger, ovanför allt annat. */
