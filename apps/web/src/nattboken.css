@@ -598,3 +598,17 @@
 .akten-samtal > div {
   max-width: 560px;
 }
+
+/* "På den här sidan" följer sidans kant: samma negativa marginal som sidans utfyllnad, och under sidhuvudet. */
+.bok-uppslag > .main .subnav {
+  top: 64px;
+  margin: calc(-1 * var(--space-8, 32px)) calc(-1 * var(--space-12, 48px)) var(--space-4, 16px);
+  padding: 8px var(--space-12, 48px);
+}
+@media (max-width: 1023px) {
+  .bok-uppslag > .main .subnav {
+    position: static;
+    margin: calc(-1 * var(--space-6, 24px)) calc(-1 * var(--space-4, 16px)) var(--space-4, 16px);
+    padding: 8px var(--space-4, 16px);
+  }
+}
