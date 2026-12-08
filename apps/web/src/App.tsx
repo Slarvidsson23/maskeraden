@@ -555,6 +555,7 @@ function Game(props: { session: SessionState }) {
     content = (
       <>
         {/* Nattboken: en pågående scen tar hela sidan; kartan, platserna och jakten väntar tills den är slut. */}
+        <h1 className="visually-hidden">Staden: kartan över Vinterhamn</h1>
         {!cityScene && (
           <>
             <div className="map-layout">
