@@ -10,7 +10,7 @@ import { when } from "../lib/templates.ts";
 
 type App = "home" | "messages" | "thread" | "contacts" | "news" | "notes" | "calendar" | "bank";
 
-interface Contact {
+export interface Contact {
   npc: string;
   name: string;
   shortDesc: string;
@@ -254,7 +254,7 @@ export function PhoneView(props: {
   );
 }
 
-function ThreadView(props: {
+export function ThreadView(props: {
   client: SupabaseClient;
   characterId: string;
   contact: Contact;

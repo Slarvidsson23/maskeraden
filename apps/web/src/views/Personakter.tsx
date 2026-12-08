@@ -5,6 +5,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
+import { ThreadView, type Contact } from "./Telefonen.tsx";
 import { callFn } from "../lib/api.ts";
 import { rpc } from "../lib/rpc.ts";
 import type { KnownNpc } from "../lib/staden.ts";
@@ -322,6 +323,12 @@ export function PeopleSection(props: {
                 {n.looked_into_tonight && (
                   <p className="t-ui-caption muted">Du har redan tagit reda på något om hen i natt.</p>
                 )}
+                <PersonThread
+                  client={props.client}
+                  characterId={props.characterId}
+                  slug={n.slug}
+                  name={n.name}
+                />
                 {h.length > 0 && (
                   <>
                     <div className="t-ui-caption muted">Vad hen minns</div>
@@ -404,5 +411,34 @@ export function PeopleText(props: { text: string; people: Person[] | null; onOpe
         );
       })}
     </>
+  );
+}
+
+/**
+ * Samtal och brev står hos personen (Nattboken): samma tråd som i telefonen, i akten. Den läses först när spelaren
+ * öppnar den, så att ett meddelande inte räknas som läst bara för att akten visades.
+ */
+function PersonThread(props: { client: SupabaseClient; characterId: string; slug: string; name: string }) {
+  const [contact, setContact] = useState<Contact | null | undefined>(undefined);
+  const [open, setOpen] = useState(false);
+  const { client, characterId, slug } = props;
+  useEffect(() => {
+    let live = true;
+    void callFn<Contact[]>(client, "characters/phone/contacts", {}, { characterId }).then((r) => {
+      if (live) setContact(r.ok ? (r.data.find((c) => c.npc === slug) ?? null) : null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [client, characterId, slug]);
+  if (!contact) return null;
+  const first = props.name.split(" ")[0];
+  return (
+    <details className="akten-samtal" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary>
+        {contact.phone === "ingen" ? `Skriv ett brev till ${first}` : `Samtal och meddelanden med ${first}`}
+      </summary>
+      {open && <ThreadView client={client} characterId={characterId} contact={contact} onSent={() => {}} />}
+    </details>
   );
 }
