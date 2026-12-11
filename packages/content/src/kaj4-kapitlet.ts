@@ -594,6 +594,7 @@ export const KAP_GRA_ROCKEN_KOPER: Story = {
           roll: { pool: ["attributes.strength", "abilities.intimidation"], difficulty: 6 },
           outcomes: {
             success: {
+              sin: { level: 6, act: "Att pressa sanningen ur en människa med hot och smärta" },
               next: "END",
               text: "Han säger namnet efter den tredje frågan: Carl Holm. Han säger det som någon som inte längre bryr sig om vad som händer honom. När du släpper honom sitter han kvar på bänken och ser på sina handskar.",
               effects: [
@@ -610,6 +611,8 @@ export const KAP_GRA_ROCKEN_KOPER: Story = {
               ],
             },
             failure: {
+              // Försöket blev aldrig en gärning (M2).
+              sin: null,
               next: "END",
               text: "Han är starkare än han ser ut. Han tar sig loss, rättar till rocken och går. Två resenärer har sett er. Du vet inget mer än förut.",
               effects: [

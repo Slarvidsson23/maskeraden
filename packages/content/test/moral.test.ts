@@ -12,6 +12,7 @@ import {
   type StoryContext,
 } from "../../rules-engine/src/index.ts";
 import { FODELSEDAGEN } from "../src/manniskan.ts";
+import { STORIES } from "../src/stories.ts";
 
 const sheet = (humanity: number) => ({
   kind: "vampire" as const,
@@ -136,5 +137,19 @@ describe("moraltröskeln och samvetet", () => {
     if (isDenied(done)) throw new Error(done.reason);
     expect(done.effects.filter((e) => e.type === "vow")).toHaveLength(1);
     expect(done.conscience).not.toBeNull();
+  });
+});
+
+describe("M2: varje utfall av ett slag på en synd säger vad som blev gjort", () => {
+  it("ingen synd med slag låter misslyckandet räknas som gärningen utan att säga det", () => {
+    const missing: string[] = [];
+    for (const s of STORIES)
+      for (const n of Object.values(s.nodes))
+        for (const c of n.choices) {
+          if (!c.sin || !c.roll) continue;
+          for (const [k, o] of Object.entries(c.outcomes))
+            if (o && o.sin === undefined) missing.push(`${s.id}/${n.id}/${c.id}/${k}`);
+        }
+    expect(missing).toEqual([]);
   });
 });
