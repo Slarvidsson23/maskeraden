@@ -44,6 +44,9 @@ async function fn<T = Record<string, unknown>>(
     headers,
     body: JSON.stringify(body),
   });
+  // Måtten för ett val i en berättelse skrivs ut, så att röktestet visar var tiden går (fjärde omtestet).
+  const timing = res.headers.get("server-timing");
+  if (timing && path === "stories/choose") console.log(`  tid för valet: ${timing}`);
   return { status: res.status, data: (await res.json().catch(() => ({}))) as T };
 }
 

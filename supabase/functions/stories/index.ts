@@ -634,12 +634,17 @@ Deno.serve(async (req) => {
     if (isDenied(step)) {
       return problem("DENIED", step.reason, { reason: step.code });
     }
-    // Att fortsätta en story är nattens aktivitet.
-    const tn = await touchNight(db, characterId);
+    // Mätning: hur länge varje del av valet tar, i svaret (Server-Timing) och i loggen när det går långsamt.
+    const t = timer();
+    // Att fortsätta en story är nattens aktivitet. Intrigens belägg och anklagelser blir vanliga effekter, ur
+    // stadens lott. De två läser oberoende av varandra och hämtas samtidigt.
+    const [tn, intrigue] = await Promise.all([
+      touchNight(db, characterId),
+      resolveIntrigue(db, characterId, L.ctx, step.effects),
+    ]);
     if (tn) return tn;
-    // Intrigens belägg och anklagelser blir vanliga effekter, ur stadens lott.
-    const intrigue = await resolveIntrigue(db, characterId, L.ctx, step.effects);
     step.effects = intrigue.effects;
+    t.mark("natten");
     const { data: result, error } = await db.rpc("story_step", {
       p_run: active.id,
       p_character: characterId,
@@ -656,6 +661,7 @@ Deno.serve(async (req) => {
       p_revision: typeof b.revision === "number" ? b.revision : null,
     });
     if (error) return dbError(error);
+    t.mark("steget");
     const r = result as {
       applied: AppliedEffect[];
       text: string | null;
@@ -683,7 +689,8 @@ Deno.serve(async (req) => {
         p_source: story.id,
       });
     }
-    const traits = !r.replay && (r.done || step.beast) ? await earnTraits(db, characterId) : [];
+    // Egenskaperna och hovets protokoll skriver olika saker och kan göras samtidigt.
+    const traitsP = !r.replay && (r.done || step.beast) ? earnTraits(db, characterId) : Promise.resolve([]);
     // Hovets protokoll: seneschalen skickar det när mötet är slut, en gång per möte.
     if (!r.replay && step.minutes) {
       const m = step.minutes;
@@ -704,58 +711,103 @@ Deno.serve(async (req) => {
         p_blood_max: L.bloodMax,
       });
     }
-    // Det nya läget läses om, så att valen speglar blod och flaggor efter steget.
-    const after = await load(db, characterId);
+    const traits = await traitsP;
+    t.mark("egenskaper");
+    // Det nya läget läses om, så att valen speglar blod och flaggor efter steget. Läget, steget som det sparades,
+    // kapitlet och platsen hämtas samtidigt.
+    const wantOpened = r.done && !r.replay;
+    const [after, { data: run }, chapterRes, here] = await Promise.all([
+      load(db, characterId),
+      db
+        .from("story_run")
+        .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
+        .eq("id", active.id)
+        .single(),
+      wantOpened
+        ? db.rpc("current_chapter", { p_chronicle: L.chronicleId })
+        : Promise.resolve({ data: null }),
+      wantOpened ? hereNow(db, characterId) : Promise.resolve({ place: null, npcs: [] as string[] }),
+    ]);
+    t.mark("läget");
     // Det som valet öppnade: berättelser som går att börja nu men inte gick innan. Servern säger det, i samma svar,
     // så att spelaren får sin väg vidare direkt (granskningens F1).
     let opened: ReturnType<typeof listItem>[] = [];
-    if (r.done && !r.replay && after) {
-      const [{ data: chapter }, here] = await Promise.all([
-        db.rpc("current_chapter", { p_chronicle: L.chronicleId }),
-        hereNow(db, characterId),
-      ]);
+    if (wantOpened && after) {
       opened = STORIES.filter(
         (s) =>
           s.id !== story.id &&
           allowed(s, L!.limits) &&
           !storyAvailable(s, L!.ctx) &&
           storyAvailable(s, after.ctx),
-      ).map((s) => listItem(s, chapter as string | null, here, after.ctx));
+      ).map((s) => listItem(s, chapterRes.data as string | null, here, after.ctx));
     }
-    const { data: run } = await db
-      .from("story_run")
-      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
-      .eq("id", active.id)
-      .single();
-    return json({
-      roll: step.roll ? { dice: step.roll.dice, result: step.roll.result } : null,
-      text: r.text,
-      done: r.done,
-      replay: r.replay,
-      // Vad valet faktiskt ändrade, i spelets ord. Dolda saker (flaggor, klockor) nämns inte.
-      notes: [
-        ...(step.moral && !r.replay ? [moralLine(step.moral)] : []),
-        ...(r.replay ? [] : step.vowsAgain.map((v) => vowAgainLine(v, L!.ctx.tie))),
-        ...(step.conscience?.result === "held"
-          ? ["Ditt samvete höll. Du känner skulden, men du är fortfarande du."]
-          : []),
-        ...(step.beast === "took"
-          ? ["Hungern talade åt dig. Det var Odjuret som tog ordet."]
-          : step.beast === "held"
-            ? ["Odjuret ville tala. Du höll det tillbaka."]
+    t.done(`stories/choose ${story.id}/${active.node_id}`);
+    return t.withTiming(
+      json({
+        roll: step.roll ? { dice: step.roll.dice, result: step.roll.result } : null,
+        text: r.text,
+        done: r.done,
+        replay: r.replay,
+        // Vad valet faktiskt ändrade, i spelets ord. Dolda saker (flaggor, klockor) nämns inte.
+        notes: [
+          ...(step.moral && !r.replay ? [moralLine(step.moral)] : []),
+          ...(r.replay ? [] : step.vowsAgain.map((v) => vowAgainLine(v, L!.ctx.tie))),
+          ...(step.conscience?.result === "held"
+            ? ["Ditt samvete höll. Du känner skulden, men du är fortfarande du."]
             : []),
-        ...(step.minutes && !r.replay ? ["Seneschalen skriver det i protokollet."] : []),
-        ...(r.replay ? [] : intrigue.notes),
-        ...traits,
-        ...resultNotes(r.applied ?? [], NAMES),
-        ...step.effects.flatMap((e) => (e.type === "business" ? [e.note] : [])),
-      ],
-      conscience: step.conscience ? step.conscience.result : null,
-      beast: step.beast,
-      current: !r.done && after && run ? viewOf(run as Run, after.ctx) : null,
-      opened,
-    });
+          ...(step.beast === "took"
+            ? ["Hungern talade åt dig. Det var Odjuret som tog ordet."]
+            : step.beast === "held"
+              ? ["Odjuret ville tala. Du höll det tillbaka."]
+              : []),
+          ...(step.minutes && !r.replay ? ["Seneschalen skriver det i protokollet."] : []),
+          ...(r.replay ? [] : intrigue.notes),
+          ...traits,
+          ...resultNotes(r.applied ?? [], NAMES),
+          ...step.effects.flatMap((e) => (e.type === "business" ? [e.note] : [])),
+        ],
+        conscience: step.conscience ? step.conscience.result : null,
+        beast: step.beast,
+        current: !r.done && after && run ? viewOf(run as Run, after.ctx) : null,
+        opened,
+      }),
+    );
   }
 
   return problem("NOT_FOUND", "Okänd väg.");
 });
+
+/**
+ * Tidtagning för ett anrop: varje del får sitt mått. Svaret bär måtten i Server-Timing, och ett anrop som tar mer än
+ * en och en halv sekund skrivs i funktionens logg med delarna, så att det långsamma går att hitta.
+ */
+function timer() {
+  const start = performance.now();
+  let last = start;
+  const parts: { name: string; ms: number }[] = [];
+  const slug = (n: string) => n.normalize("NFD").replace(/[^a-z]/gi, "");
+  return {
+    mark(name: string) {
+      const now = performance.now();
+      parts.push({ name, ms: now - last });
+      last = now;
+    },
+    done(label: string) {
+      const total = performance.now() - start;
+      if (total > 1500)
+        console.warn(
+          `långsamt: ${label} ${Math.round(total)} ms (${parts.map((p) => `${p.name} ${Math.round(p.ms)}`).join(", ")})`,
+        );
+    },
+    withTiming(res: Response): Response {
+      const total = performance.now() - start;
+      res.headers.set(
+        "Server-Timing",
+        [...parts.map((p) => `${slug(p.name)};dur=${p.ms.toFixed(0)}`), `total;dur=${total.toFixed(0)}`].join(
+          ", ",
+        ),
+      );
+      return res;
+    },
+  };
+}
