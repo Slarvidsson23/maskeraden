@@ -133,10 +133,11 @@ jobs:
           eval "$(supabase status -o env | grep -E '^[A-Z_]+=')"
           set +a
           VITE_SUPABASE_URL="$API_URL" VITE_SUPABASE_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" \
-            pnpm --filter @maskeraden/web build
+            VITE_BUILD_ID="${GITHUB_SHA::7}" pnpm --filter @maskeraden/web build
           (cd apps/web && npx vite preview --host 127.0.0.1 --port 4173 --strictPort > ../../preview.log 2>&1 &)
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
-      - run: pnpm --filter @maskeraden/e2e exec playwright install --with-deps chromium
+      # Två webbläsarmotorer (omtestets R5): Chromium för alla prov, Firefox för proven i alla bredder.
+      - run: pnpm --filter @maskeraden/e2e exec playwright install --with-deps chromium firefox
       - name: Godkännandeprovet
         run: |
           set -a

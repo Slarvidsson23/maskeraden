@@ -129,6 +129,9 @@ export async function runHunt(db: SupabaseClient, characterId: string, r: HuntRe
   });
   if (error) return { response: dbError(error) };
   const saved = data as { result: HuntView; replayed?: boolean };
+  // Tjuvjakt får en följd som syns direkt (fjärde omtestet): sheriffen hör om det, och nästa gång minns hon.
+  if (!saved.replayed && rights === "none")
+    await poached(db, characterId, area.id as string, area.name as string, r.idempotencyKey);
   // Det som faktiskt hände med människan bedöms som i en berättelse: samma gärning, samma följd (M2).
   if (!saved.replayed && (out.vessel === "dead" || out.vessel === "hospital")) {
     const [{ data: vows }, { data: tie }] = await Promise.all([
@@ -198,4 +201,37 @@ export async function previewHunt(
   });
   if (isDenied(out)) return { response: problem("DENIED", out.reason, { reason: out.code }) };
   return { data: out };
+}
+
+/**
+ * Rollen jagade där ingen har gett henne rätt. Första gången i ett område får hon en varning från sheriffen;
+ * varje gång sjunker sheriffens inställning ett steg. Beskedet står i nattloggen.
+ */
+async function poached(
+  db: SupabaseClient,
+  characterId: string,
+  areaId: string,
+  areaName: string,
+  key: string,
+): Promise<void> {
+  const effects = [{ type: "npc", npc: "ruth", delta: -1, note: `Jagade i ${areaName} utan rätt.` }];
+  const first = await db.rpc("npc_move", {
+    p_character: characterId,
+    p_key: `tjuvjakt:${areaId}`,
+    p_npc: "ruth",
+    p_text: `Ruth har fått höra att du jagade i ${areaName}. Ingen har gett dig rätt att jaga där. ”En gång är okunskap”, låter hon hälsa. ”Nästa gång är det ett ärende vid hovet.”`,
+    p_sms: null,
+    p_effects: effects,
+    p_blood_max: 10,
+  });
+  if (!first.error) return;
+  await db.rpc("npc_move", {
+    p_character: characterId,
+    p_key: `tjuvjakt:${areaId}:${key}`,
+    p_npc: "ruth",
+    p_text: `Du jagade i ${areaName} igen, utan rätt. Ruth har skrivit upp det. Hon har inte sagt något, och det är värre.`,
+    p_sms: null,
+    p_effects: effects,
+    p_blood_max: 10,
+  });
 }

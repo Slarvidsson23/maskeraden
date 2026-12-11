@@ -118,11 +118,14 @@ export const FODELSEDAGEN: Story = {
           roll: { pool: ["attributes.dexterity", "abilities.stealth"], difficulty: 6 },
           outcomes: {
             success: {
+              sin: { level: 7, act: "Att ta blod från någon på en kväll som skulle vara för någon annan" },
               next: "talk",
               text: "Hon minns inget. Du kommer tillbaka med färg på kinderna, och {band} säger att du ser piggare ut.",
               effects: [{ type: "blood", amount: 3 }],
             },
             failure: {
+              // Försöket blev aldrig en gärning (M2).
+              sin: null,
               next: "talk",
               text: "Hon skriker. Du är tillbaka vid bordet innan någon förstår varifrån, men kocken har sett dig.",
               effects: [
@@ -261,11 +264,19 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
           roll: { pool: ["attributes.dexterity", "abilities.stealth"], difficulty: 6 },
           outcomes: {
             success: {
+              sin: { level: 7, act: "Att ta från någon som sover och inte kan säga nej" },
+              breaks: ["sovande"],
               next: "END",
               text: "Han rör sig i sömnen och muttrar ett namn. Du stänger såret med tungan och sätter dig långt fram igen.",
               effects: [{ type: "blood", amount: 3 }],
             },
-            failure: { next: "woke", effects: [{ type: "blood", amount: 1 }] },
+            // Han vaknar, men du hann dricka: gärningen är gjord (M2).
+            failure: {
+              sin: { level: 7, act: "Att ta från någon som sover och inte kan säga nej" },
+              breaks: ["sovande"],
+              next: "woke",
+              effects: [{ type: "blood", amount: 1 }],
+            },
           },
         },
         {
@@ -454,11 +465,14 @@ export const DEN_SOM_MINNS: Story = {
           roll: { pool: ["attributes.dexterity", "abilities.stealth"], difficulty: 6 },
           outcomes: {
             success: {
+              sin: { level: 7, act: "Att jaga någon som kände dig när du levde" },
               next: "END",
               text: "Efteråt sitter han på bänken och tror att han har somnat. Du står bakom pelaren och hör honom säga ditt namn en gång till, för sig själv.",
               effects: [{ type: "blood", amount: 3 }],
             },
             failure: {
+              // Han hann springa: försöket blev aldrig en gärning (M2).
+              sin: null,
               next: "END",
               text: "Han vänder sig om. Han ser dig, och han ser vad du är. Han springer.",
               effects: [

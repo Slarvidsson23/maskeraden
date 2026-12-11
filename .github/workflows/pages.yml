@@ -33,7 +33,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @maskeraden/web build
+      # Byggets ID syns i sidfoten och följer med felrapporter (omtestets R5).
+      - run: VITE_BUILD_ID="${GITHUB_SHA::7}" pnpm --filter @maskeraden/web build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/web/dist
