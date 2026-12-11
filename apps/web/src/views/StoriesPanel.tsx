@@ -106,6 +106,9 @@ export function StoriesPanel(props: {
     if (r.ok) {
       props.setCurrent(r.data.current);
       props.onDone();
+      // En berättelse på platsen spelas på stadens sida, som andra berättelser. Samtal stannar här.
+      const item = props.stories?.find((x) => x.id === id);
+      if (scope === "here" && item && !item.conversation) props.onGo?.("view:map");
     } else setError(r.error.detail);
   }
 
@@ -202,7 +205,10 @@ export function StoriesPanel(props: {
     props.current && isConversation(props.current.storyId) === (scope === "here") ? props.current : null;
   // Trådens nästa steg först, sedan resten i den ordning de kom.
   const list = [...(props.stories ?? [])]
-    .filter((s) => (scope === "here" ? !!s.conversation?.here : !s.conversation))
+    // Här: samtal med den som står här, och berättelser som utspelar sig på platsen (fjärde omtestet).
+    .filter((s) =>
+      scope === "here" ? !!s.conversation?.here || (!s.conversation && !!s.place?.here) : !s.conversation,
+    )
     .sort(
       (a, b) =>
         Number(!!b.thread && b.status === "open") - Number(!!a.thread && a.status === "open") ||
@@ -265,7 +271,11 @@ export function StoriesPanel(props: {
         className={c && scope === "city" ? "visually-hidden" : "t-display-l"}
         style={c && scope === "city" ? undefined : { fontSize: scope === "here" ? 22 : 28, margin: 0 }}
       >
-        {scope === "here" ? "Samtal här" : "I staden i natt"}
+        {scope === "here"
+          ? list.some((s) => !s.conversation)
+            ? "Här i natt"
+            : "Samtal här"
+          : "I staden i natt"}
       </h2>
       {error && (
         <p role="alert" className="t-blood">

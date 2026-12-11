@@ -6,6 +6,7 @@ import { callFn } from "../lib/api.ts";
 import type { CourtCase, CourtSeat, Edict, MyCourt } from "../lib/game.ts";
 import { Icon, Tag } from "@maskeraden/ui";
 import { CLAN_NAME, clanTone } from "../lib/taggar.ts";
+import { courtSteps, type CourtPath } from "../lib/hovsteg.ts";
 
 const STANDING: Record<string, { label: string; cls: string; text: string }> = {
   newcomer: {
@@ -246,6 +247,8 @@ export function CourtView(props: {
   edicts: Edict[];
   mine: MyCourt | null;
   inbox: CourtCase[];
+  /** Toves bok och Alvas presentation, ur berättelserna. */
+  path?: CourtPath | null;
   onChanged: () => void;
   /** Gå vidare från ett ämbete: en annan flik i Hovet, eller en annan vy. */
   onGo?: (to: string) => void;
@@ -315,6 +318,14 @@ export function CourtView(props: {
                   ? ` Gästpasset gäller till ${new Date(props.mine.guest_until).toLocaleString("sv-SE", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.`
                   : ""}
               </p>
+              <ol className="hov-steg t-ui-caption" aria-label="Vägen in i hovet">
+                {courtSteps(props.mine?.standing, props.path).map((x) => (
+                  <li key={x.label} className={x.done ? "klar" : "kvar"}>
+                    <span aria-hidden="true">{x.done ? "✓" : "○"}</span> {x.label}
+                    <span className="visually-hidden">{x.done ? " (klart)" : " (återstår)"}</span>
+                  </li>
+                ))}
+              </ol>
               {props.mine?.case?.decision && (
                 <p className="t-prose-small protocol">
                   <span className="protocol-mark" aria-hidden="true">

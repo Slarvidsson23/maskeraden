@@ -56,6 +56,7 @@ import {
   shadow,
   investigateNpc,
   clanStart,
+  KNOWN_BEFORE,
   dossierTraitBonus,
   meets,
   personalize,
@@ -105,6 +106,8 @@ import {
   retainerReport,
   clanStep,
   factionLevel,
+  absenceLine,
+  storyById,
 } from "../../../packages/content/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { earnTraits, insightKeys } from "../_shared/fortjanat.ts";
@@ -209,7 +212,8 @@ Deno.serve(async (req) => {
   await db.rpc("start_character", {
     p_character: id,
     p_gender: (b.gender as string | undefined) ?? gender,
-    p_knows: start.knows,
+    // Den som kände rollen innan minns det: hon hälsar som en gammal bekant (fjärde omtestet).
+    p_knows: start.knows.map((k) => ({ ...k, mark: KNOWN_BEFORE })),
     p_facts: start.facts,
     p_dossier: start.dossier.map((d) => {
       const akt = dossierBySlug(d.npc);
@@ -566,9 +570,12 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     const traits = await earnTraits(db, characterId);
     // Säsongens slut i en egen stad: när säsongens huvudfrågor är avgjorda och kapitlet tar slut stänger spelservern
     // säsongen, med en epilog ur det som hände, och nästa säsong börjar. Ingen spelledare behövs.
-    const season = (data as { chapter_done?: boolean } | null)?.chapter_done
-      ? await closeSoloSeason(db, characterId)
-      : null;
+    const chapterDone = !!(data as { chapter_done?: boolean } | null)?.chapter_done;
+    // Kapitlet utan dig: rörde rollen inte stadens huvudfråga under kapitlet får hon veta vad hovet gjorde med den
+    // (fjärde omtestet). Före säsongens slut, så att beskedet gäller frågan som den stod.
+    if (chapterDone)
+      await chapterWithoutYou(db, characterId).catch((e) => console.error("chapter_without_you", e));
+    const season = chapterDone ? await closeSoloSeason(db, characterId) : null;
     // Den som har ett falskt tillhåll i protokollet kan bli påkommen: en natt på tio.
     const { data: h } = await db
       .from("haven")
@@ -1201,6 +1208,64 @@ async function retainersWork(db: ReturnType<typeof serviceClient>, characterId: 
  * Bifigurernas egna drag medan rollen sov: högst två per natt, bland dem vars villkor är uppfyllda och som inte har hänt
  * förut. Vem som rör sig avgörs av slumpen, men aldrig samma bifigur två gånger samma natt.
  */
+/**
+ * Kapitlet som just tog slut: för varje huvudfråga i staden som rollen inte rörde (ingen berättelse i frågan och
+ * inget bidrag under kapitlet) kommer ett besked i nattloggen, en gång per kapitel och fråga.
+ */
+async function chapterWithoutYou(db: ReturnType<typeof serviceClient>, characterId: string): Promise<void> {
+  const { data: c } = await db.from("character").select("chronicle_id").eq("id", characterId).single();
+  if (!c) return;
+  const [{ data: chapter }, { data: scenarios }] = await Promise.all([
+    db
+      .from("chapter")
+      .select("id, number, starts_at, ends_at")
+      .eq("chronicle_id", c.chronicle_id)
+      .neq("status", "open")
+      .order("number", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    db
+      .from("scenario")
+      .select("id, slug, question, scenario_clock (label, value, steps, is_public)")
+      .eq("chronicle_id", c.chronicle_id)
+      .eq("kind", "main")
+      .eq("status", "active"),
+  ]);
+  if (!chapter || !scenarios?.length) return;
+  const [{ data: runs }, { data: parts }] = await Promise.all([
+    db
+      .from("story_run")
+      .select("story_id")
+      .eq("character_id", characterId)
+      .gte("started_at", chapter.starts_at),
+    db
+      .from("scenario_contribution")
+      .select("scenario_id")
+      .eq("character_id", characterId)
+      .gte("created_at", chapter.starts_at),
+  ]);
+  const touched = new Set([
+    ...(runs ?? []).map((r) => storyById(r.story_id as string)?.scenario).filter((x): x is string => !!x),
+    ...(parts ?? []).map((p) => p.scenario_id as string),
+  ]);
+  for (const sc of scenarios) {
+    if (touched.has(sc.slug as string) || touched.has(sc.id as string)) continue;
+    const clocks = (
+      (sc.scenario_clock ?? []) as { label: string; value: number; steps: number; is_public: boolean }[]
+    ).filter((k) => k.is_public);
+    const line = absenceLine(sc.slug as string, sc.question as string, clocks);
+    await db.rpc("npc_move", {
+      p_character: characterId,
+      p_key: `kapitlet-utan-dig:${chapter.id}:${sc.slug}`,
+      p_npc: line.npc,
+      p_text: line.text,
+      p_sms: null,
+      p_effects: [],
+      p_blood_max: 10,
+    });
+  }
+}
+
 async function npcMoves(db: ReturnType<typeof serviceClient>, characterId: string): Promise<void> {
   const [{ data: world }, { data: seen }, { data: c }, { data: flags }] = await Promise.all([
     db.rpc("story_world", { p_character: characterId }),

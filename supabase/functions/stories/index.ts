@@ -13,6 +13,7 @@ import {
   ENDINGS,
   kaj4Receipt,
   NPCS,
+  PLACES,
   reckoning,
   STORIES,
   storyById,
@@ -268,6 +269,10 @@ Deno.serve(async (req) => {
       // Ett möte med bandet: visas som nästa tillfälle på bandkortet i I natt.
       tie: (s.requires ?? []).some((r) => r.type === "tie" || r.type === "tie_threat"),
       web: s.web ? { title: s.web.title } : null,
+      // Platsen där berättelsen utspelar sig, och om rollen står där nu (fjärde omtestet).
+      place: s.place
+        ? { slug: s.place, name: PLACES[s.place]?.name ?? s.place, here: here.place === s.place }
+        : null,
       conversation: s.conversation
         ? {
             npc: NAMES[s.conversation.npc] ?? s.conversation.npc,
@@ -292,6 +297,11 @@ Deno.serve(async (req) => {
     return json({
       // Kapitlets kvitto, när kaj 4 är avgjort och rollen hade en avsikt med det.
       receipt: kaj4Receipt(L.ctx),
+      // Vägen in i hovet: Toves bok och Alvas presentation. Den formella presentationen läses ur rollen.
+      court: {
+        book: (L.ctx.world?.npc["tove-svarte"]?.marks ?? []).includes("står i boken"),
+        herald: !!L.ctx.flags["fn.alva-presenterar"],
+      },
       // En story knuten till ett scenario visas bara medan det pågår, och bara om dess villkor är uppfyllda.
       stories: STORIES.filter(
         (s) =>

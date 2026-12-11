@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   hasMark,
+  KNOWN_BEFORE,
   isPresent,
   npcReply,
   seedOf,
@@ -74,5 +75,21 @@ describe("bifigurernas motor", () => {
     expect(seedOf("abc")).toBe(seedOf("abc"));
     expect(situationOf("say", "Vem är du?")).toBe("question");
     expect(situationOf("introduce", "")).toBe("greeting");
+  });
+});
+
+describe("fjärde omtestet: den som kände rollen innan", () => {
+  const known: NpcProfile = { ...p, replies: { ...p.replies, known: ["du igen"] } };
+  it("hälsar som en gammal bekant första gången", () => {
+    expect(npcReply(known, "greeting", { attitude: 2, marks: [KNOWN_BEFORE] }, opts())).toMatchObject({
+      text: "du igen",
+      mark: "träffat",
+    });
+  });
+  it("hälsar som vanligt utan minnet, och efter första mötet", () => {
+    expect(npcReply(known, "greeting", { attitude: 2, marks: [] }, opts())?.text).toBe("hej");
+    expect(
+      npcReply(known, "greeting", { attitude: 2, marks: [KNOWN_BEFORE, "träffat"] }, opts())?.text,
+    ).not.toBe("du igen");
   });
 });

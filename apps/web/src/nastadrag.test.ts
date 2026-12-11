@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { nextMoves } from "./views/NastaDrag.tsx";
 import { threadSteps, type StoryListItem } from "./lib/city.ts";
+import { courtLine, courtSteps } from "./lib/hovsteg.ts";
 
 const base = { blood: { current: 8, max: 10 }, hasHaven: true, xp: 0, hoursLeft: 6, conversations: [] };
 
@@ -60,5 +61,25 @@ describe("tredje omtestet: vart nästa steg leder", () => {
     expect(threadSteps([step("fn-alva", 4), step("fn-banken", 5, "paused")]).map((s) => s.id)).toEqual([
       "fn-banken",
     ]);
+  });
+});
+
+describe("fjärde omtestet: vägen in i hovet", () => {
+  it("nattsidan och hovets sida säger samma sak efter en formell begäran", () => {
+    expect(courtLine("guest", { book: true, herald: false })).toBe(
+      "Inskriven hos Tove · Presentation begärd · Beslut väntar",
+    );
+    const m = nextMoves({ ...base, courtStanding: "guest", courtPath: { book: true, herald: false } });
+    expect(m[0]!.stake).toBe("Din presentation väntar på hovets beslut.");
+    expect(m[0]!.why).toContain("Beslut väntar");
+  });
+
+  it("namnet i boken är inte erkännandet", () => {
+    const m = nextMoves({ ...base, courtStanding: "newcomer", courtPath: { book: true, herald: true } });
+    expect(m[0]!.stake).toContain("Tove har ditt namn i boken");
+    expect(courtLine("newcomer", { book: true, herald: true })).toBe(
+      "Inskriven hos Tove · Alva presenterar dig · Presentation inte begärd",
+    );
+    expect(courtSteps("recognized", null).at(-1)).toEqual({ label: "Erkänd av hovet", done: true });
   });
 });

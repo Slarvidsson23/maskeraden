@@ -1,5 +1,6 @@
 import { hoursWord, TIME } from "@maskeraden/rules-engine";
 import type { StoryListItem } from "../lib/city.ts";
+import { courtLine, type CourtPath, type Standing } from "../lib/hovsteg.ts";
 import type { ViewId } from "../shell/AppShell.tsx";
 import type { TourId } from "../shell/Lotsen.tsx";
 
@@ -23,7 +24,9 @@ export interface Move {
 export function nextMoves(s: {
   blood: { current: number; max: number } | null;
   hasHaven: boolean | undefined;
-  courtStanding?: string;
+  courtStanding?: Standing;
+  /** Toves bok och Alvas presentation. */
+  courtPath?: CourtPath | null;
   xp: number;
   hoursLeft: number | null;
   conversations: StoryListItem[];
@@ -50,19 +53,32 @@ export function nextMoves(s: {
       view: "haven",
       tour: "tillhall",
     });
-  if (s.courtStanding === "newcomer" || s.courtStanding === "guest")
-    out.push({
-      key: "hovet",
-      stake: "Hovet vet inte vem du är.",
-      why:
-        s.courtStanding === "guest"
-          ? "Du är gäst vid hovet, och gästrätten tar slut. Den som inte presenterar sig blir någon annans berättelse."
-          : "Den som inte presenterar sig blir någon annans berättelse. Du begär presentationen själv på hovets sida, och bara hovet kan erkänna dig. Alva Hed i trapphallen kan stå bredvid dig och säga ditt namn, men det är inte erkännandet.",
-      action: "Presentera dig vid hovet",
-      cost: "Kostar ingen tid",
-      view: "court",
-      tour: "hovet",
-    });
+  if (s.courtStanding === "newcomer" || s.courtStanding === "guest") {
+    // Vägen in i hovet i steg, samma rad som på hovets sida (fjärde omtestet).
+    const line = courtLine(s.courtStanding, s.courtPath);
+    out.push(
+      s.courtStanding === "guest"
+        ? {
+            key: "hovet",
+            stake: "Din presentation väntar på hovets beslut.",
+            why: `${line}. Du är gäst vid hovet tills det har beslutat. Gästrätten tar slut, så håll dig väl med dem som avgör.`,
+            action: "Se hovets sida",
+            cost: "Kostar ingen tid",
+            view: "court",
+          }
+        : {
+            key: "hovet",
+            stake: s.courtPath?.book
+              ? "Tove har ditt namn i boken, men hovet har inte tagit emot dig."
+              : "Hovet vet inte vem du är.",
+            why: `${line}. Du begär presentationen själv på hovets sida, och bara hovet kan erkänna dig. Toves bok och Alva Hed hjälper, men de är inte erkännandet.`,
+            action: "Presentera dig vid hovet",
+            cost: "Kostar ingen tid",
+            view: "court",
+            tour: "hovet",
+          },
+    );
+  }
   const talk = s.conversations.find((c) => c.conversation && c.status === "open");
   if (talk && hours >= talk.hours)
     out.push({

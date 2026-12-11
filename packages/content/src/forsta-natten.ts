@@ -32,6 +32,13 @@ export const FN_NADJA: Story = {
     start: {
       id: "start",
       text: "Sista Skiftet ligger under järnvägsbron i Söderport, bakom en dörr utan skylt. Därinne luktar det diskmedel och gammalt öl. Tre bord, en jukebox som inte fungerar och en bardisk av plåt. Bakom den står en kvinna med rakat huvud och arbetarhänder. Hon ser på dig på det sätt som bara en av er kan se på en annan. ”Ny”, säger hon. Det är inte en fråga. ”Sätt dig. Jag heter Nadja.”",
+      variants: [
+        {
+          // Den som kände Nadja innan (klanens försprång) möts som en gammal stamgäst (fjärde omtestet).
+          when: [{ type: "npc", npc: "nadja", mark: "känner sedan förut" }],
+          text: "Sista Skiftet ligger under järnvägsbron i Söderport, bakom en dörr utan skylt. Det luktar diskmedel och gammalt öl, som alltid. Nadja står bakom bardisken av plåt, och när hon ser dig sträcker hon sig efter ett glas av gammal vana. Hon har hällt upp åt dig efter hundra nattskift på kaj 4. Sedan stannar handen. Hon ser på dig på det sätt som bara en av er kan se på en annan, och hon förstår. ”Så det var därför du slutade komma”, säger hon. ”Sätt dig. Det mesta du vet om natten är fel nu.”",
+        },
+      ],
       choices: [
         {
           id: "honest",
@@ -346,6 +353,29 @@ export const FN_NATTKLINIKEN: Story = {
       ],
       text: "Inez låser upp ett kylrum längst in i korridoren. I en hylla ligger sex påsar blod med etiketter som någon har skrapat bort. ”Sex påsar. Det räcker åt tre nya i en vecka, om de är försiktiga.” Hon ser på dig över glasögonen. ”Jag har räknat dem. Nadja kommer också att räkna dem.” Telefonen i receptionen ringer. Inez svär lågt och går för att svara. Du är ensam med påsarna.",
       choices: [
+        {
+          id: "inte-bud",
+          label: "Gå efter Inez och säg att du inte är Nadjas bud.",
+          intent: "Säga ifrån, också när det redan är bestämt åt dig.",
+          requires: [{ type: "flag", key: "fn.utan-vaska" }],
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Inez lägger handen över luren och ser på dig över glasögonen. ”Då bär jag den själv i morgon.” Hon tar en påse ur hyllan och lägger den i din hand, för din egen skull, som om det var det enda hon hade tänkt göra från början. Kylväskan ställer hon tillbaka. Nadja får vänta på sin leverans, och hon kommer att veta varför.",
+              effects: [
+                { type: "blood", amount: 2 },
+                { type: "npc", npc: "inez-sand", delta: 1, note: "Sa ifrån, rakt och utan att bråka." },
+                {
+                  type: "npc",
+                  npc: "nadja",
+                  delta: -1,
+                  note: "Ville inte vara hennes bud, inte ens när det var ordnat.",
+                },
+                { type: "flag", key: "fn.2", value: true },
+              ],
+            },
+          },
+        },
         {
           id: "wait",
           label: "Lägg påsarna i väskan och vänta med den stängd.",

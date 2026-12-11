@@ -194,7 +194,7 @@ export const VARVET: Story = {
           outcomes: {
             success: {
               next: "ghoul",
-              text: "Han heter Stig, kom för en månad sedan och betalar skiftet kontant ur egen ficka.",
+              text: "Han heter Stig, kom för en månad sedan och betalar skiftet kontant ur egen ficka. En av svetsarna ropar hans namn upp mot containern och pekar på dig. Förmannen vänder sig om, klättrar ner utan brådska och kommer fram till dig.",
             },
             failure: { next: "END", text: "Ingen vill prata med en främling på varvet efter midnatt." },
           },

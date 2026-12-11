@@ -19,6 +19,8 @@ export interface NpcTrait {
 export type NpcSituation =
   /** Rollen presenterar sig eller kommer fram till henne. */
   | "greeting"
+  /** Första mötet i spelet med någon som kände rollen innan (klanens försprång): hon minns något särskilt. */
+  | "known"
   /** Rollen säger något till henne. */
   | "addressed"
   /** Rollen frågar något. */
@@ -98,6 +100,9 @@ export interface NpcProfile {
   replies: Readonly<Partial<Record<NpcSituation, readonly string[]>>>;
   topics?: readonly NpcTopic[];
 }
+
+/** Minnet som klanens försprång ger dem som kände rollen innan spelet börjar. */
+export const KNOWN_BEFORE = "känner sedan förut";
 
 /** Vad bifiguren vet om rollen, från hennes minne. */
 export interface NpcMood {
@@ -217,9 +222,11 @@ export function npcReply(
     else if (situation === "whisper" && r("whisper").length === 0) s = "addressed";
   }
   if (first && situation !== "greeting" && r("greeting").length > 0 && mood.attitude >= 0) s = "greeting";
+  // Den som kände rollen innan hälsar som en gammal bekant, inte som en främling (fjärde omtestet).
+  if (first && s === "greeting" && mood.marks.includes(KNOWN_BEFORE) && r("known").length > 0) s = "known";
   const t = pick(r(s), seed) ?? pick(r("addressed"), seed);
   if (!t) return null;
-  const phrase = s === "greeting" ? undefined : pick(p.voice.phrases, seed >> 5);
+  const phrase = s === "greeting" || s === "known" ? undefined : pick(p.voice.phrases, seed >> 5);
   const text = phrase && seed % 4 === 1 ? `${t} ${phrase}` : t;
   return { mode: "say", text: withMannerism(p, text, seed), mark: first ? "träffat" : undefined };
 }

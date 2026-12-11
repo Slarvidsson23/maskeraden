@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { isPresent, npcReply, profileProblems } from "../../rules-engine/src/index.ts";
+import { CLAN_START, isPresent, npcReply, profileProblems } from "../../rules-engine/src/index.ts";
 import { NPCS, PEOPLE, SAMTAL, STORIES } from "../src/index.ts";
 
 const PLACES = ["kaj-4", "sista-skiftet", "stadsmuseet"];
@@ -102,5 +102,15 @@ describe("bifigurernas vecka", () => {
         expect(seed).toContain(`'${w.npc}', ${m.quietNights}, '${m.key}'`);
       }
     }
+  });
+});
+
+describe("fjärde omtestet: gamla kontakter minns rollen", () => {
+  it("varje bifigur som kände rollen innan, och har repliker, hälsar som en gammal bekant", () => {
+    for (const start of Object.values(CLAN_START))
+      for (const k of start.knows) {
+        const profile = PEOPLE.find((x) => x.slug === k.npc);
+        if (profile) expect(profile.replies.known?.length ?? 0, k.npc).toBeGreaterThan(0);
+      }
   });
 });

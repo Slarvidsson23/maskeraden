@@ -46,6 +46,9 @@ export const NADJA: NpcProfile = {
   ],
   presence: [{ place: "sista-skiftet", from: 0, to: 23 }],
   replies: {
+    known: [
+      "ser upp och ställer fram ett glas av gammal vana, innan hon minns att du inte dricker sådant längre: ”Kaj 4, elva år, alltid sista skiftet. Och nu det här.” Hon skjuter undan glaset. ”Sätt dig. Vi har mycket att prata om.”",
+    ],
     greeting: [
       "”Du är ny. Sätt dig där jag ser dig. Jag heter Nadja.”",
       "”Kvällen. Jag heter Nadja. Vill du ha något som ser ut som en drink, eller ska vi prata?”",
@@ -337,6 +340,9 @@ export const BO_VIK: NpcProfile = {
   ],
   presence: [{ place: "kaj-4", from: 12, to: 2 }],
   replies: {
+    known: [
+      "skiner upp: ”Det är du! Elva år bredvid mig på kaj 4, och sedan bara borta. Ingen fara, ingen fara. Du hör hemma här, det vet vi båda.” Han sänker rösten. ”Skiftet vid reservporten har inte fått lön. Du vet att jag inte frågar vem som helst.”",
+    ],
     greeting: ["”Bo Vik, nattchef! Ingen fara, du ser ut att höra hemma här.”"],
     addressed: [
       "”Ha, ja. Precis.”",
@@ -422,6 +428,9 @@ export const TOVE_SVARTE: NpcProfile = {
   ],
   presence: [{ place: "stadsmuseet", from: 0, to: 23 }],
   replies: {
+    known: [
+      "”Ni har er sires ansikte, men inte hans sätt att stå.” Tove öppnar boken utan att se ner. ”Er familj har haft en plats vid klanens bord längre än jag har stått vid den här dörren. Ert namn står redan här. Det betyder inte att hovet har tagit emot er.”",
+    ],
     greeting: ["”Tove Svarte. Du står i Elysium. Här skadar ingen någon.”"],
     addressed: [
       "”Noterat.”",
@@ -508,6 +517,9 @@ export const ALVA_HED: NpcProfile = {
   ],
   presence: [{ place: "stadsmuseet", from: 18, to: 5 }],
   replies: {
+    known: [
+      "”Städerskan från museet.” Alva ler utan att det når ögonen. ”Du brukade torka golvet under mina favoritmålningar. Nu står du på det i stället. Vi får se vem av oss som trivs bäst med det.”",
+    ],
     greeting: ["”Alva Hed. Toreador. Och du är den nya alla pratar om, eller borde prata om.”"],
     addressed: [
       "”Underbart. Säg det igen, men med mer känsla.”",
@@ -594,6 +606,9 @@ export const AGNES_WREDE: NpcProfile = {
   ],
   presence: [{ place: "stadsmuseet", from: 21, to: 1 }],
   replies: {
+    known: [
+      "”Jag kände er sire. Han betalade sina skulder i tid och klagade aldrig på räntan.” Fursten ser på dig en stund. ”Ni har mer att leva upp till än de flesta som står där. Presentera er, så ser vi om ni gör det.”",
+    ],
     greeting: [
       "”Ni är ny i Vinterhamn. Har ni presenterat er? Nej. Då vet ni vad ni ska göra.”",
       "ser på dig länge nog för att du ska förstå att du har blivit sedd, och nickar sedan mot seneschalen",
@@ -667,6 +682,9 @@ export const CARL_HOLM: NpcProfile = {
   ],
   presence: [{ place: "stadsmuseet", from: 20, to: 4 }],
   replies: {
+    known: [
+      "slår upp en sida som redan har ditt namn överst: ”Jag skrev in er för länge sedan, när ni städade här om nätterna och tittade på fel målningar. Nu får ni titta på rätt.”",
+    ],
     greeting: [
       "”Carl Holm, seneschal. Namn, klan och vem som tog emot er i staden. I den ordningen.”",
       "slår upp en ny sida i anteckningsboken: ”Ni är ny. Jag antecknar det.”",
@@ -752,6 +770,9 @@ export const RUTH: NpcProfile = {
   ],
   presence: [{ place: "kaj-4", from: 23, to: 3 }],
   replies: {
+    known: [
+      "”Jag har sett dig på kajerna. Du var en av dem som inte gick hem när strejken sprack.” Ruth ser på dig länge. ”Det var innan. Nu är du en av oss, och det är min kaj. Säg vad du gör här.”",
+    ],
     greeting: ["”Sheriffen. Du är ny. Vad gör du vid min kaj?”", "”Jag har sett dig. Säg vem du är.”"],
     addressed: ["”Säg det en gång.”", "”Och?”", "”Om det inte är viktigt kan det vänta.”"],
     question: ["”Jag ställer frågorna här.”", "”Kanske. Om du har något att ge tillbaka.”"],
