@@ -1,6 +1,6 @@
 -- Börja om, gäster och klanens försprång: bara spelservern sätter dem, och den avslutade rollpersonen spelas inte mer.
 begin;
-select plan(9);
+select plan(10);
 
 create temp table w on commit drop as select public.build_world() as id;
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000047aa', 'a47@example.com');
@@ -11,10 +11,14 @@ insert into public.persona (character_id, display_name, short_desc, is_primary)
 values ('00000000-0000-7000-8000-00000000a047', 'Sanna Brink', 'en kvinna i arbetsjacka', true);
 
 select public.start_character('00000000-0000-7000-8000-00000000a047', 'kvinna',
-  '[{"npc": "ruth", "attitude": 1, "trust": 1, "belief": "rak", "note": "Har sett dig på kajerna."}]',
+  '[{"npc": "ruth", "attitude": 1, "trust": 1, "belief": "rak", "note": "Har sett dig på kajerna.", "mark": "känner sedan förut"}]',
   '[{"key": "klan.brujah.skiftet", "title": "Skiftet", "text": "Tre skift utan lön."}]',
   '[{"npc": "bo-vik", "field": "routine", "body": "Kaj 4 från tolv till två."}]');
 select is((select gender from public.character where id = '00000000-0000-7000-8000-00000000a047'), 'kvinna', 'könet sparas');
+-- Fjärde omtestet: den som kände rollen innan minns det.
+select ok((select 'känner sedan förut' = any(m.marks) from public.npc_memory m join public.npc n on n.id = m.npc_id
+            where n.slug = 'ruth' and m.character_id = '00000000-0000-7000-8000-00000000a047'),
+          'den som kände rollen innan har minnet känner sedan förut');
 select is((select attitude::int + trust::int from public.npc_memory m join public.npc n on n.id = m.npc_id
             where n.slug = 'ruth' and m.character_id = '00000000-0000-7000-8000-00000000a047'), 2,
           'Ruth känner henne redan och litar lite på henne');

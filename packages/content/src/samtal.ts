@@ -271,6 +271,13 @@ export const SAMTAL_BO_VIK: Story = {
     start: {
       id: "start",
       text: "Ljuskäglorna når inte vattnet. Bo Vik står vid grinden i en arbetsjacka som är för tunn för natten och skrattar innan du hunnit säga något. ”Ingen fara, ingen fara. Du ser ut att höra hemma här.” Hans hand går till bröstfickan och kommer tillbaka tom.",
+      variants: [
+        {
+          // Den som gick skift med Bo minns han (fjärde omtestet).
+          when: [{ type: "npc", npc: "bo-vik", mark: "känner sedan förut" }],
+          text: "Ljuskäglorna når inte vattnet. Bo Vik står vid grinden i en arbetsjacka som är för tunn för natten. Han känner igen dig på gången innan han ser ansiktet. ”Det är du! Elva år bredvid mig på kaj 4, och sedan bara borta. Ingen fara, ingen fara. Du hör hemma här, det vet vi båda.” Hans hand går till bröstfickan och kommer tillbaka tom. ”Du har inte en cigarett? Nej. Du rökte aldrig.”",
+        },
+      ],
       choices: [
         {
           id: "friendly",

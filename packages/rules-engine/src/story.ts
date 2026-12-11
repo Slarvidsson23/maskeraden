@@ -412,6 +412,11 @@ export interface Story {
    */
   conversation?: { place: string; npc: string };
   /**
+   * Platsen där berättelsen utspelar sig (platskatalogens id). Den visas i platsvyn när rollen står där, med
+   * kostnaden före start (fjärde omtestet).
+   */
+  place?: string;
+  /**
    * Storyn hör till en väv av sidouppdrag. Varje slut leder vidare till en annan story i väven genom ett spår (en
    * kunskap med nyckeln `spår.<story>`), utom i vävens sista. Se `webProblems`.
    */

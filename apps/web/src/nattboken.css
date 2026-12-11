@@ -623,3 +623,19 @@
     padding: 8px var(--space-4, 16px);
   }
 }
+
+/* Vägen in i hovet: det som är gjort och det som återstår (fjärde omtestet). */
+.hov-steg {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.hov-steg .klar {
+  color: var(--ink);
+}
+.hov-steg .kvar {
+  color: var(--ink-muted);
+}

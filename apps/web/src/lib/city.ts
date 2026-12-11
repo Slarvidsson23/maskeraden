@@ -1,3 +1,4 @@
+import type { CourtPath } from "./hovsteg.ts";
 /** Läsningar för livet i staden: tillhåll, rutiner, brev, rykten, kalender och stories. */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -146,6 +147,8 @@ export interface StoryListItem {
   thread: { id: string; title: string; step: number; invitation: string; because?: string | null } | null;
   /** Uppdragsväven: ett spår ledde hit, och slutet leder vidare. */
   web?: { title: string } | null;
+  /** Platsen där berättelsen utspelar sig, och om rollen står där nu. */
+  place?: { slug: string; name: string; here: boolean } | null;
   /** Ett samtal med en bifigur, och om hen står där rollen står just nu. */
   conversation?: { npc: string; here: boolean } | null;
   status: "open" | "resting" | "active" | "paused";
@@ -269,6 +272,7 @@ export interface ChapterReceipt {
 export function useStories(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
   const [stories, setStories] = useState<StoryListItem[] | null>(null);
   const [receipt, setReceipt] = useState<ChapterReceipt | null>(null);
+  const [court, setCourt] = useState<CourtPath | null>(null);
   const [current, setCurrent] = useState<StoryView | null>(null);
   // Bara det senaste svaret gäller. Ett äldre svar som kommer sent får inte skriva över ett val spelaren just gjort.
   const seq = useRef(0);
@@ -276,7 +280,7 @@ export function useStories(client: SupabaseClient | null, characterId: string | 
     if (!client || !characterId) return;
     const mine = ++seq.current;
     const [l, c] = await Promise.all([
-      callFn<{ stories: StoryListItem[]; receipt?: ChapterReceipt | null }>(
+      callFn<{ stories: StoryListItem[]; receipt?: ChapterReceipt | null; court?: CourtPath }>(
         client,
         "stories/list",
         {},
@@ -288,6 +292,7 @@ export function useStories(client: SupabaseClient | null, characterId: string | 
     if (l.ok) {
       setStories(l.data.stories);
       setReceipt(l.data.receipt ?? null);
+      setCourt(l.data.court ?? null);
     }
     if (c.ok) setCurrent(c.data.current);
   }, [client, characterId]);
@@ -299,5 +304,5 @@ export function useStories(client: SupabaseClient | null, characterId: string | 
     seq.current += 1;
     setCurrent(v);
   }, []);
-  return { stories, current, setCurrent: set, reload, receipt };
+  return { stories, current, setCurrent: set, reload, receipt, court };
 }

@@ -538,6 +538,7 @@ function Game(props: { session: SessionState }) {
                 blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : null,
                 hasHaven: havenData.haven === undefined ? undefined : havenData.haven !== null,
                 courtStanding: active.court_standing,
+                courtPath: stories.court,
                 xp: sheet?.xp_unspent ?? 0,
                 hoursLeft: night?.hours_left ?? null,
                 conversations: stories.stories ?? [],
@@ -724,6 +725,7 @@ function Game(props: { session: SessionState }) {
               client={client}
               characterId={active.id}
               {...court}
+              path={stories.court}
               onChanged={refresh}
               onGo={(to) => {
                 if (to.startsWith("tab:")) setCourtTab(to.slice(4) as typeof courtTab);

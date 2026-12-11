@@ -473,8 +473,34 @@ const ALL_STORIES: readonly Story[] = [
   ...withClans([...VAVEN, ...VAVEN_KRANEN]),
 ];
 
-/** Alla berättelser, med avsikten på varje val (scenmallen). */
-export const STORIES: readonly Story[] = ALL_STORIES.map(withIntents);
+/**
+ * Platsen där en berättelse utspelar sig, för dem som hör till en av kartans namngivna platser. Platsvyn visar dem
+ * när rollen står där (fjärde omtestet: på Varvet stod det att ingen var där, fast Natten på varvet väntade).
+ */
+export const STORY_PLACE: Readonly<Record<string, string>> = {
+  "lagarna-i-trapphallen": "stadsmuseet",
+  "fn-alva": "stadsmuseet",
+  "in-magasinet": "stadsmuseet",
+  "fn-nadja": "sista-skiftet",
+  "sista-skiftet-dorren": "sista-skiftet",
+  "fn-hamnens-hund": "kaj-4",
+  "regnet-over-kajen": "kaj-4",
+  "fn-nattkliniken": "nattkliniken",
+  kylrummet: "nattkliniken",
+  "inez-raknar": "nattkliniken",
+  "sista-farjan": "farjeterminalen",
+  stadsarkivet: "stadsarkivet",
+  arkivet: "stadsarkivet",
+  vantsalen: "vantsalen",
+  "kvinnan-i-vantsalen": "vantsalen",
+  varvet: "varvet",
+  "ruth-pa-varvet": "varvet",
+};
+
+/** Alla berättelser, med avsikten på varje val (scenmallen) och platsen där de utspelar sig. */
+export const STORIES: readonly Story[] = ALL_STORIES.map(withIntents).map((s) =>
+  STORY_PLACE[s.id] ? { ...s, place: STORY_PLACE[s.id] } : s,
+);
 
 export function storyById(id: string): Story | undefined {
   return STORIES.find((s) => s.id === id);
