@@ -2254,9 +2254,10 @@ button.mk-card:hover,
   width: 100%;
 }
 
-/* Medan servern bekräftar en handling: gamla siffror tonas ned i stället för att stå som om de gällde (R2). */
+/* Medan servern bekräftar en handling: gamla siffror tonas ned i stället för att stå som om de gällde (R2). Tonen
+   håller kontrasten över 4,5:1 på Natt-temats ytor, också för den svagaste texten (provet i Firefox fångade 3,3:1). */
 .syncing {
-  opacity: 0.55;
+  opacity: 0.75;
   transition: opacity 0.2s;
 }
 @media (prefers-reduced-motion: reduce) {
