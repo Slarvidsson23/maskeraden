@@ -89,7 +89,14 @@ Deno.serve(async (req) => {
       p_account: accountId,
       p_view: view,
       p_body: body,
-      p_agent: (req.headers.get("user-agent") ?? "").slice(0, 300),
+      // Byggets ID först, så att rapporten går att knyta till rätt version (omtestets R5).
+      p_agent: [
+        typeof b?.build === "string" && /^[a-z0-9]{1,12}$/.test(b.build) ? `bygg ${b.build}` : null,
+        req.headers.get("user-agent") ?? "",
+      ]
+        .filter(Boolean)
+        .join(" · ")
+        .slice(0, 300),
     });
     if (error?.message?.includes("TOO_MANY"))
       return problem("DENIED", "Du har skickat många rapporter i dag. Tack! Vi läser dem.");

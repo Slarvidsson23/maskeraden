@@ -1,4 +1,5 @@
 import { ClanMark, type Clan } from "@maskeraden/ui";
+import { BUILD_ID } from "../lib/bygg.ts";
 import type { ReactNode } from "react";
 
 export type ViewId =
@@ -231,6 +232,9 @@ export function AppShell(props: {
         <button type="button" className="btn btn-quiet" onClick={props.onSignOut}>
           Logga ut
         </button>
+        <span className="t-ui-caption muted bok-bygg" data-bygg={BUILD_ID}>
+          Version {BUILD_ID}
+        </span>
       </footer>
       <nav className="bok-flikar" aria-label="Bokens delar, mobil">
         {PARTS.map((p) => partLink(p, "tabs"))}

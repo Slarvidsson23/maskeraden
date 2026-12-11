@@ -28,5 +28,7 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     // Kvällen vid färjan spelas också på en mobil, med Mer-menyn och smal skärm.
     { name: "mobil", use: { ...devices["Pixel 7"] }, testMatch: /kvallen-vid-farjan/ },
+    // En andra webbläsarmotor (omtestets R5): Nattboken i alla bredder, för alla fyra klaner, i Firefox.
+    { name: "firefox", use: { ...devices["Desktop Firefox"] }, testMatch: /nattboken-bredder/ },
   ],
 });
