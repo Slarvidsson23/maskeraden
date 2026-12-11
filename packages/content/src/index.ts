@@ -5,6 +5,8 @@ export * from "./npcs.ts";
 export * from "./forsta-natten.ts";
 export * from "./ingangar.ts";
 export * from "./kapitlet-utan-dig.ts";
+export * from "./vaven-brodet.ts";
+export * from "./sidouppdrag-platser.ts";
 export * from "./efter-hamnens-hund.ts";
 export * from "./manniskor.ts";
 export * from "./samtal.ts";
