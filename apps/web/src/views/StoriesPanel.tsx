@@ -60,6 +60,8 @@ export function StoriesPanel(props: {
   const [opened, setOpened] = useState<StoryListItem[] | null>(null);
   const result = useRef<HTMLDivElement>(null);
   const [journal, setJournal] = useState<JournalEntry[] | null>(null);
+  const [journalError, setJournalError] = useState(false);
+  const [journalTry, setJournalTry] = useState(0);
   const [changes, setChanges] = useState<{ at: string; line: string }[]>([]);
   const here = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -73,19 +75,31 @@ export function StoriesPanel(props: {
     here.current?.scrollIntoView({ block: "start" });
     heading.current?.focus({ preventScroll: true });
   }, [running]);
+  // Dagboken hämtas när ingen berättelse pågår. Ett svar som kommer efter ett nyare anrop kastas, så att en
+  // långsam hämtning från före berättelsen inte skriver över dagboken efter den. Går hämtningen inte igenom
+  // står det så, i stället för att dagboken försvinner.
   useEffect(() => {
     if (running) return;
+    let current = true;
+    setJournalError(false);
     void callFn<{ entries: JournalEntry[]; transformations?: { at: string; line: string }[] }>(
       props.client,
       "stories/journal",
       {},
-      { characterId: props.characterId },
+      { characterId: props.characterId, retry: true },
     ).then((r) => {
-      if (!r.ok) return;
+      if (!current) return;
+      if (!r.ok) {
+        setJournalError(true);
+        return;
+      }
       setJournal(r.data.entries);
       setChanges(r.data.transformations ?? []);
     });
-  }, [running, props.client, props.characterId]);
+    return () => {
+      current = false;
+    };
+  }, [running, props.client, props.characterId, journalTry]);
 
   async function start(id: string) {
     setBusy(true);
@@ -132,9 +146,11 @@ export function StoriesPanel(props: {
       /** Det som valet öppnade, enligt servern. */
       opened?: StoryListItem[];
     };
-    let r = await callFn<Res>(props.client, "stories/choose", body, { characterId: props.characterId });
-    if (!r.ok && r.error.code === "NETWORK")
-      r = await callFn<Res>(props.client, "stories/choose", body, { characterId: props.characterId });
+    // Nyckeln gör att valet verkställs en gång även om svaret tappas och anropet görs om.
+    const r = await callFn<Res>(props.client, "stories/choose", body, {
+      characterId: props.characterId,
+      retry: true,
+    });
     window.clearTimeout(slow);
     setPicking(null);
     setBusy(false);
@@ -568,6 +584,14 @@ export function StoriesPanel(props: {
             ))}
           </div>
         </>
+      )}
+      {scope === "city" && !c && journalError && (
+        <p className="t-ui-caption muted" role="status" style={{ marginTop: 32 }}>
+          Dagboken kunde inte hämtas.{" "}
+          <button className="btn btn-quiet" onClick={() => setJournalTry((n) => n + 1)}>
+            Försök igen
+          </button>
+        </p>
       )}
       {scope === "city" && !c && journal && journal.length > 0 && (
         <section aria-labelledby="dagbok-heading" style={{ marginTop: 32, maxWidth: 640 }}>
