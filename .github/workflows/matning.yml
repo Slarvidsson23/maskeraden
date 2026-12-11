@@ -1,0 +1,26 @@
+name: Mät valen i drift
+
+# Läser Supabase loggar och skriver hur lång tid valen tar för riktiga spelare: per dygn, och de val som tog mer
+# än en och en halv sekund. Körs för hand (Actions → Mät valen i drift → Run workflow). Läser bara; ändrar inget.
+on:
+  workflow_dispatch:
+    inputs:
+      dagar:
+        description: "Hur många dygn bakåt?"
+        type: number
+        default: 7
+
+permissions:
+  contents: read
+
+jobs:
+  matning:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+      DAGAR: ${{ inputs.dagar }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/drift/matning.sh
