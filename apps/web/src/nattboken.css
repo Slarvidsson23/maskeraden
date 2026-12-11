@@ -639,3 +639,8 @@
 .hov-steg .kvar {
   color: var(--ink-muted);
 }
+
+/* Byggets ID längst till höger i OOC-raden (omtestets R5). */
+.bok-bygg {
+  margin-left: auto;
+}

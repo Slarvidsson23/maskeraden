@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { BUILD_ID } from "../lib/bygg.ts";
 import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import { askForNotifications, notificationsWanted } from "../lib/notiser.ts";
@@ -119,7 +120,7 @@ export function BugDialog(props: { client: SupabaseClient; view: string; onClose
   }, [onClose]);
   async function send() {
     setBusy(true);
-    const r = await callFn(props.client, "account/bug", { view: props.view, body });
+    const r = await callFn(props.client, "account/bug", { view: props.view, body, build: BUILD_ID });
     setBusy(false);
     if (!r.ok) return setMsg(r.error.detail);
     setMsg("Tack. Rapporten är skickad.");
