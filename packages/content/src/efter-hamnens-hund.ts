@@ -21,7 +21,7 @@ export const FE_GRA_ROCKEN: Story = {
   id: "fe-gra-rocken",
   version: 1,
   title: "Mannen i grå rock",
-  teaser: "En kioskbiträde vid Centralstationen minns en lång man som köpte en färjebiljett med kontanter.",
+  teaser: "Ett kioskbiträde vid Centralstationen minns en lång man som köpte en färjebiljett med kontanter.",
   type: "personal",
   area: "centralstationen",
   themes: [],
@@ -249,7 +249,7 @@ export const FE_HOVETS_VAG: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Tove skriver ditt namn i en svart bok och stänger den. ”Hovet tar emot. Gå till Hov och lägg fram det du har.” Det är inte längre en tanke. Det är ett ärende.",
+              text: "Tove skriver ditt namn i en svart bok och stänger den. ”Hovet tar emot. Lägg fram det du har där, inte här.” Det är inte längre en tanke. Det är ett ärende.",
               effects: [
                 {
                   type: "npc",
@@ -1261,7 +1261,7 @@ export const FE_ALVA_TAR_BETALT: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Alva ler. ”Bra. Då presenterar jag dig nästa gång fursten tar emot. Erkännandet är furstens att ge, inte mitt. Men ingen kommer att fråga varför du står där.” Gå till Hov och be om att bli presenterad.",
+              text: "Alva ler. ”Bra. Då presenterar jag dig nästa gång fursten tar emot. Erkännandet är furstens att ge, inte mitt. Men ingen kommer att fråga varför du står där.”",
               effects: [
                 {
                   type: "npc",
@@ -1286,7 +1286,7 @@ export const FE_ALVA_TAR_BETALT: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Carl Holm tar emot brevet utan att öppna det, och tackar dig med ditt namn, fast du aldrig sagt det till honom. När du kommer tillbaka stryker Alva en rad i sin bok. ”Då presenterar jag dig nästa gång fursten tar emot. Erkännandet är furstens att ge, inte mitt.” Gå till Hov och be om att bli presenterad.",
+              text: "Carl Holm tar emot brevet utan att öppna det, och tackar dig med ditt namn, fast du aldrig sagt det till honom. När du kommer tillbaka stryker Alva en rad i sin bok. ”Då presenterar jag dig nästa gång fursten tar emot. Erkännandet är furstens att ge, inte mitt.”",
               effects: [
                 {
                   type: "npc",
@@ -1380,7 +1380,7 @@ export const FE_VAR_MAN_STAR: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Du står kvar tills ljusen i trapphallen släcks. Ingen säger något till dig. Det är meningen. Nästa gång fursten tar emot står ditt namn på Toves lista. Gå till Hov och be om att bli presenterad.",
+              text: "Du står kvar tills ljusen i trapphallen släcks. Ingen säger något till dig. Det är meningen. Nästa gång fursten tar emot står ditt namn på Toves lista.",
               effects: [
                 {
                   type: "npc",
@@ -1458,7 +1458,7 @@ export const FE_EFTER_AVGORANDET: Story = {
         },
         {
           when: [{ type: "scenario", scenario: KAJ4, outcome: ["nobody"] }],
-          text: "Ruth sitter på samma pollare. Stjärnan sitter kvar, men hon rör vid den som om den vore lånad. ”Viktor åkte”, säger hon. ”Till systern, säger de. Ingen gick i borgen för någon, och ingen bad honom stanna.” Hon ser ut över vattnet. ”Det finns en tom koj på kaj 4 nu. Folk ställer inte sina saker där.”",
+          text: "Ruth sitter på samma pollare. Stjärnan sitter kvar, men hon rör vid den som om den vore lånad. ”Viktor åkte”, säger hon. ”Till systern, säger de. Ingen gick i borgen för någon, och ingen bad honom stanna.” Hon ser ut över vattnet. ”Det finns en tom plats på kaj 4 nu. Folk ställer inte sina saker där.”",
         },
       ],
       choices: [

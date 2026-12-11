@@ -203,7 +203,7 @@ export const VARVET: Story = {
     },
     ghoul: {
       id: "ghoul",
-      text: "Stig är ingen vampyr. Han är en ghoul, och någon har gett honom varvet. ”Min herre vill inte bli störd”, säger han.",
+      text: "Stig blinkar inte i svetsljuset, och hans händer är för varma för en man som har stått ute hela natten. Han är någons, och någon har gett honom varvet. ”Min herre vill inte bli störd”, säger han.",
       choices: [
         {
           id: "who",
@@ -212,7 +212,7 @@ export const VARVET: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "”Någon som kommer att äga hela Kajerna innan kapitlet är slut.” Mer säger han inte.",
+              text: "”Någon som kommer att äga hela Kajerna innan månen är ny.” Mer säger han inte.",
               effects: [
                 {
                   type: "rumor",
@@ -383,11 +383,11 @@ export const FARJAN: Story = {
         {
           id: "report",
           label: "Lämna allt som det är, och ta med dig vad du såg.",
-          intent: "Det här vill sheriffen veta. Du kan lämna ett tips under Hov.",
+          intent: "Det här vill sheriffen veta.",
           outcomes: {
             auto: {
               next: "END",
-              text: "Du stänger luckan och skriver upp registreringsnumret. Lastbilen rullar ombord tio minuter senare. Vill du att sheriffen ska veta kan du lämna ett tips under Hov.",
+              text: "Du stänger luckan och skriver upp registreringsnumret. Lastbilen rullar ombord tio minuter senare. Numret står i din anteckningsbok. Sheriffen tar emot tips från den som vet något.",
               effects: [
                 { type: "flag", key: "farjan.blod", value: true },
                 {
@@ -430,11 +430,11 @@ export const KLUBBEN: Story = {
         {
           id: "tip",
           label: "Gå härifrån och berätta det för sheriffen.",
-          intent: "Du kan lämna ett tips under Hov. Det är sheriffen som avgör vad som händer.",
+          intent: "Låt sheriffen avgöra vad som händer.",
           outcomes: {
             auto: {
               next: "END",
-              text: "Du går innan någon av dem hinner se dig. Tre gäster utan pass i Söderport. Vill du att sheriffen ska veta kan du lämna ett tips under Hov.",
+              text: "Du går innan någon av dem hinner se dig. Tre gäster utan pass i Söderport. Sheriffen tar emot tips från den som vet något.",
               effects: [
                 { type: "flag", key: "klubben.anmalt", value: true },
                 {

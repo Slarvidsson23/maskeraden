@@ -511,7 +511,7 @@ export const MINNESSTUNDEN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Efteråt räcker Marit dig ett kopierat följebrev. ”Originalet ligger någonstans i Gamla arkivet. Det här är allt jag har.”",
+              text: "Efteråt räcker Marit dig ett kopierat följebrev. ”Originalet ligger någonstans i Stadsarkivet. Det här är allt jag har.”",
               effects: [
                 {
                   type: "knowledge",
@@ -571,7 +571,7 @@ export const FOLJEBREVET: Story = {
   id: "foljebrevet",
   version: 1,
   title: "Följebrevet",
-  teaser: "Marit Berg har fått tillgång till ett skåp i Gamla arkivet. Hon vill inte öppna det ensam.",
+  teaser: "Marit Berg har fått tillgång till ett skåp i Stadsarkivet. Hon vill inte öppna det ensam.",
   type: "street",
   area: "gamla-stan",
   themes: [],

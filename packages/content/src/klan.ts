@@ -87,7 +87,7 @@ export const CLAN_LINES: readonly [string, string, ClanLines][] = [
     "start",
     {
       ventrue:
-        "Kurirens ägare sitter i samma styrelse som en av furstens bolag. Det vet du, och Lea vet det inte.",
+        "Tidningens ägare sitter i samma styrelse som en av furstens bolag. Det vet du, och Lea vet det inte.",
       brujah:
         "Hon har ett foto från strejken på kajerna fastnålat på väggen. Du står längst till vänster i bild.",
       toreador: "Hon skriver bra. Första meningen är så bra att du blir avundsjuk innan du blir orolig.",
@@ -183,7 +183,7 @@ export const CLAN_LINES: readonly [string, string, ClanLines][] = [
         "Han har schackbrädet uppställt som ett gammalt hamnlag ställde upp sina kort: snabbt, utan att titta.",
       toreador: "Pjäserna är handsnidade. Någon har gjort dem till honom, och han har aldrig lånat ut dem.",
       nosferatu:
-        "Han ser rakt på ditt ansikte och ler. – Du är från kulvertarna, säger han. Bra. Då lyssnar du.",
+        "Han ser rakt på ditt ansikte och ler. ”Du är från kulvertarna”, säger han. ”Bra. Då lyssnar du.”",
     },
   ],
   [

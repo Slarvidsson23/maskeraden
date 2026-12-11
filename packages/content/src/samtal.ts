@@ -115,7 +115,7 @@ export const SAMTAL_NADJA: Story = {
           outcomes: {
             auto: {
               next: "favor",
-              text: "”Kajerna är allmänning. Söderport om du är försiktig. Inte här, och aldrig på museet.” Hon skriver en adress på en servett. ”Om det går fel: här finns en dörr som är olåst till fem.”",
+              text: "”Allmänningarna är Söderport och Centralstationen. Kajerna är inte dina. Inte här, och aldrig på museet.” Hon skriver en adress på en servett. ”Om det går fel: här finns en dörr som är olåst till fem.”",
               effects: [
                 {
                   type: "knowledge",

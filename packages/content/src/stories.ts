@@ -284,7 +284,7 @@ export const ATELJEN: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "Hon lovar att hålla dukarna för sig själv. Maskeraden håller, för den här gången.",
+              text: "Hon lovar att hålla dukarna för sig själv. Ingen kommer att fråga, den här gången.",
               effects: [
                 { type: "exposure", amount: -1 },
                 { type: "flag", key: "soderport.sara", value: true },

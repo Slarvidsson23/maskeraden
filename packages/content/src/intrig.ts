@@ -328,7 +328,7 @@ export const PERSPEKTIV_RUTH: Story = {
           outcomes: {
             auto: {
               next: "efter",
-              text: "Fursten lyssnar. ”Bra”, säger han. Han tror dig inte, och du vet att han inte gör det.",
+              text: "Fursten lyssnar. ”Bra”, säger hon. Hon tror dig inte, och du vet att hon inte gör det.",
               effects: [
                 {
                   type: "knowledge",
@@ -391,7 +391,7 @@ export const PERSPEKTIV_VIKTOR: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Du är Viktor Ed. Klockan är tre, och du har legat vaken sedan ett. Det du såg på kaj 4 kommer tillbaka när du blundar: båten utan lanternor, mannen som bar något tungt, och kvinnan som stod alldeles stilla och tittade på. Hon har tittat på dig sedan dess. Du är säker på det.",
+      text: "Du är Viktor Ed. Klockan är tre, och du har legat vaken sedan ett. Det du såg på kaj 4 kommer tillbaka när du blundar: båten utan lanternor, mannen i grå rock som höjde armen, smällen, och kvinnan som föll och reste sig och sedan stod alldeles stilla och tittade på. Hon har tittat på dig sedan dess. Du är säker på det.",
       choices: [
         {
           id: "skriv",

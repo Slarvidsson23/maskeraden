@@ -177,7 +177,7 @@ export const FODELSEDAGEN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "”Okej.” Hen tror dig inte riktigt, men vill tro. Ni skiljs vid tunnelbanan med ett löfte om att höras.",
+              text: "”Okej.” Hen tror dig inte riktigt, men vill tro. Ni skiljs vid spårvagnen med ett löfte om att höras.",
               sin: { level: 9, act: "Ljög för {band} om ett nattjobb" },
               breaks: ["ljuga"],
               effects: [
@@ -194,7 +194,7 @@ export const FODELSEDAGEN: Story = {
         {
           id: "presence",
           label: "Ta {band}s hand och få hen att sluta fråga.",
-          intent: "Låt Presence göra det svåra.",
+          intent: "Låt Närvaron göra det svåra.",
           themes: ["compulsion"],
           requires: [{ type: "trait", ref: "disciplines.presence", min: 1 }],
           showWhenUnavailable: true,
@@ -231,7 +231,7 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Föraren Hassan sjunger opera för sig själv. Längst bak sover en man i arbetsjacka med huvudet mot fönstret. Du hör hans puls över motorn. Ingen annan är vaken.",
+      text: "Föraren Aron sjunger opera för sig själv. Längst bak sover en man i arbetsjacka med huvudet mot fönstret. Du hör hans puls över motorn. Ingen annan är vaken.",
       choices: [
         {
           id: "hold",
@@ -308,7 +308,7 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
             },
             failure: {
               next: "END",
-              text: "Han skriker. Hassan bromsar. Du är ute genom bakdörren innan bussen står still.",
+              text: "Han skriker. Aron bromsar. Du är ute genom bakdörren innan bussen står still.",
               effects: [
                 { type: "trace", kind: "witness", severity: 2 },
                 { type: "exposure", amount: 1 },
@@ -342,7 +342,7 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "Du bänder upp dörrarna med händerna och faller ut i snön. Bussen kör vidare. Hassan sjunger fortfarande.",
+              text: "Du bänder upp dörrarna med händerna och faller ut i snön. Bussen kör vidare. Aron sjunger fortfarande.",
               effects: [{ type: "willpower", amount: -1 }],
             },
             failure: { next: "after", effects: [{ type: "blood", amount: 6 }] },
@@ -352,7 +352,7 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
     },
     after: {
       id: "after",
-      text: "När du kommer tillbaka till dig själv är han blek och andas för långsamt. Bussen står vid ändhållplatsen. Hassan har slutat sjunga.",
+      text: "När du kommer tillbaka till dig själv är han blek och andas för långsamt. Bussen står vid ändhållplatsen. Aron har slutat sjunga.",
       choices: [
         {
           id: "call",
