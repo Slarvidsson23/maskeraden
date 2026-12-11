@@ -80,7 +80,12 @@ export function HuntPanel(props: {
           : r.data.conscience === "lost" || r.data.conscience === "broken"
             ? " Något i dig blev kallare i natt. Din mänsklighet sjönk."
             : "";
-      setResult(render(o).text + moral);
+      // Tjuvjakt syns i samma besked som jakten (fjärde omtestet).
+      const poach =
+        area.rights === "none"
+          ? " Ingen har gett dig rätt att jaga här. Sheriffen kommer att höra om det."
+          : "";
+      setResult(render(o).text + moral + poach);
       props.onDone();
     } else setError(r.error.detail);
   }
