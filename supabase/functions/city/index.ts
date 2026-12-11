@@ -25,6 +25,7 @@ import {
   trainingThreshold,
   type Attribute,
 } from "../../../packages/rules-engine/src/index.ts";
+import { NPCS, PEOPLE } from "../../../packages/content/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
@@ -323,8 +324,26 @@ Deno.serve(async (req) => {
         p_results: results,
       });
       if (error) return dbError(error);
-      return json({ ...(data as object), searched: results.length });
+      // En timme ger alltid något (fjärde omtestet): hittar rollen inget nytt lär hon sig åtminstone vem som brukar
+      // vara här, så att nästa drag blir ett samtal och inte ett nytt sök.
+      const found = ((data as { found?: unknown[] } | null)?.found ?? []).length;
+      let lead: string | null = null;
+      if (found === 0) {
+        const { data: place } = await db.from("place").select("slug, name").eq("id", scene.place_id).single();
+        const regulars = PEOPLE.filter((p) => p.presence.some((x) => x.place === place?.slug))
+          .map((p) => NPCS.find((n) => n.slug === p.slug)?.name)
+          .filter((n): n is string => !!n);
+        lead = regulars.length
+          ? `Du hittar inget nytt, men du lär dig vem som brukar vara här: ${listSv(regulars)}. Den som vet något om platsen är oftast någon som står här varje natt. Det som utspelar sig här står under Här i natt.`
+          : "Du hittar inget nytt här i natt. Ingen står här regelbundet; det som utspelar sig här står under Här i natt, och kartan visar var människorna finns.";
+      }
+      return json({ ...(data as object), searched: results.length, lead });
     }
   }
   return problem("NOT_FOUND", "Okänd väg.");
 });
+
+/** "A", "A och B", "A, B och C". */
+function listSv(xs: string[]): string {
+  return xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} och ${xs[xs.length - 1]}`;
+}

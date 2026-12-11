@@ -63,7 +63,7 @@ export function ScenePanel(props: {
             setMsg(
               found.length
                 ? found.map((f) => `${f.title}: ${f.body}`).join("\n\n")
-                : "Du letar en timme utan att hitta något.",
+                : ((r.data.lead as string | null) ?? "Du letar en timme utan att hitta något."),
             );
           }}
         >
