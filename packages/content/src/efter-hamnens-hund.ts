@@ -310,6 +310,10 @@ export const FE_NADJAS_FORSLAG: Story = {
       text: "Nadja ställer fram ett glas vatten som ingen av er dricker. Sedan ställer hon ett till bredvid. ”Ruth vill ha filmen borta. Seneschalen vill ha den i sin byrålåda. Fursten vill inte veta att den finns.” Hon flyttar det ena glaset mot mitten av disken. ”Det finns en förvaltare. Tove Svarte förvarar saker som ingen får äga. Om tillräckligt många ber henne, gör hon det med filmen också.”",
       variants: [
         {
+          when: [{ type: "npc", npc: "nadja", mark: "erkande" }],
+          text: "Nadja ställer fram ett glas vatten som ingen av er dricker. ”Du sa det själv, med påsen. Det är därför jag pratar med dig nu och inte med någon annan.” Hon ställer ett glas till bredvid. ”Ruth vill ha filmen borta. Seneschalen vill ha den i sin byrålåda. Fursten vill inte veta att den finns.” Hon flyttar det ena glaset mot mitten av disken. ”Det finns en förvaltare. Tove Svarte förvarar saker som ingen får äga. Om tillräckligt många ber henne, gör hon det med filmen också.”",
+        },
+        {
           when: [{ type: "npc", npc: "nadja", mark: "stal" }],
           text: "Nadja ställer fram ett glas vatten. Bredvid det ställer hon fem blodpåsar i en rad. ”Sex när du gick. Fem när du kom. Vem ska jag säga det till?” Hon låter dem stå kvar medan hon pratar. ”Ruth vill ha filmen borta. Seneschalen vill ha den i sin byrålåda. Det finns en förvaltare. Tove Svarte förvarar saker som ingen får äga. Om tillräckligt många ber henne, gör hon det med filmen också.”",
         },

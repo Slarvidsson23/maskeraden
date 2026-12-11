@@ -5,6 +5,8 @@ import {
   nodeText,
   isDenied,
   sequenceRng,
+  storyAvailable,
+  threadBecause,
   validateStory,
   viewNode,
   type Sheet,
@@ -163,12 +165,18 @@ describe("Första natten i Vinterhamn", () => {
   });
 
   it.each(FORSTA_NATTEN.map((s) => [s.id, s] as const))(
-    "%s: varje slut för tråden vidare, och steget kräver det förra",
+    "%s: varje slut för tråden vidare, och steget kräver ett tidigare steg",
     (_id, s) => {
       const k = s.thread!.step;
       for (const o of ends(s))
         expect(o!.effects).toContainEqual({ type: "flag", key: `fn.${k}`, value: true });
-      if (k > 1) expect(s.requires).toContainEqual({ type: "flag", key: `fn.${k - 1}` });
+      // Efter jakten finns två vägar: Alva i trapphallen eller Viktor på bänken (tredje omtestet).
+      if (k > 1)
+        expect(
+          (s.requires ?? []).some(
+            (r) => r.type === "flag" && /^fn\.\d+$/.test(r.key) && Number(r.key.slice(3)) < k,
+          ),
+        ).toBe(true);
     },
   );
 
@@ -477,5 +485,51 @@ describe("tidningen natt för natt", () => {
         DAILY_NEWS.map((n) => n.headline),
       ),
     ).toEqual([]);
+  });
+});
+
+describe("tredje omtestet: nästa scen minns hur du kom dit", () => {
+  const story = (id: string) => FORSTA_NATTEN.find((s) => s.id === id)!;
+  const nextOf = (id: string, node: string, choice: string) => {
+    const c = story(id).nodes[node]!.choices.find((x) => x.id === choice)!;
+    return Object.values(c.outcomes).map((o) => o!.next);
+  };
+
+  it("den som drack ur väskan möter Nadja när hon räknar fem", () => {
+    expect(nextOf("fn-nattkliniken", "cold", "drink")).toEqual(["back-fem"]);
+    for (const c of ["ask", "go"]) expect(nextOf("fn-nattkliniken", "back-fem", c)).toEqual(["nadja-fem"]);
+    expect(story("fn-nattkliniken").nodes["nadja-fem"]!.text).toContain("Fem.");
+  });
+
+  it("den som inte drack lämnar väskan hos Nadja, sex påsar", () => {
+    for (const c of ["ask", "go"]) expect(nextOf("fn-nattkliniken", "back", c)).toEqual(["nadja"]);
+    for (const c of ["sorry", "lie"])
+      expect(new Set(nextOf("fn-nattkliniken", "caught", c))).toEqual(new Set(["nadja"]));
+    expect(story("fn-nattkliniken").nodes["nadja"]!.text).toContain("Sex.");
+  });
+
+  it("efter en tjänst frågar rollen inte vad Alva gör med det hon har fått veta", () => {
+    expect(nextOf("fn-alva", "start", "boon")).toEqual(["pleased-skuld"]);
+    const labels = story("fn-alva").nodes["pleased-skuld"]!.choices.map((c) => c.label);
+    expect(labels.join(" ")).not.toContain("berättat");
+    expect(labels).toContain("Fråga vad hon kan komma att begära av dig.");
+  });
+});
+
+describe("tredje omtestet: nästa steg säger varför", () => {
+  const story = (id: string) => FORSTA_NATTEN.find((s) => s.id === id)!;
+
+  it("efter Elin väntar Viktor på bänken, utan att Alva behöver komma först", () => {
+    const flags = { "fn.1": true, "fn.2": true, "fn.3": true };
+    const world = { ...EMPTY_WORLD, knowledge: ["fn.viktor-banken"] };
+    const c = ctx({ flags, world });
+    expect(storyAvailable(story("fn-banken"), c)).toBe(true);
+    expect(storyAvailable(story("fn-alva"), c)).toBe(true);
+    expect(threadBecause(story("fn-banken"), c)).toContain("Elin");
+  });
+
+  it("varje steg efter det första har en rad om vad som ledde dit", () => {
+    for (const s of FORSTA_NATTEN.filter((x) => x.thread!.step > 1))
+      expect(s.thread!.because?.length ?? 0, s.id).toBeGreaterThan(0);
   });
 });

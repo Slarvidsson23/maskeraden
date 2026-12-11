@@ -48,6 +48,8 @@ export function StoriesPanel(props: {
   // Berättelsen som håller på att öppnas: knappen säger det direkt, innan servern har svarat (NG1).
   const [starting, setStarting] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
+  // Valet som skickats men inte besvarats: knappen och en rad under valen säger det (tredje omtestet).
+  const [picking, setPicking] = useState<{ id: string; roll: boolean; slow: boolean } | null>(null);
   const [filter, setFilter] = useState<string>("all");
   const [error, setError] = useState<string | null>(null);
   const [echo, setEcho] = useState<string | null>(null);
@@ -112,6 +114,9 @@ export function StoriesPanel(props: {
     if (!props.current) return;
     setBusy(true);
     setError(null);
+    const chosen = props.current.choices.find((x) => x.id === choiceId);
+    setPicking({ id: choiceId, roll: !!chosen?.roll, slow: false });
+    const slow = window.setTimeout(() => setPicking((p) => (p ? { ...p, slow: true } : p)), 3000);
     // En nyckel per avsikt: skickas valet igen, till exempel efter ett tappat svar, verkställs det en gång.
     const key = crypto.randomUUID();
     const body = { runId: props.current.runId, choiceId, revision: props.current.revision, key };
@@ -127,6 +132,8 @@ export function StoriesPanel(props: {
     let r = await callFn<Res>(props.client, "stories/choose", body, { characterId: props.characterId });
     if (!r.ok && r.error.code === "NETWORK")
       r = await callFn<Res>(props.client, "stories/choose", body, { characterId: props.characterId });
+    window.clearTimeout(slow);
+    setPicking(null);
     setBusy(false);
     if (!r.ok) {
       setError(r.error.detail);
@@ -336,10 +343,14 @@ export function StoriesPanel(props: {
               aria-label="Dina val"
             >
               {c.choices.map((ch) => (
-                <li key={ch.id} className={`story-choice${ch.available ? "" : " locked"}`}>
+                <li
+                  key={ch.id}
+                  className={`story-choice${ch.available ? "" : " locked"}${picking?.id === ch.id ? " picked" : ""}`}
+                >
                   <button
                     className="btn btn-quiet story-choice-button"
                     disabled={busy || !ch.available}
+                    aria-busy={picking?.id === ch.id || undefined}
                     aria-describedby={`choice-${ch.id}-meta`}
                     aria-expanded={ch.binding ? confirming === ch.id : undefined}
                     onClick={() =>
@@ -411,6 +422,15 @@ export function StoriesPanel(props: {
                 </li>
               ))}
             </ol>
+            <p className="t-ui-caption scen-vantar" aria-live="polite">
+              {picking
+                ? picking.slow
+                  ? "Det tar längre tid än vanligt. Valet är skickat och räknas bara en gång."
+                  : picking.roll
+                    ? "Tärningarna rullas och valet sparas …"
+                    : "Valet sparas …"
+                : ""}
+            </p>
             <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }}>
               {c.canBack && (
                 <button className="btn btn-quiet" disabled={busy} onClick={() => void back()}>
