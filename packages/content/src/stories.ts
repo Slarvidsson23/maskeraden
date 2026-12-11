@@ -22,6 +22,8 @@ import { LAGARNA_I_TRAPPHALLEN } from "./lagarna.ts";
 import { HOVET_SAMMANTRADER } from "./hovet-sammantrader.ts";
 import { KAJ4_KAPITLET } from "./kaj4-kapitlet.ts";
 import { FORSTA_NATTEN } from "./forsta-natten.ts";
+import { SIDOUPPDRAG_PLATSER } from "./sidouppdrag-platser.ts";
+import { VAVEN_BRODET } from "./vaven-brodet.ts";
 import { INGANGAR } from "./ingangar.ts";
 import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
 
@@ -470,7 +472,8 @@ const ALL_STORIES: readonly Story[] = [
   ...TRILOGI_S2_STORIES,
   ...SAMTAL,
   ...MANNISKAN,
-  ...withClans([...VAVEN, ...VAVEN_KRANEN]),
+  ...withClans([...VAVEN, ...VAVEN_KRANEN, ...VAVEN_BRODET]),
+  ...SIDOUPPDRAG_PLATSER,
 ];
 
 /**
@@ -495,6 +498,18 @@ export const STORY_PLACE: Readonly<Record<string, string>> = {
   "kvinnan-i-vantsalen": "vantsalen",
   varvet: "varvet",
   "ruth-pa-varvet": "varvet",
+  "brodet-vid-dorrarna": "sodra-torget",
+  "den-som-inte-kom": "vantsalen",
+  nattjobbet: "varvet",
+  "mona-bakar-for-en-till": "sodra-torget",
+  "kaffe-at-nattvakten": "nattkliniken",
+  "den-sista-gasten": "sista-skiftet",
+  "kopian-i-salen": "stadsmuseet",
+  "breven-han-inte-ser": "stadsarkivet",
+  "taget-klockan-sex": "vantsalen",
+  "ljusen-vid-kaj-4": "kaj-4",
+  "klockan-pa-torget": "sodra-torget",
+  "maten-fran-farjan": "farjeterminalen",
 };
 
 /** Alla berättelser, med avsikten på varje val (scenmallen) och platsen där de utspelar sig. */

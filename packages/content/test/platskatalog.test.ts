@@ -36,9 +36,8 @@ describe("platskatalogen (granskningens F2)", () => {
     }
   });
 
-  it("varje namngiven plats utom torget har minst en berättelse", () => {
+  it("varje namngiven plats har minst en berättelse", () => {
     const withStory = new Set(Object.values(STORY_PLACE));
-    for (const slug of Object.keys(PLACES).filter((p) => p !== "sodra-torget"))
-      expect(withStory.has(slug), slug).toBe(true);
+    for (const slug of Object.keys(PLACES)) expect(withStory.has(slug), slug).toBe(true);
   });
 });
