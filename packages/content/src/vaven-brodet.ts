@@ -2,7 +2,8 @@
  * Uppdragsväven, del tre: Brödet. Nattbagaren vid Södra torget delar ut det som blir över till dem som sover ute.
  * Två av dem som brukar komma har slutat komma. Spåret går genom Väntsalen till varvet, där någon betalar kontant
  * för nattarbete och tappar arbetarna på blod. Väven handlar om människorna det gäller, inte om vem som tjänar på
- * dem: köparen lämnas öppen, så att stadens lottade intrig inte får två svar.
+ * dem. Köparen är den som säljer blod ur Nattklinikens kylrum, och vem det är avgör stadens lottade intrig: listan på
+ * varvet ger ett belägg mot just den, och sheriffen prövar det i sista scenen.
  */
 import { followsLead, lead, type Story } from "../../rules-engine/src/index.ts";
 
@@ -271,15 +272,16 @@ export const NATTJOBBET: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Listan har fyrtio namn. Jari står på den sju gånger, Lisen fem. Längst ner står summan och en rad med blyerts: ”Leverans torsdag.” Vem som tar emot leveransen står inte. Det är kanske det enda som är försiktigt med hela listan.",
+              text: "Listan har fyrtio namn. Jari står på den sju gånger, Lisen fem. Längst ner står summan och en rad med blyerts: ”Leverans torsdag, kylrummet.” Påsarna från varvet går in genom Nattklinikens lastport och blandas med det som redan finns där. Den som säljer ur kylrummet säljer också Jari. Under listan sitter en sak till fast på spiken, och den säger vem.",
               effects: [
                 {
                   type: "knowledge",
                   key: "brodet.listan",
                   title: "Listan från containern",
-                  text: "En lista från containern på varvet: fyrtio namn, datum och kronor. Människor som sover ute tappas på blod mot kontant betalning. Leveransen går på torsdagar. Mottagaren står inte på listan.",
+                  text: "En lista från containern på varvet: fyrtio namn, datum och kronor. Människor som sover ute tappas på blod mot kontant betalning. Leveransen går på torsdagar till Nattklinikens kylrum, och den som säljer därifrån säljer också det här.",
                   certainty: "säker",
                 },
+                { type: "intrigue_clue", role: "seller", kind: "culprit" },
                 TILL_MONA,
               ],
             },
@@ -307,7 +309,7 @@ export const MONA_BAKAR_FOR_EN_TILL: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Mona har ställt ut två backar i natt, fast kön är lika lång som förut. Hon lyssnar utan att avbryta, med händerna i degen. När du är klar slutar hon knåda. ”Så någon köper dem i bitar”, säger hon. ”Och du vet vem som säljer.” Hon ser på dig. ”Vad gör man med det, där du kommer ifrån?”",
+      text: "Mona har ställt ut två backar i natt, fast kön är lika lång som förut. Hon lyssnar utan att avbryta, med händerna i degen. När du är klar slutar hon knåda. ”Så någon köper dem i bitar”, säger hon. ”Och någon säljer. Vet du vem?” Hon ser på dig. ”Vad gör man med det, där du kommer ifrån?”",
       choices: [
         {
           id: "ruth",
@@ -316,8 +318,11 @@ export const MONA_BAKAR_FOR_EN_TILL: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Ruth lyssnar på kajen med armarna i kors. ”Det här är min hamn”, säger hon bara. Natten efter står den blå containern öppen och tom, och skåpbilen kör inte mer. Förmannen syns på varvet igen veckan efter, som om ingenting har hänt. Den som köpte leveranserna har hon inte frågat efter. Det säger hon inte heller.",
-              effects: [{ type: "relation", npc: "ruth", trust: 1, note: "Gav henne containern på varvet." }],
+              text: "Ruth lyssnar på kajen med armarna i kors. ”Det här är min hamn”, säger hon bara. Natten efter står den blå containern öppen och tom, och skåpbilen kör inte mer. Förmannen syns på varvet igen veckan efter, som om ingenting har hänt. Om du hade ett namn med dig har hon prövat det mot sina egna. Vad hon kom fram till säger hon bara till dig.",
+              effects: [
+                { type: "relation", npc: "ruth", trust: 1, note: "Gav henne containern på varvet." },
+                { type: "intrigue_clue", role: "seller", kind: "verify" },
+              ],
             },
           },
         },

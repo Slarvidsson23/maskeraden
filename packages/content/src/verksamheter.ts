@@ -107,7 +107,7 @@ export const BUSINESSES: readonly Business[] = [
     look: "Fryslager för fisk. Ammoniaklukt och en dubbeldörr som låser sig själv.",
     history: "Byggt för sillen, som försvann. Nu fryser de allt annat.",
     keeper: { name: "Tommy Ek", text: "Nattvakt med två jobb och en dotter på dagis." },
-    facade: "Ett fiskbolag i Göteborg",
+    facade: "Ett fiskbolag i Frederikshavn",
     resource: {
       key: "kallt-rum",
       name: "Ett rum där ingen letar",
@@ -261,7 +261,7 @@ export const BUSINESSES: readonly Business[] = [
     level: 1,
     look: "Gula bussar genom hela staden. En förare som sjunger opera.",
     history: "Linjen går där ingen annan går, mellan tre och fem.",
-    keeper: { name: "Hassan Ali", text: "Förare. Sjunger Puccini och vet var alla kliver av." },
+    keeper: { name: "Aron Ali", text: "Förare. Sjunger Puccini och vet var alla kliver av." },
     facade: "Kollektivtrafiken",
     resource: { key: "saker-vag-hem", name: "En säker väg hem", text: "En resa som ingen minns." },
     question: "Passagerare som somnar.",

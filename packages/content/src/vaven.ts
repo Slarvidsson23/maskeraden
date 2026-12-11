@@ -853,7 +853,7 @@ export const INKASSOT: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Lea Nordins mamma bor i ett trevåningshus vid Södra torget, med blommor i fönstren som någon vattnar varje dag. Utanför står en svart Volvo med motorn igång. Två män sitter i den och äter hamburgare. Den ene har en pärm i knät, den andre en basebollträ i baksätet, synligt, som en visitkortshållare. Klockan är halv tolv. Det lyser i köksfönstret på tredje våningen.",
+      text: "Lea Nordins mamma bor i ett trevåningshus vid Södra torget, med blommor i fönstren som någon vattnar varje dag. Utanför står en svart Volvo med motorn igång. Två män sitter i den och äter hamburgare. Den ene har en pärm i knät, den andre ett basebollträ i baksätet, synligt, som en visitkortshållare. Klockan är halv tolv. Det lyser i köksfönstret på tredje våningen.",
       present: ["två män i en Volvo"],
       choices: [
         {

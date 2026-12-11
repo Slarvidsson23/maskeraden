@@ -1,6 +1,6 @@
 /**
  * Uppdragsväven, del två (steg 12). Lampan i kranen: någon sover i hytten på en kran som inte har rört sig på åtta år,
- * och läser tidningar från vintern då isen låg till Vinga. Det ser ut som ett spöke, och sedan som en Lasombra. Det
+ * och läser tidningar från vintern då isen låg till Fyrskäret. Det ser ut som ett spöke, och sedan som en Lasombra. Det
  * är en gammal man som fursten tror är död.
  */
 import { followsLead, lead, type Story } from "../../rules-engine/src/index.ts";
@@ -15,7 +15,7 @@ const TILL_TIDNINGARNA = lead(
 const TILL_ISVINTERN = lead(
   "isvintern",
   "Isvintern",
-  "Vintern 1987 låg isen till Vinga. Stadsarkivet har tidningarna från den vintern inbundna, och någon har lånat dem nyligen.",
+  "Vintern 1987 låg isen till Fyrskäret. Stadsarkivet har tidningarna från den vintern inbundna, och någon har lånat dem nyligen.",
 );
 const TILL_FARJAN = lead(
   "den-gamle-pa-farjan",
@@ -79,7 +79,7 @@ export const LAMPAN_I_KRANEN: Story = {
     },
     hytten: {
       id: "hytten",
-      text: "Hytten är liten och full. En filt, en termos utan innehåll, ett schackbräde med ett parti som har stått still länge. På golvet ligger tidningar i prydliga högar, alla från januari och februari 1987. Förstasidorna handlar om isen: ”Isen når Vinga”, ”Skärgårdsbor går till fastlandet”, ”Redare saknad efter olycka på isen”. Den sista är understruken, en gång, med blyerts. Bredvid schackbrädet ligger en färjebiljett till Kiel, ostämplad.",
+      text: "Hytten är liten och full. En filt, en termos utan innehåll, ett schackbräde med ett parti som har stått still länge. På golvet ligger tidningar i prydliga högar, alla från januari och februari 1987. Förstasidorna handlar om isen: ”Isen når Fyrskäret”, ”Skärgårdsbor går till fastlandet”, ”Redare saknad efter olycka på isen”. Den sista är understruken, en gång, med blyerts. Bredvid schackbrädet ligger en färjebiljett till Kiel, ostämplad.",
       choices: [
         {
           id: "las",

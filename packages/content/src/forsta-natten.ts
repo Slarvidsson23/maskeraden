@@ -1088,11 +1088,11 @@ export const FN_ALVA: Story = {
     because: [
       {
         when: [{ type: "knows", key: "fn.alva-sag-dig" }],
-        text: "Kvinnan i röd kappa som såg på dig vid busstationen heter Alva Hed. Hon kan stå bredvid dig vid hovet och säga ditt namn. Erkännandet ger bara hovet.",
+        text: "Kvinnan i röd kappa som såg på dig vid busstationen heter Alva Hed. Hon kan stå bredvid dig vid hovet och säga ditt namn. Erkännandet ger bara fursten.",
       },
       {
         when: [],
-        text: "Alva Hed kan stå bredvid dig vid hovet och säga ditt namn. Erkännandet ger bara hovet.",
+        text: "Alva Hed kan stå bredvid dig vid hovet och säga ditt namn. Erkännandet ger bara fursten.",
       },
     ],
   },

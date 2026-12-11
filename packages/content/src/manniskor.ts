@@ -429,7 +429,7 @@ export const TOVE_SVARTE: NpcProfile = {
   presence: [{ place: "stadsmuseet", from: 0, to: 23 }],
   replies: {
     known: [
-      "”Ni har er sires ansikte, men inte hans sätt att stå.” Tove öppnar boken utan att se ner. ”Er familj har haft en plats vid klanens bord längre än jag har stått vid den här dörren. Ert namn står redan här. Det betyder inte att hovet har tagit emot er.”",
+      "”Ni har någons ansikte. Jag vet inte vems än, men inte hans sätt att stå.” Tove öppnar boken utan att se ner. ”Er familj har haft en plats vid klanens bord längre än jag har stått vid den här dörren. Ert namn står redan här. Det betyder inte att hovet har tagit emot er.”",
     ],
     greeting: ["”Tove Svarte. Du står i Elysium. Här skadar ingen någon.”"],
     addressed: [
@@ -586,7 +586,7 @@ export const AGNES_WREDE: NpcProfile = {
   values: ["Att Maskeraden håller.", "Att ingen talar om henne i hennes egen domän."],
   opinions: ["Anarkerna i hamnen är ett väder som går över.", "Toreador är användbara så länge de är roade."],
   goals: ["Hålla staden lugn till våren.", "Veta vem Tremere skickar innan de själva vet det."],
-  memories: ["Vintern då isen låg ända till Vinga och staden var hennes för första gången."],
+  memories: ["Vintern då isen låg ända till Fyrskäret och staden var hennes för första gången."],
   scars: ["Hon tål inte eld i rummet. Ljusen i stora salen är elektriska."],
   traits: [
     { text: "Kall och uppmärksam", duration: "kronisk" },

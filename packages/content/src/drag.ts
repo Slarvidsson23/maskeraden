@@ -50,7 +50,7 @@ export const NPC_MOVES: readonly NpcMove[] = [
     npc: "lea-nordin",
     requires: [{ type: "npc", npc: "lea-nordin", met: true }],
     text: "Lea Nordin har ringt din gamla arbetsplats och frågat efter dig. Hon sa att hon skriver om nattlivet i hamnen.",
-    sms: "Hej! Lea på Kuriren. Har du fem minuter någon natt? Det gäller hamnen. Off the record om du vill.",
+    sms: "Hej! Lea på Vinterhamns Tidning. Har du fem minuter någon natt? Det gäller hamnen. Off the record om du vill.",
   },
   {
     key: "drag.lea.tack",

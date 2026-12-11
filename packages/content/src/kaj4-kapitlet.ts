@@ -460,11 +460,11 @@ export const KAP_TRE_VERSIONER: Story = {
     },
     jamfor: {
       id: "jamfor",
-      text: "Du lägger det du har bredvid varandra. Viktor såg en man falla. Filmen visar ett skott. Papperet visar varför kaj 4 var värd ett skott för någon. Det som saknas är vem som ska få veta det, och när.",
+      text: "Du lägger det du har bredvid varandra. Viktor såg en kvinna falla och resa sig. Filmen visar ett skott. Papperet visar varför kaj 4 var värd ett skott för någon. Det som saknas är vem som ska få veta det, och när.",
       notices: [
         {
           when: [{ type: "knows", key: "kaj4.viktors-vittnesmal" }],
-          text: "Viktors berättelse och filmen skiljer sig på en punkt: han säger att mannen föll innan skottet. Antingen minns han fel, eller så sköt någon en man som redan var död.",
+          text: "Viktors berättelse och filmen skiljer sig på en punkt: han säger att kvinnan föll och reste sig. På filmen faller hon aldrig. Antingen minns han fel, eller så har någon klippt i filmen.",
         },
       ],
       choices: [
@@ -1072,7 +1072,7 @@ export const KAP_FORHANDLINGEN: Story = {
     },
     dom: {
       id: "dom",
-      text: "”Jag har hört nog”, säger Agnes Wrede. ”Jag avgör saken innan kapitlet är slut.” Hovet upplöses i grupper som talar lågt. Den som talade vet att hon blev hörd. Den som teg vet det också.",
+      text: "”Jag har hört nog”, säger Agnes Wrede. ”Jag avgör saken innan veckan är slut.” Hovet upplöses i grupper som talar lågt. Den som talade vet att hon blev hörd. Den som teg vet det också.",
       choices: [{ id: "go", label: "Gå ut i natten.", outcomes: { auto: { next: "END" } } }],
     },
   },

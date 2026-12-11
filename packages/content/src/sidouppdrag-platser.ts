@@ -20,7 +20,7 @@ export const KAFFE_AT_NATTVAKTEN: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Lastporten på Nattkliniken lyser vitt mot kajen. Hassan sitter på en pall bredvid den med en termos mellan knäna och en radio som spelar för lågt för att höras. Han nickar åt dig som åt någon han har sett förut, fast han inte har det. ”Kallt i natt”, säger han. ”Vill du ha kaffe? Jag har två muggar. Det har jag alltid, ifall någon kommer.”",
+      text: "Lastporten på Nattkliniken lyser vitt mot kajen. Hassan sitter på en pall bredvid den med en termos mellan knäna och en radio som spelar för lågt för att höras. Han nickar åt dig som åt någon som brukar gå förbi. ”Kallt i natt”, säger han. ”Vill du ha kaffe? Jag har en extra mugg. Det har jag alltid, ifall någon kommer.”",
       choices: [
         {
           id: "lyssna",
@@ -29,14 +29,14 @@ export const KAFFE_AT_NATTVAKTEN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Du dricker inte kaffet, men du håller muggen tills den kallnar. Hassan pratar om dottern i Göteborg, om bussarna som slutade gå hit efter tolv, om att ingen tittar på nattvakter. När du går säger han: ”Kom tillbaka. Jag har alltid två muggar.” Du vet inte varför det är det som stannar kvar i dig resten av natten.",
+              text: "Du dricker inte kaffet, men du håller muggen tills den kallnar. Hassan pratar om dottern som har flyttat söderut, om bussarna som slutade gå hit efter tolv, om att ingen tittar på nattvakter. När du går säger han: ”Kom tillbaka. Jag har alltid en mugg till.” Du vet inte varför det är det som stannar kvar i dig resten av natten.",
               effects: [
                 { type: "willpower", amount: 1 },
                 {
                   type: "insight",
                   key: "plats.hassan",
-                  title: "Två muggar",
-                  text: "Hassan har alltid två muggar, ifall någon kommer. I natt kom någon. Det var jag, och jag drack inte.",
+                  title: "En mugg till",
+                  text: "Hassan har alltid en mugg till, ifall någon kommer. I natt kom någon. Det var jag, och jag drack inte.",
                 },
               ],
             },

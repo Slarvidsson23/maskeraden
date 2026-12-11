@@ -74,7 +74,7 @@ export const DAILY_NEWS: readonly DailyNews[] = [
   {
     key: "hundar-skaller",
     headline: "Grannar klagar på hundar som skäller om natten",
-    body: "I Majorna har boende skrivit till kommunen om hundar som skäller samtidigt, i hela kvarteret, varje natt runt tre. Ingen vet varför.",
+    body: "I Söderport har boende skrivit till kommunen om hundar som skäller samtidigt, i hela kvarteret, varje natt runt tre. Ingen vet varför.",
   },
   {
     key: "nattkliniken-hot",

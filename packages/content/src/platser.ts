@@ -86,12 +86,12 @@ export const PLACE_EVENTS: Readonly<Record<string, readonly PlaceEvent[]>> = {
     },
     {
       key: "kaj-4.patrullen",
-      text: "En polisbil glider förbi längs kajen med släckt blåljus. Den saktar in, och föraren ser rakt på dig genom rutan. Sedan kör den vidare. På kajen efter den ligger ett kvitto från en bensinmack i Majorna, daterat natten mot tisdag.",
+      text: "En polisbil glider förbi längs kajen med släckt blåljus. Den saktar in, och föraren ser rakt på dig genom rutan. Sedan kör den vidare. På kajen efter den ligger ett kvitto från en bensinmack i Söderport, daterat natten mot tisdag.",
       effects: [
         know(
           "plats.kaj-4.kvittot",
           "Kvittot från bensinmacken",
-          "Någon tappade ett kvitto från en bensinmack i Majorna på kaj 4. Det är daterat natten mot tisdag. Det kan betyda allt eller ingenting.",
+          "Någon tappade ett kvitto från en bensinmack i Söderport på kaj 4. Det är daterat natten mot tisdag. Det kan betyda allt eller ingenting.",
           "hörsägen",
         ),
       ],

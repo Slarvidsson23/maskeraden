@@ -19,7 +19,7 @@ export const VARGARNA_VID_FARJELAGET: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Det blåser från älven och luktar diesel och tång. Vid den sista pollaren sitter en kvinna i en sliten skinnjacka med ryggen mot vinden, som om kylan inte angick henne. Tre hundar ligger vid hennes fötter. När du kommer närmare lyfter alla fyra huvudet samtidigt.",
+      text: "Det blåser från hamninloppet och luktar diesel och tång. Vid den sista pollaren sitter en kvinna i en sliten skinnjacka med ryggen mot vinden, som om kylan inte angick henne. Tre hundar ligger vid hennes fötter. När du kommer närmare lyfter alla fyra huvudet samtidigt.",
       choices: [
         {
           id: "speak",
@@ -35,7 +35,7 @@ export const VARGARNA_VID_FARJELAGET: Story = {
                   type: "insight",
                   key: "gangrel.ylva",
                   title: "Ylva vid pollaren",
-                  text: "Gangrel har kommit till hamnen. Hon som kom först heter Ylva och har inte presenterat sig för prinsen än.",
+                  text: "Gangrel har kommit till hamnen. Hon som kom först heter Ylva och har inte presenterat sig för fursten än.",
                 },
               ],
             },
@@ -80,7 +80,7 @@ export const VARGARNA_VID_FARJELAGET: Story = {
                   type: "insight",
                   key: "gangrel.fler",
                   title: "Fler längs kusten",
-                  text: "Ylva är inte ensam. Fler Gangrel kommer till Vinterhamn, och de tänker inte be prinsen om lov.",
+                  text: "Ylva är inte ensam. Fler Gangrel kommer till Vinterhamn, och de tänker inte be fursten om lov.",
                 },
               ],
             },
@@ -117,7 +117,7 @@ export const KVINNAN_I_VANTSALEN: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "Hon pratar om tåg och om sin dotter och om en kyrka med fönster som har klistrats igen. Mitt i allt säger hon något om Trapphallen som bara den som har varit där kan veta. Sedan ser hon på dig, helt klar, och säger: ”Säg till prinsen att Edith hälsar.”",
+              text: "Hon pratar om tåg och om sin dotter och om en kyrka med fönster som har klistrats igen. Mitt i allt säger hon något om Trapphallen som bara den som har varit där kan veta. Sedan ser hon på dig, helt klar, och säger: ”Säg till fursten att Edith hälsar.”",
               effects: [
                 {
                   type: "insight",
@@ -221,7 +221,7 @@ export const KAPELLET_I_GAMLA_STAN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Det är inte mycket, en rost i nyckelhålet. Men du känner det: sju generationer från Kain, och ett band som inte är brutet. Den som stängde porten har druckit av sin regent tre gånger.",
+              text: "Det är inte mycket, en rost i nyckelhålet. Men du känner det: långt från Kain, och ett band som inte är brutet. Den som stängde porten har druckit av sin regent tre gånger.",
               effects: [
                 {
                   type: "insight",

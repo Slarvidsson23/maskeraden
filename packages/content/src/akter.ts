@@ -129,7 +129,7 @@ export const DOSSIERS: readonly Dossier[] = [
     slug: "bo-vik",
     home: {
       area: "kajerna",
-      text: "Ett radhus i Majorna med en gräsmatta han inte hinner klippa och en hund som inte är hans.",
+      text: "Ett radhus i Söderport med en gräsmatta han inte hinner klippa och en hund som inte är hans.",
     },
     income: "Lön som nattchef. Spelskulder som äter upp den.",
     routine: "Kaj 4 från tolv till två. Kortspel på torsdagar, i lagret bakom Centralstationen.",
@@ -201,7 +201,7 @@ export const DOSSIERS: readonly Dossier[] = [
     secrets: [
       {
         key: "agnes.isen",
-        text: "Agnes Wredes sire dog vintern då isen låg till Vinga. Ingen har sett kroppen.",
+        text: "Agnes Wredes sire dog vintern då isen låg till Fyrskäret. Ingen har sett kroppen.",
         value: 3,
         gives: "tjänst",
       },

@@ -9,7 +9,7 @@ export const FOTOGRAFIET: Story = {
   version: 1,
   title: "Fotografiet",
   teaser:
-    "I en låda med gamla foton på loppisen vid Järntorget ligger ett av dig. Du ser ut som du gjorde året innan.",
+    "I en låda med gamla foton på loppisen vid Södra torget ligger ett av dig. Du ser ut som du gjorde året innan.",
   type: "personal",
   area: "gamla-stan",
   themes: [],
@@ -48,7 +48,7 @@ export const FOTOGRAFIET: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "”Ett dödsbo i Majorna. En gammal dam som hette Britt.” Kvinnan rotar i lådan och hittar ett till: du och en kvinna i din ålder, på en trappa, med armarna om varandra. Du minns henne nu. Hon var din vän. Hon dog i våras, och ingen visste att du borde ha fått veta.",
+              text: "”Ett dödsbo i Gamla stan. En gammal dam som hette Britt.” Kvinnan rotar i lådan och hittar ett till: du och en kvinna i din ålder, på en trappa, med armarna om varandra. Du minns henne nu. Hon var din vän. Hon dog i våras, och ingen visste att du borde ha fått veta.",
               effects: [
                 {
                   type: "insight",
@@ -167,7 +167,7 @@ export const BLODET_PA_HALLPLATSEN: Story = {
   version: 1,
   title: "Blodet på hållplatsen",
   teaser:
-    "En ung kvinna sitter på hållplatsen vid Vasaplatsen med blod på händerna. Hon har fallit och skurit sig på en flaska.",
+    "En ung kvinna sitter på hållplatsen vid Centralstationen med blod på händerna. Hon har fallit och skurit sig på en flaska.",
   type: "personal",
   area: "soderport",
   themes: [],
