@@ -290,7 +290,9 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await reloadTo(pCleo, "I natt");
     const waiting = sectionWith(pCleo, "Väntar på dig");
     await expect(waiting).toContainText("Nadja på Sista Skiftet");
-    await waiting.getByRole("button", { name: /^Starta\b/ }).click();
+    // Tredje omtestet: Toreadoren har en egen början bredvid Nadja.
+    await expect(waiting).toContainText("Bladet i magasinet");
+    await waiting.getByRole("button", { name: "Starta Nadja på Sista Skiftet" }).click();
     const story = sectionWith(pCleo, "I staden i natt");
     await expect(story).toContainText("1 timme betald när du började");
     await expect(story.getByRole("list", { name: "Dina val" })).toContainText("Inget slag");

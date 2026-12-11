@@ -11,6 +11,7 @@ import type { Rng } from "./rng.ts";
 import type { Sheet } from "./sheet.ts";
 import { isDenied } from "./result.ts";
 import {
+  flatConditions,
   choose,
   EMPTY_WORLD,
   storyAvailable,
@@ -469,7 +470,7 @@ function conditionsOf(s: Story): Condition[] {
     for (const v of n.notices ?? []) out.push(...v.when);
     for (const c of n.choices) out.push(...(c.requires ?? []));
   }
-  return out;
+  return flatConditions(out);
 }
 
 function effectsOf(s: Story): { effect: Effect; choice: string; ending: boolean }[] {

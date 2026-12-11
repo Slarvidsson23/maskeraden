@@ -5,6 +5,7 @@ import {
   nodeText,
   isDenied,
   sequenceRng,
+  flatConditions,
   storyAvailable,
   threadBecause,
   validateStory,
@@ -19,6 +20,7 @@ import {
   KLANERNA_II,
   kaj4Receipt,
   FORSTA_NATTEN,
+  INGANGAR,
   MANNEN_PA_POLLAREN,
   NPCS,
   STORIES,
@@ -173,7 +175,7 @@ describe("Första natten i Vinterhamn", () => {
       // Efter jakten finns två vägar: Alva i trapphallen eller Viktor på bänken (tredje omtestet).
       if (k > 1)
         expect(
-          (s.requires ?? []).some(
+          flatConditions(s.requires ?? []).some(
             (r) => r.type === "flag" && /^fn\.\d+$/.test(r.key) && Number(r.key.slice(3)) < k,
           ),
         ).toBe(true);
@@ -531,5 +533,45 @@ describe("tredje omtestet: nästa steg säger varför", () => {
   it("varje steg efter det första har en rad om vad som ledde dit", () => {
     for (const s of FORSTA_NATTEN.filter((x) => x.thread!.step > 1))
       expect(s.thread!.because?.length ?? 0, s.id).toBeGreaterThan(0);
+  });
+});
+
+describe("tredje omtestet: flera vägar in till kaj 4", () => {
+  const banken = FORSTA_NATTEN.find((s) => s.id === "fn-banken")!;
+  const nadja = FORSTA_NATTEN.find((s) => s.id === "fn-nadja")!;
+
+  it.each(["ventrue", "brujah", "toreador", "nosferatu"])("%s har en egen början bredvid Nadja", (clan) => {
+    const c = ctx({ clan });
+    const mine = INGANGAR.filter((s) => storyAvailable(s, c));
+    expect(mine).toHaveLength(1);
+    expect(storyAvailable(nadja, c)).toBe(true);
+    expect(mine[0]!.thread).toMatchObject({ id: nadja.thread!.id, step: 1 });
+  });
+
+  it("varje slut i en klans början leder till Viktor vid reservporten", () => {
+    for (const s of INGANGAR)
+      for (const n of Object.values(s.nodes))
+        for (const ch of n.choices)
+          for (const o of Object.values(ch.outcomes)) {
+            if (o?.next !== "END") continue;
+            expect(o.effects, `${s.id}/${ch.id}`).toContainEqual({
+              type: "flag",
+              key: "fn.ingang",
+              value: true,
+            });
+          }
+  });
+
+  it("bänken öppnas av en klans början, utan Nadja, kliniken och jakten", () => {
+    const c = ctx({
+      clan: "ventrue",
+      flags: { "fn.ingang": true },
+      world: { ...EMPTY_WORLD, knowledge: ["fn.viktor-ingang"] },
+    });
+    expect(storyAvailable(banken, c)).toBe(true);
+    expect(threadBecause(banken, c)).toContain("egen väg");
+    // Nadja är inte mött: Viktor kan inte tas till Sista Skiftet.
+    const take = banken.nodes["story"]!.choices.find((x) => x.id === "nadja")!;
+    expect(take.requires).toContainEqual({ type: "npc", npc: "nadja", met: true });
   });
 });
