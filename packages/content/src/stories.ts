@@ -22,6 +22,7 @@ import { LAGARNA_I_TRAPPHALLEN } from "./lagarna.ts";
 import { HOVET_SAMMANTRADER } from "./hovet-sammantrader.ts";
 import { KAJ4_KAPITLET } from "./kaj4-kapitlet.ts";
 import { FORSTA_NATTEN } from "./forsta-natten.ts";
+import { INGANGAR } from "./ingangar.ts";
 import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
 
 export const MANNEN_PA_POLLAREN: Story = {
@@ -456,6 +457,7 @@ const ALL_STORIES: readonly Story[] = [
   KRYPTAN,
   ...MORE_STORIES,
   ...FORSTA_NATTEN,
+  ...INGANGAR,
   ...EFTER_HAMNENS_HUND,
   FE_FARJAN_LIGGER_KVAR,
   LAGARNA_I_TRAPPHALLEN,

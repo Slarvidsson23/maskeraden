@@ -1306,8 +1306,17 @@ export const FN_BANKEN: Story = {
   themes: [],
   hours: 2,
   cooldown: "once",
-  // Efter jakten finns två vägar: Alva i trapphallen eller Viktor på bänken (tredje omtestet).
-  requires: [{ type: "flag", key: "fn.3" }],
+  // Efter jakten finns två vägar: Alva i trapphallen eller Viktor på bänken. Klanens egen början leder också hit
+  // (tredje omtestet).
+  requires: [
+    {
+      type: "any",
+      of: [
+        { type: "flag", key: "fn.3" },
+        { type: "flag", key: "fn.ingang" },
+      ],
+    },
+  ],
   entry: "start",
   thread: {
     ...THREAD,
@@ -1324,6 +1333,10 @@ export const FN_BANKEN: Story = {
       {
         when: [{ type: "knows", key: "fn.viktor-banken" }],
         text: "Elin i kiosken berättade om mannen från hamnen som sitter på bänken vid reservporten varje natt, med två koppar kaffe som han inte dricker.",
+      },
+      {
+        when: [{ type: "knows", key: "fn.viktor-ingang" }],
+        text: "Det du hittade på egen väg pekar på samma man: Viktor Ed, som gick nattskiftet vid kaj 4 och nu sitter vid reservporten om nätterna.",
       },
       {
         when: [{ type: "knows", key: "fn.viktor-pa-kliniken" }],
@@ -1446,6 +1459,7 @@ export const FN_BANKEN: Story = {
         {
           id: "nadja",
           label: "Ta honom till Nadja. På Sista Skiftet är han säker i natt.",
+          requires: [{ type: "npc", npc: "nadja", met: true }],
           outcomes: {
             auto: {
               next: "END",

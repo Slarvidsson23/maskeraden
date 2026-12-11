@@ -1377,6 +1377,25 @@ async function main() {
     check(made.status === 201, `gästen får ${name}`, made);
     const pp = await other.from("persona").select("display_name").eq("character_id", made.data.id).single();
     check(pp.data?.display_name === name, `${name} heter rätt`, pp.data);
+    // Tredje omtestet: klanen har en egen början bredvid Nadja, i samma tråd.
+    const entry = {
+      ventrue: "in-rederiet",
+      brujah: "in-facket",
+      toreador: "in-magasinet",
+      nosferatu: "in-kulverten",
+    }[clan];
+    const listed = await fn<{ stories: { id: string; status: string; thread: { step: number } | null }[] }>(
+      other,
+      "stories/list",
+      {},
+      { characterId: made.data.id },
+    );
+    const own = (listed.data.stories ?? []).find((s) => s.id === entry);
+    check(
+      own?.status === "open" && own.thread?.step === 1,
+      `${name} kan börja i ${entry} i stället för hos Nadja`,
+      own,
+    );
     const first = await fn<{ current: { runId: string } }>(
       other,
       "stories/start",

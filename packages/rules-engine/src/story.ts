@@ -98,7 +98,9 @@ export type Condition =
   /** Hotet mot bandet: någon i natten vet om människan. */
   | { type: "tie_threat"; value?: boolean }
   /** Rollen har en insikt med den nyckeln. */
-  | { type: "insight"; key: string; value?: boolean };
+  | { type: "insight"; key: string; value?: boolean }
+  /** Minst ett av villkoren: flera vägar in till samma scen (tredje omtestet). */
+  | { type: "any"; of: readonly Condition[] };
 
 /** Vad en bifigur minns av rollen: inställning, minnen, förtroende, vad hen tror och vad rollen vet om hen. */
 export interface NpcMemory {
@@ -551,7 +553,14 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       return !!ctx.tie && (ctx.tie.threat ?? false) === (c.value ?? true);
     case "insight":
       return (ctx.insights ?? []).includes(c.key) === (c.value ?? true);
+    case "any":
+      return c.of.some((x) => meets(ctx, x));
   }
+}
+
+/** Villkoren platt, med varje väg i ett `any` för sig. För kontroller som letar efter vad som läses. */
+export function flatConditions(cs: readonly Condition[]): Condition[] {
+  return cs.flatMap((c) => (c.type === "any" ? flatConditions(c.of) : [c]));
 }
 
 const world = (ctx: StoryContext): StoryWorld => ctx.world ?? EMPTY_WORLD;
