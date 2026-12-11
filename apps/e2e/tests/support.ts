@@ -64,12 +64,20 @@ export async function fn<T = Record<string, unknown>>(
     Authorization: `Bearer ${a.session.access_token}`,
   };
   if (characterId) headers["X-Character-Id"] = characterId;
-  const res = await fetch(`${API}/functions/v1/${path}`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-  });
-  const json = (await res.json().catch(() => ({}))) as T;
+  const send = () =>
+    fetch(`${API}/functions/v1/${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+  let res = await send();
+  let json = (await res.json().catch(() => ({}))) as T & { detail?: unknown };
+  // Ett 500 utan spelserverns `detail` kommer från Edge-miljön, inte från funktionen: arbetaren avbröts innan den
+  // svarade. Det skrivs ut med tid, så att det går att hitta i functions.log, och anropet görs en gång till.
+  if (res.status >= 500 && typeof json.detail !== "string") {
+    console.warn(
+      `[edge] ${new Date().toISOString()} ${path}: ${res.status} ${JSON.stringify(json)}; försöker igen`,
+    );
+    await new Promise((r) => setTimeout(r, 500));
+    res = await send();
+    json = (await res.json().catch(() => ({}))) as T & { detail?: unknown };
+  }
   if (!res.ok) throw new Error(`${path}: ${res.status} ${JSON.stringify(json)}`);
   return json;
 }

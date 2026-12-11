@@ -146,6 +146,17 @@ jobs:
           pnpm --filter @maskeraden/e2e e2e
       - if: failure()
         run: tail -n 200 functions.log
+      # Edge-miljöns egna fel (avbrutna arbetare, gränser) syns sällan i svanen. Hela loggen sparas, och felraderna
+      # skrivs ut med tid, så att ett 500 i provet kan jämföras med vad Edge-miljön gjorde just då.
+      - name: Edge-miljöns felrader
+        if: always()
+        run: grep -nE "Error|error:|Cancel|cancel|limit|Limit|terminat|shutdown|early drop|WORKER|Worker" functions.log | grep -v DeprecationWarning | tail -n 80 || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: functions-log-e2e
+          path: functions.log
+          retention-days: 7
       - name: Skärmbilder av vyerna
         if: always()
         uses: actions/upload-artifact@v4
