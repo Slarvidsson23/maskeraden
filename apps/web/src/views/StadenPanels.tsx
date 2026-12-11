@@ -7,7 +7,7 @@ import { Icon } from "@maskeraden/ui";
 import { callFn } from "../lib/api.ts";
 import type { Contact } from "../lib/game.ts";
 import type { Fact, HeldEvidence, KnownNpc, Opening } from "../lib/staden.ts";
-import { nextThreadStep, type StoryListItem, type StoryView } from "../lib/city.ts";
+import { threadSteps, type StoryListItem, type StoryView } from "../lib/city.ts";
 import type { AttentionItem } from "../lib/attention.ts";
 import { when } from "../lib/templates.ts";
 import { RequestsPanel } from "./Begaranden.tsx";
@@ -257,8 +257,9 @@ export function CityKnowledgePanel(props: {
 }
 
 /**
- * Det som väntar på spelaren i natt: en påbörjad story, eller nästa steg i hennes tråd. Står överst i I natt
- * så att den som loggar in vet var hon ska börja.
+ * Det som väntar på spelaren i natt: en påbörjad story, eller nästa steg i hennes tråd med en rad om vad som
+ * ledde dit. Finns det två vägar vidare visas båda. Står överst i I natt så att den som loggar in vet var hon
+ * ska börja.
  */
 export function WaitingPanel(props: {
   client: SupabaseClient;
@@ -270,9 +271,10 @@ export function WaitingPanel(props: {
   onContinue: () => void;
 }) {
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
   const [guided, setGuided] = useState(() => readGuided(props.characterId));
-  const next = nextThreadStep(props.stories);
+  const steps = threadSteps(props.stories);
+  const next = steps[0] ?? null;
   if (!props.current && !next) return null;
   // Vägledningen kan stängas av. Det som redan pågår visas ändå.
   if (!props.current && next && next.status !== "paused" && !guided)
@@ -290,6 +292,19 @@ export function WaitingPanel(props: {
         </button>
       </p>
     );
+  const start = async (step: StoryListItem) => {
+    setBusy(step.id);
+    setError(null);
+    const r = await callFn<{ current: StoryView }>(
+      props.client,
+      "stories/start",
+      { storyId: step.id },
+      { characterId: props.characterId },
+    );
+    setBusy(null);
+    if (r.ok) props.onStarted(r.data.current);
+    else setError(r.error.detail);
+  };
   return (
     <section aria-labelledby="waiting-heading" className="natt-del">
       <h3 id="waiting-heading" className="overline" style={{ margin: 0 }}>
@@ -300,79 +315,94 @@ export function WaitingPanel(props: {
           {error}
         </p>
       )}
-      <div className="mk-card" style={{ marginTop: 8 }}>
-        {props.current ? (
-          <>
-            <div className="t-title" style={{ fontSize: 20 }}>
-              {props.current.title}
-            </div>
-            <p className="t-prose-small">Du är mitt i det här. Det väntar på ditt nästa val.</p>
-            <button className="btn btn-primary" onClick={props.onContinue}>
-              Fortsätt
+      {props.current ? (
+        <div className="mk-card" style={{ marginTop: 8 }}>
+          <div className="t-title" style={{ fontSize: 20 }}>
+            {props.current.title}
+          </div>
+          <p className="t-prose-small">Du är mitt i det här. Det väntar på ditt nästa val.</p>
+          <button className="btn btn-primary" onClick={props.onContinue}>
+            Fortsätt
+          </button>
+        </div>
+      ) : (
+        <>
+          {steps.map((step, i) => (
+            <ThreadStepCard
+              key={step.id}
+              step={step}
+              alternative={i > 0}
+              hoursLeft={props.hoursLeft}
+              busy={busy === step.id}
+              disabled={busy !== null}
+              onStart={() => void start(step)}
+            />
+          ))}
+          {next && next.status !== "paused" && (
+            <button
+              className="btn btn-quiet"
+              style={{ marginTop: 8, alignSelf: "flex-start" }}
+              onClick={() => {
+                writeGuided(props.characterId, false);
+                setGuided(false);
+              }}
+            >
+              Utforska på egen hand
             </button>
-          </>
-        ) : (
-          next && (
-            <>
-              <div className="t-ui-caption muted">
-                {next.thread!.title}, del {next.thread!.step} · {next.area} · {next.hours}{" "}
-                {next.hours === 1 ? "timme" : "timmar"}
-              </div>
-              <div className="t-title" style={{ fontSize: 20 }}>
-                {next.title}
-              </div>
-              <p className="t-prose-small">{next.thread!.invitation}</p>
-              {next.status === "paused" ? (
-                <p className="t-prose-small muted">Du gick därifrån mitt i. Timmarna är redan betalda.</p>
-              ) : (
-                <p className="t-ui-caption muted">
-                  Kostar {next.hours} {next.hours === 1 ? "timme" : "timmar"} av nattens budget när du går
-                  dit.
-                </p>
-              )}
-              {next.status !== "paused" && props.hoursLeft != null && props.hoursLeft < next.hours ? (
-                <p className="t-prose-small muted">
-                  Det här kostar {next.hours} {next.hours === 1 ? "timme" : "timmar"}, och du har{" "}
-                  {props.hoursLeft} kvar i natt. Det väntar på dig när nya timmar kommer kl. 06.00.
-                </p>
-              ) : (
-                <button
-                  className="btn btn-primary"
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    setError(null);
-                    const r = await callFn<{ current: StoryView }>(
-                      props.client,
-                      "stories/start",
-                      { storyId: next.id },
-                      { characterId: props.characterId },
-                    );
-                    setBusy(false);
-                    if (r.ok) props.onStarted(r.data.current);
-                    else setError(r.error.detail);
-                  }}
-                >
-                  {next.status === "paused" ? "Fortsätt där du slutade" : "Starta"}
-                </button>
-              )}
-              {next.status !== "paused" && (
-                <button
-                  className="btn btn-quiet"
-                  style={{ marginLeft: 8 }}
-                  onClick={() => {
-                    writeGuided(props.characterId, false);
-                    setGuided(false);
-                  }}
-                >
-                  Utforska på egen hand
-                </button>
-              )}
-            </>
-          )
-        )}
-      </div>
+          )}
+        </>
+      )}
     </section>
+  );
+}
+
+/** Ett steg i tråden: var, hur länge, och varför det väntar. */
+function ThreadStepCard(props: {
+  step: StoryListItem;
+  alternative: boolean;
+  hoursLeft?: number | null;
+  busy: boolean;
+  disabled: boolean;
+  onStart: () => void;
+}) {
+  const { step } = props;
+  const hours = `${step.hours} ${step.hours === 1 ? "timme" : "timmar"}`;
+  const paused = step.status === "paused";
+  const tooLate = !paused && props.hoursLeft != null && props.hoursLeft < step.hours;
+  return (
+    <div className="mk-card" style={{ marginTop: 8 }} data-thread-step={step.id}>
+      {props.alternative && <div className="overline">Eller</div>}
+      <div className="t-title" style={{ fontSize: 20 }}>
+        {step.title}
+      </div>
+      <div className="t-ui-caption muted">
+        {step.area} · {hours} · {step.thread!.title}, del {step.thread!.step}
+      </div>
+      <p className="t-prose-small">{step.thread!.because ?? step.thread!.invitation}</p>
+      {paused ? (
+        <p className="t-prose-small muted">Du gick därifrån mitt i. Timmarna är redan betalda.</p>
+      ) : tooLate ? (
+        <p className="t-prose-small muted">
+          Det här kostar {hours}, och du har {props.hoursLeft} kvar i natt. Det väntar på dig när nya timmar
+          kommer kl. 06.00.
+        </p>
+      ) : null}
+      {!tooLate && (
+        <button
+          className={props.alternative ? "btn" : "btn btn-primary"}
+          disabled={props.disabled}
+          aria-label={paused ? `Fortsätt ${step.title}` : `Starta ${step.title}`}
+          onClick={props.onStart}
+        >
+          {props.busy ? "Öppnar scenen …" : paused ? "Fortsätt där du slutade" : "Starta"}
+        </button>
+      )}
+      {!paused && !tooLate && (
+        <span className="t-ui-caption muted" style={{ marginLeft: 8 }}>
+          Kostar {hours} av natten
+        </span>
+      )}
+    </div>
   );
 }
 

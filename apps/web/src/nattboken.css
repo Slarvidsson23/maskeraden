@@ -526,6 +526,17 @@
 .scen-val .story-choice-button {
   justify-content: flex-start;
 }
+/* Valet som är skickat: det står kvar markerat medan servern svarar, och en rad under valen säger vad som händer. */
+.scen-val > li.story-choice.picked .story-choice-button:disabled {
+  opacity: 1;
+  border-color: var(--brass);
+  color: var(--ink);
+}
+.scen-vantar {
+  min-height: 1.5em;
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+}
 .scen-titel:focus {
   outline: none;
 }

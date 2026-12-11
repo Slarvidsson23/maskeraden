@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nextMoves } from "./views/NastaDrag.tsx";
+import { threadSteps, type StoryListItem } from "./lib/city.ts";
 
 const base = { blood: { current: 8, max: 10 }, hasHaven: true, xp: 0, hoursLeft: 6, conversations: [] };
 
@@ -27,5 +28,37 @@ describe("det som står på spel", () => {
   });
   it("vet inte spelet om rollen har ett tillhåll föreslås det inte", () => {
     expect(nextMoves({ ...base, hasHaven: undefined })).toEqual([]);
+  });
+});
+
+describe("tredje omtestet: vart nästa steg leder", () => {
+  it("hovet föreslås som presentationen på hovets sida, och skiljs från Alvas scen", () => {
+    const m = nextMoves({ ...base, courtStanding: "newcomer" });
+    expect(m[0]!.view).toBe("court");
+    expect(m[0]!.action).toBe("Presentera dig vid hovet");
+    expect(m[0]!.why).toContain("Alva Hed");
+  });
+
+  const step = (id: string, step: number, status: StoryListItem["status"] = "open"): StoryListItem => ({
+    id,
+    title: id,
+    teaser: "",
+    area: "Kajerna",
+    hours: 2,
+    status,
+    thread: { id: "forsta-natten", title: "Första natten", step, invitation: "", because: null },
+  });
+
+  it("två vägar i samma tråd visas båda, närmast först", () => {
+    expect(threadSteps([step("fn-banken", 5), step("fn-alva", 4)]).map((s) => s.id)).toEqual([
+      "fn-alva",
+      "fn-banken",
+    ]);
+  });
+
+  it("ett påbörjat steg står ensamt", () => {
+    expect(threadSteps([step("fn-alva", 4), step("fn-banken", 5, "paused")]).map((s) => s.id)).toEqual([
+      "fn-banken",
+    ]);
   });
 });
