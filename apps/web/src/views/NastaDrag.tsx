@@ -57,10 +57,10 @@ export function nextMoves(s: {
       why:
         s.courtStanding === "guest"
           ? "Du är gäst vid hovet, och gästrätten tar slut. Den som inte presenterar sig blir någon annans berättelse."
-          : "Den som inte presenterar sig blir någon annans berättelse. Hovet håller till på Stadsmuseet.",
-      action: "Gå till Stadsmuseet",
+          : "Den som inte presenterar sig blir någon annans berättelse. Du begär presentationen själv på hovets sida, och bara hovet kan erkänna dig. Alva Hed i trapphallen kan stå bredvid dig och säga ditt namn, men det är inte erkännandet.",
+      action: "Presentera dig vid hovet",
       cost: "Kostar ingen tid",
-      view: "map",
+      view: "court",
       tour: "hovet",
     });
   const talk = s.conversations.find((c) => c.conversation && c.status === "open");

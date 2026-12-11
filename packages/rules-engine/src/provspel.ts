@@ -463,6 +463,7 @@ export interface Warning {
 
 function conditionsOf(s: Story): Condition[] {
   const out: Condition[] = [...(s.requires ?? [])];
+  for (const b of s.thread?.because ?? []) out.push(...b.when);
   for (const n of Object.values(s.nodes)) {
     for (const v of n.variants ?? []) out.push(...v.when);
     for (const v of n.notices ?? []) out.push(...v.when);

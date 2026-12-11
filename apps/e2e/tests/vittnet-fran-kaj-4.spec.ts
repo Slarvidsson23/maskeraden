@@ -310,7 +310,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await a11y(pCleo, "Karta med dagbok", issues);
 
     await reloadTo(pCleo, "I natt");
-    await expect(sectionWith(pCleo, "Väntar på dig")).toContainText("Inez Sand");
+    await expect(sectionWith(pCleo, "Väntar på dig")).toContainText("Nattkliniken");
     await a11y(pCleo, "I natt med det som väntar", issues);
     await go(pCleo, "Kontaktbok");
     await expect(sectionWith(pCleo, "Människor du har mött")).toContainText("Nadja Ryd");

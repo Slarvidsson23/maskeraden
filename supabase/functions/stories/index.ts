@@ -33,6 +33,7 @@ import {
   resultNotes,
   type Story,
   storyAvailable,
+  threadBecause,
   type StoryContext,
   type StoryWorld,
   viewNode,
@@ -235,7 +236,12 @@ Deno.serve(async (req) => {
   const { data: areaRows } = await db.from("area").select("slug, name");
   const areaName = new Map((areaRows ?? []).map((a) => [a.slug as string, a.name as string]));
   /** En berättelse som spelaren ser den i listan och bland vägarna vidare. */
-  const listItem = (s: Story, chapter: string | null, here: { place: string | null; npcs: string[] }) => {
+  const listItem = (
+    s: Story,
+    chapter: string | null,
+    here: { place: string | null; npcs: string[] },
+    ctx: StoryContext = L!.ctx,
+  ) => {
     const mine = (runs ?? []).filter((r) => r.story_id === s.id);
     const paused = mine.some((r) => r.status === "paused");
     const counted = mine.filter((r) => r.status === "done");
@@ -247,7 +253,16 @@ Deno.serve(async (req) => {
       teaser: personalize(s.teaser, L!.ctx.tie),
       area: areaName.get(s.area) ?? s.area,
       hours: s.hours,
-      thread: s.thread ?? null,
+      // Trådens steg, med en rad om vad som ledde hit (tredje omtestet).
+      thread: s.thread
+        ? {
+            id: s.thread.id,
+            title: s.thread.title,
+            step: s.thread.step,
+            invitation: personalize(s.thread.invitation, ctx.tie),
+            because: threadBecause(s, ctx),
+          }
+        : null,
       brief: s.brief ?? null,
       perspective: s.perspective ?? null,
       // Ett möte med bandet: visas som nästa tillfälle på bandkortet i I natt.
@@ -695,7 +710,7 @@ Deno.serve(async (req) => {
           allowed(s, L!.limits) &&
           !storyAvailable(s, L!.ctx) &&
           storyAvailable(s, after.ctx),
-      ).map((s) => listItem(s, chapter as string | null, here));
+      ).map((s) => listItem(s, chapter as string | null, here, after.ctx));
     }
     const { data: run } = await db
       .from("story_run")

@@ -479,6 +479,8 @@ function Game(props: { session: SessionState }) {
               hoursLeft={night?.hours_left ?? null}
               onStarted={(v) => {
                 stories.setCurrent(v);
+                // Timmarna dras när scenen börjar: nattens läge hämtas om samtidigt (tredje omtestet).
+                void refresh();
                 setView("map");
               }}
               onContinue={() => setView("map")}

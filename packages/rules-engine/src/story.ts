@@ -394,9 +394,16 @@ export interface Story {
   requires?: readonly Condition[];
   /**
    * Storyn är ett steg i en tråd som bär spelaren genom flera nätter. `invitation` visas i I natt när
-   * steget väntar på spelaren.
+   * steget väntar på spelaren. `because` säger varför steget väntar, efter det rollen har varit med om:
+   * den första raden vars villkor uppfylls visas (tredje omtestet: nästa steg med en rad om vad som ledde dit).
    */
-  thread?: { id: string; title: string; step: number; invitation: string };
+  thread?: {
+    id: string;
+    title: string;
+    step: number;
+    invitation: string;
+    because?: readonly { when: readonly Condition[]; text: string }[];
+  };
   /**
    * Ett samtal med en bifigur på en plats. Det börjar i scenen på platsen, inte från listan, och bara när
    * bifiguren är där.
@@ -557,6 +564,12 @@ export function storyAvailable(story: Story, ctx: StoryContext): boolean {
   )
     return false;
   return (story.requires ?? []).every((r) => meets(ctx, r));
+}
+
+/** Varför trådens steg väntar på just den här rollen, efter det hon har varit med om. Null när inget särskilt ledde dit. */
+export function threadBecause(story: Story, ctx: StoryContext): string | null {
+  const line = story.thread?.because?.find((b) => b.when.every((w) => meets(ctx, w)))?.text;
+  return line ? personalize(line, ctx.tie) : null;
 }
 
 /** Nodens text för just den här rollen: den första varianten vars villkor uppfylls, annars grundtexten. */

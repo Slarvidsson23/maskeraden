@@ -143,7 +143,7 @@ export interface StoryListItem {
   area: string;
   hours: number;
   /** Steget i en tråd som bär spelaren genom flera nätter. */
-  thread: { id: string; title: string; step: number; invitation: string } | null;
+  thread: { id: string; title: string; step: number; invitation: string; because?: string | null } | null;
   /** Uppdragsväven: ett spår ledde hit, och slutet leder vidare. */
   web?: { title: string } | null;
   /** Ett samtal med en bifigur, och om hen står där rollen står just nu. */
@@ -170,11 +170,23 @@ export interface JournalEntry {
 
 /** Nästa steg i en tråd som väntar på spelaren: det öppna steget med lägst nummer. */
 export function nextThreadStep(stories: StoryListItem[] | null): StoryListItem | null {
-  return (
-    (stories ?? [])
-      .filter((s) => s.thread && (s.status === "open" || s.status === "paused"))
-      .sort((a, b) => a.thread!.step - b.thread!.step)[0] ?? null
-  );
+  return threadSteps(stories)[0] ?? null;
+}
+
+/**
+ * Trådens steg som väntar, närmast först. Ett påbörjat steg står ensamt. Annars visas också en andra väg i
+ * samma tråd när den finns, så att spelaren kan välja (tredje omtestet).
+ */
+export function threadSteps(stories: StoryListItem[] | null): StoryListItem[] {
+  const waiting = (stories ?? [])
+    .filter((s) => s.thread && (s.status === "open" || s.status === "paused"))
+    .sort((a, b) => a.thread!.step - b.thread!.step);
+  const paused = waiting.find((s) => s.status === "paused");
+  if (paused) return [paused];
+  const first = waiting[0];
+  if (!first) return [];
+  const other = waiting.find((s) => s !== first && s.thread!.id === first.thread!.id);
+  return other ? [first, other] : [first];
 }
 
 export interface StoryChoice {

@@ -261,6 +261,16 @@ export const FN_NATTKLINIKEN: Story = {
     ...THREAD,
     step: 2,
     invitation: "Inez Sand på Nattkliniken vid Färjeläget väntar på någon från Nadja.",
+    because: [
+      {
+        when: [{ type: "flag", key: "fn.utan-vaska" }],
+        text: "Du gick från Sista Skiftet utan väskan. Nadja ropade efter dig att Inez har det du behöver när hungern kommer.",
+      },
+      {
+        when: [],
+        text: "Nadja gav dig en kylväska. Inez på kliniken har räknat ut det som ska ligga i den.",
+      },
+    ],
   },
   nodes: {
     start: {
@@ -361,25 +371,11 @@ export const FN_NATTKLINIKEN: Story = {
           intent: "Blod nu, i stället för senare.",
           outcomes: {
             auto: {
-              next: "back",
+              next: "back-fem",
               text: "Blodet är kallt och smakar plast och järn. Det räcker ändå. Du viker ihop den tomma påsen och stoppar den i fickan.",
               effects: [
                 { type: "blood", amount: 2 },
                 { type: "flag", key: "fn.drack", value: true },
-                {
-                  type: "later",
-                  nights: 1,
-                  note: "Nadja har räknat påsarna från Nattkliniken. En fattas, och hon vet vem som bar väskan.",
-                  effects: [
-                    {
-                      type: "npc",
-                      npc: "nadja",
-                      delta: -2,
-                      mark: "stal",
-                      note: "En påse fattades i väskan.",
-                    },
-                  ],
-                },
               ],
             },
           },
@@ -422,7 +418,7 @@ export const FN_NATTKLINIKEN: Story = {
           intent: "Veta vem som håller koll på Nadjas ärenden.",
           outcomes: {
             auto: {
-              next: "END",
+              next: "nadja",
               text: "”En nattarbetare. Viktor heter han. Han satt här i veckan och skakade så att han inte kunde hålla en kopp.” Inez ser på dig. ”Varför bryr du dig?” Du har inget bra svar, och hon väntar inte på något. Väskan är tung och kall mot benet hela vägen tillbaka till Söderport.",
               effects: [
                 {
@@ -432,7 +428,6 @@ export const FN_NATTKLINIKEN: Story = {
                   text: "Nattarbetaren Viktor Ed kom in till Nattkliniken med panikångest natten efter kaj 4. Nu ringer han och frågar efter sin journal.",
                   certainty: "trolig",
                 },
-                { type: "npc", npc: "nadja", delta: 1, note: "Kom tillbaka till Sista Skiftet med väskan." },
                 { type: "flag", key: "fn.2", value: true },
               ],
             },
@@ -444,11 +439,160 @@ export const FN_NATTKLINIKEN: Story = {
           intent: "Få väskan till Nadja utan fler frågor.",
           outcomes: {
             auto: {
-              next: "END",
-              text: "Inez nickar utan att se upp. Väskan är tung och kall mot benet hela vägen tillbaka till Söderport. Nadja räknar inte påsarna medan du står där. Hon väntar tills du har gått.",
+              next: "nadja",
+              text: "Inez nickar utan att se upp. Väskan är tung och kall mot benet hela vägen tillbaka till Söderport.",
+              effects: [{ type: "flag", key: "fn.2", value: true }],
+            },
+          },
+        },
+      ],
+    },
+    "back-fem": {
+      id: "back-fem",
+      text: "Inez kommer tillbaka och lägger ifrån sig telefonen på disken med en smäll. ”Han från hamnen igen”, säger hon, mest för sig själv. ”Ringer mitt i natten och frågar om vi har kvar hans journal.” Hon går förbi dig utan att se på väskan. Den tomma påsen i din ficka prasslar när du rör dig.",
+      choices: [
+        {
+          id: "ask",
+          label: "Fråga vem som ringde.",
+          intent: "Veta vem som håller koll på Nadjas ärenden.",
+          outcomes: {
+            auto: {
+              next: "nadja-fem",
+              text: "”En nattarbetare. Viktor heter han. Han satt här i veckan och skakade så att han inte kunde hålla en kopp.” Inez ser på dig. ”Varför bryr du dig?” Du har inget bra svar, och hon väntar inte på något. Väskan är tung och kall mot benet hela vägen tillbaka till Söderport.",
               effects: [
-                { type: "npc", npc: "nadja", delta: 1, note: "Kom tillbaka till Sista Skiftet med väskan." },
+                {
+                  type: "knowledge",
+                  key: "fn.viktor-pa-kliniken",
+                  title: "Viktor Ed på Nattkliniken",
+                  text: "Nattarbetaren Viktor Ed kom in till Nattkliniken med panikångest natten efter kaj 4. Nu ringer han och frågar efter sin journal.",
+                  certainty: "trolig",
+                },
                 { type: "flag", key: "fn.2", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "go",
+          label: "Tacka och gå med väskan.",
+          intent: "Få väskan till Nadja utan fler frågor.",
+          outcomes: {
+            auto: {
+              next: "nadja-fem",
+              text: "Inez nickar utan att se upp. Väskan är tung och kall mot benet hela vägen tillbaka till Söderport.",
+              effects: [{ type: "flag", key: "fn.2", value: true }],
+            },
+          },
+        },
+      ],
+    },
+    nadja: {
+      id: "nadja",
+      text: "Sista Skiftet är nästan tomt. Någon har fått jukeboxen att spela en låt halvvägs innan den ger upp. Nadja tar väskan över disken, öppnar den och räknar påsarna med pekfingret, utan brådska. Sex. Hon stänger väskan och ställer den under disken. ”Alla sex. Det är fler än de flesta kommer tillbaka med.”",
+      choices: [
+        {
+          id: "leave",
+          label: "Lämna väskan och gå ut i natten.",
+          intent: "Ärendet är gjort.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "”Kom tillbaka när du behöver något”, säger Nadja. ”Eller när du vet något.” Järnvägsbron mullrar när du går.",
+              effects: [
+                { type: "flag", key: "fn.2", value: true },
+                { type: "npc", npc: "nadja", delta: 1, note: "Kom tillbaka till Sista Skiftet med väskan." },
+              ],
+            },
+          },
+        },
+      ],
+    },
+    "nadja-fem": {
+      id: "nadja-fem",
+      text: "Sista Skiftet är nästan tomt. Någon har fått jukeboxen att spela en låt halvvägs innan den ger upp. Nadja tar väskan över disken, öppnar den och räknar påsarna med pekfingret, utan brådska. Fem. Hon räknar en gång till. Sedan ser hon på dig och väntar.",
+      choices: [
+        {
+          id: "confess",
+          label: "Säg som det är: du var hungrig och drack en.",
+          intent: "Ta det nu, i stället för att låta henne undra.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "”Alla är hungriga”, säger Nadja. Hon tar en penna och skriver något på väskans etikett. ”Någon får klara sig med mindre den här veckan. Nästa gång frågar du först.” Det är inte förlåtelse. Men det är inte heller ett avslut.",
+              effects: [
+                { type: "flag", key: "fn.2", value: true },
+                {
+                  type: "npc",
+                  npc: "nadja",
+                  delta: -1,
+                  mark: "erkande",
+                  note: "Drack en påse ur väskan och sa det själv.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "blame",
+          label: "Säg att Inez bara hade fem.",
+          intent: "Lägga skulden på Inez.",
+          risk: "Nadja och Inez pratar med varandra, även när de inte litar på varandra.",
+          roll: { pool: ["attributes.manipulation", "abilities.subterfuge"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Nadja ser länge på dig. ”Fem”, säger hon till slut, som om hon provar ordet. Hon tar telefonen bakom disken och slår ett nummer hon kan utantill. Du går innan Inez hinner svara.",
+              effects: [
+                { type: "flag", key: "fn.2", value: true },
+                {
+                  type: "later",
+                  nights: 1,
+                  note: "Nadja har frågat Inez om en påse som Inez säger att hon aldrig behöll. Inez vet vem som bar väskan.",
+                  effects: [
+                    {
+                      type: "npc",
+                      npc: "inez-sand",
+                      delta: -2,
+                      mark: "ljog",
+                      note: "Sa till Nadja att Inez hade behållit en påse.",
+                    },
+                  ],
+                },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "”Inez räknar bättre än jag”, säger Nadja. Hon låter den femte påsen ligga kvar på disken mellan er. ”Du får gå nu.”",
+              effects: [
+                { type: "flag", key: "fn.2", value: true },
+                {
+                  type: "npc",
+                  npc: "nadja",
+                  delta: -2,
+                  mark: "stal",
+                  note: "Drack en påse ur väskan och skyllde på Inez.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "silent",
+          label: "Säg ingenting.",
+          intent: "Låta henne dra sin egen slutsats.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Nadja nickar, som om tystnaden var ett svar. Hon lägger de fem påsarna i kylen och vänder dig ryggen. Hon kommer att minnas det här.",
+              effects: [
+                { type: "flag", key: "fn.2", value: true },
+                {
+                  type: "npc",
+                  npc: "nadja",
+                  delta: -2,
+                  mark: "stal",
+                  note: "En påse fattades i väskan.",
+                },
               ],
             },
           },
@@ -465,7 +609,7 @@ export const FN_NATTKLINIKEN: Story = {
           intent: "Rädda det förtroende som finns kvar.",
           outcomes: {
             auto: {
-              next: "END",
+              next: "nadja",
               text: "Hon tar pärmen ur dina händer och låser in den. Sedan räcker hon dig väskan, full. ”Gå nu.”",
               effects: [
                 {
@@ -487,12 +631,12 @@ export const FN_NATTKLINIKEN: Story = {
           roll: { pool: ["attributes.manipulation", "abilities.subterfuge"], difficulty: 7 },
           outcomes: {
             success: {
-              next: "END",
+              next: "nadja",
               text: "Inez ser på dig, sedan på pärmen, och väljer att tro dig. Kanske för att det är enklare. Hon räcker dig väskan och en penna.",
               effects: [{ type: "flag", key: "fn.2", value: true }],
             },
             failure: {
-              next: "END",
+              next: "nadja",
               text: "”En penna.” Inez skrattar utan glädje. Hon räcker dig väskan. ”Säg till Nadja att hon får hämta nästa själv.”",
               effects: [
                 {
@@ -529,6 +673,20 @@ export const FN_JAKTEN: Story = {
     step: 3,
     invitation:
       "Du har inte jagat ordentligt sedan du kom till staden. Busstationen i Söderport är allmänning.",
+    because: [
+      {
+        when: [{ type: "knows", key: "fn.viktor-pa-kliniken" }],
+        text: "Inez nämnde en nattarbetare som heter Viktor. Men hungern kommer först, och klockan två är busstationen nästan tom.",
+      },
+      {
+        when: [{ type: "flag", key: "fn.drack" }],
+        text: "Påsen från kliniken tog udden av hungern. Den kommer tillbaka.",
+      },
+      {
+        when: [],
+        text: "Du har bara haft det andra har gett dig. Någon gång måste du jaga själv.",
+      },
+    ],
   },
   nodes: {
     start: {
@@ -897,6 +1055,16 @@ export const FN_ALVA: Story = {
     step: 4,
     invitation:
       "Alva Hed har lämnat ett visitkort hos Nadja. Hon vill träffa dig på Stadsmuseet efter midnatt.",
+    because: [
+      {
+        when: [{ type: "knows", key: "fn.alva-sag-dig" }],
+        text: "Kvinnan i röd kappa som såg på dig vid busstationen heter Alva Hed. Hon kan stå bredvid dig vid hovet och säga ditt namn. Erkännandet ger bara hovet.",
+      },
+      {
+        when: [],
+        text: "Alva Hed kan stå bredvid dig vid hovet och säga ditt namn. Erkännandet ger bara hovet.",
+      },
+    ],
   },
   nodes: {
     start: {
@@ -986,7 +1154,7 @@ export const FN_ALVA: Story = {
           intent: "Du blir skyldig henne något, som hon bestämmer när hon vill ha.",
           outcomes: {
             auto: {
-              next: "pleased",
+              next: "pleased-skuld",
               text: "Alva ler. ”En tjänst. Det är bättre än de flesta hemligheter. Hemligheter blir gamla.”",
               effects: [
                 { type: "flag", key: "fn.skuld-alva", value: true },
@@ -1050,6 +1218,42 @@ export const FN_ALVA: Story = {
         },
       ],
     },
+    "pleased-skuld": {
+      id: "pleased-skuld",
+      text: "Alva skriver något i en liten anteckningsbok med guldsnitt. ”Nästa gång fursten tar emot står jag bredvid dig och säger ditt namn så att hela trapphallen hör det. Ingen kommer att fråga varför du är där.” Hon stänger boken över din skuld. ”Vi kommer att ha mycket att göra, du och jag.”",
+      choices: [
+        {
+          id: "thanks",
+          label: "Tacka henne.",
+          intent: "Ta emot presentationen och gå.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "När du går ut genom den tunga dörren känner du att någon ser efter dig. Det är inte Alva. Det är väktaren.",
+              effects: [
+                { type: "flag", key: "fn.alva-presenterar", value: true },
+                { type: "flag", key: "fn.4", value: true },
+              ],
+            },
+          },
+        },
+        {
+          id: "ask",
+          label: "Fråga vad hon kan komma att begära av dig.",
+          intent: "Veta vad skulden kan kosta.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "”Något som är lätt för dig och svårt för någon annan”, säger Alva. ”Mer vet jag inte än. Det är det fina med en tjänst: den blir aldrig gammal.” Hon ser på dig en stund. ”Du frågar mycket för att vara ny. Det kommer antingen att göra dig värdefull eller död.”",
+              effects: [
+                { type: "flag", key: "fn.alva-presenterar", value: true },
+                { type: "flag", key: "fn.4", value: true },
+              ],
+            },
+          },
+        },
+      ],
+    },
     tove: {
       id: "tove",
       text: "Elysiums väktare heter Tove Svarte. Hon är lång och smal och ser ut att ha stått vid den här dörren sedan museet byggdes. ”Du ställer dig i trapphallen när fursten tar emot. Du säger ditt namn och din klan och vem som gjorde dig. Sedan väntar du. Det kan ta en natt eller tre.” Hon ser bort mot Alva, som har vänt sig mot någon annan. ”Det tar längre tid. Men då är du ingen skyldig något.”",
@@ -1102,12 +1306,34 @@ export const FN_BANKEN: Story = {
   themes: [],
   hours: 2,
   cooldown: "once",
-  requires: [{ type: "flag", key: "fn.4" }],
+  // Efter jakten finns två vägar: Alva i trapphallen eller Viktor på bänken (tredje omtestet).
+  requires: [{ type: "flag", key: "fn.3" }],
   entry: "start",
   thread: {
     ...THREAD,
     step: 5,
     invitation: "Nattarbetaren Viktor Ed sitter vid reservporten varje natt. Han har sett något vid kaj 4.",
+    because: [
+      {
+        when: [
+          { type: "flag", key: "fn.4" },
+          { type: "flag", key: "fn.gav-viktor" },
+        ],
+        text: "Du har gett Alva Hed hans namn. Vill du tala med Viktor innan hovet gör det, är det nu.",
+      },
+      {
+        when: [{ type: "knows", key: "fn.viktor-banken" }],
+        text: "Elin i kiosken berättade om mannen från hamnen som sitter på bänken vid reservporten varje natt, med två koppar kaffe som han inte dricker.",
+      },
+      {
+        when: [{ type: "knows", key: "fn.viktor-pa-kliniken" }],
+        text: "Inez sa att Viktor Ed från hamnen ringer om sin journal mitt i natten. Han har sett något vid kaj 4.",
+      },
+      {
+        when: [],
+        text: "Någon i hamnen har sett något vid kaj 4, och han sitter ute varje natt.",
+      },
+    ],
   },
   nodes: {
     start: {
@@ -1408,6 +1634,16 @@ export const FN_HAMNENS_HUND: Story = {
     ...THREAD,
     step: 6,
     invitation: "Sheriffen Ruth vet att du har pratat med Viktor Ed. Hon väntar på dig vid kaj 4.",
+    because: [
+      {
+        when: [{ type: "flag", key: "fn.viktor-hos-nadja" }],
+        text: "Du skickade Viktor till Nadja. Sheriffen vill veta varför någon gömmer hennes vittne.",
+      },
+      {
+        when: [],
+        text: "Viktor berättade vad han såg. Någon har sett er tala, och sheriffen vill höra det från dig.",
+      },
+    ],
   },
   nodes: {
     start: {
