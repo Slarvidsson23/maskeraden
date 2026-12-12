@@ -314,15 +314,14 @@ export function CourtView(props: {
               </div>
               <p className="t-prose-small" style={{ marginBottom: 0 }}>
                 {standing.text}
-                {props.mine?.guest_until && props.mine.standing === "guest"
-                  ? ` Gästpasset gäller till ${new Date(props.mine.guest_until).toLocaleString("sv-SE", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.`
-                  : ""}
+                {/* Gästpasset räknas i spelets nätter, inte i klockslag (genomspelningarna 12 dec). */}
               </p>
               <ol className="hov-steg t-ui-caption" aria-label="Vägen in i hovet">
                 {courtSteps(props.mine?.standing, props.path).map((x) => (
                   <li key={x.label} className={x.done ? "klar" : "kvar"}>
                     <span aria-hidden="true">{x.done ? "✓" : "○"}</span> {x.label}
                     <span className="visually-hidden">{x.done ? " (klart)" : " (återstår)"}</span>
+                    <span className="hov-steg-hjalp muted"> – {x.help}</span>
                   </li>
                 ))}
               </ol>

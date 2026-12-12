@@ -635,8 +635,13 @@
   padding: 0;
   margin: 8px 0 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+  flex-direction: column;
+  gap: 6px;
+}
+/* Varje steg säger vem som avgör och vad som är nästa (genomspelningen 12 dec). */
+.hov-steg-hjalp {
+  font-size: 13px;
+  line-height: 1.45;
 }
 .hov-steg .klar {
   color: var(--ink);

@@ -80,6 +80,9 @@ describe("fjärde omtestet: vägen in i hovet", () => {
     expect(courtLine("newcomer", { book: true, herald: true })).toBe(
       "Inskriven hos Tove · Alva presenterar dig · Presentation inte begärd",
     );
-    expect(courtSteps("recognized", null).at(-1)).toEqual({ label: "Erkänd av hovet", done: true });
+    expect(courtSteps("recognized", null).at(-1)).toMatchObject({ label: "Erkänd av hovet", done: true });
+    // Varje steg säger vem som avgör eller vad som är nästa steg (genomspelningen 12 dec).
+    for (const s of ["newcomer", "guest", "recognized", "denied"] as const)
+      for (const x of courtSteps(s, { book: false, herald: true })) expect(x.help.length).toBeGreaterThan(20);
   });
 });
