@@ -555,6 +555,14 @@ export function StoriesPanel(props: {
           )}
           <div className="card-grid" style={{ marginTop: 12 }}>
             {props.stories === null && <p className="muted">Hämtar…</p>}
+            {/* Löftena förklaras en gång över listan, inte under varje mänsklig berättelse (genomspelningen 12 dec). */}
+            {props.vowsPending &&
+              shown.some((s) => s.status === "open" && s.categories?.includes("humanity")) && (
+                <p className="t-ui-caption muted" style={{ margin: "8px 0 0" }}>
+                  Du har inte valt dina löften än. De gäller från natten du sparar dem i I natt; det du gör
+                  före dess bryter inget löfte, men samvetet minns det ändå.
+                </p>
+              )}
             {shown.map((s) => (
               <div
                 key={s.id}
@@ -590,12 +598,7 @@ export function StoriesPanel(props: {
                   </Tag>
                 )}
                 {s.brief && s.status === "open" && <BriefCard brief={s.brief} open={false} />}
-                {props.vowsPending && s.status === "open" && s.categories?.includes("humanity") && (
-                  <p className="t-ui-caption muted" style={{ margin: 0 }}>
-                    Du har inte valt dina löften än. De gäller från natten du sparar dem i I natt; det du gör
-                    före dess bryter inget löfte, men samvetet minns det ändå.
-                  </p>
-                )}
+
                 {s.status === "open" && props.hoursLeft != null && props.hoursLeft < s.hours ? (
                   <span className="t-ui-caption muted">
                     {props.hoursLeft === 0
