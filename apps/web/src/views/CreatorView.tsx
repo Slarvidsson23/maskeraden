@@ -29,6 +29,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CLAN_START, PREMADE, type Gender } from "@maskeraden/rules-engine";
 import { callFn } from "../lib/api.ts";
+import { SasongNoll } from "./SasongNoll.tsx";
 import { rpc } from "../lib/rpc.ts";
 import { Term } from "../shell/Term.tsx";
 
@@ -123,6 +124,13 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
   const [gender, setGender] = useState<Gender>("kvinna");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [zero, setZero] = useState(() => {
+    try {
+      return !!localStorage.getItem("sasong-noll");
+    } catch {
+      return false;
+    }
+  });
   // Klanerna som går att välja just nu. Säsong II öppnar Gangrel, Malkavian och Tremere en i taget.
   const [openClans, setOpenClans] = useState<string[] | null>(null);
   useEffect(() => {
@@ -177,6 +185,13 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
 
   const personaReady = name.trim().length >= 2 && shortDesc.trim().length >= 3;
 
+  if (zero)
+    return (
+      <main className="page">
+        <SasongNoll client={client} limits={limits} onCreated={onCreated} onCancel={() => setZero(false)} />
+      </main>
+    );
+
   return (
     <main className="page">
       <div className="overline">Rollskaparen</div>
@@ -213,6 +228,21 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
 
       {step === 0 && (
         <section className="mk-col" style={{ gap: 24 }}>
+          <article className="mk-card mk-col edge accent-brass" style={{ gap: 6 }} aria-labelledby="s0-kort">
+            <div className="overline">Säsong noll</div>
+            <h2 id="s0-kort" className="t-ui-heading" style={{ margin: 0 }}>
+              Spela fram din roll
+            </h2>
+            <p className="t-prose-small" style={{ margin: 0, maxWidth: "65ch" }}>
+              Vem du var som människa, vem som valde dig, och vad det första året som vampyr gjorde med dig.
+              Dina val blir rollformuläret, det du tror på och skälet till att du nu går till hovet.
+            </p>
+            <div>
+              <button className="btn btn-primary" onClick={() => setZero(true)}>
+                Börja Säsong noll
+              </button>
+            </div>
+          </article>
           <Premades
             gender={gender}
             setGender={setGender}

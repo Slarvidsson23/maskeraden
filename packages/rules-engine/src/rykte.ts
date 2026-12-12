@@ -148,6 +148,20 @@ export const DEEDS = {
     halfLife: 21,
     rumor: ["Hen jagar i brödkön.", "Hen tar av dem ingen saknar.", "Hen tömmer de fattiga."],
   },
+  "svek-bandet": {
+    label: "Gjorde den hen älskar illa",
+    tracks: { omsorg: -1, lojalitet: -1 },
+    visibility: "privat",
+    circles: ["manniskorna"],
+    halfLife: 21,
+  },
+  "stod-vid-bandet": {
+    label: "Stod vid den hen älskar",
+    tracks: { omsorg: 1, lojalitet: 1 },
+    visibility: "privat",
+    circles: ["manniskorna"],
+    halfLife: 14,
+  },
   "holl-tyst": {
     label: "Höll tyst om en hemlighet",
     tracks: { diskretion: 1 },
@@ -955,8 +969,10 @@ export function deedsFromEffects(
       if (key.endsWith(".tog-emot")) out.push({ deed: "gottgjorde" });
       else if (e.kind === "skada" && PREY_KEYS.some((p) => key.startsWith(p)))
         out.push({ deed: "jagade-bland-utsatta" });
-      else if (e.kind === "skada" && (key.endsWith(".svikit") || key.startsWith("band.")))
-        out.push({ deed: "brot-lofte" });
+      else if (e.kind === "skada" && key.startsWith("band."))
+        out.push({ deed: "brot-lofte" }, { deed: "svek-bandet" });
+      else if (e.kind === "skada" && key.endsWith(".svikit")) out.push({ deed: "brot-lofte" });
+      else if (e.kind === "hjalp" && key.startsWith("band.")) out.push({ deed: "stod-vid-bandet" });
       else if (e.kind === "skada") out.push({ deed: "skadade-manniska" });
       else if (e.kind === "hjalp") out.push({ deed: "skyddade-manniska" });
     }

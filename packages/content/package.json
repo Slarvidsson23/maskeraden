@@ -6,7 +6,8 @@
   "description": "Spelets innehåll: stories, lore och texter. Valideras mot regelmotorn.",
   "exports": {
     ".": "./src/index.ts",
-    "./verksamheter": "./src/verksamheter.ts"
+    "./verksamheter": "./src/verksamheter.ts",
+    "./sasong-noll": "./src/sasong-noll.ts"
   },
   "scripts": {
     "test": "vitest run",

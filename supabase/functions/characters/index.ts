@@ -1,6 +1,7 @@
 // Rollpersoner.
 //   POST /characters/validate  { draft }                       Kontrollera ett utkast (samma regler som klienten visar)
 //   POST /characters           { draft, concept, persona, contentLimits, gender? }  Skapa rollpersonen
+//   POST /characters           { seasonZero: { choices, name, tieName }, gender, contentLimits? }  Rollen ur Säsong noll
 //   POST /characters           { premade, gender, contentLimits? }  En av de fyra färdiga rollpersonerna (en gäst väljer bland
 //                                                               dem; utan val blir det Mira)
 //   POST /characters/restart   {}                               Börja om: rollpersonen avslutas (bara i en egen stad)
@@ -84,6 +85,10 @@ import {
   type ClanId,
   type CreationDraft,
   type TraitKind,
+  s0Character,
+  s0Run,
+  CONCEPT_CONVICTIONS,
+  type S0Character,
 } from "../../../packages/rules-engine/src/index.ts";
 import {
   BONDS,
@@ -110,6 +115,7 @@ import {
   absenceLine,
   storyById,
   npcTime,
+  SEASON_ZERO,
 } from "../../../packages/content/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { earnTraits, insightKeys } from "../_shared/fortjanat.ts";
@@ -152,6 +158,33 @@ Deno.serve(async (req) => {
     b.concept = premade.concept;
     b.persona = { name: premade.name[g], shortDesc: premade.shortDesc[g], appearance: premade.appearance[g] };
     b.gender = g;
+  }
+  // Säsong noll: spelservern spelar upp valen igen och bygger rollen ur dem. Klienten bestämmer inget själv.
+  let zero: S0Character | null = null;
+  if (b && !guest && typeof b.seasonZero === "object" && b.seasonZero && subpath(req, "characters") === "/") {
+    const z = b.seasonZero as Record<string, unknown>;
+    const choices = Array.isArray(z.choices)
+      ? z.choices.filter((x): x is string => typeof x === "string")
+      : [];
+    const inputs = { name: str(z.name, 2, 60) ?? "", tieName: str(z.tieName, 2, 40) ?? "" };
+    if (!inputs.name)
+      return problem("BAD_REQUEST", "Namnet ska vara 2–60 tecken.", { field: "seasonZero.name" });
+    if (!inputs.tieName)
+      return problem("BAD_REQUEST", "Skriv namnet på den du bryr dig om.", { field: "seasonZero.tieName" });
+    const run = s0Run(SEASON_ZERO, choices.slice(0, 60), inputs);
+    if (run.error || !run.done) return problem("BAD_REQUEST", "Säsong noll är inte färdigspelad.");
+    zero = s0Character(SEASON_ZERO, run.state, inputs);
+    const g: Gender = gender ?? "kvinna";
+    const look = premadeFor(zero.draft.clan);
+    b.draft = zero.draft;
+    b.concept = zero.concept;
+    b.gender = g;
+    b.persona = {
+      name: inputs.name,
+      shortDesc: look?.shortDesc[g] ?? "en främling i staden",
+      appearance: look?.appearance[g] ?? "",
+    };
+    b.zeroInputs = { ...inputs, choices };
   }
   if (!b || typeof b.draft !== "object" || b.draft === null) return problem("BAD_REQUEST", "Utkast saknas.");
   const draft = b.draft as CreationDraft;
@@ -232,6 +265,58 @@ Deno.serve(async (req) => {
       return { npc: d.npc, field: d.field, body: body ?? "" };
     }),
   });
+  // Det rollen fortfarande tror på: ur Säsong noll, annars ur konceptet.
+  const today = new Date().toISOString().slice(0, 10);
+  const convictionKeys = zero
+    ? zero.convictions.map((c) => c.key)
+    : [...(CONCEPT_CONVICTIONS[typeof b.concept === "string" ? b.concept : ""] ?? [])];
+  const update: Record<string, unknown> = {
+    convictions: convictionKeys.map((key) => ({ key, state: "lever", checked: today })),
+  };
+  if (zero) {
+    const zi = b.zeroInputs as { name: string; tieName: string; choices: string[] };
+    update.origin = {
+      sire: zero.sire,
+      reason: zero.reason,
+      choices: zi.choices,
+    };
+    if (zero.ambition || zero.tie)
+      await db.rpc("choose_ambition", {
+        p_character: id,
+        p_ambition: zero.ambition ?? "sanningen",
+        p_tie_name: zero.tie ? zi.tieName : null,
+        p_tie_relation: zero.tie?.relation ?? null,
+      });
+    if (zero.tie) update.tie_state = zero.tie.state;
+  }
+  await db.from("character").update(update).eq("id", id);
+  // Det rollen bär med sig från Säsong noll: minnen, skaparen, skälet och de första nätternas pris.
+  if (zero) {
+    const effects = [
+      ...zero.memories.map((m) => ({ type: "insight", key: m.key, title: m.title, text: m.text })),
+      {
+        type: "insight",
+        key: "s0.skaparen",
+        title: `Din skapare: ${zero.sire.name}`,
+        text: zero.sire.who,
+      },
+      ...(zero.reason
+        ? [{ type: "insight", key: "s0.varfor-nu", title: zero.reason.title, text: zero.reason.text }]
+        : []),
+      ...(zero.humanity < 0
+        ? [{ type: "humanity", amount: zero.humanity, reason: "De första nätterna som vampyr." }]
+        : []),
+    ];
+    const { error: e2 } = await db.rpc("apply_story_effects", {
+      p_character: id,
+      p_effects: effects,
+      p_area_slug: null,
+      p_blood_max: generationLimits(13).maxBlood,
+      p_title: "Säsong noll",
+      p_source: "sasong-noll",
+    });
+    if (e2) console.error("sasong-noll", e2);
+  }
   // Startresurs för en färdig rollperson: någon hon kände innan, som redan arbetar för henne.
   const helper = premade ? recruitByKey(premade.retainer) : undefined;
   if (helper)

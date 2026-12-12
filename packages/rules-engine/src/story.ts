@@ -493,6 +493,8 @@ export interface StoryContext {
   /** Rollens natur och konceptet hon skapades ur, för det inre livet. */
   nature?: string | null;
   concept?: string | null;
+  /** Det rollen fortfarande tror på, och hur det står till med det (overtygelser.ts). */
+  convictions?: readonly { key: string; state: "lever" | "sviktar" | "brusten" }[];
 }
 
 /** Får spelaren möta valet med sina innehållsgränser? "Tonas ned" tillåter, "Inte alls" döljer. */

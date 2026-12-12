@@ -71,7 +71,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     db
       .from("character")
       .select(
-        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat, concept",
+        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat, concept, convictions",
       )
       .eq("id", characterId)
       .single(),
@@ -127,6 +127,12 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       // Det inre livet: naturen och livet innan färgar rösterna.
       nature: (s.nature as string | null) ?? null,
       concept: (c.concept as string | null) ?? null,
+      convictions: Array.isArray(c.convictions)
+        ? (c.convictions as { key: string; state: "lever" | "sviktar" | "brusten" }[]).map((x) => ({
+            key: x.key,
+            state: x.state,
+          }))
+        : [],
     },
     bloodMax: generationLimits(c.temp_generation ?? c.true_generation ?? 13).maxBlood,
     chronicleId: c.chronicle_id,

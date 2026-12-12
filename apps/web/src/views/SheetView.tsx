@@ -1,3 +1,4 @@
+import { Overtygelser } from "./Overtygelser.tsx";
 import {
   ABILITY_GROUPS,
   ARCHETYPE_LABEL,
@@ -294,6 +295,7 @@ export function SheetView(props: {
           </h1>
         </div>
       </div>
+      <Overtygelser client={props.client} characterId={props.characterId} />
       <p className="t-ui-body muted">
         {clan?.name} ·{" "}
         <Term k="generation" title="Generation">
