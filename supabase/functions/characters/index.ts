@@ -230,6 +230,16 @@ Deno.serve(async (req) => {
       return { npc: d.npc, field: d.field, body: body ?? "" };
     }),
   });
+  // Startresurs för en färdig rollperson: någon hon kände innan, som redan arbetar för henne.
+  const helper = premade ? recruitByKey(premade.retainer) : undefined;
+  if (helper)
+    await db.rpc("retainer_start", {
+      p_character: id,
+      p_key: helper.key,
+      p_name: helper.name,
+      p_who: helper.who,
+      p_skills: helper.skills,
+    });
   return json({ id }, 201);
 });
 

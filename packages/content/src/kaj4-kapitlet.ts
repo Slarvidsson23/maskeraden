@@ -760,6 +760,12 @@ export const KAP_HARPYAN_PROVAR: Story = {
               text: "Du säger som det är. Några ler, några vänder bort blicken. Alva klappar dig på kinden. ”Ärlig”, säger hon. ”Så ovanligt. Hovet kommer att lyssna på dig, och hata dig lite.”",
               effects: [
                 {
+                  type: "standing",
+                  positive: true,
+                  label: "Ärlig inför hovet",
+                  event: "Svarade sant inför Elysium om kaj 4, vad det än kostade.",
+                },
+                {
                   type: "npc",
                   npc: "alva-hed",
                   delta: 1,
@@ -785,6 +791,20 @@ export const KAP_HARPYAN_PROVAR: Story = {
               next: "END",
               text: "Det går lätt, och det är det som skrämmer dig. Alva nickar. ”Vittnen”, säger hon, ”de ljuger ju alltid.” Hovet lyssnar på dig. Någon kommer att berätta för Viktor vad du sa.",
               effects: [
+                {
+                  type: "standing",
+                  positive: true,
+                  label: "Håller sitt ord",
+                  event: "Lade skulden för lögnen på vittnet, inför Elysium.",
+                },
+                {
+                  type: "affected",
+                  person: "Viktor",
+                  key: "viktor.utpekad",
+                  kind: "skada",
+                  place: "kaj-4",
+                  note: "Hovet har hört att han ljög. Han vet inte vem som sa det, men han slutar gå till porten.",
+                },
                 {
                   type: "npc",
                   npc: "viktor",
@@ -889,6 +909,12 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du lägger papperet i furstens hand. Hon läser initialerna högt: ”C. H.” Carl Holm ler, men han ler för länge.",
               effects: [
+                {
+                  type: "standing",
+                  positive: true,
+                  label: "Har papper på det",
+                  event: "Lade fram lånehandlingen från Holm & Söner inför hovet.",
+                },
                 ...ruth(1, "Lade fram lånehandlingen vid förhandlingen."),
                 ...ruth(1, "Lånehandlingen pekade på seneschalen."),
                 {
@@ -914,6 +940,20 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Viktor talar med låg röst. Han säger vad han såg, och inte mer. När han är klar säger Ruth: ”Det var därför jag teg. Han var inte säker förrän nu.”",
               effects: [
+                {
+                  type: "standing",
+                  positive: true,
+                  label: "Står för sitt vittne",
+                  event: "Bad att vittnet från kaj 4 fick tala inför hovet.",
+                },
+                {
+                  type: "affected",
+                  person: "Viktor",
+                  key: "viktor.horde",
+                  kind: "mote",
+                  place: "kaj-4",
+                  note: "Han fick säga vad han såg, inför människor som inte andas. Han har inte sovit sedan dess.",
+                },
                 ...ruth(1, "Lät vittnet tala vid förhandlingen."),
                 ...ruth(1, "Vittnet bar sheriffens sak."),
                 { type: "npc", npc: "viktor", delta: 1, note: "Fick tala inför hovet." },
@@ -933,6 +973,12 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du läser från baksidan av en färjetidtabell. Ingen vet vem som skrev, och det är poängen. Fursten ber att få behålla papperet.",
               effects: [
+                {
+                  type: "standing",
+                  positive: true,
+                  label: "Skyddar sina källor",
+                  event: "Läste upp vittnets skrift utan hans namn.",
+                },
                 ...ruth(1, "Läste upp vittnets skrift vid förhandlingen."),
                 { type: "flag", key: "kap.forh.skrift", value: true },
               ],
@@ -951,6 +997,12 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du berättar om sidodörren. Carl Holm säger att han har många besökare. Fursten säger ingenting, men hon tittar på honom en stund för länge.",
               effects: [
+                {
+                  type: "standing",
+                  positive: true,
+                  label: "Vet vad som hände",
+                  event: "Berättade inför hovet vart mannen i grå rock gick.",
+                },
                 ...ruth(1, "Berättade vart mannen i grå rock gick."),
                 { type: "npc", npc: "carl-holm", delta: -1, note: "Berättade om sidodörren inför hovet." },
                 { type: "flag", key: "kap.forh.rocken", value: true },
@@ -969,6 +1021,12 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du säger det han bad dig säga, kort. Ruth ser på dig som på någon hon trodde var bättre. Carl Holm nickar, en gång.",
               effects: [
+                {
+                  type: "standing",
+                  positive: true,
+                  label: "Seneschalens röst",
+                  event: "Talade för seneschalen inför hovet.",
+                },
                 ...ruth(-1, "Talade för seneschalen vid förhandlingen."),
                 { type: "npc", npc: "carl-holm", delta: 1, note: "Talade för honom inför hovet." },
                 { type: "npc", npc: "ruth", delta: -1, note: "Talade mot henne inför hovet." },
@@ -988,6 +1046,12 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du säger det inför alla. Det väger lätt utan bevis, men det väger. Ruth ser inte på dig, och det är hennes sätt att tacka.",
               effects: [
+                {
+                  type: "standing",
+                  positive: true,
+                  label: "Lojal mot sheriffen",
+                  event: "Talade för sheriffen när hovet ville ha hennes huvud.",
+                },
                 ...ruth(1, "Talade för sheriffen vid förhandlingen."),
                 { type: "flag", key: "kap.forh.for-ruth", value: true },
               ],
@@ -1004,6 +1068,12 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du säger det som det är. Det är sant, och det gör ont att höra för fler än Ruth.",
               effects: [
+                {
+                  type: "standing",
+                  positive: true,
+                  label: "Värnar maskeraden",
+                  event: "Talade mot sheriffen för maskeradens skull.",
+                },
                 ...ruth(-1, "Talade mot sheriffen vid förhandlingen."),
                 { type: "npc", npc: "ruth", delta: -1, note: "Talade mot henne inför hovet." },
                 { type: "flag", key: "kap.forh.mot-ruth", value: true },
@@ -1021,6 +1091,12 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Tove Svarte höjer blicken från sin bok. ”Jag förvarar saker som ingen får äga”, säger hon. Några nickar. Seneschalen gör det inte.",
               effects: [
+                {
+                  type: "standing",
+                  positive: true,
+                  label: "Medlare",
+                  event: "Föreslog en neutral förvaltare för filmen.",
+                },
                 { type: "clock", scenario: KAJ4, key: "maskeradkris", by: -1 },
                 {
                   type: "contribution",

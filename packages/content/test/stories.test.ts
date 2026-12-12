@@ -10,6 +10,7 @@ import {
   threadBecause,
   validateStory,
   viewNode,
+  PREMADE,
   type Sheet,
   type StoryContext,
 } from "../../rules-engine/src/index.ts";
@@ -24,6 +25,7 @@ import {
   MANNEN_PA_POLLAREN,
   NPCS,
   PLACES,
+  recruitByKey,
   STORIES,
   TRILOGI_S2_STORIES,
   TRILOGI_STORIES,
@@ -720,5 +722,33 @@ describe("människorna märker förändringen (Perspektiv och vampyrålder, 12 d
     if (isDenied(step)) throw new Error(step.reason);
     const aff = step.effects.find((e) => e.type === "affected");
     expect(aff && aff.type === "affected" && aff.person).toBe("Liv");
+  });
+});
+
+describe("hovets samtal, startresurser och Tomas pengar (12 dec)", () => {
+  it("det rollen gör inför hovet ger en statusmarkör", () => {
+    const publicChoices = STORIES.flatMap((s) =>
+      Object.values(s.nodes).flatMap((n) =>
+        n.choices.filter((c) => c.audience === "public").map((c) => ({ s, c })),
+      ),
+    ).filter(({ s }) => s.id.startsWith("kap") || s.id === "hovet-sammantrader");
+    const withStanding = publicChoices.filter(({ c }) =>
+      Object.values(c.outcomes).some((o) => (o?.effects ?? []).some((e) => e.type === "standing")),
+    );
+    expect(withStanding.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it("varje färdig roll börjar med någon som redan arbetar för henne", () => {
+    for (const p of PREMADE) expect(recruitByKey(p.retainer), p.clan).toBeDefined();
+  });
+
+  it("fyrahundra kronor till Tomas kommer ur kapitalet", () => {
+    const bilen = STORIES.find((s) => s.id === "den-som-inte-kom")!;
+    const pengar = bilen.nodes["start"]!.choices.find((c) => c.id === "pengar")!;
+    expect(pengar.outcomes.auto!.effects).toContainEqual({
+      type: "capital",
+      amount: -40,
+      note: "Fyrahundra kronor till Tomas",
+    });
   });
 });

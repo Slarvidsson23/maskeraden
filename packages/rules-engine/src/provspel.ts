@@ -14,6 +14,7 @@ import {
   flatConditions,
   choose,
   EMPTY_WORLD,
+  kronor,
   storyAvailable,
   viewNode,
   type ChoiceView,
@@ -243,8 +244,11 @@ function perspectives(effects: readonly Effect[]): { role: string[]; npcs: strin
       case "affected":
         npcs.push(`${e.person}: ${e.note}`);
         break;
+      case "standing":
+        city.push(`Status ${e.positive ? "+" : "−"}: ${e.label}`);
+        break;
       case "capital":
-        role.push(`Betalar ${Math.round(-e.amount / 100)} K: ${e.note}`);
+        role.push(`Betalar ${kronor(-e.amount)}: ${e.note}`);
         break;
       case "flag":
         role.push(`Flagga ${e.key} = ${e.value}`);

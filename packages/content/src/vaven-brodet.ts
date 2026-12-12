@@ -168,11 +168,27 @@ export const DEN_SOM_INTE_KOM: Story = {
               text: "Tomas ser på sedlarna länge. ”Varför?” Du har inget svar som han skulle tro på. Han stoppar pengarna i innerfickan och sätter sig igen. ”De kör till varvet”, säger han när bilen har gått. ”De säger att det är skrot. Lisen sa att man får lägga sig en stund i en container. Att det gör lite ont i armen.”",
               effects: [
                 { type: "willpower", amount: 1 },
+                // Korrigeringsplanen 12 dec: pengarna kommer ur rollens kapital, och de köper en natt, inte fler.
+                { type: "capital", amount: -40, note: "Fyrahundra kronor till Tomas" },
                 {
                   type: "insight",
                   key: "brodet.tomas",
                   title: "Fyrahundra kronor",
-                  text: "Jag köpte en natt åt Tomas. Det kostade mig ingenting jag behöver, och det är kanske därför det kändes som något.",
+                  text: "Jag köpte en natt åt Tomas. Det köper honom inte nästa.",
+                },
+                {
+                  type: "affected",
+                  person: "Tomas",
+                  key: "brodet.tomas-stannade",
+                  kind: "hjalp",
+                  place: "vantsalen",
+                  note: "Han slapp åka i natt. Pengarna räcker till en natt, inte till nästa.",
+                },
+                {
+                  type: "later",
+                  nights: 1,
+                  note: "Tomas sitter på samma bänk i Väntsalen. ”De kommer igen i kväll”, säger han till den som frågar. ”Jag har fyrahundra kvar. Det är inte samma sak som ett jobb.”",
+                  effects: [],
                 },
                 TILL_VARVET,
               ],
