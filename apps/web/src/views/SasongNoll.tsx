@@ -10,6 +10,8 @@ import {
   s0Run,
   TIE_RELATIONS,
   TRAIT_LABEL,
+  S0_START_CLANS,
+  type ClanId,
   type Gender,
 } from "@maskeraden/rules-engine";
 import { SEASON_ZERO } from "@maskeraden/content/sasong-noll";
@@ -49,6 +51,8 @@ function save(s: Saved | null) {
 export function SasongNoll(props: {
   client: SupabaseClient;
   limits: Record<string, string>;
+  /** Klanerna som går att spela; säsong II öppnar fler skapare. */
+  openClans?: string[] | null;
   onCreated: () => void;
   onCancel: () => void;
 }) {
@@ -62,8 +66,9 @@ export function SasongNoll(props: {
   const [error, setError] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  const inputs = { name, tieName };
-  const run = useMemo(() => s0Run(SEASON_ZERO, choices, inputs), [choices, name, tieName]); // eslint-disable-line react-hooks/exhaustive-deps
+  const clans = (props.openClans ?? S0_START_CLANS).filter((c): c is ClanId => c in CLANS);
+  const inputs = { name, tieName, clans };
+  const run = useMemo(() => s0Run(SEASON_ZERO, choices, inputs), [choices, name, tieName, props.openClans]); // eslint-disable-line react-hooks/exhaustive-deps
   const result = run.done ? s0Character(SEASON_ZERO, run.state, inputs) : null;
 
   useEffect(() => {

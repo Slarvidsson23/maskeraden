@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   CLANS,
   S0_CLANS,
+  S0_START_CLANS,
+  DEFAULT_CREATION_RULES,
   s0Character,
   s0Run,
   validateCreation,
@@ -11,7 +13,7 @@ import {
 import { SEASON_ZERO } from "../src/sasong-noll.ts";
 
 /** En liten, stabil slump för att gå många vägar genom säsongen. */
-function walk(seed: number): string[] {
+function walk(seed: number, clans?: readonly ClanId[]): string[] {
   let x = Math.imul(seed, 2654435761) >>> 0;
   const next = () => {
     x = (Math.imul(x, 1103515245) + 12345) >>> 0;
@@ -19,7 +21,7 @@ function walk(seed: number): string[] {
   };
   const choices: string[] = [];
   for (let i = 0; i < 40; i++) {
-    const r = s0Run(SEASON_ZERO, choices, { name: "Isak", tieName: "Liv" });
+    const r = s0Run(SEASON_ZERO, choices, { name: "Isak", tieName: "Liv", clans });
     if (r.done || !r.scene) break;
     const opts = r.scene.choices;
     choices.push(opts[next() % opts.length]!.id);
@@ -46,6 +48,20 @@ describe("Säsong noll", () => {
       expect(c.convictions.length).toBeGreaterThanOrEqual(2);
       seen.add(c.draft.clan);
     }
+    expect([...seen].sort()).toEqual([...S0_START_CLANS].sort());
+  });
+
+  it("när säsong II har öppnat klanerna nås alla sju skapare, och varje roll är giltig", () => {
+    const seen = new Set<ClanId>();
+    for (let i = 0; i < 1200; i++) {
+      const choices = walk(i + 7, S0_CLANS);
+      const r = s0Run(SEASON_ZERO, choices, { clans: S0_CLANS });
+      expect(r.done, `väg ${i}`).toBe(true);
+      const c = s0Character(SEASON_ZERO, r.state, { tieName: "Liv", clans: S0_CLANS });
+      const report = validateCreation(c.draft, { ...DEFAULT_CREATION_RULES, openClans: S0_CLANS });
+      expect(report.valid, `väg ${i}: ${report.issues.map((x) => x.message).join(" ")}`).toBe(true);
+      seen.add(c.draft.clan);
+    }
     expect([...seen].sort()).toEqual([...S0_CLANS].sort());
   });
 
@@ -62,7 +78,7 @@ describe("Säsong noll", () => {
       nosferatu: ["jouren", "syster", "ta-reda", "staden-ar-min", "fortfarande-jag"],
       toreador: ["museet", "syster", "stanna", "ingen-ska-do", "fortfarande-jag"],
     } as Record<ClanId, string[]>;
-    for (const clan of S0_CLANS) {
+    for (const clan of S0_START_CLANS) {
       let choices = starts[clan]!;
       for (let i = 0; i < 20; i++) {
         const r = s0Run(SEASON_ZERO, choices, { tieName: "Liv" });

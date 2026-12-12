@@ -4409,6 +4409,9 @@ isOneToOne: false
 "sheriff_of":
 { Args: { "p_chronicle": string }; Returns: string
                            },
+"solo_resolve_scenarios":
+{ Args: { "p_character": string }; Returns: number
+                           },
 "spend_hours":
 { Args: { "p_character": string,"p_hours": number }; Returns: undefined
                            },

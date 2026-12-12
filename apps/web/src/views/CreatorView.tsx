@@ -188,7 +188,13 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
   if (zero)
     return (
       <main className="page">
-        <SasongNoll client={client} limits={limits} onCreated={onCreated} onCancel={() => setZero(false)} />
+        <SasongNoll
+          client={client}
+          limits={limits}
+          openClans={openClans}
+          onCreated={onCreated}
+          onCancel={() => setZero(false)}
+        />
       </main>
     );
 

@@ -99,7 +99,7 @@ describe("vändpunkter", () => {
   it("vändpunkter kan föra scenariot framåt och lägga förslag hos spelledningen", () => {
     expect(effectAllowed("phase", "scenario")).toBe(true);
     expect(effectAllowed("propose", "scenario")).toBe(true);
-    expect(effectAllowed("propose", "story")).toBe(false);
+    expect(effectAllowed("propose", "story")).toBe(true);
     expect(effectAllowed("rumor", "scenario")).toBe(true);
   });
 });

@@ -23,6 +23,21 @@ export const SEASON_ZERO: S0Season = {
       name: "Rafael Sand",
       who: "Han har fotograferat Vinterhamn varje natt i fyrtio år och aldrig visat en enda bild. Han säger att han väntar på att staden ska bli färdig.",
     },
+    malkavian: {
+      clan: "malkavian",
+      name: "Signe Wall",
+      who: "Bibliotekarie på Stadsbiblioteket i femtio år, de sista trettio om nätterna. Hon läser staden som en text och hör det den inte säger. Andra kallar hennes klan galen; hon kallar det att se.",
+    },
+    tremere: {
+      clan: "tremere",
+      name: "Arvid Ekelund",
+      who: "Docent i kemi vid gamla Tekniska skolan. Han har bett sina överordnade om lov att finnas i Vinterhamn i fyrtio år och aldrig fått svar. Dig frågade han inte om lov för.",
+    },
+    gangrel: {
+      clan: "gangrel",
+      name: "Jon Tallqvist",
+      who: "Fyrvaktare på Fyrskäret så länge det fanns fyrvaktare. Han kommer in till staden när isen bär och går när den släpper, och han har aldrig presenterat sig för någon furste.",
+    },
     ventrue: {
       clan: "ventrue",
       name: "Cecilia Hjortsköld",
@@ -71,6 +86,7 @@ export const SEASON_ZERO: S0Season = {
           label: "I hytten på kranen vid kaj 4, med termosen mellan knäna.",
           intent: "Du är den som lyfter det andra lastar.",
           effects: [
+            { type: "clan", clan: "gangrel" },
             { type: "concept", concept: "hamnarbetaren" },
             { type: "clan", clan: "brujah" },
             { type: "nature", nature: "Survivor" },
@@ -81,6 +97,7 @@ export const SEASON_ZERO: S0Season = {
           label: "I en mörk sal på Stadsmuseet, med moppen och tavlorna som bara är dina nu.",
           intent: "Du ser det andra går förbi.",
           effects: [
+            { type: "clan", clan: "malkavian" },
             { type: "concept", concept: "konststaderskan" },
             { type: "clan", clan: "toreador" },
             { type: "nature", nature: "Visionary" },
@@ -101,6 +118,7 @@ export const SEASON_ZERO: S0Season = {
           label: "I korridoren på akuten, med en främlings hand i din.",
           intent: "Du är den som håller handen.",
           effects: [
+            { type: "clan", clan: "malkavian" },
             { type: "concept", concept: "sjukskoterskan" },
             { type: "clan", clan: "toreador" },
             { type: "nature", nature: "Martyr" },
@@ -111,6 +129,7 @@ export const SEASON_ZERO: S0Season = {
           label: "I bilen utanför ett hus i Söderport. Du är avstängd, men du vaktar ändå.",
           intent: "Du vet vad som är rätt, och du har slutat vänta på lov.",
           effects: [
+            { type: "clan", clan: "gangrel" },
             { type: "concept", concept: "polisen" },
             { type: "clan", clan: "brujah" },
             { type: "nature", nature: "Judge" },
@@ -121,6 +140,7 @@ export const SEASON_ZERO: S0Season = {
           label: "På redaktionen, med en historia som någon har betalat för att den aldrig ska tryckas.",
           intent: "Du vill veta det som andra vill gömma.",
           effects: [
+            { type: "clan", clan: "tremere" },
             { type: "concept", concept: "journalisten" },
             { type: "clan", clan: "nosferatu" },
             { type: "nature", nature: "Rebel" },
@@ -141,6 +161,7 @@ export const SEASON_ZERO: S0Season = {
           label: "I huset vid vattnet, där familjens advokater har gått hem och papperen ligger kvar.",
           intent: "Du är den som ska ta över.",
           effects: [
+            { type: "clan", clan: "tremere" },
             { type: "concept", concept: "arvtagaren" },
             { type: "clan", clan: "ventrue" },
             { type: "nature", nature: "Autocrat" },
@@ -244,6 +265,62 @@ export const SEASON_ZERO: S0Season = {
               key: "s0.koket",
               title: "Köket",
               text: "Ni satt i köket hos {band} till ljuset kom. Ingen av er sa något om knackningarna. Det var det närmaste ni har varit varandra.",
+            },
+          ],
+        },
+        {
+          id: "dromde",
+          label:
+            "Ring polisen innan de ens har knackat. Du vet redan hur det slutar; du drömde det i förrgår.",
+          intent: "Lita på det du ser, fast ingen annan ser det.",
+          when: [{ type: "open", clan: "malkavian" }],
+          effects: [
+            { type: "clan", clan: "malkavian", weight: 2 },
+            { type: "virtue", virtue: "self_control" },
+            { type: "ability", ability: "awareness" },
+            { type: "nature", nature: "Visionary" },
+            {
+              type: "memory",
+              key: "s0.drommen",
+              title: "Drömmen",
+              text: "Du ringde polisen innan männen hade knackat hos {band}. Du hade drömt det. Ingen har frågat dig hur du visste.",
+            },
+          ],
+        },
+        {
+          id: "laroren",
+          label:
+            "Ring din gamla lärare, som alltid visste lite för mycket om stadens folk, och be om ett råd.",
+          intent: "Den som vet mest bestämmer hur det går.",
+          when: [{ type: "open", clan: "tremere" }],
+          effects: [
+            { type: "clan", clan: "tremere", weight: 2 },
+            { type: "virtue", virtue: "self_control" },
+            { type: "ability", ability: "academics" },
+            { type: "nature", nature: "Architect" },
+            {
+              type: "memory",
+              key: "s0.radet",
+              title: "Rådet",
+              text: "Din gamla lärare sa ett namn i telefonen, och männen utanför dörren hos {band} gick. Du har aldrig fått veta vad namnet betydde.",
+            },
+          ],
+        },
+        {
+          id: "bakvagen",
+          label: "Hämta {band} genom bakgården och kör ut ur staden tills det ljusnar.",
+          intent: "Det finns alltid en väg ut. Ta den.",
+          when: [{ type: "open", clan: "gangrel" }],
+          effects: [
+            { type: "clan", clan: "gangrel", weight: 2 },
+            { type: "virtue", virtue: "courage" },
+            { type: "ability", ability: "survival" },
+            { type: "nature", nature: "Survivor" },
+            {
+              type: "memory",
+              key: "s0.vagen",
+              title: "Vägen ut",
+              text: "Ni körde mot Fyrskäret med lyset släckt tills det ljusnade. {band} sov i passagerarsätet. Du har aldrig känt dig så fri.",
             },
           ],
         },
@@ -370,6 +447,18 @@ export const SEASON_ZERO: S0Season = {
           text: "Det sitter en svartvit bild i porten där du bor. Det är du, tagen genom ett fönster, en natt du trodde att ingen såg. Det är den vackraste bild som någonsin har tagits av dig. På baksidan står en adress och ett namn: Rafael. Han öppnar innan du har knackat.",
         },
         {
+          when: [{ type: "sire", clans: ["malkavian"] }],
+          text: "Du hittar en bok i din jackficka som du aldrig har lånat. Den är från Stadsbiblioteket, och den handlar om dig: inte med ditt namn, men med din natt i trappan, ditt kök, din telefon med skärmen nedåt. Sista sidan är tom utom en rad: ”Läsesalen, klockan tre.” En kvinna med glasögonen i ett snöre sitter där och väntar. ”Jag heter Signe”, säger hon. ”Du läser också mellan raderna. Det syns.”",
+        },
+        {
+          when: [{ type: "sire", clans: ["tremere"] }],
+          text: "Din gamla lärare ger dig ett telefonnummer och säger att du inte ska ringa det. Du ringer. En man svarar som om han hade väntat, och ber dig komma till ett laboratorium i gamla Tekniska skolan som borde ha varit stängt sedan sjuttiotalet. Lampan ovanför bänken lyser. ”Arvid Ekelund”, säger han, utan att se upp från provröret. ”Du ställer rätt frågor. Det är ovanligt.”",
+        },
+        {
+          when: [{ type: "sire", clans: ["gangrel"] }],
+          text: "En man står vid vägkanten på väg ut mot Fyrskäret, i snö upp till knäna, utan mössa. Han ser inte frusen ut. Han ser ut som om det är snön som borde vara rädd. När du saktar in öppnar han dörren och sätter sig. ”Jon”, säger han. ”Du kör bra i mörker. Kör vidare.”",
+        },
+        {
           when: [{ type: "sire", clans: ["ventrue"] }],
           text: "Ett brev kommer till dig med bud, på papper som känns som tyg. En kvinna du aldrig har träffat vill ha middag med dig på Hotell Ankaret klockan halv två. Hon har redan beställt. När du kommer har hon vetat allt om dig i en vecka. ”Cecilia Hjortsköld”, säger hon. ”Sätt dig. Du har gjort ett intryck.”",
         },
@@ -431,6 +520,18 @@ export const SEASON_ZERO: S0Season = {
         {
           when: [{ type: "sire", clans: ["toreador"] }],
           text: "Rafael visar dig ett enda fotografi, det enda han har framkallat på ett år. Det är en kvinna som sover på en bänk vid Färjeläget, med ansiktet i ljuset från en reklamskylt. ”Hon är döende”, säger han. ”Det är därför det är vackert. Vill du att jag ska väcka henne?”",
+        },
+        {
+          when: [{ type: "sire", clans: ["malkavian"] }],
+          text: "Signe lägger tre tidningsurklipp framför dig, från tre olika år. En drunknad hamnarbetare, en brand i Söderport, en försvunnen flicka. ”Samma person”, säger hon. ”Ingen har sett det. Du ser det nu. Vad gör man med något som bara man själv ser?”",
+        },
+        {
+          when: [{ type: "sire", clans: ["tremere"] }],
+          text: "Arvid visar dig en ampull med något mörkt som inte riktigt rör sig som vätska. ”Blod från en som är mycket gammal”, säger han. ”En droppe på tungan, och du vet saker om honom som han inte vet själv. Två droppar, och han vet att du vet.” Han räcker dig pipetten.",
+        },
+        {
+          when: [{ type: "sire", clans: ["gangrel"] }],
+          text: "Jon tar dig ut på isen en natt när den knappt bär. Långt ute står en räv som har gått igenom med bakbenen och inte kommer upp. Den tittar på er. ”Det här är allt jag kan lära dig”, säger Jon. ”Vad gör du?”",
         },
         {
           when: [{ type: "sire", clans: ["ventrue"] }],
@@ -532,6 +633,99 @@ export const SEASON_ZERO: S0Season = {
             { type: "attribute", attribute: "perception" },
           ],
         },
+        // Signe
+        {
+          id: "polisen",
+          label: "Ta urklippen till polisen, fast de kommer att skratta.",
+          when: [{ type: "sire", clans: ["malkavian"] }],
+          effects: [
+            { type: "ambition", ambition: "skydda" },
+            { type: "nature", nature: "Judge" },
+            { type: "attribute", attribute: "perception" },
+          ],
+        },
+        {
+          id: "monstret",
+          label: "Leta själv efter mönstret, tills du vet vem det är.",
+          when: [{ type: "sire", clans: ["malkavian"] }],
+          effects: [
+            { type: "ambition", ambition: "sanningen" },
+            { type: "nature", nature: "Visionary" },
+            { type: "ability", ability: "investigation" },
+          ],
+        },
+        {
+          id: "spara",
+          label: "Spara urklippen. Den som vet något ingen annan vet har något att byta.",
+          when: [{ type: "sire", clans: ["malkavian"] }],
+          effects: [
+            { type: "ambition", ambition: "hovet" },
+            { type: "nature", nature: "Conniver" },
+            { type: "ability", ability: "awareness" },
+          ],
+        },
+        // Arvid
+        {
+          id: "en-droppe",
+          label: "Ta en droppe. Bara en.",
+          when: [{ type: "sire", clans: ["tremere"] }],
+          effects: [
+            { type: "ambition", ambition: "sanningen" },
+            { type: "nature", nature: "Architect" },
+            { type: "ability", ability: "occult" },
+          ],
+        },
+        {
+          id: "tva-droppar",
+          label: "Ta två. Låt honom veta att du vet.",
+          when: [{ type: "sire", clans: ["tremere"] }],
+          effects: [
+            { type: "ambition", ambition: "hovet" },
+            { type: "nature", nature: "Autocrat" },
+            { type: "attribute", attribute: "intelligence" },
+          ],
+        },
+        {
+          id: "ingen",
+          label: "Lägg ner pipetten. Det där är någon annans.",
+          when: [{ type: "sire", clans: ["tremere"] }],
+          effects: [
+            { type: "ambition", ambition: "skydda" },
+            { type: "nature", nature: "Caregiver" },
+            { type: "virtue", virtue: "conscience" },
+          ],
+        },
+        // Jon
+        {
+          id: "raven",
+          label: "Gå ut på isen och dra upp räven.",
+          when: [{ type: "sire", clans: ["gangrel"] }],
+          effects: [
+            { type: "ambition", ambition: "skydda" },
+            { type: "nature", nature: "Caregiver" },
+            { type: "attribute", attribute: "dexterity" },
+          ],
+        },
+        {
+          id: "vanta",
+          label: "Vänta och se om den klarar sig själv.",
+          when: [{ type: "sire", clans: ["gangrel"] }],
+          effects: [
+            { type: "ambition", ambition: "doman" },
+            { type: "nature", nature: "Survivor" },
+            { type: "ability", ability: "survival" },
+          ],
+        },
+        {
+          id: "ga-hem",
+          label: "Vänd om. Det är inte din räv och inte din is.",
+          when: [{ type: "sire", clans: ["gangrel"] }],
+          effects: [
+            { type: "ambition", ambition: "upprattelse" },
+            { type: "nature", nature: "Loner" },
+            { type: "attribute", attribute: "stamina" },
+          ],
+        },
         // Cecilia
         {
           id: "kop",
@@ -583,6 +777,18 @@ export const SEASON_ZERO: S0Season = {
         {
           when: [{ type: "sire", clans: ["toreador"] }],
           text: "Det är i mörkrummet, i det röda ljuset. Rafael säger att han har väntat ett år på rätt ögonblick, och att det är nu, medan du fortfarande ser ut så här. Han tar en sista bild innan. Du hör slutaren. Sedan hör du ingenting annat än ditt eget hjärta, och sedan inte det heller.",
+        },
+        {
+          when: [{ type: "sire", clans: ["malkavian"] }],
+          text: "Det sker mellan hyllorna i magasinet under Stadsbiblioteket, där böckerna står som ingen har lånat på hundra år. Signe säger att hon har läst slutet på din historia och att det inte var bra, så hon tänker skriva ett annat. Hennes hand är kall mot din kind. Det sista du hör är henne som räknar, lågt, som för att inte tappa bort sig.",
+        },
+        {
+          when: [{ type: "sire", clans: ["tremere"] }],
+          text: "Arvid gör det på laboratoriebänken, med en noggrannhet som är värre än våld. Han säger vad han gör medan han gör det, som en föreläsning, och han antecknar tiden. ”Ingen i Wien har gett mig lov”, säger han, ”så det här är mitt eget arbete.” Det sista du ser är lampan ovanför bänken som slocknar, eller dina ögon.",
+        },
+        {
+          when: [{ type: "sire", clans: ["gangrel"] }],
+          text: "Det sker ute på isen, under en himmel så full av stjärnor att den inte ser verklig ut. Jon säger att furstar och hov är något stadsfolk har hittat på. Sedan är han över dig, och det är inte en människas tänder, och isen sjunger under er hela vägen till stranden.",
         },
         {
           when: [{ type: "sire", clans: ["ventrue"] }],
@@ -818,32 +1024,50 @@ export const SEASON_ZERO: S0Season = {
         {
           id: "obfuscate",
           label: "Hur man står mitt i en folkmassa och inte finns.",
-          when: [{ type: "sire", clans: ["nosferatu"] }],
+          when: [{ type: "sire", clans: ["nosferatu", "malkavian"] }],
           effects: [{ type: "discipline", discipline: "obfuscate" }],
         },
         {
           id: "animalism",
           label: "Hur man talar med det som lever i mörkret under staden.",
-          when: [{ type: "sire", clans: ["nosferatu"] }],
+          when: [{ type: "sire", clans: ["nosferatu", "gangrel"] }],
           effects: [{ type: "discipline", discipline: "animalism" }],
         },
         {
           id: "auspex",
           label: "Hur man ser det människor försöker dölja.",
-          when: [{ type: "sire", clans: ["toreador"] }],
+          when: [{ type: "sire", clans: ["toreador", "malkavian", "tremere"] }],
           effects: [{ type: "discipline", discipline: "auspex" }],
         },
         {
           id: "dominate",
           label: "Hur man säger något så att det blir gjort.",
-          when: [{ type: "sire", clans: ["ventrue"] }],
+          when: [{ type: "sire", clans: ["ventrue", "tremere"] }],
           effects: [{ type: "discipline", discipline: "dominate" }],
         },
         {
           id: "fortitude",
           label: "Hur man tar emot ett slag och står kvar.",
-          when: [{ type: "sire", clans: ["ventrue"] }],
+          when: [{ type: "sire", clans: ["ventrue", "gangrel"] }],
           effects: [{ type: "discipline", discipline: "fortitude" }],
+        },
+        {
+          id: "dementation",
+          label: "Hur man säger något som får en annan att höra det man själv hör.",
+          when: [{ type: "sire", clans: ["malkavian"] }],
+          effects: [{ type: "discipline", discipline: "dementation" }],
+        },
+        {
+          id: "thaumaturgy",
+          label: "Hur blodet går att läsa, och skriva i.",
+          when: [{ type: "sire", clans: ["tremere"] }],
+          effects: [{ type: "discipline", discipline: "thaumaturgy" }],
+        },
+        {
+          id: "protean",
+          label: "Hur man ser i mörker, och vad händerna kan bli.",
+          when: [{ type: "sire", clans: ["gangrel"] }],
+          effects: [{ type: "discipline", discipline: "protean" }],
         },
       ],
     },
