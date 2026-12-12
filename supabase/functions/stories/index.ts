@@ -45,7 +45,7 @@ import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shar
 import { touchNight } from "../_shared/night.ts";
 import { earnTraits } from "../_shared/fortjanat.ts";
 import { resolveIntrigue } from "../_shared/intrig.ts";
-import { statusIdsOf } from "../_shared/rykte.ts";
+import { innerTracesOf, statusIdsOf } from "../_shared/rykte.ts";
 import { type CharacterRow, type SheetRow, toSheet } from "../_shared/sheet.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
@@ -69,6 +69,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     { data: vows },
     { data: broken },
     statusIds,
+    inner,
   ] = await Promise.all([
     db
       .from("character")
@@ -93,6 +94,8 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     db.from("vow").select("key").eq("character_id", characterId).not("broken_at", "is", null),
     // Statusarna ändrar hur rummet tar emot rollen (rykte-biblioteket).
     statusIdsOf(db, characterId).catch(() => [] as string[]),
+    // Det inre livet: det som kommer tillbaka, och det Odjuret har lärt sig.
+    innerTracesOf(db, characterId).catch(() => ({ traces: [], deedCounts: {} })),
   ]);
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;
@@ -129,6 +132,8 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       vows: (vows ?? []).map((v) => v.key as string),
       brokenVows: (broken ?? []).map((v) => v.key as string),
       statuses: statusIds,
+      traces: inner.traces,
+      deedCounts: inner.deedCounts,
       // Det inre livet: naturen och livet innan färgar rösterna.
       nature: (s.nature as string | null) ?? null,
       concept: (c.concept as string | null) ?? null,
@@ -256,6 +261,7 @@ Deno.serve(async (req) => {
           node: story.nodes[run.node_id],
           seed: `${run.id}:${run.node_id}`,
           recent,
+          place: story.place ?? null,
         });
         return { voice: voices[0] ?? null, voices };
       })(),
@@ -778,6 +784,20 @@ Deno.serve(async (req) => {
           storyAvailable(s, after.ctx),
       ).map((s) => listItem(s, chapterRes.data as string | null, here, after.ctx));
     }
+    // Efter en skada som rollen bär själv: frågan om vad som dröjer sig kvar väntar till nästa scen (det inre livet).
+    if (
+      !r.replay &&
+      (!step.conscience || step.conscience.result === "held") &&
+      step.effects.some((e) => e.type === "affected" && e.kind === "skada")
+    )
+      await db.rpc("apply_story_effects", {
+        p_character: characterId,
+        p_effects: [{ type: "flag", key: "inre.efterat", value: true }],
+        p_area_slug: null,
+        p_blood_max: L.bloodMax,
+        p_title: story.title,
+        p_source: story.id,
+      });
     t.done(`stories/choose ${story.id}/${active.node_id}`);
     return t.withTiming(
       json({

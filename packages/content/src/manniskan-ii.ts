@@ -164,7 +164,7 @@ export const BREVET: Story = {
 
 export const BLODET_PA_HALLPLATSEN: Story = {
   id: "blodet-pa-hallplatsen",
-  version: 1,
+  version: 2,
   title: "Blodet på hållplatsen",
   teaser:
     "En ung kvinna sitter på hållplatsen vid Centralstationen med blod på händerna. Hon har fallit och skurit sig på en flaska.",
@@ -178,6 +178,45 @@ export const BLODET_PA_HALLPLATSEN: Story = {
     start: {
       id: "start",
       text: "Det är inte mycket blod. Det räcker. Hon håller handen mot magen och skrattar skakigt. ”Vilken idiot jag är.” Glaset ligger i en pöl som luktar vin och järn. Hon ber dig om en näsduk. Du har en. Din mun har redan bestämt sig för något annat.",
+      // Det inre livet (underlaget 12 december): hungern, vården och empatin står mot varandra.
+      inner: [
+        {
+          voice: "Hungern",
+          tier: "kontroll",
+          when: [{ type: "hunger", max: 4 }],
+          text: "Det är inte mycket blod. Det är precis tillräckligt.",
+        },
+        {
+          voice: "Medicin",
+          tier: "formaga",
+          when: [{ type: "trait", ref: "abilities.medicine", min: 1 }],
+          text: "Skärsåret är ytligt, men det sitter över en ven. Hon behöver tryck, högt, och någon som inte är du.",
+        },
+        {
+          voice: "Empati",
+          tier: "formaga",
+          when: [
+            { type: "trait", ref: "abilities.empathy", min: 2 },
+            { type: "humanity", min: 6 },
+          ],
+          text: "Hon skrattar för att inte gråta inför en främling. Du känner igen det.",
+        },
+        {
+          voice: "Empati",
+          tier: "formaga",
+          when: [
+            { type: "trait", ref: "abilities.empathy", min: 2 },
+            { type: "humanity", max: 5 },
+          ],
+          text: "Hon är rädd och skäms över det. Det gör henne lätt att leda.",
+        },
+        {
+          voice: "Minnet",
+          tier: "minne",
+          when: [{ type: "concept", concepts: ["lakarstudenten", "sjukskoterskan"] }],
+          text: "Du har lindat hundra händer. Du har aldrig behövt hålla andan förut.",
+        },
+      ],
       choices: [
         {
           id: "help",

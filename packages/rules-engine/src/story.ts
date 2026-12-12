@@ -505,7 +505,14 @@ export interface StoryContext {
    * `utfryst:<krets>` och `favorit:<namn>`.
    */
   statuses?: readonly string[];
-  /** Det rollen fortfarande tror på, och hur det står till med det (overtygelser.ts). */
+  /**
+   * Det rollen har gjort mot människor de senaste nätterna (person_trace), nyast först: vem, var, hur, och hur många
+   * nätter sedan. Det inre livet låter det komma tillbaka.
+   */
+  traces?: readonly { person: string; kind: string; place: string; note: string; nightsAgo: number }[];
+  /** Hur många gånger rollen har gjort varje sorts handling (deed_log). Odjuret lär sig av det. */
+  deedCounts?: Readonly<Record<string, number>>;
+  /** Det rollen tror på, och hur det står till med det (overtygelser.ts). */
   convictions?: readonly { key: string; state: "lever" | "sviktar" | "brusten" }[];
 }
 

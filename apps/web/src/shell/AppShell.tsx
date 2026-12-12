@@ -14,6 +14,7 @@ export type ViewId =
   | "court"
   | "contacts"
   | "sheet"
+  | "inner"
   | "staff";
 
 const HOURS = 6;
@@ -46,6 +47,7 @@ export const PARTS: { id: string; label: string; pages: { view: ViewId; label: s
     label: "Du",
     pages: [
       { view: "sheet", label: "Rollformuläret" },
+      { view: "inner", label: "Det inre livet" },
       { view: "haven", label: "Tillhållet" },
       { view: "businesses", label: "Tillgångar" },
     ],

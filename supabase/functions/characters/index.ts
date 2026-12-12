@@ -120,7 +120,7 @@ import {
 } from "../../../packages/content/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { earnTraits, insightKeys } from "../_shared/fortjanat.ts";
-import { socialOf, socialWork } from "../_shared/rykte.ts";
+import { innerOf, socialOf, socialWork } from "../_shared/rykte.ts";
 import { keepersReact } from "../_shared/folket.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 import { dbError, requireOwnCharacter, requireUser, serviceClient } from "../_shared/supabase.ts";
@@ -475,6 +475,7 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
   }
   if (path === "/factions") return json(await factionsOf(db, characterId));
   if (path === "/social") return json(await socialOf(db, characterId));
+  if (path === "/inner") return json(await innerOf(db, characterId));
   if (path === "/clans") return json(await clansOf(db, characterId));
   if (path === "/vows") {
     const vows = Array.isArray(b.vows) ? b.vows : [];

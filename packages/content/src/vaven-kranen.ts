@@ -327,7 +327,7 @@ export const DEN_GAMLE_PA_FARJAN: Story = {
 
 export const VAD_FURSTEN_INTE_VET: Story = {
   id: "vad-fursten-inte-vet",
-  version: 1,
+  version: 2,
   title: "Vad fursten inte vet",
   teaser: "Gustav Wrede lever. Någon måste bestämma vem som får veta det.",
   type: "personal",
@@ -343,6 +343,26 @@ export const VAD_FURSTEN_INTE_VET: Story = {
     start: {
       id: "start",
       text: "Det är lördag, och Elysium är fullt. Agnes Wrede står vid den stora trappan och lyssnar på någon som talar om kaj 4. Hon ser ut som hon alltid ser ut: ung, orörlig, uttråkad på ett sätt som är en form av makt. Carl Holm står två steg bakom henne med sin bok. Någonstans ute på vattnet tar en gammal man nattfärjan för trettioåttonde gången i rad. Du har en sak som ingen annan i rummet har, och den är tung som en sten i fickan.",
+      // Det inre livet: makten och löftet står mot varandra.
+      inner: [
+        {
+          voice: "Strategen",
+          tier: "person",
+          when: [{ type: "ambition", ambitions: ["hovet"] }],
+          text: "Det här är den sortens hemlighet som köper en plats vid trappan. Du kommer inte att få en till.",
+        },
+        {
+          voice: "Samvetet",
+          tier: "lofte",
+          text: "En gammal man på en färja litar på att du gör det som är rätt. Han sa inte vad det var.",
+        },
+        {
+          voice: "Etikett",
+          tier: "formaga",
+          when: [{ type: "trait", ref: "abilities.etiquette", min: 2 }],
+          text: "Den som ber om ett enskilt ord inför hela hovet säger något till alla som ser det.",
+        },
+      ],
       present: ["Agnes Wrede", "Carl Holm", "hovet"],
       choices: [
         {
