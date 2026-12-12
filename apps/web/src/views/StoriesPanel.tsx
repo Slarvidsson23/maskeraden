@@ -44,6 +44,10 @@ export function StoriesPanel(props: {
   vowsPending?: boolean;
   /** En berättelse har just tagit slut och dess sista sida visas: kartan och listorna får vänta (genomspelningen 12 dec). */
   onFinale?: (open: boolean) => void;
+  /** Adressens ställe när det är en scens sista sida (`slut-<id>`). */
+  finaleItem?: string;
+  /** Scenens sista sida får en egen adress, och tas bort när spelaren går tillbaka till staden. */
+  onFinaleRoute?: (storyId: string | null) => void;
 }) {
   const scope = props.scope ?? "city";
   const [busy, setBusy] = useState(false);
@@ -79,7 +83,35 @@ export function StoriesPanel(props: {
   const resultHeading = useRef<HTMLHeadingElement>(null);
   // Berättelsens sista sida: utfallet och vägarna vidare står överst, och kartan väntar tills spelaren går tillbaka.
   const [finale, setFinale] = useState(false);
+  const [finaleId, setFinaleId] = useState<string | null>(null);
   const onFinale = props.onFinale;
+  // Sista sidan har en egen adress (slut-<id>): efter omladdning står utfallet kvar, och Tillbaka går till staden.
+  const finaleItem = props.finaleItem;
+  // Det senaste läget, för effekter som bara ska köras när en berättelse börjar.
+  const latest = useRef({ finaleId, onFinaleRoute: props.onFinaleRoute });
+  latest.current = { finaleId, onFinaleRoute: props.onFinaleRoute };
+  useEffect(() => {
+    if (scope !== "city") return;
+    const want = finaleItem?.startsWith("slut-") ? finaleItem.slice(5) : null;
+    if (want && want !== finaleId) {
+      const saved = loadFinale();
+      if (saved && saved.id === want) {
+        setEcho(saved.echo);
+        setNotes(saved.notes);
+        setFinaleId(want);
+        setFinale(true);
+      }
+    } else if (!want && finaleId) {
+      // Spelaren gick tillbaka: sidan stängs utan en ny adress.
+      clearFinale();
+      setFinaleId(null);
+      setFinale(false);
+      setEcho(null);
+      setNotes([]);
+      setBefore(null);
+      setOpened(null);
+    }
+  }, [finaleItem, finaleId, scope]);
   useEffect(() => {
     onFinale?.(finale);
   }, [finale, onFinale]);
@@ -98,6 +130,12 @@ export function StoriesPanel(props: {
   useEffect(() => {
     if (!running) return;
     setFinale(false);
+    // En ny berättelse börjar: den förra sista sidan och dess adress släpps.
+    if (latest.current.finaleId) {
+      clearFinale();
+      setFinaleId(null);
+      latest.current.onFinaleRoute?.(null);
+    }
     here.current?.scrollIntoView({ block: "start" });
     heading.current?.focus({ preventScroll: true });
   }, [running]);
@@ -197,7 +235,19 @@ export function StoriesPanel(props: {
       setOpened(r.data.opened ?? null);
     }
     const ended = !r.data.current;
-    if (ended && scope === "city") setFinale(true);
+    if (ended && scope === "city") {
+      setFinale(true);
+      const sid = props.current?.storyId;
+      if (sid) {
+        saveFinale({
+          id: sid,
+          echo: [roll, r.data.text].filter(Boolean).join(" ") || null,
+          notes: r.data.notes ?? [],
+        });
+        setFinaleId(sid);
+        props.onFinaleRoute?.(sid);
+      }
+    }
     props.setCurrent(r.data.current);
     props.onDone();
     // Utfallet läses först, sedan scenens nästa sida och valen: sidan börjar om överst, och fokus står på det som
@@ -277,10 +327,20 @@ export function StoriesPanel(props: {
     setNotes([]);
     setBefore(null);
     setOpened(null);
+    if (finale) {
+      clearFinale();
+      setFinaleId(null);
+      props.onFinaleRoute?.(null);
+    }
     setFinale(false);
   }
   const resultCard = (echo || notes.length > 0) && (
-    <div ref={result} className={`mk-card outcome result-card${c ? "" : " result-final"}`} role="status">
+    <div
+      ref={result}
+      id={finale && finaleId ? `slut-${finaleId}` : undefined}
+      className={`mk-card outcome result-card${c ? "" : " result-final"}`}
+      role="status"
+    >
       <div className="mk-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
         <h3 ref={resultHeading} tabIndex={-1} className="overline" style={{ margin: 0 }}>
           {c ? "Det som hände" : "Så gick det"}
@@ -809,4 +869,35 @@ function StartButton(props: {
       {props.starting ? "Öppnar scenen …" : props.label}
     </button>
   );
+}
+
+/** Scenens sista sida, sparad för omladdning i samma flik. Bara det spelaren redan har sett. */
+interface SavedFinale {
+  id: string;
+  echo: string | null;
+  notes: string[];
+}
+const FINALE_KEY = "scenslut";
+function saveFinale(f: SavedFinale) {
+  try {
+    sessionStorage.setItem(FINALE_KEY, JSON.stringify(f));
+  } catch {
+    /* utan lagring fungerar sidan ändå, bara inte efter omladdning */
+  }
+}
+export function loadFinale(): SavedFinale | null {
+  try {
+    const raw = sessionStorage.getItem(FINALE_KEY);
+    const f = raw ? (JSON.parse(raw) as SavedFinale) : null;
+    return f && typeof f.id === "string" && Array.isArray(f.notes) ? f : null;
+  } catch {
+    return null;
+  }
+}
+function clearFinale() {
+  try {
+    sessionStorage.removeItem(FINALE_KEY);
+  } catch {
+    /* inget att städa */
+  }
 }

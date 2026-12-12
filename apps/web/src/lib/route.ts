@@ -40,7 +40,8 @@ export function toHash(view: ViewId, tab?: InboxTab, item?: string | null): stri
 }
 
 // mal-*: ett namngivet mål i en vy (formuläret för tillhållet, presentationen, jakten, platsens rubrik).
-const ITEM_RE = /^(story|person|event|place|mal)-[a-z0-9-]{1,80}$/;
+// slut-*: en avslutad scens sista sida, så att Tillbaka och omladdning hamnar på utfallet (genomspelningarna 12 dec).
+const ITEM_RE = /^(story|person|event|place|mal|slut)-[a-z0-9-]{1,80}$/;
 
 export function fromHash(hash: string): { view?: ViewId; tab?: InboxTab; item?: string } {
   const parts = hash.replace(/^#\/?/, "").split("/");
