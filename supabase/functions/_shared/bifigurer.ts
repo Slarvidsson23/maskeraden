@@ -216,7 +216,7 @@ export async function npcMood(db: SupabaseClient, npcId: string, characterId: st
 export async function npcSays(
   db: SupabaseClient,
   args: { sceneId: string; npc: PresentNpc; actorCharacterId: string; actorPersonaId: string | null },
-  reply: { mode: "say" | "emote"; text: string; mark?: string; delta?: number },
+  reply: { mode: "say" | "emote"; text: string; mark?: string; delta?: number; met?: boolean },
   note?: string,
 ): Promise<void> {
   const post = asPost(reply, !(await knowsName(db, args.actorCharacterId, args.npc.personaId)));
