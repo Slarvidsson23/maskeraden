@@ -531,6 +531,10 @@ export function render(o: Observation): Line {
           ? `Ditt namn nämns i samband med ${s(p.name)}. Någon har pratat.`
           : `Folk på ${s(p.name)} har börjat prata om att någon står bakom. Ännu nämns inget namn.`,
       };
+    case "business.keeper":
+      return { kind: "notice", text: s(p.text) };
+    case "social.epithet":
+      return { kind: "notice", text: s(p.text) };
     case "business.broke":
       return {
         kind: "notice",

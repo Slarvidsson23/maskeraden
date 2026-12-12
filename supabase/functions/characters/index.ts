@@ -113,6 +113,8 @@ import {
 } from "../../../packages/content/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { earnTraits, insightKeys } from "../_shared/fortjanat.ts";
+import { socialOf, socialWork } from "../_shared/rykte.ts";
+import { keepersReact } from "../_shared/folket.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 import { dbError, requireOwnCharacter, requireUser, serviceClient } from "../_shared/supabase.ts";
 import { touchNight } from "../_shared/night.ts";
@@ -383,6 +385,7 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     return json({ ok: true });
   }
   if (path === "/factions") return json(await factionsOf(db, characterId));
+  if (path === "/social") return json(await socialOf(db, characterId));
   if (path === "/clans") return json(await clansOf(db, characterId));
   if (path === "/vows") {
     const vows = Array.isArray(b.vows) ? b.vows : [];
@@ -591,6 +594,9 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     // Tjänarna har arbetat medan rollen sov, och människorna i staden har gjort sina egna drag.
     await retainersWork(db, characterId);
     await npcMoves(db, characterId);
+    // Staden har pratat om det rollen gjort: epiteten viskas, fäster eller bleknar. Föreståndarna gör sitt vid
+    // kapitelskiftet.
+    await socialWork(db, characterId);
     // Det rollen har gjort kan ha gett henne en egenskap.
     const traits = await earnTraits(db, characterId);
     // Säsongens slut i en egen stad: när säsongens huvudfrågor är avgjorda och kapitlet tar slut stänger spelservern
@@ -598,6 +604,8 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     const chapterDone = !!(data as { chapter_done?: boolean } | null)?.chapter_done;
     // Kapitlet utan dig: rörde rollen inte stadens huvudfråga under kapitlet får hon veta vad hovet gjorde med den
     // (fjärde omtestet). Före säsongens slut, så att beskedet gäller frågan som den stod.
+    // Föreståndarna gör det deras läge säger: berättar mer, döljer, pratar, slutar eller anmäler.
+    if (chapterDone) await keepersReact(db, characterId).catch((e) => console.error("keepers", e));
     if (chapterDone)
       await chapterWithoutYou(db, characterId).catch((e) => console.error("chapter_without_you", e));
     const season = chapterDone ? await closeSoloSeason(db, characterId) : null;

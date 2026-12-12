@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { ASSETS } from "../../rules-engine/src/index.ts";
-import { BUSINESSES } from "../src/index.ts";
+import { BUSINESSES, KEEPER_TEMPERAMENT } from "../src/index.ts";
 
 const seed = readFileSync(new URL("../../../supabase/seed.sql", import.meta.url), "utf8");
 const AREAS = ["kajerna", "farjelaget", "soderport", "centralstationen", "gamla-stan"];
@@ -30,5 +30,11 @@ describe("verksamheterna", () => {
       const row = `(${q(b.slug)}, ${q(b.area)}, ${q(b.kind)}, ${b.level}, ${q(b.name)}, ${q(`{${b.clans.join(",")}}`)}, ${b.blood ?? 0})`;
       expect(seed).toContain(row);
     }
+  });
+});
+
+describe("föreståndarnas lynne (12 dec)", () => {
+  it("varje rörelse har ett lynne", () => {
+    for (const b of BUSINESSES) expect(KEEPER_TEMPERAMENT[b.slug], b.slug).toBeDefined();
   });
 });

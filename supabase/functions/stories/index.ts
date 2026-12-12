@@ -32,6 +32,7 @@ import {
   isDenied,
   personalize,
   resultNotes,
+  deedsFromEffects,
   type Story,
   storyAvailable,
   threadBecause,
@@ -644,6 +645,13 @@ Deno.serve(async (req) => {
     ]);
     if (tn) return tn;
     step.effects = intrigue.effects;
+    // Rykte-biblioteket: det som görs inför andra, och det som händer människor, blir handlingar i loggen.
+    step.effects = [
+      ...step.effects,
+      ...deedsFromEffects(step.effects)
+        .filter((d) => !step.effects.some((e) => e.type === "deed" && e.deed === d.deed))
+        .map((d) => ({ type: "deed" as const, ...d })),
+    ];
     t.mark("natten");
     const { data: result, error } = await db.rpc("story_step", {
       p_run: active.id,

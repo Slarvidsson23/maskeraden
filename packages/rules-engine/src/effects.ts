@@ -35,6 +35,11 @@ export const EFFECTS: Readonly<Record<string, EffectInfo>> = {
     visibility: "Rollen, i kvittot och huvudboken.",
     bookkeeping: "Ett köp per steg, aldrig mer än rollen har.",
   },
+  deed: {
+    sources: ["story"],
+    visibility: "Rollen, som ord: hur kretsarna ser på henne, epitet och statusar.",
+    bookkeeping: "En rad i handlingsloggen per steg.",
+  },
   standing: {
     sources: ["story"],
     visibility: "Rollen, och den som läser hovets statusmarkörer i rollens stad.",

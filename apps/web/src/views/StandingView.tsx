@@ -14,6 +14,7 @@ import { callFn } from "../lib/api.ts";
 import type { Contact, Place } from "../lib/game.ts";
 import type { Boon, ClanMember, DomainRow, HarpyLedger, LedgerRow, Purse, Standing } from "../lib/pilot.ts";
 import { money, when } from "../lib/templates.ts";
+import { RyktePanel } from "./Rykte.tsx";
 
 type Call = (path: string, body: unknown) => Promise<string | null>;
 const who = (c: Contact) => c.nickname ?? c.display_name ?? c.short_desc;
@@ -60,6 +61,7 @@ export function StandingTab(props: {
   return (
     <div className="mk-col" style={{ gap: 20, marginTop: 16 }}>
       {fragaRuta}
+      <RyktePanel client={props.client} characterId={props.characterId} />
       {msg && (
         <p className="t-blood" role="alert">
           {msg}

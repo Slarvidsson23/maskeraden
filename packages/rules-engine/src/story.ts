@@ -3,6 +3,7 @@
  * av noder med val. Val har krav, ett eventuellt slag och utfall som leder vidare och ger effekter.
  * Motorn är ren: servern ger tillståndet och verkställer effekterna.
  */
+import { isDeed } from "./rykte.ts";
 import { hasTrait, traitDice } from "./fortjanat.ts";
 import { chance, chanceLabel, roll, type Roll } from "./dice.ts";
 import type { Denied } from "./result.ts";
@@ -218,6 +219,11 @@ export type Effect =
    * markör.
    */
   | { type: "standing"; positive: boolean; label: string; event: string }
+  /**
+   * En handling i rykte-biblioteket (rykte.ts): staden räknar rykte, epitet och statusar ur loggen. Oftast läser
+   * spelservern handlingarna ur de andra effekterna; den här skrivs när en berättelse vill säga det rakt ut.
+   */
+  | { type: "deed"; deed: string; circles?: readonly ("hovet" | "gatan" | "klanen" | "manniskorna")[] }
   /* Effekter som når ut i staden. Se effektkatalogen (EFFECTS) för vem som ser dem och hur de bokförs. */
   /** Något rollen nu vet. Kan berättas vidare, med lägre säkerhet. */
   | {
@@ -1060,6 +1066,8 @@ export function effectProblem(e: Effect): string | null {
     case "intrigue_clue":
     case "intrigue_accuse":
       return ["seller", "holder", "liar"].includes(e.role) ? null : "intrigen har bara tre frågor.";
+    case "deed":
+      return isDeed(e.deed) ? null : "handlingen finns inte i rykte-biblioteket.";
     case "standing":
       if (e.label.trim().length < 2 || e.label.length > 40)
         return "en statusmarkör har en etikett på 2–40 tecken.";
