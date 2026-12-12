@@ -458,6 +458,7 @@ function Game(props: { session: SessionState }) {
               client={client}
               characterId={active.id}
               hoursLeft={night?.hours_left ?? null}
+              onGo={goTo}
               onRested={async (r) => {
                 await Promise.all([refresh("night"), reloadScene()]);
                 setToast({
