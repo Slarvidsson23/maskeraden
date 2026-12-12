@@ -11,13 +11,17 @@ export function RestButton(props: {
   characterId: string;
   hoursLeft: number | null;
   onRested: (r: { date: string; chapter_done: boolean; traits?: string[]; season?: number | null }) => void;
+  /** Till sammanträdet, när hovet sammanträder innan kapitlet avräknas. */
+  onGo?: (target: string) => void;
 }) {
   const [asking, setAsking] = useState(false);
+  // Hovet sammanträder i natt och rollen har inte varit där (genomspelningarna 12 dec).
+  const [court, setCourt] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const left = props.hoursLeft ?? 0;
 
-  async function rest() {
+  async function rest(skipCourt = false) {
     setBusy(true);
     setError(null);
     const r = await callFn<{
@@ -25,16 +29,45 @@ export function RestButton(props: {
       chapter_done: boolean;
       traits?: string[];
       season?: number | null;
-    }>(props.client, "characters/rest", {}, { characterId: props.characterId });
+    }>(props.client, "characters/rest", skipCourt ? { skipCourt: true } : {}, {
+      characterId: props.characterId,
+    });
     setBusy(false);
     setAsking(false);
-    if (!r.ok) return setError(r.error.detail);
+    if (!r.ok) {
+      if ((r.error as { court?: boolean }).court) return setCourt(r.error.detail);
+      return setError(r.error.detail);
+    }
+    setCourt(null);
     props.onRested(r.data);
   }
 
   return (
     <div className="rest mk-col" style={{ gap: 6 }}>
-      {asking ? (
+      {court ? (
+        <div className="mk-col" style={{ gap: 6 }} role="group" aria-label="Hovet sammanträder">
+          <p className="t-ui-caption" style={{ margin: 0 }}>
+            {court}
+          </p>
+          <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }}>
+            {props.onGo && (
+              <button
+                className="btn btn-primary"
+                disabled={busy}
+                onClick={() => {
+                  setCourt(null);
+                  props.onGo!("view:map#story-hovet-sammantrader");
+                }}
+              >
+                Gå till sammanträdet
+              </button>
+            )}
+            <button className="btn btn-quiet" disabled={busy} onClick={() => void rest(true)}>
+              {busy ? "Gryningen kommer …" : "Utebli och gå till vila"}
+            </button>
+          </div>
+        </div>
+      ) : asking ? (
         <div className="mk-col" style={{ gap: 6 }} role="group" aria-label="Gå till vila">
           <p className="t-ui-caption" style={{ margin: 0 }}>
             {left > 0
@@ -43,7 +76,7 @@ export function RestButton(props: {
             Medan du sover rör sig staden.
           </p>
           <div className="mk-row" style={{ gap: 8 }}>
-            <button className="btn btn-primary" disabled={busy} onClick={() => void rest()}>
+            <button className="btn btn-primary" disabled={busy} onClick={() => void rest(false)}>
               {busy ? "Gryningen kommer …" : "Gå till vila"}
             </button>
             <button className="btn btn-quiet" disabled={busy} onClick={() => setAsking(false)}>

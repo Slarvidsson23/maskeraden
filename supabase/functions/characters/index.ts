@@ -573,6 +573,19 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     return json({ ok: true });
   }
   if (path === "/rest") {
+    // Kapitlets sista natt sammanträder hovet. Den som inte har varit där får välja: gå dit, eller utebli och låta
+    // hovet besluta utan henne (genomspelningarna 12 dec).
+    const { data: pending } = await db.rpc("court_pending", { p_character: characterId });
+    if (pending === true) {
+      if (b.skipCourt !== true)
+        return problem(
+          "CONFLICT",
+          "Hovet sammanträder i natt, innan kapitlet avräknas. Gå dit först, eller välj att utebli: då beslutar hovet utan dig, och det märks.",
+          { court: true },
+        );
+      const { error: absent } = await db.rpc("court_absent", { p_character: characterId });
+      if (absent) return dbError(absent);
+    }
     const { data, error } = await db.rpc("rest", { p_character: characterId });
     if (error) return dbError(error);
     // Tjänarna har arbetat medan rollen sov, och människorna i staden har gjort sina egna drag.

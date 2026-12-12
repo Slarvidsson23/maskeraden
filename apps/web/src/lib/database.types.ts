@@ -3566,6 +3566,9 @@ isOneToOne: false
 "contest_status_marker":
 { Args: { "p_harpy": string,"p_marker": string,"p_reason": string }; Returns: undefined
                            },
+"court_absent":
+{ Args: { "p_character": string }; Returns: undefined
+                           },
 "court_board":
 { Args: { "p_character": string }; Returns: {
               "holder_epithet": string,"holder_name": string,"holder_persona_id": string,"kind": string,"name": string,"office_id": string,"piece": string,"scope_clan": string
@@ -3575,6 +3578,9 @@ isOneToOne: false
 { Args: { "p_character": string }; Returns: {
               "case_id": string,"claim": Json,"created_at": string,"kind": string,"name": string,"opened_by": string,"persona_id": string,"short_desc": string
             }[]
+                           },
+"court_pending":
+{ Args: { "p_character": string }; Returns: boolean
                            },
 "create_alias":
 { Args: { "p_character": string,"p_description": string,"p_kind": string,"p_name": string,"p_short_desc": string,"p_strength": number }; Returns: string
