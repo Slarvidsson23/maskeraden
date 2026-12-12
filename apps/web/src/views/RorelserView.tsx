@@ -516,7 +516,7 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
           Människornas verksamheter, och den hand du har över några av dem. Du ser bara de du har varit nära
           eller hört talas om; fler hittar du när du rör dig i staden. Ingen vet vad du äger om du inte
           berättar det, och det du tar ut märks hos människorna som arbetar där. Avkastningen kommer vid
-          kapitelskiftet. Fursten tar inget tionde av det han inte vet om.
+          kapitelskiftet. Fursten tar inget tionde av det hon inte vet om.
         </p>
         <p className="t-prose-small muted" style={{ margin: 0, maxWidth: 640 }}>
           Men ju mer du håller och ju hårdare du tar, desto fler tittar. Den som syns blir utmanad, och den
@@ -652,7 +652,8 @@ function Assets(props: { client: SupabaseClient; characterId: string; owned: num
         resources: Number(bg.resources ?? 0),
       });
     });
-  }, [props.client, props.characterId]);
+    // Läses om när rollen köper eller släpper en rörelse, så att saldot stämmer direkt (genomspelningen 12 dec).
+  }, [props.client, props.characterId, props.owned]);
   if (!a) return null;
   const r = Math.max(0, Math.min(5, a.resources));
   const limit = 1 + r;
