@@ -51,6 +51,28 @@ for i in $(seq 0 $((DAGAR - 1))); do
   [ -n "$L" ] && LANGSAMMA+="$L"$'\n'
 done
 
+# De långsammaste anropen det senaste dygnet, och om funktionen startade om strax före: en kall start laddar hela
+# innehållet innan valet ens börjar räknas.
+echo "" >>"$UT"
+echo "## De tio långsammaste valen senaste dygnet" >>"$UT"
+echo "" >>"$UT"
+echo "| Tid | ms | Status |" >>"$UT"
+echo "| --- | --- | --- |" >>"$UT"
+fraga "select toString(timestamp) as t, round($TID) as ms, log_attributes['response.status_code'] as status
+    from logs
+    where source = 'function_edge_logs' and log_attributes['request.pathname'] like '%/stories/choose%'
+    order by ms desc limit 10" "$DYGN" "$NU" |
+  jq -r '.result[]? | "| \(.t) | \(.ms) | \(.status) |"' >>"$UT"
+echo "" >>"$UT"
+echo "## Uppstarter av funktionerna senaste dygnet" >>"$UT"
+echo "" >>"$UT"
+echo '```' >>"$UT"
+fraga "select toString(timestamp) as t, event_message from logs
+    where source = 'function_logs' and positionCaseInsensitive(event_message, 'boot') > 0
+    order by timestamp desc limit 40" "$DYGN" "$NU" |
+  jq -r '.result[]? | "\(.t) \(.event_message)"' | cut -c1-160 >>"$UT"
+echo '```' >>"$UT"
+
 echo "" >>"$UT"
 echo "## Val som tog mer än 1,5 sekunder i spelservern" >>"$UT"
 echo "" >>"$UT"
