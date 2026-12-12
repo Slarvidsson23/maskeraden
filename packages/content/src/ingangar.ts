@@ -289,7 +289,7 @@ export const IN_TOREADOR: Story = {
 
 export const IN_NOSFERATU: Story = {
   id: "in-kulverten",
-  version: 1,
+  version: 2,
   title: "Rösten genom gallret",
   teaser: "Genom ett galler i kulverten under Färjeläget hörs Nattklinikens väntsal.",
   type: "personal",
@@ -308,6 +308,26 @@ export const IN_NOSFERATU: Story = {
     start: {
       id: "start",
       text: "Kulverten under Färjeläget luktar havsvatten och desinfektionsmedel. Genom ett galler i taket hör du Nattklinikens väntsal: kaffeautomaten, en radio och en man som säger samma sak för tredje gången till en sköterska. ”Jag vill bara ha min journal. Jag har inte sagt något. Säg till dem att jag inte har sagt något.” Du känner igen rösten. Du har hört den i telefon. Det är Viktor Ed.",
+      // Det inre livet: Nosferatus skam och längtan efter närhet.
+      inner: [
+        {
+          voice: "Klanen",
+          tier: "klan",
+          text: "Du kan höra hela hans liv genom gallret utan att han någonsin behöver se dig.",
+        },
+        {
+          voice: "Minnet",
+          tier: "minne",
+          when: [{ type: "concept", concepts: ["lakarstudenten", "sjukskoterskan"] }],
+          text: "Du har stått på andra sidan den disken. Du vet vad en sköterska svarar när hon inte får säga något.",
+        },
+        {
+          voice: "Empati",
+          tier: "formaga",
+          when: [{ type: "trait", ref: "abilities.empathy", min: 2 }],
+          text: "Han säger samma sak tre gånger för att ingen har svarat honom första gången.",
+        },
+      ],
       choices: [
         {
           id: "folj",

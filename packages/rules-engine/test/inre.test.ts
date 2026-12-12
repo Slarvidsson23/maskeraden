@@ -7,6 +7,7 @@ import {
   hungerStage,
   innerCandidates,
   innerVoices,
+  learnedBeast,
   meets,
   type InnerLine,
   type StoryContext,
@@ -137,5 +138,40 @@ describe("efteråt, också när samvetet inte prövas", () => {
     expect(aftermathLine(isak(5, { sheet: { ...isak(5).sheet, humanity: 2 } }), "x").line).toContain(
       "Det brukar komma nu",
     );
+  });
+});
+
+describe("det inre livet P1: det som kommer tillbaka", () => {
+  const trace = { person: "Marta Ek", kind: "skada", place: "soderport", note: "Hon svimmade.", nightsAgo: 1 };
+  it("en människa rollen skadade nyligen kommer tillbaka som minne", () => {
+    const c = innerCandidates(isak(8, { traces: [trace] }));
+    expect(c.some((x) => x.line.includes("Marta Ek"))).toBe(true);
+  });
+  it("på samma plats blir minnet en relation och går före", () => {
+    const c = innerCandidates(isak(8, { traces: [trace] }), null, { place: "soderport" });
+    const hit = c.find((x) => x.line.includes("Marta Ek"));
+    expect(hit?.tier).toBe("relation");
+  });
+  it("gamla skador kommer inte tillbaka", () => {
+    const c = innerCandidates(isak(8, { traces: [{ ...trace, nightsAgo: 9 }] }));
+    expect(c.some((x) => x.line.includes("Marta Ek"))).toBe(false);
+  });
+  it("svaret på vad som dröjer sig kvar ekar i självbilden", () => {
+    const c = innerCandidates(isak(8, { insights: ["reflektion.kanslan"] }));
+    expect(c.some((x) => x.tier === "minne" || x.tier === "person")).toBe(true);
+  });
+});
+
+describe("det inre livet P2: Odjuret lär sig", () => {
+  it("ingen vana, ingen inlärd frestelse", () => {
+    expect(learnedBeast({ deedCounts: {} })).toBeNull();
+  });
+  it("frestelsen följer det rollen har gjort och blir mer förnuftig ju oftare", () => {
+    const a = learnedBeast({ deedCounts: { "skadade-manniska": 2 } });
+    const b = learnedBeast({ deedCounts: { "skadade-manniska": 5 } });
+    const c = learnedBeast({ deedCounts: { "skadade-manniska": 4, "sog-ut": 4 } });
+    expect(a).toContain("Något inom dig vill");
+    expect(b).toContain("förra gången");
+    expect(c).toContain("oansvarigt");
   });
 });

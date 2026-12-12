@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-129 berättelser, 571 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+130 berättelser, 576 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1111,6 +1111,16 @@ Inga.
 |---|---|---|---|---|---|---|---|
 | start | Gå till hovet och hör vad som sägs om anbuden. | – | – | – | – | – | val |
 | start | Stanna vid kajen en stund till. | – | – | – | – | – | val |
+
+## Vad dröjer sig kvar? (vad-drojer-sig-kvar)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Blicken, när hen förstod vad som hände. | – | – | – | inre.efterat, reflektion.blicken | – | val |
+| start | Att jag borde ha kunnat sluta tidigare. | – | – | – | inre.efterat, reflektion.kontroll | – | val |
+| start | Hur bra det kändes. | – | – | – | inre.efterat, reflektion.kanslan | – | val |
+| start | Att det inte gick värre. | – | – | – | inre.efterat, reflektion.kunde-varit-varre | – | val |
+| start | Ingenting särskilt. | – | – | – | inre.efterat, reflektion.ingenting | – | val |
 
 ## Anbuden (budg-anbuden)
 

@@ -351,6 +351,88 @@ const CLAN_INNER: Readonly<Record<string, { hungry: string; calm: string }>> = {
   },
 };
 
+/** En beskrivning skrivs med liten bokstav mitt i en mening, ett namn inte. */
+function lowerName(s: string): string {
+  const [first, second] = s.split(" ");
+  return second && second[0] === second[0]!.toLowerCase() ? first![0]!.toLowerCase() + s.slice(1) : s;
+}
+
+/**
+ * Odjuret lär känna rollen (underlaget, avsnitt 4): det föreslår mer av det hon brukar göra, och med tiden låter det
+ * som hon själv. Tre steg efter hur många gånger: något inom dig, du själv, och till sist ditt eget förnuft.
+ */
+const BEAST_HABITS: readonly { deeds: readonly string[]; lines: readonly [string, string, string] }[] = [
+  {
+    deeds: ["pressade"],
+    lines: [
+      "Du vill inte pressa honom. Något inom dig vill.",
+      "Du behöver få honom att förstå vad som händer om han vägrar.",
+      "Det hade varit oansvarigt att inte använda det du vet.",
+    ],
+  },
+  {
+    deeds: ["jagade-bland-utsatta"],
+    lines: [
+      "Den som ingen letar efter är lättast. Du vet att det inte är rätt. Något inom dig vet att det är sant.",
+      "Ingen kommer att sakna lite. Ingen saknade det förra gången.",
+      "De har det redan svårt. Det du tar märks mindre hos dem.",
+    ],
+  },
+  {
+    deeds: ["skadade-manniska", "sog-ut"],
+    lines: [
+      "Du vill inte göra någon illa. Något inom dig vill.",
+      "Det går över. Det gick över förra gången.",
+      "Det hade varit oansvarigt att låta hungern växa till något värre.",
+    ],
+  },
+  {
+    deeds: ["offrade-tjanare", "lade-skulden"],
+    lines: [
+      "Någon annan kan bära det. Något inom dig har redan valt vem.",
+      "Det är vad de är till för. Du har sett det fungera.",
+      "Det hade varit oansvarigt att ta skulden själv när någon annan kan.",
+    ],
+  },
+  {
+    deeds: ["betalade-tjanst"],
+    lines: [
+      "Allt har ett pris. Något inom dig har redan börjat räkna.",
+      "Han har ett pris. Ta reda på det.",
+      "Det är rättvist. Du betalar, han gör.",
+    ],
+  },
+  {
+    deeds: ["uteblev"],
+    lines: [
+      "Du kan gå nu. Något inom dig har redan gått.",
+      "Det är klokt att gå innan det blir värre.",
+      "Det hade varit oansvarigt att stanna och göra det värre för alla.",
+    ],
+  },
+];
+
+export function learnedBeast(ctx: Pick<StoryContext, "deedCounts">): string | null {
+  const counts = ctx.deedCounts ?? {};
+  let best: { n: number; lines: readonly [string, string, string] } | null = null;
+  for (const h of BEAST_HABITS) {
+    const n = h.deeds.reduce((sum, d) => sum + (counts[d] ?? 0), 0);
+    if (n >= 2 && (!best || n > best.n)) best = { n, lines: h.lines };
+  }
+  if (!best) return null;
+  return best.lines[best.n >= 7 ? 2 : best.n >= 4 ? 1 : 0];
+}
+
+/** Svaren på frågan Vad är det som dröjer sig kvar? (reflektionen), och hur självbilden ekar när det händer igen. */
+export const REFLECTION_KEYS = ["blicken", "kontroll", "kanslan", "kunde-varit-varre", "ingenting"] as const;
+const REFLECTION_ECHO: Readonly<Record<string, string>> = {
+  blicken: "Du sa att det var blicken som dröjde kvar. Du ser den igen nu.",
+  kontroll: "Du sa att du måste lära dig kontrollera det här. Det var inte länge sedan.",
+  kanslan: "Du sa att det var hur bra det kändes som du inte stod ut med. Det kändes bra nu också.",
+  "kunde-varit-varre": "Du sa att det kunde ha gått värre. Du säger det igen.",
+  ingenting: "Du sa att det inte dröjde kvar något. Du märker att du säger det oftare.",
+};
+
 /** En liten, stabil hash, så att samma scen ger samma röst. */
 function hash(s: string): number {
   let h = 7;
@@ -370,6 +452,7 @@ interface Candidate {
 export function innerCandidates(
   ctx: StoryContext,
   node?: { inner?: readonly InnerLine[] } | null,
+  opts?: { place?: string | null },
 ): Candidate[] {
   const out: Candidate[] = [];
   const level = hungerOf(ctx).level;
@@ -403,6 +486,32 @@ export function innerCandidates(
       authored: false,
     });
   }
+  // 4. Det som kommer tillbaka: den rollen skadade de senaste nätterna, starkast på samma plats.
+  const harm = (ctx.traces ?? []).find((t) => t.kind === "skada" && t.nightsAgo <= 3);
+  if (harm) {
+    const here = opts?.place && harm.place === opts.place;
+    out.push({
+      id: "minnet:skada",
+      name: "Minnet",
+      line: here
+        ? `Du var här förut. Det var här det hände med ${lowerName(harm.person)}.`
+        : harm.nightsAgo === 0
+          ? `Du tänker fortfarande på ${lowerName(harm.person)}.`
+          : `Det är ${harm.nightsAgo === 1 ? "en natt" : `${harm.nightsAgo} nätter`} sedan ${lowerName(harm.person)}. Det känns kortare.`,
+      tier: here ? "relation" : "minne",
+      authored: false,
+    });
+  }
+  // Självbilden mot det rollen gör: den som sa att hon måste lära sig kontrollera det och fortsätter.
+  const reflected = REFLECTION_KEYS.find((k) => (ctx.insights ?? []).includes(`reflektion.${k}`));
+  if (reflected && harm && REFLECTION_ECHO[reflected])
+    out.push({
+      id: "samvetet:sjalvbild",
+      name: "Samvetet",
+      line: REFLECTION_ECHO[reflected]!,
+      tier: "lofte",
+      authored: false,
+    });
   // 3. Bandet, när det är hotat eller oroligt.
   if (ctx.tie && (ctx.tie.state === "hotat" || ctx.tie.state === "oroligt"))
     out.push({
@@ -415,6 +524,10 @@ export function innerCandidates(
       tier: "relation",
       authored: false,
     });
+  // 5. Odjuret lär sig av det rollen brukar göra, och talar till slut med hennes egen röst.
+  const beastLine = learnedBeast(ctx);
+  if (beastLine && (hungry || human <= 6))
+    out.push({ id: "odjuret:vana", name: "Odjuret", line: beastLine, tier: "person", authored: false });
   // 5. Naturen och livet innan.
   const nature = ctx.nature ? NATURE_INNER[ctx.nature] : undefined;
   if (nature) {
@@ -472,9 +585,15 @@ const rank = (t: InnerTier) => INNER_TIERS.indexOf(t);
  */
 export function innerVoices(
   ctx: StoryContext,
-  opts: { node?: { inner?: readonly InnerLine[] } | null; seed: string; recent?: readonly string[] },
+  opts: {
+    node?: { inner?: readonly InnerLine[] } | null;
+    seed: string;
+    recent?: readonly string[];
+    /** Platsen eller området scenen utspelar sig på, så att ett minne kan höra till den. */
+    place?: string | null;
+  },
 ): InnerVoiceLine[] {
-  const all = innerCandidates(ctx, opts.node);
+  const all = innerCandidates(ctx, opts.node, { place: opts.place });
   const recent = new Set(opts.recent ?? []);
   const fresh = all.filter((c) => !recent.has(c.line));
   const pool = fresh.length > 0 ? fresh : all;

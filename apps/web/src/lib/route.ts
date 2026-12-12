@@ -16,6 +16,7 @@ const VIEW: Record<ViewId, string> = {
   court: "hov",
   contacts: "kontakter",
   sheet: "rollblad",
+  inner: "inre-livet",
   staff: "personal",
 };
 
