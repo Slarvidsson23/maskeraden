@@ -223,6 +223,9 @@ function perspectives(effects: readonly Effect[]): { role: string[]; npcs: strin
       case "scenario_start":
         city.push(`Scenariot ${e.scenario} börjar`);
         break;
+      case "propose":
+        city.push(`Förslag till fursten om ${e.scenario}: ${e.outcome}`);
+        break;
       case "news":
         city.push(`Nyhet: ${e.headline}`);
         break;

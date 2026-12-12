@@ -149,9 +149,10 @@ export const EFFECTS: Readonly<Record<string, EffectInfo>> = {
     bookkeeping: "Fasen går bara framåt.",
   },
   propose: {
-    sources: ["scenario", "agenda", "staff"],
-    visibility: "Spelledningen.",
-    bookkeeping: "Ett förslag om avslut åt gången. Spelledningen avgör.",
+    sources: ["scenario", "agenda", "staff", "story"],
+    visibility: "Spelledningen. I enspelarläget ingen förrän scenariot avgörs; då går utfallet ut som nyhet.",
+    bookkeeping:
+      "Ett förslag om avslut åt gången; ett förslag ur en berättelse ersätter det som fanns. Spelledningen avgör, och i enspelarläget avgörs huvudscenariot med förslaget när kapitlet tar slut.",
   },
 };
 

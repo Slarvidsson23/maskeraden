@@ -296,6 +296,11 @@ export type Effect =
   /** Sätter igång ett planerat scenario, när en spelares tråd leder dit. Ett pågående scenario påverkas inte. */
   | { type: "scenario_start"; scenario: string }
   /**
+   * Det rollen sa väger in när fursten avgör ett huvudscenario. I enspelarläget avgörs scenariot när kapitlet tar
+   * slut, med det senaste förslaget (Björns beslut 12 december: säsongerna ska gå att spela till slut utan spelledare).
+   */
+  | { type: "propose"; scenario: string; outcome: string }
+  /**
    * En tjänst med en bifigur, överenskommen i berättelsen. `npc_owes`: bifiguren står i skuld till rollen.
    * `owes_npc`: rollen står i skuld till bifiguren. Gäller direkt och syns under Hov, Tjänster.
    */
@@ -1120,6 +1125,8 @@ export function effectProblem(e: Effect): string | null {
       return ["seller", "holder", "liar"].includes(e.role) ? null : "intrigen har bara tre frågor.";
     case "deed":
       return isDeed(e.deed) ? null : "handlingen finns inte i rykte-biblioteket.";
+    case "propose":
+      return /^[a-z0-9-]{2,40}$/.test(e.outcome) ? null : "utfallet saknar nyckel.";
     case "standing":
       if (e.label.trim().length < 2 || e.label.length > 40)
         return "en statusmarkör har en etikett på 2–40 tecken.";
@@ -1293,6 +1300,9 @@ export function effectNotes(
         break;
       case "scenario_start":
         add("Något har satts i rörelse i staden.");
+        break;
+      case "propose":
+        add("Det du sa väger in när fursten avgör saken.");
         break;
       case "boon": {
         const who = names[e.npc] ?? "Bifiguren";

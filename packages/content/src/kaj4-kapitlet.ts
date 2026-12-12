@@ -857,7 +857,7 @@ const ruth = (by: 1 | -1, note: string) =>
 
 export const KAP_FORHANDLINGEN: Story = {
   id: "kap-forhandlingen",
-  version: 1,
+  version: 2,
   title: "Förhandlingen om kaj 4",
   register: "court",
   teaser: "Hovet prövar sheriffens mandat. Den som har något att lägga fram får tala.",
@@ -909,6 +909,7 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du lägger papperet i furstens hand. Hon läser initialerna högt: ”C. H.” Carl Holm ler, men han ler för länge.",
               effects: [
+                { type: "propose", scenario: KAJ4, outcome: "keep" },
                 {
                   type: "standing",
                   positive: true,
@@ -940,6 +941,7 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Viktor talar med låg röst. Han säger vad han såg, och inte mer. När han är klar säger Ruth: ”Det var därför jag teg. Han var inte säker förrän nu.”",
               effects: [
+                { type: "propose", scenario: KAJ4, outcome: "keep" },
                 {
                   type: "standing",
                   positive: true,
@@ -973,6 +975,7 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du läser från baksidan av en färjetidtabell. Ingen vet vem som skrev, och det är poängen. Fursten ber att få behålla papperet.",
               effects: [
+                { type: "propose", scenario: KAJ4, outcome: "keep" },
                 {
                   type: "standing",
                   positive: true,
@@ -997,6 +1000,7 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du berättar om sidodörren. Carl Holm säger att han har många besökare. Fursten säger ingenting, men hon tittar på honom en stund för länge.",
               effects: [
+                { type: "propose", scenario: KAJ4, outcome: "keep" },
                 {
                   type: "standing",
                   positive: true,
@@ -1021,6 +1025,7 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du säger det han bad dig säga, kort. Ruth ser på dig som på någon hon trodde var bättre. Carl Holm nickar, en gång.",
               effects: [
+                { type: "propose", scenario: KAJ4, outcome: "revoke" },
                 {
                   type: "standing",
                   positive: true,
@@ -1046,6 +1051,7 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du säger det inför alla. Det väger lätt utan bevis, men det väger. Ruth ser inte på dig, och det är hennes sätt att tacka.",
               effects: [
+                { type: "propose", scenario: KAJ4, outcome: "keep" },
                 {
                   type: "standing",
                   positive: true,
@@ -1068,6 +1074,7 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Du säger det som det är. Det är sant, och det gör ont att höra för fler än Ruth.",
               effects: [
+                { type: "propose", scenario: KAJ4, outcome: "revoke" },
                 {
                   type: "standing",
                   positive: true,
@@ -1091,6 +1098,7 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Tove Svarte höjer blicken från sin bok. ”Jag förvarar saker som ingen får äga”, säger hon. Några nickar. Seneschalen gör det inte.",
               effects: [
+                { type: "propose", scenario: KAJ4, outcome: "neutral" },
                 {
                   type: "standing",
                   positive: true,
@@ -1118,6 +1126,7 @@ export const KAP_FORHANDLINGEN: Story = {
               next: "dom",
               text: "Nadja kliver fram som om hon ägde trappan. ”Filmen ska till Tove”, säger hon. ”Sheriffen får behålla sin stjärna och sin skam. Och seneschalen kan sluta le.” Hon blinkar åt dig när hon går tillbaka.",
               effects: [
+                { type: "propose", scenario: KAJ4, outcome: "neutral" },
                 { type: "clock", scenario: KAJ4, key: "maskeradkris", by: -1 },
                 ...ruth(1, "Nadja förde din sak vid förhandlingen."),
                 {
@@ -1140,7 +1149,10 @@ export const KAP_FORHANDLINGEN: Story = {
             auto: {
               next: "dom",
               text: "Du säger ingenting. Det gör inte många andra heller. Fursten väntar en stund till, sedan nickar hon.",
-              effects: [{ type: "flag", key: "kap.forh.tyst", value: true }],
+              effects: [
+                { type: "propose", scenario: KAJ4, outcome: "keep" },
+                { type: "flag", key: "kap.forh.tyst", value: true },
+              ],
             },
           },
         },
@@ -1148,7 +1160,7 @@ export const KAP_FORHANDLINGEN: Story = {
     },
     dom: {
       id: "dom",
-      text: "”Jag har hört nog”, säger Agnes Wrede. ”Jag avgör saken innan veckan är slut.” Hovet upplöses i grupper som talar lågt. Den som talade vet att hon blev hörd. Den som teg vet det också.",
+      text: "”Jag har hört nog”, säger Agnes Wrede. ”Jag avgör saken innan veckan är slut.” Hovet upplöses i grupper som talar lågt. Den som talade vet att hon blev hörd. Den som teg vet det också. När kapitlet tar slut läser furstinnan domen.",
       choices: [{ id: "go", label: "Gå ut i natten.", outcomes: { auto: { next: "END" } } }],
     },
   },

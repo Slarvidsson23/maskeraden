@@ -86,6 +86,7 @@ import {
   type CreationDraft,
   type TraitKind,
   s0Character,
+  S0_START_CLANS,
   s0Run,
   CONCEPT_CONVICTIONS,
   type S0Character,
@@ -171,9 +172,12 @@ Deno.serve(async (req) => {
       return problem("BAD_REQUEST", "Namnet ska vara 2–60 tecken.", { field: "seasonZero.name" });
     if (!inputs.tieName)
       return problem("BAD_REQUEST", "Skriv namnet på den du bryr dig om.", { field: "seasonZero.tieName" });
-    const run = s0Run(SEASON_ZERO, choices.slice(0, 60), inputs);
+    // Skaparna för klanerna som har kommit till staden (säsong II öppnar dem en i taget).
+    const { data: open } = await serviceClient().rpc("open_clans");
+    const clans = ((open as string[] | null) ?? S0_START_CLANS).filter((c): c is ClanId => c in CLANS);
+    const run = s0Run(SEASON_ZERO, choices.slice(0, 60), { ...inputs, clans });
     if (run.error || !run.done) return problem("BAD_REQUEST", "Säsong noll är inte färdigspelad.");
-    zero = s0Character(SEASON_ZERO, run.state, inputs);
+    zero = s0Character(SEASON_ZERO, run.state, { ...inputs, clans });
     const g: Gender = gender ?? "kvinna";
     const look = premadeFor(zero.draft.clan);
     b.draft = zero.draft;
@@ -691,6 +695,11 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     // (fjärde omtestet). Före säsongens slut, så att beskedet gäller frågan som den stod.
     // Föreståndarna gör det deras läge säger: berättar mer, döljer, pratar, slutar eller anmäler.
     if (chapterDone) await keepersReact(db, characterId).catch((e) => console.error("keepers", e));
+    // I en egen stad avgör fursten huvudfrågan när kapitlet tar slut, med det förslag som finns (Björn, 12 december).
+    if (chapterDone)
+      await db.rpc("solo_resolve_scenarios", { p_character: characterId }).then(({ error }) => {
+        if (error) console.error("solo_resolve_scenarios", error);
+      });
     if (chapterDone)
       await chapterWithoutYou(db, characterId).catch((e) => console.error("chapter_without_you", e));
     const season = chapterDone ? await closeSoloSeason(db, characterId) : null;

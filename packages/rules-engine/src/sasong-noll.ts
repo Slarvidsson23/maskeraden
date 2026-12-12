@@ -55,6 +55,8 @@ export type S0Effect =
 
 export type S0Condition =
   | { type: "sire"; clans: readonly ClanId[] }
+  /** Klanen går att spela i den här staden: säsong II öppnar Malkavian, Tremere och Gangrel en i taget. */
+  | { type: "open"; clan: ClanId }
   | { type: "concept"; concepts: readonly string[] }
   | { type: "flag"; key: string; value?: boolean }
   | { type: "conviction"; key: string; value?: boolean }
@@ -141,11 +143,23 @@ export const S0_START: S0State = {
   sire: null,
 };
 
-/** Skaparna som kan förvandla rollen: de fyra klaner som går att spela från början. */
-export const S0_CLANS: readonly ClanId[] = ["brujah", "nosferatu", "toreador", "ventrue"];
+/** Skaparna, en per klan. De fyra första går att spela från början; de andra när klanen har kommit till staden. */
+export const S0_CLANS: readonly ClanId[] = [
+  "brujah",
+  "nosferatu",
+  "toreador",
+  "ventrue",
+  "malkavian",
+  "tremere",
+  "gangrel",
+];
+/** Klanerna som går att spela från början. */
+export const S0_START_CLANS: readonly ClanId[] = ["brujah", "nosferatu", "toreador", "ventrue"];
 
-export function s0Meets(state: S0State, c: S0Condition): boolean {
+export function s0Meets(state: S0State, c: S0Condition, open: readonly ClanId[] = S0_START_CLANS): boolean {
   switch (c.type) {
+    case "open":
+      return open.includes(c.clan);
     case "sire":
       return !!state.sire && c.clans.includes(state.sire);
     case "concept":
@@ -161,10 +175,11 @@ export function s0Meets(state: S0State, c: S0Condition): boolean {
   }
 }
 
-/** Skaparen som rollens val har dragit till sig. Lika poäng avgörs av ordningen i S0_CLANS. */
-export function s0Sire(state: S0State): ClanId {
-  let best: ClanId = S0_CLANS[0]!;
-  for (const c of S0_CLANS) if ((state.clanScore[c] ?? 0) > (state.clanScore[best] ?? 0)) best = c;
+/** Skaparen som rollens val har dragit till sig, bland klanerna som går att spela. Lika poäng avgörs av ordningen. */
+export function s0Sire(state: S0State, open: readonly ClanId[] = S0_START_CLANS): ClanId {
+  const allowed = S0_CLANS.filter((c) => open.includes(c));
+  let best: ClanId = allowed[0] ?? S0_CLANS[0]!;
+  for (const c of allowed) if ((state.clanScore[c] ?? 0) > (state.clanScore[best] ?? 0)) best = c;
   return best;
 }
 
@@ -251,6 +266,8 @@ export interface S0Inputs {
   /** Rollens namn och bandets namn, som spelaren skriver dem. */
   name?: string;
   tieName?: string;
+  /** Klanerna som går att spela i staden. Utan dem de fyra från början. */
+  clans?: readonly ClanId[];
 }
 
 /** Byter {band}, {relation}, {skapare} och {namn} i en text. */
@@ -269,7 +286,8 @@ export function s0Text(season: S0Season, state: S0State, text: string, inputs: S
 function view(season: S0Season, state: S0State, id: string, step: number, inputs: S0Inputs): S0View | null {
   const sc = season.scenes[id];
   if (!sc) return null;
-  const variant = (sc.variants ?? []).find((v) => v.when.every((w) => s0Meets(state, w)));
+  const open = inputs.clans ?? S0_START_CLANS;
+  const variant = (sc.variants ?? []).find((v) => v.when.every((w) => s0Meets(state, w, open)));
   return {
     id,
     act: sc.act,
@@ -277,7 +295,7 @@ function view(season: S0Season, state: S0State, id: string, step: number, inputs
     title: sc.title,
     text: s0Text(season, state, variant?.text ?? sc.text, inputs),
     choices: sc.choices
-      .filter((c) => (c.when ?? []).every((w) => s0Meets(state, w)))
+      .filter((c) => (c.when ?? []).every((w) => s0Meets(state, w, open)))
       .map((c) => ({
         id: c.id,
         label: s0Text(season, state, c.label, inputs),
@@ -304,7 +322,7 @@ export function s0Run(season: S0Season, choices: readonly string[], inputs: S0In
     const sc = season.scenes[id];
     if (!sc) return { state, scene: null, done: false, error: { at: i, reason: "Scenen finns inte." } };
     const ch = sc.choices.find((c) => c.id === choices[i]);
-    if (!ch || !(ch.when ?? []).every((w) => s0Meets(state, w)))
+    if (!ch || !(ch.when ?? []).every((w) => s0Meets(state, w, inputs.clans ?? S0_START_CLANS)))
       return {
         state,
         scene: view(season, state, id, i, inputs),
@@ -315,7 +333,8 @@ export function s0Run(season: S0Season, choices: readonly string[], inputs: S0In
     id = ch.next ?? sc.next;
     // Skaparen bestäms när människans tid är slut, av det rollen har valt.
     const nextScene = season.scenes[id];
-    if (!state.sire && nextScene && nextScene.act !== "manniska") state = { ...state, sire: s0Sire(state) };
+    if (!state.sire && nextScene && nextScene.act !== "manniska")
+      state = { ...state, sire: s0Sire(state, inputs.clans ?? S0_START_CLANS) };
     if (id === "END") return { state, scene: null, done: true };
   }
   return { state, scene: view(season, state, id, choices.length, inputs), done: id === "END" };
@@ -338,7 +357,7 @@ const VIRTUE_BASE: Record<S0Virtue, number> = { conscience: 3, self_control: 3, 
 
 /** Rollformuläret och det rollen bär med sig, ur en färdig Säsong noll. */
 export function s0Character(season: S0Season, state: S0State, inputs: S0Inputs = {}): S0Character {
-  const clan = state.sire ?? s0Sire(state);
+  const clan = state.sire ?? s0Sire(state, inputs.clans ?? S0_START_CLANS);
   const conceptId = state.concept ?? CONCEPTS[0]!.id;
   const concept = CONCEPTS.find((c) => c.id === conceptId) ?? CONCEPTS[0]!;
   const draft = quickstart(conceptId, clan);
