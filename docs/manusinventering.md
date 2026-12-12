@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-129 berättelser, 571 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+134 berättelser, 585 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -147,7 +147,7 @@ Inga.
 | deeper | Lämna den orörd och gå upp igen. | – | – | – | kryptan.kistan | – | val |
 | deeper | Bryt sigillet. | – | – | – | – | – | slag |
 
-## Sista nattbussen (nattbussen)
+## Hållplatsen vid Södra torget (nattbussen)
 
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
@@ -173,7 +173,7 @@ Inga.
 | ghoul | Fråga vem hans herre är. | – | – | – | – | – | slag |
 | ghoul | Lämna honom i fred. | – | – | – | – | – | val |
 
-## Brevet i arkivet (stadsarkivet)
+## Brevet i Stadsarkivet (stadsarkivet)
 
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
@@ -457,7 +457,7 @@ Inga.
 |---|---|---|---|---|---|---|---|
 | start | Fråga Ruth om filmen, högt, så att hovet hör. | ruth, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att ingen vet att hon och Ruth känner varandra. | Ruth glömmer inte vem som frågade. Hovet glömmer inte hur hon svarade. | hovet.ruth-sakert-forvar | – | val |
 | start | Vänta tills mötet är slut och be Ruth om ett enskilt ord. | ruth, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att ingen vet att hon och Ruth känner varandra. | Ingen annan får veta vad hon sa. Inte heller att du frågade. | hovet.ruth-inte-hos-mig | – | slag |
-| start | Säg till Annika, när hon går, att Ruth aldrig förr har kallat henne fru Salo. | annika-salo, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att ingen vet att hon och Ruth känner varandra. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Det du säger kan komma tillbaka till Ruth. | hovet.ruth-och-annika | – | val |
+| start | Säg till Annika, när hon går, att Ruth aldrig förr har kallat henne fru Salo. | annika-salo, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att ingen vet att hon och Ruth känner varandra. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Det du säger kan komma tillbaka till Ruth. | hovet.ruth-och-annika | ruth-annika-fru-salo | val |
 | start | Fråga Tove Svarte vem som bad henne låta Annika vänta. | Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att ingen vet att hon och Ruth känner varandra. | Tove skriver ner att du frågade. | hovet.holm-dorren | – | slag |
 | start | Säg högt att det fanns ett vittne på kaj 4, och att han såg mer än en båt. | Viktor, ruth, carl-holm, viktor, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att ingen vet att hon och Ruth känner varandra. | Viktor blir någon hovet vet om. Det kan han inte ta tillbaka. | viktor.namnd | upprattelse-viktor-utpekad | val |
 | start | Lova inför hovet att filmen inte lämnar Vinterhamn. | ruth, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att ingen vet att hon och Ruth känner varandra. | Lämnar filmen staden är det ditt löfte som bröts. | hovet.loftet-om-filmen | – | val |
@@ -722,8 +722,8 @@ Inga.
 | card | Fråga om mannen med handskarna. | bo-vik | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | – | kaj4.bo-viks-kortparti | – | val |
 | card | Lova att inte säga något till Annika. | bo-vik | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | – | – | – | val |
 | card | Tacka och gå. | – | – | – | – | – | val |
-| annika | Säg att du vill hjälpa Viktor. | annika-salo | Att ingen vet att hon och Ruth känner varandra. | – | kaj4.osignerat-protokoll | – | val |
-| annika | Säg att du är från bolaget. | annika-salo | Att ingen vet att hon och Ruth känner varandra. | – | kaj4.osignerat-protokoll | – | slag |
+| annika | Säg att du vill hjälpa Viktor. | annika-salo | Att ingen vet att hon och Ruth känner varandra. | – | kaj4.osignerat-protokoll | ruth-annika-fru-salo | val |
+| annika | Säg att du är från bolaget. | annika-salo | Att ingen vet att hon och Ruth känner varandra. | – | kaj4.osignerat-protokoll | ruth-annika-fru-salo | slag |
 | annika | Säg att du gick fel och gå. | – | – | – | – | – | val |
 
 ## Den svarta boken (samtal-tove)
@@ -923,7 +923,7 @@ Inga.
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
 | start | Be furstinnan om ett enskilt ord, och berätta. | agnes-wrede, carl-holm, Agnes Wrede, Carl Holm, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. | Hon kan straffa budbäraren. | – | – | slag |
-| start | Säg ingenting. Låt Gustav välja själv. | Agnes Wrede, Carl Holm, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. | – | kranen.tystnad, kranen.gustav-reste | – | val |
+| start | Säg ingenting. Låt Gustav välja själv. | Agnes Wrede, Carl Holm, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. | – | kranen.tystnad, kranen.gustav-reste | vykortet-fran-kiel | val |
 | start | Berätta för Carl Holm, och låt honom avgöra. | carl-holm, Agnes Wrede, Carl Holm, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. | Gustav bad dig att inte göra just det. | – | – | val |
 
 ## Brödet vid dörrarna (brodet-vid-dorrarna)
@@ -1159,6 +1159,45 @@ Inga.
 |---|---|---|---|---|---|---|---|
 | start | Stanna vid grinden en stund och se vem som kommer till skiftet. | – | – | – | budg.arrendet | – | val |
 | start | Gå vidare. Hamnen är någon annans nu. | – | – | – | – | – | val |
+
+## Fru Salo (ruth-annika-fru-salo)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Fråga vem den andra kvinnan på bilden är. | annika-salo, Annika Salo | Att ingen vet att hon och Ruth känner varandra. | – | ruth-annika.bilden | ruth-annika-kaj-3 | val |
+| start | Fråga varför hon inte skrev under containern från natten med reservporten. | annika-salo, Annika Salo | Att ingen vet att hon och Ruth känner varandra. | – | ruth-annika.bilden | ruth-annika-kaj-3 | slag |
+| start | Låtsas att du inte såg bilden, och fråga om något annat. | annika-salo, Annika Salo | Att ingen vet att hon och Ruth känner varandra. | – | – | – | val |
+
+## Ruth vid kaj 3 (ruth-annika-kaj-3)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg att Annika har kvar fotografiet från 1999. | ruth, Ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | ruth-annika.natten | ruth-annika-brevet | val |
+| start | Säg att det inte är din sak, och sätt dig bredvid henne. | ruth, Ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | ruth-annika.natten | ruth-annika-brevet | val |
+| start | Säg att det här är något hovet skulle vilja veta. | ruth, Ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | Ruth glömmer inte den som pressar henne. | ruth-annika.natten | ruth-annika-brevet | val |
+
+## Det Annika skrev (ruth-annika-brevet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lägg tillbaka det under stenen. Det är inte till dig. | ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | ruth-annika.lamnade | – | val |
+| start | Ta det till Ruth och ge det till henne, oöppnat. | ruth, Annika Salo | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att ingen vet att hon och Ruth känner varandra. | – | ruth-annika.overlamnat, annika.brevet | – | val |
+| start | Läs det. | – | – | Det som är läst går inte att göra oläst. | ruth-annika.last | – | val |
+
+## Det sista draget (det-sista-draget)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg att det är hennes drag. | agnes-wrede, Agnes Wrede, Gustav Wrede | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att få komma hem utan att straffas för det han gjorde på isen. | – | kranen.sista-draget | – | val |
+| start | Säg att det är hans drag. | Agnes Wrede, Gustav Wrede | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att få komma hem utan att straffas för det han gjorde på isen. | – | kranen.sista-draget | – | val |
+| start | Säg att partiet är slut, och att ingen av dem vann. | agnes-wrede, Agnes Wrede, Gustav Wrede | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att få komma hem utan att straffas för det han gjorde på isen. | Furstinnan har inte bett om en dom. | kranen.sista-draget | – | val |
+
+## Vykortet från Kiel (vykortet-fran-kiel)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå till Väntsalen och flytta en svart bonde. | – | – | – | kranen.bonden | – | val |
+| start | Spara vykortet, och låt brädet vara. | – | – | – | – | – | val |
 
 ## Det du är skyldig Hassan (upprattelse-hassan-svek)
 
