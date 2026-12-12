@@ -33,5 +33,6 @@ export * from "./slutet.ts";
 export * from "./intrig.ts";
 export * from "./platskatalog.ts";
 export * from "./tidslinjer.ts";
+export * from "./manusinventering.ts";
 export * from "./bandet.ts";
 export * from "./nodvagen.ts";

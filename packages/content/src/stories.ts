@@ -24,6 +24,7 @@ import { KAJ4_KAPITLET } from "./kaj4-kapitlet.ts";
 import { FORSTA_NATTEN } from "./forsta-natten.ts";
 import { SIDOUPPDRAG_PLATSER } from "./sidouppdrag-platser.ts";
 import { ATERBESOK } from "./aterbesok.ts";
+import { withFollowups } from "./foljder.ts";
 import { UPPRATTELSER } from "./upprattelse.ts";
 import { VAVEN_BRODET } from "./vaven-brodet.ts";
 import { INGANGAR } from "./ingangar.ts";
@@ -544,9 +545,9 @@ export const STORY_PLACE: Readonly<Record<string, string>> = {
 };
 
 /** Alla berättelser, med avsikten på varje val (scenmallen) och platsen där de utspelar sig. */
-export const STORIES: readonly Story[] = ALL_STORIES.map(withIntents).map((s) =>
-  STORY_PLACE[s.id] ? { ...s, place: STORY_PLACE[s.id] } : s,
-);
+export const STORIES: readonly Story[] = ALL_STORIES.map(withIntents)
+  .map(withFollowups)
+  .map((s) => (STORY_PLACE[s.id] ? { ...s, place: STORY_PLACE[s.id] } : s));
 
 export function storyById(id: string): Story | undefined {
   return STORIES.find((s) => s.id === id);

@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "tokens": "pnpm --filter @maskeraden/ui tokens",
+    "manus": "node --experimental-strip-types scripts/manus/inventera.ts",
     "db:types": "supabase gen types typescript --local --schema public > apps/web/src/lib/database.types.ts",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
