@@ -142,7 +142,13 @@ describe("efteråt, också när samvetet inte prövas", () => {
 });
 
 describe("det inre livet P1: det som kommer tillbaka", () => {
-  const trace = { person: "Marta Ek", kind: "skada", place: "soderport", note: "Hon svimmade.", nightsAgo: 1 };
+  const trace = {
+    person: "Marta Ek",
+    kind: "skada",
+    place: "soderport",
+    note: "Hon svimmade.",
+    nightsAgo: 1,
+  };
   it("en människa rollen skadade nyligen kommer tillbaka som minne", () => {
     const c = innerCandidates(isak(8, { traces: [trace] }));
     expect(c.some((x) => x.line.includes("Marta Ek"))).toBe(true);
