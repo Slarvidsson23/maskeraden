@@ -65,4 +65,20 @@ describe("NG1 fokus vid Tillbaka", () => {
     await new Promise((r) => setTimeout(r, 1700));
     expect(document.activeElement?.tagName).toBe("H1");
   });
+  it("ett namngivet mål i en vy (mal-*) går att landa på (genomspelningen 12 dec)", () => {
+    expect(parseTarget("view:haven#mal-tillhall")).toEqual({
+      kind: "view",
+      view: "haven",
+      item: "mal-tillhall",
+    });
+    expect(fromHash("#/hov/mal-presentation").item).toBe("mal-presentation");
+  });
+  it("Tillbaka återger läsläget i listan", async () => {
+    document.body.innerHTML = "<main><h1>Staden</h1></main>";
+    window.history.replaceState(null, "", "#/karta");
+    (document.activeElement as HTMLElement | null)?.blur();
+    Object.defineProperty(window, "scrollY", { value: 640, configurable: true });
+    rememberOrigin();
+    expect((window.history.state as NavOrigin).y).toBe(640);
+  });
 });

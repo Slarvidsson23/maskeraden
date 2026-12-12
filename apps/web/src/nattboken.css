@@ -481,9 +481,14 @@
   }
 }
 @media (max-width: 1279px) {
+  /* Utan marginal läses det som hände före scenens nästa sida och dess val (genomspelningen 12 dec, mobil). */
   .scen-marginal {
-    border-top: 1px solid var(--line);
-    padding-top: var(--space-4, 16px);
+    order: -1;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: var(--space-4, 16px);
+  }
+  .scen-marginal:not(:has(.result-card)) {
+    display: none;
   }
 }
 /* Valen numreras som i en bok. */

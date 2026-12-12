@@ -69,7 +69,7 @@ export function HavenView(props: {
       <div className="mk-row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <div>
           <div className="overline">Tillhåll och rutiner</div>
-          <h1 className="t-display-l" style={{ margin: "6px 0 16px" }}>
+          <h1 id="mal-tillhall" tabIndex={-1} className="t-display-l" style={{ margin: "6px 0 16px" }}>
             {props.haven ? props.haven.name : "Där du sover"}
           </h1>
         </div>

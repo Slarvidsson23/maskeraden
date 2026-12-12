@@ -203,32 +203,24 @@ export function PageRail(props: {
         </section>
       )}
 
-      <section className="rail-block" aria-label="Kostar ingen tid">
-        <div className="rail-head">Kostar ingen tid</div>
-        {free.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            className="rail-link"
-            onClick={() => props.onGo(`view:map#story-${s.id}`)}
-          >
-            {s.title}
-            <span className="rail-sub">{s.area} · visa scenkort</span>
-          </button>
-        ))}
-        <button type="button" className="rail-link" onClick={() => props.onGo("view:scenes")}>
-          Tala med folk i en scen
-        </button>
-        <button type="button" className="rail-link" onClick={() => props.onGo("view:court")}>
-          Hovet, ärenden och salonger
-        </button>
-        <button type="button" className="rail-link" onClick={() => props.onGo("view:contacts")}>
-          Kontakter, bevis och begäranden
-        </button>
-        <button type="button" className="rail-link" onClick={() => props.onGo("view:businesses")}>
-          Sköt dina rörelser
-        </button>
-      </section>
+      {/* Högerspalten visar det som hör till sidan och nattens vägar; huvudmenyn leder till resten (genomspelningen
+          12 dec: samma fyra genvägar stod på varje sida). */}
+      {free.length > 0 && (
+        <section className="rail-block" aria-label="Kostar ingen tid">
+          <div className="rail-head">Kostar ingen tid</div>
+          {free.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className="rail-link"
+              onClick={() => props.onGo(`view:map#story-${s.id}`)}
+            >
+              {s.title}
+              <span className="rail-sub">{s.area} · visa scenkort</span>
+            </button>
+          ))}
+        </section>
+      )}
 
       {TIPS[props.view] && (
         <aside className="rail-block rail-tip">

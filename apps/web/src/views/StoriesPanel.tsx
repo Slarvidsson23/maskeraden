@@ -42,6 +42,8 @@ export function StoriesPanel(props: {
   onGo?: (to: string) => void;
   /** Rollen har inte valt sina löften än. Mänskliga scener säger då när löftena börjar gälla. */
   vowsPending?: boolean;
+  /** En berättelse har just tagit slut och dess sista sida visas: kartan och listorna får vänta (genomspelningen 12 dec). */
+  onFinale?: (open: boolean) => void;
 }) {
   const scope = props.scope ?? "city";
   const [busy, setBusy] = useState(false);
@@ -50,7 +52,22 @@ export function StoriesPanel(props: {
   const [confirming, setConfirming] = useState<string | null>(null);
   // Valet som skickats men inte besvarats: knappen och en rad under valen säger det (tredje omtestet).
   const [picking, setPicking] = useState<{ id: string; roll: boolean; slow: boolean } | null>(null);
-  const [filter, setFilter] = useState<string>("all");
+  // Filtret står kvar när spelaren läser en scen eller går in på en plats och sedan går tillbaka (genomspelningen 12 dec).
+  const [filter, setFilterRaw] = useState<string>(() => {
+    try {
+      return window.sessionStorage.getItem("berattelsefilter") ?? "all";
+    } catch {
+      return "all";
+    }
+  });
+  const setFilter = (f: string) => {
+    setFilterRaw(f);
+    try {
+      window.sessionStorage.setItem("berattelsefilter", f);
+    } catch {
+      /* privat läge: filtret gäller bara i den här vyn */
+    }
+  };
   const [error, setError] = useState<string | null>(null);
   const [echo, setEcho] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
@@ -59,6 +76,14 @@ export function StoriesPanel(props: {
   // Vägarna vidare som servern sa att valet öppnade. Saknas de (ett äldre svar) jämförs listan före och efter.
   const [opened, setOpened] = useState<StoryListItem[] | null>(null);
   const result = useRef<HTMLDivElement>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  // Berättelsens sista sida: utfallet och vägarna vidare står överst, och kartan väntar tills spelaren går tillbaka.
+  const [finale, setFinale] = useState(false);
+  const onFinale = props.onFinale;
+  useEffect(() => {
+    onFinale?.(finale);
+  }, [finale, onFinale]);
+  useEffect(() => () => onFinale?.(false), [onFinale]);
   const [journal, setJournal] = useState<JournalEntry[] | null>(null);
   const [journalError, setJournalError] = useState(false);
   const [journalTry, setJournalTry] = useState(0);
@@ -72,6 +97,7 @@ export function StoriesPanel(props: {
   // När en story börjar, till exempel från I natt, ska den synas och få fokus på sin rubrik.
   useEffect(() => {
     if (!running) return;
+    setFinale(false);
     here.current?.scrollIntoView({ block: "start" });
     heading.current?.focus({ preventScroll: true });
   }, [running]);
@@ -170,10 +196,18 @@ export function StoriesPanel(props: {
       setBefore(new Set((props.stories ?? []).filter((s) => s.status === "open").map((s) => s.id)));
       setOpened(r.data.opened ?? null);
     }
+    const ended = !r.data.current;
+    if (ended && scope === "city") setFinale(true);
     props.setCurrent(r.data.current);
     props.onDone();
-    // Utfallet ska synas där spelaren är, inte någonstans ovanför.
-    window.setTimeout(() => result.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
+    // Utfallet läses först, sedan scenens nästa sida och valen: sidan börjar om överst, och fokus står på det som
+    // hände när berättelsen är slut, annars på scenens rubrik (genomspelningen 12 dec).
+    window.setTimeout(() => {
+      if (scope === "city") window.scrollTo({ top: 0, behavior: "auto" });
+      else here.current?.scrollIntoView({ block: "start" });
+      if (ended) resultHeading.current?.focus({ preventScroll: true });
+      else heading.current?.focus({ preventScroll: true });
+    }, 60);
   }
 
   async function back() {
@@ -232,24 +266,26 @@ export function StoriesPanel(props: {
     );
   // Kategorierna som finns i listan just nu, i den ordning de är definierade.
   const kinds = Object.keys(STORY).filter((k) => list.some((s) => s.categories?.includes(k)));
-  const shown = filter === "all" ? list : list.filter((s) => s.categories?.includes(filter));
+  // Ett sparat filter som inte finns i den här staden visar allt.
+  const shown =
+    filter === "all" || !kinds.includes(filter) ? list : list.filter((s) => s.categories?.includes(filter));
   if (scope === "here" && !c && list.length === 0 && !echo) return null;
   // En annan berättelse pågår: samtalen får vänta.
   if (scope === "here" && !c && props.current) return null;
+  function closeResult() {
+    setEcho(null);
+    setNotes([]);
+    setBefore(null);
+    setOpened(null);
+    setFinale(false);
+  }
   const resultCard = (echo || notes.length > 0) && (
     <div ref={result} className={`mk-card outcome result-card${c ? "" : " result-final"}`} role="status">
       <div className="mk-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
-        <span className="overline">{c ? "Det som hände" : "Så gick det"}</span>
-        <button
-          className="btn btn-quiet"
-          aria-label="Stäng"
-          onClick={() => {
-            setEcho(null);
-            setNotes([]);
-            setBefore(null);
-            setOpened(null);
-          }}
-        >
+        <h3 ref={resultHeading} tabIndex={-1} className="overline" style={{ margin: 0 }}>
+          {c ? "Det som hände" : "Så gick det"}
+        </h3>
+        <button className="btn btn-quiet" aria-label="Stäng" onClick={closeResult}>
           ×
         </button>
       </div>
@@ -274,6 +310,13 @@ export function StoriesPanel(props: {
           onStart={(id) => void start(id)}
           onGo={props.onGo}
         />
+      )}
+      {!c && finale && (
+        <div className="mk-row" style={{ gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+          <button className="btn" onClick={closeResult}>
+            Tillbaka till staden
+          </button>
+        </div>
       )}
     </div>
   );

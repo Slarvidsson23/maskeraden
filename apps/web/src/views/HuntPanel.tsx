@@ -91,7 +91,7 @@ export function HuntPanel(props: {
   }
 
   return (
-    <section style={{ marginTop: 40 }} data-lots="jakt">
+    <section id="mal-jakt" tabIndex={-1} style={{ marginTop: 40, scrollMarginTop: 16 }} data-lots="jakt">
       <div className="mk-row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
         <h2 className="t-display-l" style={{ fontSize: 28, margin: 0 }}>
           Jaktmarker

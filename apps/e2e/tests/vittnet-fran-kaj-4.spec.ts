@@ -179,7 +179,9 @@ async function play(browser: Browser, pages: [string, Page][]) {
   await test.step("Alla möts vid kaj 4 och presenterar sig, utom Cleo", async () => {
     for (const p of [pAda, pBo, pSiv, pCleo]) {
       await go(p, "Karta");
-      await card(p, ".mk-card.place", "Kaj 4").getByRole("button", { name: "Gå in", exact: true }).click();
+      await card(p, ".mk-card.place", "Kaj 4")
+        .getByRole("button", { name: "Gå in på Kaj 4", exact: true })
+        .click();
       await expect(nav(p, "Scener")).toHaveAttribute("aria-current", "page");
     }
     for (const p of [pAda, pBo, pSiv]) {
