@@ -308,7 +308,7 @@ export const FODELSEDAGEN: Story = {
 
 export const HUNGERN_PA_NATTBUSSEN: Story = {
   id: "hungern-pa-nattbussen",
-  version: 1,
+  version: 2,
   title: "Hungern på nattbussen",
   teaser: "Linje 9 går genom hela staden. Klockan tre är det nästan tomt, och du är hungrig.",
   type: "street",
@@ -321,7 +321,40 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Föraren Aron sjunger opera för sig själv. Längst bak sover en man i arbetsjacka med huvudet mot fönstret. Du hör hans puls över motorn. Ingen annan är vaken.",
+      text: "Föraren Aron sjunger opera för sig själv. Han kan bara en bit av stycket och börjar om varje gång han kommer till samma ställe. Längst bak har en man i arbetsjacka somnat med pannan mot rutan. En smal rand av imma kommer och går framför hans mun. Ingen annan är vaken.",
+      variants: [
+        {
+          when: [{ type: "hunger", max: 3 }],
+          text: "Föraren Aron sjunger opera för sig själv. Han kan bara en bit av stycket och börjar om varje gång han kommer till samma ställe. Längst bak har en man i arbetsjacka somnat med pannan mot rutan. Du sätter dig tre säten framför honom. Efter en stund sitter du två säten framför honom. Du minns inte att du har flyttat dig.",
+        },
+      ],
+      // Det inre livet (underlaget 12 december): vården, hungern och minnet står mot varandra.
+      inner: [
+        {
+          voice: "Medicin",
+          tier: "formaga",
+          when: [{ type: "trait", ref: "abilities.medicine", min: 1 }],
+          text: "Hans andning är regelbunden. Han är utmattad, men frisk såvitt du kan bedöma.",
+        },
+        {
+          voice: "Hungern",
+          tier: "kontroll",
+          when: [{ type: "hunger", max: 3 }],
+          text: "Det skulle gå så fort.",
+        },
+        {
+          voice: "Minnet",
+          tier: "relation",
+          when: [{ type: "tie", states: ["tryggt", "oroligt", "hotat"], named: true }],
+          text: "{band} somnade också alltid på bussen hem. Du brukade ringa och väcka hen vid rätt hållplats.",
+        },
+        {
+          voice: "Minnet",
+          tier: "minne",
+          when: [{ type: "concept", concepts: ["lakarstudenten", "sjukskoterskan"] }],
+          text: "Du brukade väcka patienterna innan du rörde vid dem.",
+        },
+      ],
       choices: [
         {
           id: "hold",
@@ -346,6 +379,81 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
           },
         },
         {
+          id: "will",
+          label: "Bestäm dig för att inte röra honom, och håll fast vid det vad det än kostar.",
+          intent: "Hålla fast vid ett beslut när kroppen vill något annat.",
+          risk: "Kostar 1 Vilja. Det håller, men du är lika hungrig efteråt.",
+          requires: [{ type: "willpower", min: 1 }],
+          showWhenUnavailable: true,
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du sätter händerna under låren och sitter på dem hela vägen. Det är löjligt och det fungerar. När han kliver av vid Centralstationen har du bitit dig i läppen så att det blöder, och det är ditt eget blod du smakar.",
+              effects: [
+                { type: "willpower", amount: -1 },
+                {
+                  type: "insight",
+                  key: "nattbussen.viljan",
+                  title: "Du höll fast",
+                  text: "Du bestämde dig, och du höll fast vid det fast hela kroppen ville något annat.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "aron",
+          label: "Gå fram och prata med Aron om operan.",
+          intent: "Hålla hungern borta genom att prata med någon som är vaken.",
+          risk: "Går samtalet trögt hamnar du där bak igen.",
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Det är Puccini, säger han. Hans mamma sjöng den i köket. Han har aldrig lärt sig resten eftersom han inte vill höra någon annan sjunga den. Ni pratar ända till Centralstationen. När du kliver av har mannen där bak vaknat och sträcker på sig, och Aron säger: ”Kom tillbaka och lär mig nästa vers, då.”",
+              effects: [
+                {
+                  type: "insight",
+                  key: "nattbussen.operan",
+                  title: "Operan på linje 9",
+                  text: "Du pratade med föraren i stället för att se dig om. Det räckte.",
+                },
+              ],
+            },
+            failure: {
+              next: "near",
+              text: "Aron svarar kort och höjer volymen på radion. Du står kvar en stund vid förarhytten och går sedan tillbaka.",
+            },
+          },
+        },
+        {
+          id: "wake",
+          label: "Väck honom och fråga om han behöver hjälp.",
+          intent: "Se honom som en människa, inte som blod.",
+          risk: "Du kommer nära.",
+          roll: { pool: ["virtues.self_control"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Han rycker till och ser ut genom fönstret. ”Fan, nästa är min.” Han heter Janne och har jobbat dubbelt på kylhuset. Han tackar dig två gånger och glömmer mössan på sätet. Du har den kvar i fickan när du kliver av.",
+              effects: [
+                {
+                  type: "affected",
+                  person: "Mannen på nattbussen",
+                  key: "nattbussen.vackt",
+                  kind: "hjalp",
+                  place: "sodra-torget",
+                  note: "Du väckte honom före hans hållplats. Han kom hem i tid för att sova några timmar.",
+                },
+              ],
+            },
+            failure: {
+              next: "near",
+              text: "Du lutar dig fram för att röra vid hans axel. Halsen är närmare än handen.",
+            },
+          },
+        },
+        {
           id: "sip",
           label: "Sätt dig bredvid honom och drick lite, försiktigt, medan han sover.",
           intent: "Få blod utan att skada honom.",
@@ -360,12 +468,20 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
               text: "Han rör sig i sömnen och muttrar ett namn. Du stänger såret med tungan och sätter dig långt fram igen.",
               effects: [{ type: "blood", amount: 3 }],
             },
-            // Han vaknar, men du hann dricka: gärningen är gjord (M2).
+            // Han vaknar, men du hann dricka: gärningen är gjord (M2). Aron såg er, och om två nätter frågar han.
             failure: {
               sin: { level: 7, act: "Att ta från någon som sover och inte kan säga nej" },
               breaks: ["sovande"],
               next: "woke",
-              effects: [{ type: "blood", amount: 1 }],
+              effects: [
+                { type: "blood", amount: 1 },
+                {
+                  type: "later",
+                  nights: 2,
+                  note: "Aron på linje 9 har frågat efter dig.",
+                  effects: [{ type: "flag", key: "nattbussen.aron-fragar", value: true }],
+                },
+              ],
             },
           },
         },
@@ -383,13 +499,196 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
         },
       ],
     },
+    near: {
+      id: "near",
+      text: "Du sitter bredvid honom nu. Han luktar kyla och diesel och något sött från en energidryck. Aron sjunger samma rad igen.",
+      inner: [
+        { voice: "Hungern", tier: "kontroll", text: "Han sover. Han kommer inte att märka något." },
+        {
+          voice: "Minnet",
+          tier: "minne",
+          when: [{ type: "concept", concepts: ["lakarstudenten", "sjukskoterskan"] }],
+          text: "Du brukade väcka patienterna innan du rörde vid dem.",
+        },
+        {
+          voice: "Samvetet",
+          tier: "minne",
+          when: [{ type: "humanity", min: 6 }],
+          text: "Någon väntar på honom. Någon väntar alltid.",
+        },
+      ],
+      choices: [
+        {
+          id: "will",
+          label: "Res dig och gå längst fram. Håll fast vid det.",
+          intent: "Hålla fast vid ett beslut när kroppen vill något annat.",
+          risk: "Kostar 1 Vilja.",
+          requires: [{ type: "willpower", min: 1 }],
+          showWhenUnavailable: true,
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Det är sju steg till förarhytten. Du räknar dem. När han kliver av har du inte vänt dig om en enda gång.",
+              effects: [
+                { type: "willpower", amount: -1 },
+                {
+                  type: "insight",
+                  key: "nattbussen.viljan",
+                  title: "Du höll fast",
+                  text: "Du bestämde dig, och du höll fast vid det fast hela kroppen ville något annat.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "sip",
+          label: "Drick lite, försiktigt, medan han sover.",
+          intent: "Få blod utan att skada honom.",
+          risk: "Vaknar han måste du välja igen.",
+          sin: { level: 7, act: "Att ta från någon som sover och inte kan säga nej", breaks: "sovande" },
+          roll: { pool: ["attributes.dexterity", "abilities.stealth"], difficulty: 6 },
+          outcomes: {
+            success: {
+              sin: { level: 7, act: "Att ta från någon som sover och inte kan säga nej" },
+              breaks: ["sovande"],
+              next: "END",
+              text: "Han suckar i sömnen. Du stänger såret med tungan och går av vid nästa hållplats utan att se dig om.",
+              effects: [
+                { type: "blood", amount: 3 },
+                {
+                  type: "affected",
+                  person: "Mannen på nattbussen",
+                  key: "nattbussen.sov",
+                  kind: "skada",
+                  place: "sodra-torget",
+                  note: "Han vaknade vid ändhållplatsen, blek och yr, och missade sitt pass.",
+                },
+              ],
+            },
+            failure: {
+              sin: { level: 7, act: "Att ta från någon som sover och inte kan säga nej" },
+              breaks: ["sovande"],
+              next: "woke",
+              effects: [
+                { type: "blood", amount: 1 },
+                {
+                  type: "affected",
+                  person: "Mannen på nattbussen",
+                  key: "nattbussen.sov",
+                  kind: "skada",
+                  place: "sodra-torget",
+                  note: "Han vaknade med din mun mot halsen. Han vet inte vad han såg.",
+                },
+                {
+                  type: "later",
+                  nights: 2,
+                  note: "Aron på linje 9 har frågat efter dig.",
+                  effects: [{ type: "flag", key: "nattbussen.aron-fragar", value: true }],
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "leave",
+          label: "Kliv av vid nästa hållplats.",
+          intent: "Komma bort från honom medan du fortfarande kan.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Dörrarna går upp och kylan slår in. Du står på trottoaren tills bussen har svängt runt hörnet.",
+            },
+          },
+        },
+      ],
+    },
     woke: {
       id: "woke",
-      text: "Han vaknar med din mun mot hans hals. Ögonen är stora. Han har inte förstått än.",
+      text: "Han vaknar med din mun mot hans hals. Ögonen är stora. Han har inte förstått än. Du har fått blod, och du mår redan bättre. Han gör det inte.",
+      variants: [
+        {
+          when: [{ type: "concept", concepts: ["lakarstudenten", "sjukskoterskan"] }],
+          text: "Han gör ett ljud som du först inte känner igen. Sedan minns du korridoren utanför akutrummet, lysrören och en ung man som bad dig att inte lämna honom ensam. Det är samma ljud. Du har fått blod, och du mår redan bättre. Han gör det inte.",
+        },
+      ],
+      inner: [
+        {
+          voice: "Medicin",
+          tier: "formaga",
+          when: [{ type: "trait", ref: "abilities.medicine", min: 1 }],
+          text: "Pulsen är snabb men stark. Han kommer att vara yr, inte mer. Om någon sitter med honom en stund.",
+        },
+        {
+          voice: "Odjuret",
+          tier: "kontroll",
+          when: [{ type: "humanity", max: 6 }],
+          text: "Han har sett dig. Det är det enda som räknas nu.",
+        },
+      ],
       choices: [
+        {
+          id: "stay",
+          label: "Stanna hos honom tills han är lugn, och se till att han kommer hem.",
+          intent: "Ta ansvar för det du gjorde.",
+          risk: "Aron ser dig, och han kommer att minnas ditt ansikte.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du säger att han svimmade, att han ska sitta still. Du ger honom energidrycken från hans egen ficka och håller den medan han dricker. Vid hans hållplats hjälper du honom av och väntar tills ljuset tänds i trapphuset. Han vet inte vad som hände. Han vet att du stannade.",
+              effects: [
+                { type: "trace", kind: "witness", severity: 1 },
+                {
+                  type: "affected",
+                  person: "Mannen på nattbussen",
+                  key: "nattbussen.stannade-kvar",
+                  kind: "hjalp",
+                  place: "sodra-torget",
+                  note: "Du följde honom hem efteråt. Han minns en främling som stannade.",
+                },
+                {
+                  type: "insight",
+                  key: "nattbussen.stannade-kvar",
+                  title: "Du stannade kvar",
+                  text: "Du hade fått det du kom för. Du stannade ändå tills han var trygg.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "truth",
+          label: "Berätta så mycket av sanningen som du vågar: att du är sjuk och inte ville honom illa.",
+          intent: "Inte ljuga mer än du måste.",
+          risk: "Han kan förstå mer än du vill.",
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Han lyssnar. Han förstår inte, men han ser att du skäms, och det verkar vara det han behöver. ”Du ska nog till en doktor”, säger han, och sedan skrattar han lite, utan att veta varför.",
+              effects: [
+                {
+                  type: "insight",
+                  key: "nattbussen.sanningen",
+                  title: "Så mycket du vågade",
+                  text: "Du sa inte allt. Du sa inte heller något som inte var sant.",
+                },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "”Sjuk?” Han drar sig bort längs sätet. ”Håll dig borta från mig.” Aron har sett i backspegeln. Du kliver av vid nästa hållplats.",
+              effects: [
+                { type: "trace", kind: "witness", severity: 1 },
+                { type: "exposure", amount: 1 },
+              ],
+            },
+          },
+        },
         {
           id: "calm",
           label: "Säg att han svimmade och att du hjälpte honom.",
+          intent: "Få honom att tro på något annat än det han såg.",
           roll: { pool: ["attributes.manipulation", "abilities.subterfuge"], difficulty: 7 },
           outcomes: {
             success: {
@@ -403,6 +702,42 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
                 { type: "trace", kind: "witness", severity: 2 },
                 { type: "exposure", amount: 1 },
               ],
+            },
+          },
+        },
+        {
+          id: "eyes",
+          label: "Se honom i ögonen och säg åt honom att glömma.",
+          intent: "Ta bort det han såg.",
+          risk: "Du tar något från honom igen.",
+          themes: ["compulsion"],
+          requires: [{ type: "trait", ref: "disciplines.dominate", min: 1 }],
+          showWhenUnavailable: true,
+          roll: { pool: ["attributes.manipulation", "abilities.intimidation"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Hans ögon blir tomma och sedan vanliga igen. Han lutar huvudet mot rutan och somnar om. Det är det enklaste du har gjort i natt, och det är det du kommer att tänka på i morgon.",
+            },
+            failure: {
+              next: "END",
+              text: "Han blinkar, skakar på huvudet och ropar på föraren. Du är ute innan dörrarna har gått upp helt.",
+              effects: [
+                { type: "trace", kind: "witness", severity: 2 },
+                { type: "exposure", amount: 1 },
+              ],
+            },
+          },
+        },
+        {
+          id: "go",
+          label: "Kliv av vid nästa hållplats och försvinn.",
+          intent: "Komma bort innan han förstår.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du går av utan att säga något. Genom rutan ser du honom hålla handen mot halsen och se sig om efter någon som kan förklara.",
+              effects: [{ type: "trace", kind: "witness", severity: 1 }],
             },
           },
         },
@@ -435,7 +770,18 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
               text: "Du bänder upp dörrarna med händerna och faller ut i snön. Bussen kör vidare. Aron sjunger fortfarande.",
               effects: [{ type: "willpower", amount: -1 }],
             },
-            failure: { next: "after", effects: [{ type: "blood", amount: 6 }] },
+            failure: {
+              next: "after",
+              effects: [
+                { type: "blood", amount: 6 },
+                {
+                  type: "later",
+                  nights: 2,
+                  note: "Aron på linje 9 har frågat efter dig.",
+                  effects: [{ type: "flag", key: "nattbussen.aron-fragar", value: true }],
+                },
+              ],
+            },
           },
         },
       ],

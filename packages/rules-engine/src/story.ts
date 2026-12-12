@@ -4,6 +4,9 @@
  * Motorn är ren: servern ger tillståndet och verkställer effekterna.
  */
 import { isDeed } from "./rykte.ts";
+import type { InnerLine } from "./inre.ts";
+import { hungerLevel, INNER_TIERS } from "./inre.ts";
+import { generationLimits } from "./generation.ts";
 import { hasTrait, traitDice } from "./fortjanat.ts";
 import { chance, chanceLabel, roll, type Roll } from "./dice.ts";
 import type { Denied } from "./result.ts";
@@ -100,6 +103,14 @@ export type Condition =
   | { type: "tie_threat"; value?: boolean }
   /** Rollen har en insikt med den nyckeln. */
   | { type: "insight"; key: string; value?: boolean }
+  /** Rollens natur (V20-arketypens engelska namn), för det inre livet. */
+  | { type: "nature"; natures: readonly string[] }
+  /** Konceptet rollen skapades ur: livet innan. */
+  | { type: "concept"; concepts: readonly string[] }
+  /** Vilja kvar just nu, för val som kostar Vilja. */
+  | { type: "willpower"; min: number }
+  /** Hungerns nivå 0–10 (10 är mätt), som en andel av blodpoolen. */
+  | { type: "hunger"; min?: number; max?: number }
   /** Minst ett av villkoren: flera vägar in till samma scen (tredje omtestet). */
   | { type: "any"; of: readonly Condition[] };
 
@@ -397,6 +408,8 @@ export interface StoryNode {
    * ordning, skilda från den gemensamma texten. Två spelare kan läsa samma rum olika.
    */
   notices?: readonly { when: readonly Condition[]; text: string }[];
+  /** Det inre livet: rader för de inre rösterna, i underlagets lager (inre.ts). */
+  inner?: readonly InnerLine[];
   choices: readonly Choice[];
 }
 
@@ -477,6 +490,9 @@ export interface StoryContext {
   vows?: readonly string[];
   /** Löften rollen redan har brutit en gång. Förvandlingen visar första gången; kvittot säger när det händer igen. */
   brokenVows?: readonly string[];
+  /** Rollens natur och konceptet hon skapades ur, för det inre livet. */
+  nature?: string | null;
+  concept?: string | null;
 }
 
 /** Får spelaren möta valet med sina innehållsgränser? "Tonas ned" tillåter, "Inte alls" döljer. */
@@ -589,6 +605,19 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       return !!ctx.tie && (ctx.tie.threat ?? false) === (c.value ?? true);
     case "insight":
       return (ctx.insights ?? []).includes(c.key) === (c.value ?? true);
+    case "nature":
+      return !!ctx.nature && c.natures.includes(ctx.nature);
+    case "concept":
+      return !!ctx.concept && c.concepts.includes(ctx.concept);
+    case "willpower":
+      return ctx.sheet.willpowerCur >= c.min;
+    case "hunger": {
+      const lvl = hungerLevel(
+        ctx.sheet.bloodCur,
+        generationLimits(ctx.sheet.tempGeneration ?? ctx.sheet.generation ?? 13).maxBlood,
+      );
+      return (c.min === undefined || lvl >= c.min) && (c.max === undefined || lvl <= c.max);
+    }
     case "any":
       return c.of.some((x) => meets(ctx, x));
   }
@@ -709,6 +738,8 @@ function lockedHint(c: Choice, ctx: StoryContext): string | null {
       return "Bara när du inte är hungrig.";
     case "blood":
       return `Kräver ${unmet.min} blod.`;
+    case "willpower":
+      return `Kräver ${unmet.min} Vilja.`;
     case "clan":
       return "Inte för din klan.";
     case "humanity":
@@ -954,6 +985,12 @@ function endsHere(node: StoryNode): boolean {
 export function validateStory(story: Story): string[] {
   const problems: string[] = [];
   if (!story.nodes[story.entry]) problems.push(`Startnoden ${story.entry} finns inte.`);
+  // Det inre livet: varje rad har en röst, ett lager och en text.
+  for (const node of Object.values(story.nodes))
+    for (const l of node.inner ?? []) {
+      if (!l.voice.trim() || !l.text.trim()) problems.push(`${node.id}: en inre rad saknar röst eller text.`);
+      if (!INNER_TIERS.includes(l.tier)) problems.push(`${node.id}: lagret ${l.tier} finns inte.`);
+    }
 
   // Nåbart: bara det som går att nå från startnoden räknas.
   const reached = new Set<string>();

@@ -256,6 +256,8 @@ export interface StoryView {
   choices: StoryChoice[];
   /** En inre röst som tar ordet i scenen: Odjuret, Samvetet, Hungern och de andra. */
   voice?: { id: string; name: string; line: string } | null;
+  /** De inre rösterna i underlagets ordning: oftast en, ibland två som står mot varandra. */
+  voices?: { id: string; name: string; line: string; tier?: string }[];
   /** Hur scenen läses: hovet, den privata scenen eller gatan. */
   register?: "court" | "private" | "street";
   /** Vilka som är närvarande. */
