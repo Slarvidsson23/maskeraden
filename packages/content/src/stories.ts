@@ -24,6 +24,7 @@ import { KAJ4_KAPITLET } from "./kaj4-kapitlet.ts";
 import { FORSTA_NATTEN } from "./forsta-natten.ts";
 import { SIDOUPPDRAG_PLATSER } from "./sidouppdrag-platser.ts";
 import { ATERBESOK } from "./aterbesok.ts";
+import { UPPRATTELSER } from "./upprattelse.ts";
 import { VAVEN_BRODET } from "./vaven-brodet.ts";
 import { INGANGAR } from "./ingangar.ts";
 import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
@@ -495,6 +496,7 @@ const ALL_STORIES: readonly Story[] = [
   ...withClans([...VAVEN, ...VAVEN_KRANEN, ...VAVEN_BRODET]),
   ...SIDOUPPDRAG_PLATSER,
   ...ATERBESOK,
+  ...UPPRATTELSER,
 ];
 
 /**
@@ -534,6 +536,11 @@ export const STORY_PLACE: Readonly<Record<string, string>> = {
   "den-andra-muggen": "nattkliniken",
   "jonas-pa-nattskiftet": "kaj-4",
   "kenneth-vid-landgangen": "farjeterminalen",
+  "upprattelse-hassan-svek": "nattkliniken",
+  "upprattelse-jonas-drack": "kaj-4",
+  "upprattelse-kenneth-kon": "nattkliniken",
+  "upprattelse-brodet-granden": "sodra-torget",
+  "upprattelse-viktor-utpekad": "kaj-4",
 };
 
 /** Alla berättelser, med avsikten på varje val (scenmallen) och platsen där de utspelar sig. */

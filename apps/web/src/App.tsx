@@ -1,5 +1,6 @@
 import { AmbitionCard, HumanityCard, PromisesCard, VowsCard } from "./views/Manniskan.tsx";
 import { TimeCard } from "./views/DinTid.tsx";
+import { PaverkadeCard } from "./views/Paverkade.tsx";
 import { PhoneDock, PhoneView } from "./views/Telefonen.tsx";
 import { RestartCard, RestButton } from "./views/Vila.tsx";
 import { ModeContext, useGameModeLoader } from "./lib/mode.ts";
@@ -758,6 +759,7 @@ function Game(props: { session: SessionState }) {
           onDeleted={() => void client.auth.signOut()}
         />
         <PromisesCard client={client} characterId={active.id} refresh={pilotTick} onGo={goTo} />
+        <PaverkadeCard client={client} characterId={active.id} refresh={pilotTick} />
         <PersonasPanel
           client={client}
           characterId={active.id}
