@@ -18,6 +18,7 @@ export const WANTS: Readonly<Record<string, string>> = {
   "Gustav Wrede": "Att få komma hem utan att straffas för det han gjorde på isen.",
   Hassan: "Att någon ser honom, och att den andra muggen inte står kvar full.",
   "Henrietta Löwe": "Att salongen är där hovet bestämmer vad som är sant.",
+  "Ingrid Malm": "Att Camarillan får veta vem som håller Vinterhamn, och att svaret går att skriva i en bok.",
   "Inez Sand": "Att blodet räcker utan att någon upptäcker vem hon arbetar åt.",
   Jonas: "Att få sova igen, och att det han skrev ner skyddar honom.",
   Kenneth: "Att maten når dem den är till för, vad tullen än säger.",

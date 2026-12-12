@@ -391,6 +391,7 @@ export const VAD_FURSTEN_INTE_VET: Story = {
                   belief: "diskret",
                   note: "Berättade om Gustav.",
                 },
+                { type: "deed", deed: "talade-sanning", circles: ["hovet"] },
               ],
             },
             failure: {
@@ -431,6 +432,7 @@ export const VAD_FURSTEN_INTE_VET: Story = {
                   text: "Gustav Wrede tog färjan till Kiel. Ingen vid hovet vet att han levde.",
                   certainty: "säker",
                 },
+                { type: "deed", deed: "holl-tyst" },
               ],
             },
           },
@@ -459,6 +461,7 @@ export const VAD_FURSTEN_INTE_VET: Story = {
                   belief: "användbar",
                   note: "Kom till honom med Gustav.",
                 },
+                { type: "deed", deed: "brot-lofte", circles: ["hovet"] },
               ],
             },
           },

@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-135 berättelser, 590 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+147 berättelser, 626 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1150,7 +1150,7 @@ Inga.
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
 | start | Ta kuvertet. | – | – | Den som tar betalt har sålt något. Det vet han, och snart fler. | budg.kajbolaget.pengar | – | val |
-| start | Fråga honom vad Carl Holm får för pengarna. | – | – | – | budg.holm-bakom | budg-garanten | slag |
+| start | Fråga honom vad Carl Holm får för pengarna. | – | – | – | budg.holm-bakom | budg-garanten, sand-forhoret | slag |
 | start | Gå därifrån utan att svara. | – | – | – | – | – | val |
 
 ## Garanten (budg-garanten)
@@ -1169,6 +1169,102 @@ Inga.
 |---|---|---|---|---|---|---|---|
 | start | Stanna vid grinden en stund och se vem som kommer till skiftet. | – | – | – | budg.arrendet | – | val |
 | start | Gå vidare. Hamnen är någon annans nu. | – | – | – | – | – | val |
+
+## Tiondet (tiond-boken)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Fråga högt om du får se boken. | carl-holm, Carl Holm, seneschal, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Seneschalen glömmer inte vem som frågar. | tiond.borjat, tiond.fragade | tiond-andra-boken, tiond-avrakningen, tiond-tove | val |
+| start | Räkna efter i huvudet medan han läser. | Carl Holm, seneschal, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | tiond.borjat, tiond.containern | tiond-andra-boken, tiond-avrakningen, tiond-tove | slag |
+| start | Lyssna och säg ingenting. | Carl Holm, seneschal, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | tiond.borjat | tiond-andra-boken, tiond-avrakningen, tiond-tove | val |
+
+## Den andra boken (tiond-andra-boken)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå in mellan två rundor. | carl-holm | Att hamnen förblir tyst och att mötet går lugnt. | Blir du sedd är det seneschalens rum du var i. | tiond.sedd | – | slag |
+| start | Sök i arkivet i stället. Den som för två böcker lämnar spår i den tredje. | – | – | – | tiond.andra-boken | sand-forhoret, tiond-avrakningen | slag |
+| start | Låt dörren vara. | – | – | – | – | – | val |
+| boken | Ta boken med dig. | carl-holm | Att hamnen förblir tyst och att mötet går lugnt. | Saknas den vet han det före gryningen. | tiond.andra-boken, tiond.boken-tagen | sand-forhoret, tiond-avrakningen | val |
+| boken | Läs den, lägg tillbaka den och gå. | – | – | – | tiond.andra-boken | sand-forhoret, tiond-avrakningen | val |
+
+## Toves kalkyl (tiond-tove)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg att du kan föra boken. | tove-svarte, Tove Svarte, Ventrues primogen | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Den som för boken svarar för den. | tiond.tove | tiond-avrakningen | val |
+| start | Fråga vem som får läsa boken utom hon. | Tove Svarte, Ventrues primogen | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | tiond.tove, tiond.toves-sakerhet | tiond-avrakningen | slag |
+| start | Säg nej. Tiondet är inte din sak. | Tove Svarte, Ventrues primogen | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | – | – | val |
+
+## Ersättningen från 2009 (tiond-marit)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lova att tiondet ska betala de tre familjerna först. | Marit Berg, marit-berg | Att den som ingen letade efter får ett ljus, och att facket får veta vad som hände. | Ett löfte till en människa om något som hovet avgör. | tiond.marit.lofte, tiond.marit | tiond-avrakningen | val |
+| start | Fråga om familjerna, och lyssna. | – | – | – | tiond.familjerna | – | val |
+| start | Säg att det här inte är något du kan påverka. | – | – | – | – | – | val |
+
+## Avräkningen (tiond-avrakningen)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg att boken har stämt i trettio år, och att seneschalen ska behålla den. | carl-holm, Agnes Wrede, furste, Carl Holm, seneschal, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | – | – | val |
+| start | Säg att hovet behöver en fogde med en egen bok, och att du kan vara den. | Agnes Wrede, furste, Carl Holm, seneschal, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Den som för boken svarar för den inför hovet. | tiond.fogde | – | val |
+| start | Säg att tiondet först ska betala de tre familjerna från 2009. | Agnes Wrede, furste, Carl Holm, seneschal, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Hovet tycker inte om att höra om människors pengar. | – | – | val |
+| start | Säg vart containern har gått varje kvartal sedan 2009. | carl-holm, Agnes Wrede, furste, Carl Holm, seneschal, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Det här förlåter han aldrig. | tiond.avslojat | – | val |
+
+## Efter tiondet (tiond-efterat)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Öppna den. | – | – | – | tiond.containern-oppnad | – | val |
+| start | Gå därifrån. | – | – | – | – | – | val |
+
+## Arkonten (sand-arkonten)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå fram och presentera dig. | Ingrid Malm, arkont, Agnes Wrede, furste, Carl Holm, seneschal, hovet | Att Camarillan får veta vem som håller Vinterhamn, och att svaret går att skriva i en bok. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. | – | sand.borjat, sand.presenterad | sand-agnes, sand-forhoret, sand-holm, sand-vem-talar | slag |
+| start | Se vem som går fram till henne först. | Ingrid Malm, arkont, Agnes Wrede, furste, Carl Holm, seneschal, hovet | Att Camarillan får veta vem som håller Vinterhamn, och att svaret går att skriva i en bok. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. | – | sand.borjat, sand.holm-forst | sand-agnes, sand-forhoret, sand-holm, sand-vem-talar | val |
+
+## Förhöret (sand-forhoret)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Berätta det du vet, så som det var. | Ingrid Malm, arkont | Att Camarillan får veta vem som håller Vinterhamn, och att svaret går att skriva i en bok. | Sanningen om kaj 4 är inte bara din. | sand.sanning | sand-vem-talar | val |
+| start | Säg att hovet har avgjort saken och att den är stängd. | Ingrid Malm, arkont | Att Camarillan får veta vem som håller Vinterhamn, och att svaret går att skriva i en bok. | – | sand.skyddade | – | slag |
+| start | Säg att hon borde fråga seneschalen vem som äger Kajbolaget. | carl-holm, Ingrid Malm, arkont | Att hamnen förblir tyst och att mötet går lugnt. Att Camarillan får veta vem som håller Vinterhamn, och att svaret går att skriva i en bok. | Carl Holm får veta vem som pekade. | sand.pekade-holm | – | val |
+
+## Furstinnans begäran (sand-agnes)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg att du talar för staden, om det behövs. | agnes-wrede, Agnes Wrede, furste | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. | Faller hon, faller du med henne. | sand.agnes | sand-vem-talar | val |
+| start | Säg att staden behöver höra det av henne själv. | Agnes Wrede, furste | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. | – | sand.agnes-sjalv | – | val |
+| start | Säg att du behöver tänka. | Agnes Wrede, furste | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. | – | – | – | val |
+
+## Seneschalens erbjudande (sand-holm)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg att du talar med arkonten. | carl-holm, Carl Holm, seneschal | Att hamnen förblir tyst och att mötet går lugnt. | Det här är att svika furstinnan. | sand.holm-avtal | – | val |
+| start | Säg nej och gå. | carl-holm, Carl Holm, seneschal | Att hamnen förblir tyst och att mötet går lugnt. | – | – | – | val |
+| start | Gå raka vägen till furstinnan och berätta. | agnes-wrede, carl-holm, Carl Holm, seneschal | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. | – | sand.varnade | – | val |
+
+## Vem talar för Vinterhamn? (sand-vem-talar)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg att du talar för Vinterhamn. | Ingrid Malm, arkont, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, hovet | Att Camarillan får veta vem som håller Vinterhamn, och att svaret går att skriva i en bok. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | Det är ditt namn i hennes bok från och med nu. | – | – | val |
+| start | Säg att furstinnan talar för staden, och ingen annan. | Ingrid Malm, arkont, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, hovet | Att Camarillan får veta vem som håller Vinterhamn, och att svaret går att skriva i en bok. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | – | – | val |
+| start | Säg att Vinterhamn behöver Camarillans hjälp. | agnes-wrede, Ingrid Malm, arkont, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att Camarillan får veta vem som håller Vinterhamn, och att svaret går att skriva i en bok. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | Furstinnan glömmer det aldrig, om hon får chansen. | – | – | val |
+
+## När arkonten har rest (sand-efterat)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå upp i trappan och se ut över hallen. | – | – | – | sand.trappan | – | val |
+| start | Gå ut i staden. | – | – | – | – | – | val |
 
 ## Fru Salo (ruth-annika-fru-salo)
 

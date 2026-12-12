@@ -349,6 +349,12 @@ insert into public.scenario_outcome (scenario_id, key, title, description, effec
    '[{"type": "news", "text": "Hamnens nya arrendator presenteras, med en garant som ingen hade räknat med."}]')
 on conflict do nothing;
 
+-- Säsong II, akt 2 (Tiondet), som startar när budgivningen är avgjord, och säsong III (Sändebudet). Funktionen
+-- räknar id:n ur krönikans prefix, så att varje ny stad får samma akter. Skrivet som en uppdatering som inte ändrar
+-- något, eftersom startdatan också körs i ett DO-block och i build_world.
+update public.season set status = status
+ where id = '01938000-0000-7000-8000-000000000802' and public.seed_later_acts(chronicle_id);
+
 -- Kartan: områden och platser på ett rutnät 0–100. Kartan visar aldrig var någon är.
 update public.area set map_x = v.x, map_y = v.y
   from (values ('gamla-stan', 30, 35), ('soderport', 22, 62), ('centralstationen', 45, 55), ('kajerna', 72, 40),

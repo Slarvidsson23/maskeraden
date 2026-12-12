@@ -21,6 +21,14 @@ export const CHAPTER_WITHOUT_YOU: Readonly<Record<string, AbsenceLine>> = {
     npc: "carl-holm",
     text: "När du inte var där tog kapitlet slut utan att du gick i borgen för något anbud. Carl Holm skrev i protokollet att hovet räknar med att fursten själv blir garant om ingen annan blir det. Då är det hon som bestämmer villkoren för hamnen, och den som höll sig undan har inget att säga om dem. {klockor}",
   },
+  tiondet: {
+    npc: "carl-holm",
+    text: "När du inte var där tog kapitlet slut utan att du sa något om tiondet. Carl Holm skrev i protokollet att boken förs som förut tills någon säger något annat. Den som tjänar på det är han: varje kvartal utan fråga går en container till Holm & Söner, och ersättningen från 2009 väntar ett år till. {klockor}",
+  },
+  sandebudet: {
+    npc: "carl-holm",
+    text: "När du inte var där tog kapitlet slut utan att någon av natten talade med arkonten. Carl Holm åt middag med henne två gånger. Arkonten frågar inte längre vem som talar för Vinterhamn; hon frågar vem som skulle förvalta den. {klockor}",
+  },
 };
 
 /** Beskedet för en fråga, med klockornas läge. Saknas en egen rad blir det ett allmänt besked med frågan. */

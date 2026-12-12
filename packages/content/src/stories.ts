@@ -27,6 +27,8 @@ import { ATERBESOK } from "./aterbesok.ts";
 import { DOMEN_OCH_EPILOGER } from "./domen-och-epiloger.ts";
 import { INRE_LIVET } from "./inre-livet.ts";
 import { SASONG_II } from "./sasong-ii.ts";
+import { TIONDET_AKT } from "./tiondet.ts";
+import { SANDEBUDET } from "./sandebudet.ts";
 import { RUTH_OCH_ANNIKA } from "./ruth-och-annika.ts";
 import { withFollowups } from "./foljder.ts";
 import { UPPRATTELSER } from "./upprattelse.ts";
@@ -524,6 +526,8 @@ const ALL_STORIES: readonly Story[] = [
   ...DOMEN_OCH_EPILOGER,
   ...INRE_LIVET,
   ...SASONG_II,
+  ...TIONDET_AKT,
+  ...SANDEBUDET,
   ...RUTH_OCH_ANNIKA,
   ...UPPRATTELSER,
   ...HARPYORNA,
