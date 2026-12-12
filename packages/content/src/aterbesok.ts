@@ -450,11 +450,11 @@ export const OPERAN_PA_LINJE_9: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Du hör operasången innan du ser bussen. Aron känner igen dig när du kliver på. ”Du var väl med häromnatten? Han som blev dålig har hört av sig till bolaget. Han undrade om någon visste vad som hände.” Föraren väntar på att du ska svara. Bakom honom sitter en kvinna och sover med huvudet mot rutan.",
+      text: "Du hör operasången innan du ser bussen. Aron känner igen dig när du kliver på. ”Du var väl med häromnatten? Han som blev dålig, Janne, har hört av sig till bolaget. Han undrade om någon visste vad som hände.” Föraren väntar på att du ska svara. Bakom honom sitter en kvinna och sover med huvudet mot rutan.",
       variants: [
         {
           when: [{ type: "insight", key: "nattbussen.stannade-kvar" }],
-          text: "Du hör operasången innan du ser bussen. Aron känner igen dig när du kliver på och sänker radion. ”Det var du som stannade med honom. Han har hört av sig till bolaget. Han ville tacka den som följde honom hem, och fråga vad det var som hände.” Föraren väntar på att du ska svara.",
+          text: "Du hör operasången innan du ser bussen. Aron känner igen dig när du kliver på och sänker radion. ”Det var du som stannade med Janne. Han har hört av sig till bolaget. Han ville tacka den som följde honom hem, och fråga vad det var som hände.” Föraren väntar på att du ska svara.",
         },
       ],
       inner: [
@@ -483,7 +483,7 @@ export const OPERAN_PA_LINJE_9: Story = {
               effects: [
                 {
                   type: "affected",
-                  person: "Mannen på nattbussen",
+                  person: "Janne Lund",
                   key: "nattbussen.ursakt",
                   kind: "hjalp",
                   place: "sodra-torget",

@@ -519,7 +519,11 @@ export function aftermathKind(ctx: StoryContext, conscienceHeld = false): Afterm
   return "nastan-borta";
 }
 
-const lower = (s: string) => (s ? s[0]!.toLowerCase() + s.slice(1) : s);
+/** En beskrivning ("Mannen på bussen") skrivs med liten bokstav mitt i en mening; ett namn ("Janne Lund") inte. */
+const lower = (s: string) => {
+  const [first, second] = s.split(" ");
+  return second && second[0] === second[0]!.toLowerCase() ? first![0]!.toLowerCase() + s.slice(1) : s;
+};
 
 /**
  * Raden efteråt, när rollen har skadat någon. Den sista sorten säger det genom det som saknas: spelaren ska ibland

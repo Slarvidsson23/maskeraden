@@ -289,7 +289,7 @@ export const ARKIVET: Story = {
 
 export const FARJAN: Story = {
   id: "sista-farjan",
-  version: 1,
+  version: 2,
   title: "Sista färjan",
   teaser:
     "En lastbil på Färjeläget ska ombord i natt. Föraren har fått betalt för att inte titta i lastutrymmet.",
@@ -335,18 +335,18 @@ export const FARJAN: Story = {
             },
             success: {
               next: "END",
-              text: "”Kylda lådor till Tallinn”, säger han. ”Blodbanker betalar bra för det som ingen räknar. Det står Nattkliniken på dem, om du undrar.”",
+              text: "”Kylda lådor till Tallinn”, säger han. ”Blodbanker betalar bra för det som ingen räknar. Det står Nattkliniken på dem, om du undrar. Fraktsedeln är undertecknad av en Inez.”",
               effects: [
                 {
                   type: "knowledge",
                   key: "farjan.blodlasten",
                   title: "Blodlasten på Färjeläget",
-                  text: "En lastbil med kylboxar märkta Nattkliniken skulle med färjan till Tallinn. Föraren hade fått betalt för att inte titta i lastutrymmet.",
+                  text: "En lastbil med kylboxar märkta Nattkliniken skulle med färjan till Tallinn. Fraktsedeln var undertecknad av Inez Sand. Föraren hade fått betalt för att inte titta i lastutrymmet.",
                   certainty: "trolig",
                 },
                 {
                   type: "rumor",
-                  claim: "Någon smugglar ut kylda blodpåsar med färjan från Färjeläget.",
+                  claim: "Inez Sand på Nattkliniken smugglar ut kylda blodpåsar med färjan från Färjeläget.",
                   source: "en lastbilschaufför",
                   teller: "en chaufför på Färjeläget",
                 },
@@ -358,7 +358,7 @@ export const FARJAN: Story = {
     },
     cargo: {
       id: "cargo",
-      text: "Lastutrymmet är kallt. Kylboxar, märkta med nattklinikens logga. Blodpåsar, hundratals.",
+      text: "Lastutrymmet är kallt. Kylboxar, märkta med Nattklinikens logga. Blodpåsar, hundratals. I en plastficka på den översta boxen sitter fraktsedeln, undertecknad Inez Sand, med en handstil som är lite för noggrann.",
       choices: [
         {
           id: "take",
@@ -387,14 +387,14 @@ export const FARJAN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Du stänger luckan och skriver upp registreringsnumret. Lastbilen rullar ombord tio minuter senare. Numret står i din anteckningsbok. Sheriffen tar emot tips från den som vet något.",
+              text: "Du stänger luckan och skriver upp registreringsnumret och namnet på fraktsedeln. Lastbilen rullar ombord tio minuter senare. Sheriffen tar emot tips från den som vet något, och namnet Inez Sand kommer att betyda något för henne.",
               effects: [
                 { type: "flag", key: "farjan.blod", value: true },
                 {
                   type: "knowledge",
                   key: "farjan.blodlasten",
                   title: "Blodlasten på Färjeläget",
-                  text: "En lastbil med kylboxar märkta Nattkliniken skulle med färjan till Tallinn. Föraren hade fått betalt för att inte titta i lastutrymmet.",
+                  text: "En lastbil med kylboxar märkta Nattkliniken skulle med färjan till Tallinn. Fraktsedeln var undertecknad Inez Sand. Om det var hon som skrev under är en annan fråga.",
                   certainty: "säker",
                 },
               ],

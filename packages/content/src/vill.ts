@@ -25,7 +25,7 @@ export const WANTS: Readonly<Record<string, string>> = {
   Leif: "Att bli frisk nog att stå i kön igen, utan att behöva tacka någon.",
   Lisen: "Ett jobb som håller, och att någon räknar henne när hon saknas.",
   "Mannen med två par vantar": "Skor som håller, och att få bestämma själv vem han följer med.",
-  "Mannen på nattbussen": "Att komma hem efter passet.",
+  "Janne Lund": "Att komma hem efter passet.",
   "Mannen sist i matkön": "Att få äta i fred utan att någon ser på honom.",
   "Margit Sjöö": "Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna.",
   "Marit Berg": "Att den som ingen letade efter får ett ljus, och att facket får veta vad som hände.",

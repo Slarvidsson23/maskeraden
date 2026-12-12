@@ -439,7 +439,7 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
               effects: [
                 {
                   type: "affected",
-                  person: "Mannen på nattbussen",
+                  person: "Janne Lund",
                   key: "nattbussen.vackt",
                   kind: "hjalp",
                   place: "sodra-torget",
@@ -558,7 +558,7 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
                 { type: "blood", amount: 3 },
                 {
                   type: "affected",
-                  person: "Mannen på nattbussen",
+                  person: "Janne Lund",
                   key: "nattbussen.sov",
                   kind: "skada",
                   place: "sodra-torget",
@@ -574,7 +574,7 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
                 { type: "blood", amount: 1 },
                 {
                   type: "affected",
-                  person: "Mannen på nattbussen",
+                  person: "Janne Lund",
                   key: "nattbussen.sov",
                   kind: "skada",
                   place: "sodra-torget",
@@ -640,7 +640,7 @@ export const HUNGERN_PA_NATTBUSSEN: Story = {
                 { type: "trace", kind: "witness", severity: 1 },
                 {
                   type: "affected",
-                  person: "Mannen på nattbussen",
+                  person: "Janne Lund",
                   key: "nattbussen.stannade-kvar",
                   kind: "hjalp",
                   place: "sodra-torget",
