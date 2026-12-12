@@ -59,15 +59,19 @@ update public.place p set area_id = a.id
 
 -- Hovet: ämbeten. Fursten, seneschalen och sheriffen är bifigurer tills spelare tar över.
 insert into public.office (chronicle_id, kind, name, piece, scope_clan, sort) values
-  ('01938000-0000-7000-8000-000000000001', 'prince', 'Furste', '♔', null, 1),
-  ('01938000-0000-7000-8000-000000000001', 'seneschal', 'Seneschal', '♕', null, 2),
-  ('01938000-0000-7000-8000-000000000001', 'harpy', 'Harpya', '♗', null, 3),
-  ('01938000-0000-7000-8000-000000000001', 'sheriff', 'Sheriff', '♘', null, 4),
-  ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Brujah', '♖', 'brujah', 5),
-  ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Nosferatu', '♖', 'nosferatu', 6),
-  ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Toreador', '♖', 'toreador', 7),
-  ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Ventrue', '♖', 'ventrue', 8),
-  ('01938000-0000-7000-8000-000000000001', 'herald', 'Härold', '♙', null, 9)
+  ('01938000-0000-7000-8000-000000000001', 'prince', 'Furste', '♔', null, 10),
+  ('01938000-0000-7000-8000-000000000001', 'seneschal', 'Seneschal', '♕', null, 20),
+  -- Fyra harpyor (Björn, 12 december). Platsen på brädet skiljer dem åt.
+  ('01938000-0000-7000-8000-000000000001', 'harpy', 'Harpya', '♗', null, 30),
+  ('01938000-0000-7000-8000-000000000001', 'harpy', 'Harpya', '♗', null, 31),
+  ('01938000-0000-7000-8000-000000000001', 'harpy', 'Harpya', '♗', null, 32),
+  ('01938000-0000-7000-8000-000000000001', 'harpy', 'Harpya', '♗', null, 33),
+  ('01938000-0000-7000-8000-000000000001', 'sheriff', 'Sheriff', '♘', null, 40),
+  ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Brujah', '♖', 'brujah', 50),
+  ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Nosferatu', '♖', 'nosferatu', 60),
+  ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Toreador', '♖', 'toreador', 70),
+  ('01938000-0000-7000-8000-000000000001', 'primogen', 'Primogen för Ventrue', '♖', 'ventrue', 80),
+  ('01938000-0000-7000-8000-000000000001', 'herald', 'Härold', '♙', null, 90)
 on conflict do nothing;
 
 insert into public.character (id, chronicle_id, account_id, is_npc, kind, status, true_clan, true_sect, true_generation,
@@ -389,7 +393,17 @@ insert into public.character (id, chronicle_id, account_id, is_npc, kind, status
   ('01938000-0000-7000-8000-000000000325', '01938000-0000-7000-8000-000000000001', null, true, 'vampire', 'active',
    'ventrue', 'camarilla', 9, 'ancilla', 'recognized'),
   ('01938000-0000-7000-8000-000000000326', '01938000-0000-7000-8000-000000000001', null, true, 'vampire', 'active',
-   'toreador', 'camarilla', 11, 'neonate', 'recognized')
+   'toreador', 'camarilla', 11, 'neonate', 'recognized'),
+  -- Harpyorna: Henrietta Löwe och Felix Ahlgren (Toreador), Oscar Rehn (ung Ventrue) och Margit Sjöö, som säger sig
+  -- vara Toreador men är Malkavian.
+  ('01938000-0000-7000-8000-000000000327', '01938000-0000-7000-8000-000000000001', null, true, 'vampire', 'active',
+   'toreador', 'camarilla', 9, 'ancilla', 'recognized'),
+  ('01938000-0000-7000-8000-000000000328', '01938000-0000-7000-8000-000000000001', null, true, 'vampire', 'active',
+   'toreador', 'camarilla', 10, 'ancilla', 'recognized'),
+  ('01938000-0000-7000-8000-000000000329', '01938000-0000-7000-8000-000000000001', null, true, 'vampire', 'active',
+   'ventrue', 'camarilla', 11, 'neonate', 'recognized'),
+  ('01938000-0000-7000-8000-000000000330', '01938000-0000-7000-8000-000000000001', null, true, 'vampire', 'active',
+   'malkavian', 'camarilla', 10, 'ancilla', 'recognized')
 on conflict (id) do nothing;
 
 insert into public.character_sheet (character_id, attributes, abilities, disciplines, virtues, humanity,
@@ -420,7 +434,27 @@ insert into public.character_sheet (character_id, attributes, abilities, discipl
    '{"strength":2,"dexterity":3,"stamina":2,"charisma":4,"manipulation":4,"appearance":4,"perception":3,"intelligence":2,"wits":3}',
    '{"performance":4,"etiquette":3,"expression":3,"subterfuge":3,"empathy":2}',
    '{"presence":2,"auspex":1,"celerity":1}',
-   '{"conscience":2,"self_control":3,"courage":3}', 5, 5, 5, 11, 'Gallant', 'Celebrant')
+   '{"conscience":2,"self_control":3,"courage":3}', 5, 5, 5, 11, 'Gallant', 'Celebrant'),
+  ('01938000-0000-7000-8000-000000000327',
+   '{"strength":2,"dexterity":2,"stamina":2,"charisma":5,"manipulation":4,"appearance":4,"perception":3,"intelligence":3,"wits":4}',
+   '{"etiquette":5,"expression":3,"subterfuge":4,"empathy":3,"politics":3,"performance":2}',
+   '{"presence":3,"auspex":2,"celerity":1}',
+   '{"conscience":2,"self_control":4,"courage":2}', 5, 6, 6, 13, 'Director', 'Celebrant'),
+  ('01938000-0000-7000-8000-000000000328',
+   '{"strength":2,"dexterity":3,"stamina":2,"charisma":4,"manipulation":4,"appearance":3,"perception":4,"intelligence":3,"wits":3}',
+   '{"finance":3,"expression":2,"subterfuge":3,"etiquette":3,"academics":2,"awareness":2}',
+   '{"presence":2,"auspex":2,"celerity":1}',
+   '{"conscience":2,"self_control":3,"courage":2}', 5, 5, 5, 12, 'Bon Vivant', 'Gallant'),
+  ('01938000-0000-7000-8000-000000000329',
+   '{"strength":2,"dexterity":2,"stamina":3,"charisma":3,"manipulation":3,"appearance":3,"perception":2,"intelligence":3,"wits":3}',
+   '{"finance":3,"etiquette":3,"politics":2,"leadership":1,"computer":2}',
+   '{"dominate":1,"presence":2,"fortitude":1}',
+   '{"conscience":3,"self_control":3,"courage":2}', 7, 4, 4, 11, 'Competitor', 'Conformist'),
+  ('01938000-0000-7000-8000-000000000330',
+   '{"strength":2,"dexterity":2,"stamina":2,"charisma":3,"manipulation":3,"appearance":3,"perception":5,"intelligence":3,"wits":4}',
+   '{"expression":4,"empathy":4,"awareness":3,"subterfuge":3,"etiquette":2,"occult":2}',
+   '{"auspex":3,"dementation":2,"obfuscate":1}',
+   '{"conscience":3,"self_control":2,"courage":3}', 5, 6, 6, 12, 'Visionary', 'Celebrant')
 on conflict (character_id) do nothing;
 
 insert into public.persona (id, character_id, display_name, epithet, short_desc, is_primary, claimed_clan) values
@@ -435,8 +469,47 @@ insert into public.persona (id, character_id, display_name, epithet, short_desc,
   ('01938000-0000-7000-8000-000000000335', '01938000-0000-7000-8000-000000000325', 'Tove Svarte', 'Elysiums väktare',
    'en lång, smal kvinna med en svart bok', true, 'ventrue'),
   ('01938000-0000-7000-8000-000000000336', '01938000-0000-7000-8000-000000000326', 'Alva Hed', null,
-   'en kvinna i röd kappa och handskar', true, 'toreador')
+   'en kvinna i röd kappa och handskar', true, 'toreador'),
+  ('01938000-0000-7000-8000-000000000337', '01938000-0000-7000-8000-000000000327', 'Henrietta Löwe', 'Harpyan',
+   'en kvinna i pärlgrått med ett glas hon aldrig dricker ur', true, 'toreador'),
+  ('01938000-0000-7000-8000-000000000338', '01938000-0000-7000-8000-000000000328', 'Felix Ahlgren', null,
+   'en man med silverkäpp och ett leende som räknar', true, 'toreador'),
+  ('01938000-0000-7000-8000-000000000339', '01938000-0000-7000-8000-000000000329', 'Oscar Rehn', null,
+   'en ung man i en kostym som är skuren för någon äldre', true, 'ventrue'),
+  -- Margit säger sig vara Toreador. Hennes verkliga klan står bara på rollpersonen, aldrig på personan.
+  ('01938000-0000-7000-8000-000000000340', '01938000-0000-7000-8000-000000000330', 'Margit Sjöö', null,
+   'en kvinna med fjäderboa och ett skratt som kommer en sekund för sent', true, 'toreador')
 on conflict (id) do nothing;
+
+insert into public.npc (chronicle_id, slug, name, short_desc, kind, persona_id) values
+  ('01938000-0000-7000-8000-000000000001', 'henrietta-lowe', 'Henrietta Löwe', 'harpya, salongens värdinna', 'vampire',
+   '01938000-0000-7000-8000-000000000337'),
+  ('01938000-0000-7000-8000-000000000001', 'felix-ahlgren', 'Felix Ahlgren', 'harpya och konsthandlare', 'vampire',
+   '01938000-0000-7000-8000-000000000338'),
+  ('01938000-0000-7000-8000-000000000001', 'oscar-rehn', 'Oscar Rehn', 'den yngste harpyan', 'vampire',
+   '01938000-0000-7000-8000-000000000339'),
+  ('01938000-0000-7000-8000-000000000001', 'margit-sjoo', 'Margit Sjöö', 'harpya och poet', 'vampire',
+   '01938000-0000-7000-8000-000000000340')
+on conflict (chronicle_id, slug) do nothing;
+
+insert into public.mandate (office_id, holder_character_id, holder_persona_id)
+select o.id, x.c::uuid, x.p::uuid
+from (values (30, '01938000-0000-7000-8000-000000000327', '01938000-0000-7000-8000-000000000337'),
+             (31, '01938000-0000-7000-8000-000000000328', '01938000-0000-7000-8000-000000000338'),
+             (32, '01938000-0000-7000-8000-000000000329', '01938000-0000-7000-8000-000000000339'),
+             (33, '01938000-0000-7000-8000-000000000330', '01938000-0000-7000-8000-000000000340')) as x (sort, c, p)
+join public.office o on o.kind = 'harpy' and o.sort = x.sort and o.chronicle_id = '01938000-0000-7000-8000-000000000001'
+where not exists (select 1 from public.mandate m where m.office_id = o.id and m.revoked_at is null);
+
+insert into public.npc_presence (npc_id, place_id, from_hour, to_hour)
+select n.id, p.id, v.f, v.t
+  from (values ('henrietta-lowe', 'stadsmuseet', 20, 3),
+               ('felix-ahlgren', 'stadsmuseet', 22, 4),
+               ('oscar-rehn', 'stadsmuseet', 21, 1),
+               ('margit-sjoo', 'stadsmuseet', 23, 5)) as v (npc, place, f, t)
+  join public.npc n on n.slug = v.npc and n.chronicle_id = '01938000-0000-7000-8000-000000000001'
+  join public.place p on p.slug = v.place and p.chronicle_id = n.chronicle_id
+on conflict do nothing;
 
 update public.npc set persona_id = v.persona::uuid
   from (values ('nadja', '01938000-0000-7000-8000-000000000331'),

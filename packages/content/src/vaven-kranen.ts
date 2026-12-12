@@ -10,12 +10,12 @@ const KRANEN = { id: "kranen", title: "Lampan i kranen" } as const;
 const TILL_TIDNINGARNA = lead(
   "gamla-tidningar",
   "Mannen som köper gamla tidningar",
-  "Någon i hytten läser tidningar från vintern 1987. Pressbyrån i Väntsalen säljer gamla nummer till den som frågar.",
+  "Någon i hytten läser tidningar från vintern 1911. Pressbyrån i Väntsalen letar fram gamla nummer åt den som frågar.",
 );
 const TILL_ISVINTERN = lead(
   "isvintern",
   "Isvintern",
-  "Vintern 1987 låg isen till Fyrskäret. Stadsarkivet har tidningarna från den vintern inbundna, och någon har lånat dem nyligen.",
+  "Vintern 1911 låg isen till Fyrskäret. Stadsarkivet har tidningarna från den vintern inbundna, och någon har lånat dem nyligen.",
 );
 const TILL_FARJAN = lead(
   "den-gamle-pa-farjan",
@@ -79,7 +79,7 @@ export const LAMPAN_I_KRANEN: Story = {
     },
     hytten: {
       id: "hytten",
-      text: "Hytten är liten och full. En filt, en termos utan innehåll, ett schackbräde med ett parti som har stått still länge. På golvet ligger tidningar i prydliga högar, alla från januari och februari 1987. Förstasidorna handlar om isen: ”Isen når Fyrskäret”, ”Skärgårdsbor går till fastlandet”, ”Redare saknad efter olycka på isen”. Den sista är understruken, en gång, med blyerts. Bredvid schackbrädet ligger en färjebiljett till Kiel, ostämplad.",
+      text: "Hytten är liten och full. En filt, en termos utan innehåll, ett schackbräde med ett parti som har stått still länge. På golvet ligger tidningar i prydliga högar, alla från januari och februari 1911. Förstasidorna handlar om isen: ”Isen når Fyrskäret”, ”Skärgårdsbor går till fastlandet”, ”Redare saknad efter olycka på isen”. Den sista är understruken, en gång, med blyerts. Bredvid schackbrädet ligger en färjebiljett till Kiel, ostämplad.",
       choices: [
         {
           id: "las",
@@ -133,7 +133,7 @@ export const GAMLA_TIDNINGAR: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Mannen i Pressbyrån har korsordet uppslaget och pennan bakom örat. När du frågar om gamla tidningar blir han tyst en stund. ”Det finns en kund”, säger han. ”Han beställer nummer från åttiosju. Jag ringer förlaget, de skickar dem. Han betalar med sedlar som inte har gällt på tjugo år, och jag växlar dem på banken utan att fråga.” Han lägger fram en femhundralapp med ett porträtt du inte känner igen. ”Han är artig. Han ser ut som min farfar. Han ser ut som min farfar såg ut när jag var barn, menar jag. Han har inte blivit äldre.”",
+      text: "Mannen i Pressbyrån har korsordet uppslaget och pennan bakom örat. När du frågar om gamla tidningar blir han tyst en stund. ”Det finns en kund”, säger han. ”Han beställer nummer från vintern nittonhundraelva. Jag letar hos samlare och antikvariat, och han väntar så länge det tar. Han betalar med sedlar som inte har gällt sedan min far var ung, och jag växlar dem hos en myntsamlare utan att fråga.” Han lägger fram en sedel med ett porträtt du inte känner igen. ”Han är artig. Han ser ut som min farfar. Han ser ut som min farfar såg ut när jag var barn, menar jag. Han har inte blivit äldre.”",
       present: ["biträdet i Pressbyrån"],
       choices: [
         {
@@ -184,7 +184,7 @@ export const ISVINTERN: Story = {
   id: "isvintern",
   version: 1,
   title: "Isvintern",
-  teaser: "Stadsarkivet har tidningarna från vintern 1987 inbundna. Någon har lånat dem nyligen.",
+  teaser: "Stadsarkivet har tidningarna från vintern 1911 inbundna. Någon har lånat dem nyligen.",
   type: "lore",
   register: "private",
   area: "gamla-stan",
@@ -197,7 +197,7 @@ export const ISVINTERN: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Den inbundna volymen ligger på ett lånebord, uppslagen som om den som läste den gick för en minut sedan. Februari 1987. Redaren Gustav Wrede gick ut på isen och försvann. En vecka senare gick hans barn, ett av fyra, ut och letade och kom tillbaka ensam, i gryningen, utan att frysa. Det står inte så i tidningen, förstås. Det står att barnet ”trots allt var oskadd”. Längre ner på sidan en notis till: en kusin, också Wrede, dog samma vinter i en bilolycka. Någon har ringat in kusinens namn.",
+      text: "Den inbundna volymen ligger på ett lånebord, uppslagen som om den som läste den gick för en minut sedan. Februari 1911. Redaren Gustav Wrede gick ut på isen och försvann. En vecka senare gick hans barn, ett av fyra, ut och letade och kom tillbaka ensam, i gryningen, utan att frysa. Det står inte så i tidningen, förstås. Det står att barnet ”trots allt var oskadd”. Längre ner på sidan en notis till: en kusin, också Wrede, drunknade samma vinter när en släde gick genom isen vid Fyrskäret. Någon har ringat in kusinens namn.",
       choices: [
         {
           id: "kusinen",
@@ -207,7 +207,7 @@ export const ISVINTERN: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "Kusinen är ett villospår, och någon har lagt det med flit. Bilolyckan finns i polisens register, med ett namn, en kropp, en begravning. Det är det som inte finns för Gustav. Den som ringade in kusinen ville att läsaren skulle tro att det var han som försvann. Den som ringade in honom var Gustav själv, gissar du. Han vill inte bli hittad, men han vill att det ska stå någonstans.",
+              text: "Kusinen är ett villospår, och någon har lagt det med flit. Drunkningen finns i kyrkboken, med ett namn, en kropp, en begravning. Det är det som inte finns för Gustav. Den som ringade in kusinen ville att läsaren skulle tro att det var han som försvann. Den som ringade in honom var Gustav själv, gissar du. Han vill inte bli hittad, men han vill att det ska stå någonstans.",
               effects: [TILL_FARJAN],
             },
             failure: {
@@ -231,7 +231,7 @@ export const ISVINTERN: Story = {
                   type: "knowledge",
                   key: "kranen.agnes",
                   title: "Natten på isen",
-                  text: "Agnes Wrede gick ut på isen 1987 för att leta efter sin far, redaren Gustav Wrede, och kom tillbaka förvandlad. Kroppen hittades aldrig.",
+                  text: "Agnes Wrede, född 1883, gick ut på isen i februari 1911 för att leta efter sin far, redaren Gustav Wrede, och kom tillbaka förvandlad. Kroppen hittades aldrig.",
                   certainty: "trolig",
                 },
               ],

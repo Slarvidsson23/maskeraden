@@ -18,7 +18,7 @@ describe("klan, ålder och vem som vet vad (Perspektiv och vampyrålder, 12 dec)
     const f = t.entries.find((e) => e.slot === "forvandling")!;
     expect(f.status).toBe("obekraftat");
     expect(f.claims[0]!.source).toBe("Lampan i kranen");
-    expect(f.claims[0]!.text).toContain("1987");
+    expect(f.claims[0]!.text).toContain("1911");
   });
 
   it("brevet från 1911 daterar brevet, inte furstinnan", () => {

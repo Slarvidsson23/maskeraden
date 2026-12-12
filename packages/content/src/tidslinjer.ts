@@ -24,6 +24,10 @@ export const COURT_AGE: Readonly<Record<string, AgeTier>> = {
   nadja: "ancilla",
   "tove-svarte": "ancilla",
   "alva-hed": "neonate",
+  "henrietta-lowe": "ancilla",
+  "felix-ahlgren": "ancilla",
+  "oscar-rehn": "neonate",
+  "margit-sjoo": "ancilla",
 };
 
 export interface TimeSource {
@@ -43,20 +47,20 @@ export const TIME_SOURCES: readonly TimeSource[] = [
     npc: "agnes-wrede",
     slot: "forvandling",
     knowledge: "kranen.agnes",
-    says: "Hon gick ut på isen 1987, tjugoåtta år gammal, och kom tillbaka förvandlad.",
+    says: "Hon gick ut på isen i februari 1911, tjugoåtta år gammal, och kom tillbaka förvandlad.",
   },
   {
     npc: "agnes-wrede",
     slot: "ankomst",
     lore: "arkivet-1911",
-    says: "Ett brev från 1911 är undertecknat A. W. och begär rätten till hamnens nätter. Att det är hon säger brevet inget om.",
+    says: "Ett brev från 1911 är undertecknat A. W. och begär rätten till hamnens nätter, samma år som isen. Att det är hon säger brevet inget om.",
     certainty: "hörsägen",
   },
   {
     npc: "agnes-wrede",
     slot: "epok",
     knowledge: "kranen.agnes",
-    says: "Dotter till redaren Gustav Wrede.",
+    says: "Född 1883, dotter till redaren Gustav Wrede.",
   },
 ];
 
