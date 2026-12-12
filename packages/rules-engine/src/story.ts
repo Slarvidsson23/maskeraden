@@ -198,6 +198,12 @@ export type Effect =
    * Har rollen mindre dras det hon har (genomspelningarna 12 dec: prosan köpte utan att något drogs).
    */
   | { type: "capital"; amount: number; note: string }
+  /**
+   * Någon i staden bär en följd av valet, också när samvetet inte prövas (Mänsklighet och korrigeringsplan,
+   * 12 dec). Sparar vem, var och vad som hände, sätter flaggan `key` så att nästa möte kan känna av det,
+   * och visas i kvittot och under platsens namn.
+   */
+  | { type: "affected"; person: string; key: string; kind: AffectedKind; place: string; note: string }
   /* Effekter som når ut i staden. Se effektkatalogen (EFFECTS) för vem som ser dem och hur de bokförs. */
   /** Något rollen nu vet. Kan berättas vidare, med lägre säkerhet. */
   | {
@@ -1034,6 +1040,13 @@ export function effectProblem(e: Effect): string | null {
     case "intrigue_clue":
     case "intrigue_accuse":
       return ["seller", "holder", "liar"].includes(e.role) ? null : "intrigen har bara tre frågor.";
+    case "affected":
+      if (!e.person.trim() || !e.note.trim()) return "en följd behöver en person och en rad.";
+      if (!/^[a-z0-9.-]+$/.test(e.key)) return "en följds nyckel är gemener, siffror, punkt och bindestreck.";
+      if (!/^[a-z0-9-]+$/.test(e.place)) return "en följd hör till en plats ur platskatalogen.";
+      return ["hjalp", "skada", "lofte", "mote"].includes(e.kind)
+        ? null
+        : "en följd är hjälp, skada, löfte eller möte.";
     case "capital":
       if (e.amount >= 0) return "en berättelse kan kosta kapital men inte ge det.";
       if (e.amount < -2000) return "en berättelse kostar högst 20 K.";
@@ -1175,6 +1188,9 @@ export function effectNotes(
       case "capital":
         add(`${e.note} (${Math.round(-e.amount / 100)} K)`);
         break;
+      case "affected":
+        add(`${e.person}: ${e.note}`);
+        break;
       case "news":
         add("Det här kan hamna i tidningen.");
         break;
@@ -1202,6 +1218,15 @@ export function effectNotes(
  * En effekt så som databasen faktiskt verkställde den. `amount` är den verkliga ändringen efter taket,
  * `result` säger till exempel om ett bevis blev originalet eller kopians uppgift.
  */
+/** Hur valet träffade personen: hjälp, skada, ett löfte eller bara ett möte. */
+export type AffectedKind = "hjalp" | "skada" | "lofte" | "mote";
+export const AFFECTED_LABEL: Record<AffectedKind, string> = {
+  hjalp: "fick hjälp",
+  skada: "drabbades",
+  lofte: "väntar på ett löfte",
+  mote: "minns mötet",
+};
+
 export type AppliedEffect = Effect & {
   result?: "original" | "copy" | "new" | "known" | "started" | "unchanged";
   applied?: number;

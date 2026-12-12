@@ -38,6 +38,14 @@ export const KAFFE_AT_NATTVAKTEN: Story = {
                   title: "En mugg till",
                   text: "Hassan har alltid en mugg till, ifall någon kommer. I natt kom någon. Det var jag, och jag drack inte.",
                 },
+                {
+                  type: "affected",
+                  person: "Hassan",
+                  key: "hassan.kaffet",
+                  kind: "hjalp",
+                  place: "nattkliniken",
+                  note: "Någon tog emot den andra muggen. Han ställer fram två i morgon också.",
+                },
               ],
             },
           },
@@ -59,6 +67,14 @@ export const KAFFE_AT_NATTVAKTEN: Story = {
                   text: "En kylbil utan namn hämtar något vid Nattklinikens lastport efter klockan fyra. Inez Sand skriver under. Nattvakten Hassan ska inte se det.",
                   certainty: "trolig",
                 },
+                {
+                  type: "affected",
+                  person: "Hassan",
+                  key: "hassan.porten",
+                  kind: "mote",
+                  place: "nattkliniken",
+                  note: "Han berättade om kylbilen för någon han inte känner. Han vet att han inte borde ha gjort det.",
+                },
               ],
             },
             failure: {
@@ -76,7 +92,17 @@ export const KAFFE_AT_NATTVAKTEN: Story = {
             auto: {
               next: "END",
               text: "Han somnar vid tre, som han säkert gör varje natt. Det tar en minut. När du går står den andra muggen kvar på marken, full och kall.",
-              effects: [{ type: "blood", amount: 2 }],
+              effects: [
+                { type: "blood", amount: 2 },
+                {
+                  type: "affected",
+                  person: "Hassan",
+                  key: "hassan.svek",
+                  kind: "skada",
+                  place: "nattkliniken",
+                  note: "Han vaknade på pallen med den andra muggen full och kall. Han somnar aldrig på passet.",
+                },
+              ],
             },
           },
         },
@@ -571,7 +597,17 @@ export const MATEN_FRAN_FARJAN: Story = {
             success: {
               next: "END",
               text: "Du talar inte om regler. Du talar om klockan, om att hennes pass är slut om tjugo minuter, om att ingen kommer att fråga. Hon suckar och går mot kontoret. ”Jag såg ingenting”, säger hon. Kenneth nickar åt dig och lägger upp en portion till, åt någon som inte står i kön. Den får du. Du ger den till nästa.",
-              effects: [{ type: "willpower", amount: 1 }],
+              effects: [
+                { type: "willpower", amount: 1 },
+                {
+                  type: "affected",
+                  person: "Kenneth",
+                  key: "kenneth.tullen",
+                  kind: "hjalp",
+                  place: "farjeterminalen",
+                  note: "Tullen tittade bort en natt. Kön fick äta i lugn och ro.",
+                },
+              ],
             },
             failure: {
               next: "END",
@@ -594,6 +630,14 @@ export const MATEN_FRAN_FARJAN: Story = {
                   title: "Lådorna",
                   text: "Jag bar mat som jag aldrig mer kommer att äta, till människor som behövde den mer än jag behövde något. Det var lätt. Kanske är det därför ingen annan gjorde det.",
                 },
+                {
+                  type: "affected",
+                  person: "Kenneth",
+                  key: "kenneth.ladorna",
+                  kind: "hjalp",
+                  place: "farjeterminalen",
+                  note: "Han hann ombord. Han vinkade med en kastrull.",
+                },
               ],
             },
           },
@@ -607,7 +651,17 @@ export const MATEN_FRAN_FARJAN: Story = {
             auto: {
               next: "END",
               text: "Det är inte svårt. Han står sist och äter långsamt, och ingen pratar med honom. Du väntar tills han går ut mot kajen. Efteråt sitter han på en bänk och tror att han har somnat. Kenneth ser er från landgången. Han vet inte vad han såg. Han slutar vinka.",
-              effects: [{ type: "blood", amount: 3 }],
+              effects: [
+                { type: "blood", amount: 3 },
+                {
+                  type: "affected",
+                  person: "Mannen sist i matkön",
+                  key: "kenneth.kon",
+                  kind: "skada",
+                  place: "farjeterminalen",
+                  note: "Han vaknade på en bänk vid kajen och tror att han somnade. Kenneth såg er gå ut tillsammans.",
+                },
+              ],
             },
           },
         },

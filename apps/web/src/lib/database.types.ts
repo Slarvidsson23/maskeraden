@@ -1767,6 +1767,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"person_trace": {
+                  Row: {
+                    "character_id": string,"created_at": string,"id": number,"key": string,"kind": string,"note": string,"person": string,"place": string,"source": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"created_at"?: string,"id"?: never,"key": string,"kind": string,"note": string,"person": string,"place": string,"source"?: string | null
+                  }
+                  Update: {
+                    "character_id"?: string,"created_at"?: string,"id"?: never,"key"?: string,"kind"?: string,"note"?: string,"person"?: string,"place"?: string,"source"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "person_trace_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"persona": {
                   Row: {
                     "appearance_id": string | null,"character_id": string,"claimed_clan": string | null,"claimed_title": string | null,"created_at": string,"display_name": string,"epithet": string | null,"id": string,"is_primary": boolean,"portrait_path": string | null,"retired_at": string | null,"short_desc": string,"updated_at": string

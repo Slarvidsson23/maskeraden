@@ -25,6 +25,7 @@ import {
 } from "./lib/game.ts";
 import { supabase } from "./lib/supabase.ts";
 import { firstSceneDone, nextThreadStep, useHaven, useInbox, useStories } from "./lib/city.ts";
+import { usePersonTraces } from "./lib/foljder.ts";
 import {
   useKnowledge,
   useMessages,
@@ -328,6 +329,7 @@ function Game(props: { session: SessionState }) {
   );
   // Berättelserna läses i alla vyer: högerspalten visar vägar vidare var spelaren än är.
   const stories = useStories(supabase, active?.id ?? null, tick + viewSeq);
+  const traces = usePersonTraces(supabase, active?.id ?? null, stories.stories);
   // Ambitionen och människan frågas efter rollens första avslutade scen, vilken öppning hon än tog. Förut var
   // frågan bunden till Nadja: den syntes bara medan listan laddades och aldrig för den som tog klanens egen
   // början (genomspelningarna 12 dec). Innan listan har kommit visas ingenting.
@@ -633,6 +635,7 @@ function Game(props: { session: SessionState }) {
                   busy={entering}
                   canHide={(sheet?.disciplines?.obfuscate ?? 0) >= 2}
                   stories={stories.stories}
+                  traces={traces}
                 />
               </div>
             </div>
@@ -1013,6 +1016,7 @@ function Game(props: { session: SessionState }) {
             busy={entering}
             canHide={(sheet?.disciplines?.obfuscate ?? 0) >= 2}
             stories={stories.stories}
+            traces={traces}
           />
         </section>
       );

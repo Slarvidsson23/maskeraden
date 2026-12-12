@@ -23,6 +23,7 @@ import {
   INGANGAR,
   MANNEN_PA_POLLAREN,
   NPCS,
+  PLACES,
   STORIES,
   TRILOGI_S2_STORIES,
   TRILOGI_STORIES,
@@ -618,5 +619,46 @@ describe("Kaj 4-kedjan: bänken minns vägen dit (genomspelningarna 12 dec)", ()
       key: "in.journalen",
       value: true,
     });
+  });
+});
+
+describe("följden för den som drabbades (korrigeringsplanen 12 dec)", () => {
+  const all = STORIES.flatMap((s) =>
+    Object.values(s.nodes).flatMap((n) =>
+      n.choices.flatMap((c) =>
+        Object.values(c.outcomes).flatMap((o) => (o?.effects ?? []).map((e) => ({ s, c, e }))),
+      ),
+    ),
+  );
+
+  it("varje följd hör till en plats i platskatalogen", () => {
+    for (const { s, c, e } of all)
+      if (e.type === "affected") expect(PLACES[e.place], `${s.id}/${c.id}`).toBeDefined();
+  });
+
+  it("jakt i kön, sveket mot Hassan, Jonas och matkön sparar vem som drabbades", () => {
+    const keys = all
+      .filter((x) => x.e.type === "affected" && x.e.kind === "skada")
+      .map((x) => (x.e as { key: string }).key);
+    for (const k of ["brodet.granden", "hassan.svek", "jonas.drack", "kenneth.kon"])
+      expect(keys).toContain(k);
+  });
+
+  it("Kylrummet och återbesöken minns kaffet och sveket", () => {
+    const kyl = STORIES.find((s) => s.id === "kylrummet")!.nodes["start"]!;
+    const svek = nodeText(kyl, ctx({ flags: { "hassan.svek": true } }));
+    const kaffe = nodeText(kyl, ctx({ flags: { "hassan.kaffet": true } }));
+    expect(new Set([nodeText(kyl, ctx()), svek, kaffe]).size).toBe(3);
+    const mugg = STORIES.find((s) => s.id === "den-andra-muggen")!;
+    expect(storyAvailable(mugg, ctx())).toBe(false);
+    expect(storyAvailable(mugg, ctx({ flags: { "hassan.svek": true } }))).toBe(true);
+    expect(mugg.place).toBe("nattkliniken");
+  });
+
+  it("hjälp och utnyttjande av Jonas är två händelser, och utnyttjandet prövar samvetet", () => {
+    const drink = STORIES.find((s) => s.id === "mannen-pa-pollaren")!.nodes["thanks"]!.choices.find(
+      (c) => c.id === "drink",
+    )!;
+    expect(drink.sin?.level).toBe(7);
   });
 });

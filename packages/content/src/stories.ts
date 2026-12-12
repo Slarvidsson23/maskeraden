@@ -23,6 +23,7 @@ import { HOVET_SAMMANTRADER } from "./hovet-sammantrader.ts";
 import { KAJ4_KAPITLET } from "./kaj4-kapitlet.ts";
 import { FORSTA_NATTEN } from "./forsta-natten.ts";
 import { SIDOUPPDRAG_PLATSER } from "./sidouppdrag-platser.ts";
+import { ATERBESOK } from "./aterbesok.ts";
 import { VAVEN_BRODET } from "./vaven-brodet.ts";
 import { INGANGAR } from "./ingangar.ts";
 import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
@@ -106,6 +107,14 @@ export const MANNEN_PA_POLLAREN: Story = {
               effects: [
                 { type: "flag", key: "kajerna.jonas", value: true },
                 {
+                  type: "affected",
+                  person: "Jonas",
+                  key: "jonas.hjalpt",
+                  kind: "hjalp",
+                  place: "kaj-4",
+                  note: "Han gick hem längs vattnet med näsan full av blod och berättade för dig vad han hade sett.",
+                },
+                {
                   type: "rumor",
                   claim:
                     "Någon tar emot omärkta lådor i container sju på Kajerna efter midnatt, och betalar kontant.",
@@ -119,6 +128,8 @@ export const MANNEN_PA_POLLAREN: Story = {
         {
           id: "drink",
           label: "Ta lite av hans blod medan han är tacksam.",
+          // Korrigeringsplanen 12 dec: hjälpen och utnyttjandet är två händelser, och tröskeln gäller här också.
+          sin: { level: 7, act: "Att ta blod från den du just hade hjälpt" },
           outcomes: {
             auto: {
               next: "END",
@@ -126,6 +137,14 @@ export const MANNEN_PA_POLLAREN: Story = {
               effects: [
                 { type: "blood", amount: 2 },
                 { type: "flag", key: "kajerna.jonas", value: true },
+                {
+                  type: "affected",
+                  person: "Jonas",
+                  key: "jonas.drack",
+                  kind: "skada",
+                  place: "kaj-4",
+                  note: "Han tror att han svimmade av slaget. Han minns att någon höll honom, och att det var kallt.",
+                },
               ],
             },
           },
@@ -474,6 +493,7 @@ const ALL_STORIES: readonly Story[] = [
   ...MANNISKAN,
   ...withClans([...VAVEN, ...VAVEN_KRANEN, ...VAVEN_BRODET]),
   ...SIDOUPPDRAG_PLATSER,
+  ...ATERBESOK,
 ];
 
 /**
@@ -510,6 +530,9 @@ export const STORY_PLACE: Readonly<Record<string, string>> = {
   "ljusen-vid-kaj-4": "kaj-4",
   "klockan-pa-torget": "sodra-torget",
   "maten-fran-farjan": "farjeterminalen",
+  "den-andra-muggen": "nattkliniken",
+  "jonas-pa-nattskiftet": "kaj-4",
+  "kenneth-vid-landgangen": "farjeterminalen",
 };
 
 /** Alla berättelser, med avsikten på varje val (scenmallen) och platsen där de utspelar sig. */

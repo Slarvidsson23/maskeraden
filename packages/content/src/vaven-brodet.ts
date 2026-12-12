@@ -70,7 +70,18 @@ export const BRODET_VID_DORRARNA: Story = {
             auto: {
               next: "END",
               text: "Han följer med för att du frågar snällt, och det är det värsta. Efteråt sitter han mot muren och blinkar. Innan du går säger han, sömnigt: ”Du är inte från bilen, va? De från bilen tar också. Men de betalar.”",
-              effects: [{ type: "blood", amount: 3 }, TILL_VANTSALEN],
+              effects: [
+                { type: "blood", amount: 3 },
+                TILL_VANTSALEN,
+                {
+                  type: "affected",
+                  person: "Mannen med två par vantar",
+                  key: "brodet.granden",
+                  kind: "skada",
+                  place: "sodra-torget",
+                  note: "Han satt kvar mot muren när kön var slut. Mona såg att han inte tog något bröd.",
+                },
+              ],
             },
           },
         },
@@ -309,6 +320,12 @@ export const MONA_BAKAR_FOR_EN_TILL: Story = {
   nodes: {
     start: {
       id: "start",
+      variants: [
+        {
+          when: [{ type: "flag", key: "brodet.granden" }],
+          text: "Mona har ställt ut två backar i natt. Mannen med två par vantar står inte i kön. ”Han satt mot muren hela förra natten”, säger hon innan du hunnit börja. ”Han tog inget bröd. Han sa att han var trött, bara trött.” Hon ser på dig lite för länge. Sedan lyssnar hon utan att avbryta, med händerna i degen. När du är klar slutar hon knåda. ”Så någon köper dem i bitar”, säger hon. ”Och någon säljer. Vet du vem?” Hon ser på dig. ”Vad gör man med det, där du kommer ifrån?”",
+        },
+      ],
       text: "Mona har ställt ut två backar i natt, fast kön är lika lång som förut. Hon lyssnar utan att avbryta, med händerna i degen. När du är klar slutar hon knåda. ”Så någon köper dem i bitar”, säger hon. ”Och någon säljer. Vet du vem?” Hon ser på dig. ”Vad gör man med det, där du kommer ifrån?”",
       choices: [
         {

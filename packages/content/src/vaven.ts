@@ -54,6 +54,17 @@ export const KYLRUMMET: Story = {
   nodes: {
     start: {
       id: "start",
+      // Korrigeringsplanen 12 dec: Kylrummet minns kaffet och sveket, också när samvetet aldrig prövades.
+      variants: [
+        {
+          when: [{ type: "flag", key: "hassan.svek" }],
+          text: "Nattklinikens lastport står på glänt och släpper ut ljus som är för vitt för klockslaget. Hassan sitter därinne med pärmen, och en kollega står vid porten fast det inte är hans pass. Bara en mugg står framme. ”Fjorton påsar på tre veckor”, säger Hassan. ”Och nu somnar jag på passet. Jag har aldrig somnat på passet.” Han ser inte på dig när han säger det. Han slår upp pärmen och håller den så att du kan läsa, men han släpper den inte.",
+        },
+        {
+          when: [{ type: "flag", key: "hassan.kaffet" }],
+          text: "Nattklinikens lastport står på glänt och släpper ut ljus som är för vitt för klockslaget. Hassan lyser upp när han ser dig och häller upp i den andra muggen innan du hunnit säga något. ”Du kom tillbaka”, säger han. Sedan blir han allvarlig. ”Fjorton påsar på tre veckor. Polisen säger att det är knarkare. Knarkare tar morfin, inte blod.” Han slår upp pärmen och vänder den mot dig, för att det är du.",
+        },
+      ],
       text: "Nattklinikens lastport står på glänt och släpper ut ljus som är för vitt för klockslaget. Därinne sitter nattvakten Hassan med en termos och en pärm. ”Fjorton påsar på tre veckor”, säger han innan du har frågat. ”Polisen säger att det är knarkare. Knarkare tar morfin, inte blod. Jag har jobbat här i nio år. Ingen knarkare har någonsin brytt sig om kylen.” Han slår upp pärmen och vänder den mot dig, som om du vore den som skulle läsa den.",
       present: ["Hassan, nattvakt"],
       choices: [
