@@ -93,3 +93,23 @@ describe("fjärde omtestet: den som kände rollen innan", () => {
     ).not.toBe("du igen");
   });
 });
+
+describe("ett ämne vid första mötet (Björns speltest 12 december)", () => {
+  it("är också ett möte, så nästa replik är ingen hälsning", () => {
+    const r = npcReply(p, "question", { attitude: 0, marks: [] }, opts("var är kortet?"));
+    expect(r).toMatchObject({ text: "kortet är borta", mark: "frågade om kortet", met: true });
+    const next = npcReply(
+      p,
+      "addressed",
+      { attitude: 0, marks: ["frågade om kortet", "träffat"] },
+      opts("hm"),
+    );
+    expect(next?.text).not.toBe("hej");
+  });
+  it("ett ämne utan eget minne sparar mötet direkt", () => {
+    const q = { ...p, topics: [{ words: ["boken"], replies: ["boken är min"] }] };
+    expect(npcReply(q, "question", { attitude: 0, marks: [] }, opts("boken?"))).toMatchObject({
+      mark: "träffat",
+    });
+  });
+});

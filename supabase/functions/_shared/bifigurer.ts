@@ -14,9 +14,24 @@ function asPost(
   reply: { mode: "say" | "emote"; text: string },
   introduce: boolean,
 ): { mode: string; body: string } {
-  if (introduce && reply.mode === "say")
-    return { mode: "introduce", body: reply.text.replace(/^”/, "").replace(/”$/, "") };
+  if (introduce && reply.mode === "say") {
+    // Repliken kan sluta med en gest efter citatet: ”…” (står helt stilla, länge). Presentationen sätter egna
+    // citattecken, så bara det sagda följer med (Björns speltest 12 december).
+    const m = /^”([^”]*)”/.exec(reply.text.trim());
+    return { mode: "introduce", body: m ? m[1]! : reply.text.replace(/^”/, "").replace(/”$/, "") };
+  }
   return { mode: reply.mode, body: reply.text };
+}
+
+/** Första mötet, när repliken också sparar ett annat minne (ett ämne). */
+async function rememberMet(db: SupabaseClient, npcId: string, characterId: string): Promise<void> {
+  await db.rpc("remember", {
+    p_npc: npcId,
+    p_character: characterId,
+    p_delta: 0,
+    p_mark: "träffat",
+    p_note: "Vi träffades.",
+  });
 }
 
 /** Vet rollpersonen redan vad bifiguren heter? */
@@ -156,6 +171,7 @@ export async function npcRespond(
       return;
     }
     // Bara det som är värt att minnas hamnar i hennes minne och i spelarens lista över människor.
+    if (reply.met) await rememberMet(db, npc.npcId, args.actorCharacterId);
     if (!reply.mark && !reply.delta) return;
     await db.rpc("remember", {
       p_npc: npc.npcId,
@@ -212,6 +228,7 @@ export async function npcSays(
     p_to_persona: post.mode === "say" ? args.actorPersonaId : null,
   });
   if (error) console.error("npc post", error.message);
+  if (reply.met) await rememberMet(db, args.npc.npcId, args.actorCharacterId);
   if (!reply.mark && !reply.delta && !note) return;
   await db.rpc("remember", {
     p_npc: args.npc.npcId,

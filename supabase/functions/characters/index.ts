@@ -1428,16 +1428,19 @@ async function chapterWithoutYou(db: ReturnType<typeof serviceClient>, character
 }
 
 async function npcMoves(db: ReturnType<typeof serviceClient>, characterId: string): Promise<void> {
-  const [{ data: world }, { data: seen }, { data: c }, { data: flags }] = await Promise.all([
-    db.rpc("story_world", { p_character: characterId }),
-    db.rpc("place_events_seen", { p_character: characterId }),
-    db
-      .from("character")
-      .select("true_clan, true_generation, temp_generation, tie_name, tie_relation, tie_state, tie_threat")
-      .eq("id", characterId)
-      .single(),
-    db.rpc("my_flags", { p_character: characterId }),
-  ]);
+  const [{ data: world }, { data: seen }, { data: c }, { data: flags }, { count: havens }] =
+    await Promise.all([
+      db.rpc("story_world", { p_character: characterId }),
+      db.rpc("place_events_seen", { p_character: characterId }),
+      db
+        .from("character")
+        .select("true_clan, true_generation, temp_generation, tie_name, tie_relation, tie_state, tie_threat")
+        .eq("id", characterId)
+        .single(),
+      db.rpc("my_flags", { p_character: characterId }),
+      // Ett drag som går förbi tillhållet kräver att det finns ett (Björns speltest 12 december).
+      db.from("haven").select("character_id", { count: "exact", head: true }).eq("character_id", characterId),
+    ]);
   const t = c as {
     tie_name?: string | null;
     tie_relation?: string;
@@ -1456,6 +1459,7 @@ async function npcMoves(db: ReturnType<typeof serviceClient>, characterId: strin
     clan: (c as { true_clan?: string } | null)?.true_clan ?? "",
     selfControl: 0,
     flags: (flags ?? {}) as Record<string, boolean>,
+    hasHaven: (havens ?? 0) > 0,
     world: { ...EMPTY_WORLD, ...((world ?? {}) as Partial<StoryWorld>) },
   } as unknown as StoryContext;
   const done = new Set((seen as string[] | null) ?? []);

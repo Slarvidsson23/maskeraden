@@ -449,7 +449,18 @@ export const TOVE_SVARTE: NpcProfile = {
   },
   topics: [
     {
-      words: ["presentera", "hovet", "fursten", "agnes"],
+      // ”Kan du skriva mitt namn i boken?” ska också nå hit (Björns speltest 12 december).
+      words: [
+        "presentera",
+        "hovet",
+        "fursten",
+        "furstinnan",
+        "agnes",
+        "boken",
+        "mitt namn",
+        "skriva",
+        "skriv",
+      ],
       replies: [
         "”Den som vill presentera sig skriver sitt namn här. Fursten tar emot när hon vill.”",
         "”Begär presentation hos hovet. Jag ser till att den når rätt bord.”",

@@ -343,7 +343,12 @@ function Game(props: { session: SessionState }) {
   // frågan bunden till Nadja: den syntes bara medan listan laddades och aldrig för den som tog klanens egen
   // början (genomspelningarna 12 dec). Innan listan har kommit visas ingenting.
   const firstMeetingDone = firstSceneDone(stories.stories);
-  const court = useCourt(supabase, view === "court" ? (active?.id ?? null) : null, tick);
+  const court = useCourt(
+    supabase,
+    view === "court" ? (active?.id ?? null) : null,
+    tick,
+    active?.chronicle_id ?? null,
+  );
   const staffRoles = useStaffRoles(supabase, signedIn);
   // Efter en handling: allt som visar rollens läge hämtas om, och tills servern har svarat står det att staden
   // uppdateras i stället för gamla siffror bredvid ett nytt kvitto (R2 i omtestet).

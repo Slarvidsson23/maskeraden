@@ -117,6 +117,8 @@ export interface NpcReply {
   mark?: string;
   /** Hur inställningen ändras. */
   delta?: number;
+  /** Första mötet, när minnet ovan är ett annat (ett ämne): de har också träffats nu. */
+  met?: boolean;
 }
 
 /** Ett tillfälligt minne gäller bara den spelnatt det är märkt med: "rädd@2026-12-06". */
@@ -193,7 +195,9 @@ export function npcReply(
     return t ? { mode: "emote", text: t } : null;
   }
 
-  // Ett ämne hon kan något om går före vanligt prat.
+  const first = !mood.marks.includes("träffat");
+  // Ett ämne hon kan något om går före vanligt prat. Det är också ett möte: nästa replik är ingen hälsning
+  // (Björns speltest 12 december).
   const said = (opts.said ?? "").toLowerCase();
   if (said && p.topics) {
     // Flera ämnen kan passa. Det rollen inte redan har hört om går först, så att en följdfråga får ett
@@ -206,14 +210,19 @@ export function npcReply(
     for (const topic of ordered) {
       if (topic.minAttitude !== undefined && mood.attitude < topic.minAttitude) {
         const t = pick(r("cold"), seed) ?? "Det vet jag inget om.";
-        return { mode: "say", text: t };
+        return { mode: "say", text: t, mark: first ? "träffat" : undefined };
       }
       const t = pick(topic.replies, seed);
-      if (t) return { mode: "say", text: withMannerism(p, t, seed), mark: topic.mark };
+      if (t)
+        return {
+          mode: "say",
+          text: withMannerism(p, t, seed),
+          mark: topic.mark ?? (first ? "träffat" : undefined),
+          met: first && !!topic.mark ? true : undefined,
+        };
     }
   }
 
-  const first = !mood.marks.includes("träffat");
   let s: NpcSituation = situation;
   if (situation === "addressed" || situation === "question" || situation === "whisper") {
     if (mood.attitude < 0) s = "cold";
