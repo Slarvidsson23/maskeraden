@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-117 berättelser, 534 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+123 berättelser, 553 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -505,7 +505,7 @@ Inga.
 
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
-| start | Ta kuvertet och lämna ifrån dig det du har. | Viktor, mannen i grå rock | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | Sanningen blir någon annans igen. Synd 7: Att sälja ut det som kan ge en död man rättvisa | kap.slut.b.salde, kap.klar, kap.underlag.kopt, viktor.salt | kap-aterbesok-viktor, kap-forhandlingen | samvete |
+| start | Ta kuvertet och lämna ifrån dig det du har. | Viktor, mannen i grå rock | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | Sanningen blir någon annans igen. Synd 7: Att sälja ut det som kan ge en död man rättvisa | kap.slut.b.salde, kap.klar, kap.underlag.kopt, viktor.salt | domen-over-kaj-4, kap-aterbesok-viktor, kap-forhandlingen | samvete |
 | start | Säg att du ska tänka på saken, och följ efter honom när han går. | mannen i grå rock | Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | Upptäcker han dig vet han att du inte tänker sälja. | kap.gra-rocken-holm, kap.underlag.sanning, kap.slut.b.avslojad, kap.klar, kap.slut.b.hotad | kap-aterbesok-viktor, kap-forhandlingen | slag |
 | start | Ta honom i kragen och pressa fram ett namn. | Viktor, mannen i grå rock | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | Sanningen du pressar fram är också något du gjorde. Synd 6: Att pressa sanningen ur en människa med hot och smärta | kap.gra-rocken-holm, kap.underlag.sanning, kap.slut.b.pressad, kap.klar, viktor.pressat, kap.slut.b.hotad | kap-aterbesok-viktor, kap-forhandlingen | samvete |
 
@@ -1062,6 +1062,55 @@ Inga.
 | start | Be Aron hälsa att du är ledsen för det som hände, och lämna ditt nummer. | Janne Lund | Att komma hem efter passet. | Ett nummer går att ringa. | nattbussen.ursakt | – | val |
 | start | Säg att han svimmade, och att du bara råkade sitta närmast. | – | – | – | – | – | slag |
 | start | Säg att du inte var med. | – | – | – | – | – | val |
+
+## Domen över kaj 4 (domen-over-kaj-4)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Böj huvudet med de andra. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.domen | – | val |
+| start | Gå fram till Ruth efteråt, inför alla. | ruth, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, Tove Svarte, hovet | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.domen | – | val |
+| start | Säg högt att domen är fel. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Ingen säger emot furstinnan i hennes eget hov utan att det kostar. | kap.domen | – | val |
+| start | Leta efter mannen i grå rock i folkmassan. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.domen, fortsattning.graa-rocken | varen-i-vinterhamn | val |
+
+## Epilog: Hovet (epilog-hovet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg till Carl Holm att du vill ha ett ämbete innan nästa vinter. | – | – | – | fortsattning.hovet.ambete | varen-i-vinterhamn | val |
+| start | Be honom skriva så lite om dig som möjligt. | – | – | – | fortsattning.hovet.skugga | varen-i-vinterhamn | val |
+| start | Fråga vem i hovet som har förlorat mest den här vintern. | – | – | – | fortsattning.hovet.allians | varen-i-vinterhamn | val |
+
+## Epilog: Den du bryr dig om (epilog-bandet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå över gatan och knacka på. | – | – | – | fortsattning.bandet.knackade | varen-i-vinterhamn | val |
+| start | Stanna där du står tills ljuset släcks. | – | – | – | fortsattning.bandet.vakar | varen-i-vinterhamn | val |
+| start | Ta reda på vart hen har tagit vägen. | – | – | – | fortsattning.bandet.letar | varen-i-vinterhamn | val |
+| start | Gå därifrån och kom inte tillbaka. | – | – | – | fortsattning.bandet.slappte | varen-i-vinterhamn | val |
+
+## Epilog: Staden (epilog-staden)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Bestäm dig för att vara med och bjuda. | – | – | – | fortsattning.staden.bjuda | varen-i-vinterhamn | val |
+| start | Ta reda på vilka som förlorar mest om hamnen säljs. | – | – | – | fortsattning.staden.manniskorna | varen-i-vinterhamn | val |
+| start | Se vem som kommer för att läsa anslaget. | – | – | – | fortsattning.staden.budgivarna | varen-i-vinterhamn | val |
+
+## Epilog: Spegeln (epilog-spegeln)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Bestäm dig för vad du ska hålla fast vid nästa vinter. | – | – | – | fortsattning.spegeln.halla-fast | varen-i-vinterhamn | val |
+| start | Bestäm dig för vad du är beredd att släppa för att få mer. | – | – | – | fortsattning.spegeln.slappa | varen-i-vinterhamn | val |
+| start | Gå vidare. Det finns ingen där att se på. | – | – | – | fortsattning.spegeln.vidare | varen-i-vinterhamn | val |
+
+## Våren i Vinterhamn (varen-i-vinterhamn)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå till hovet och hör vad som sägs om anbuden. | – | – | – | – | – | val |
+| start | Stanna vid kajen en stund till. | – | – | – | – | – | val |
 
 ## Det du är skyldig Hassan (upprattelse-hassan-svek)
 

@@ -11,6 +11,15 @@ import type { Story } from "../../rules-engine/src/index.ts";
 const THREAD = { id: "forsta-natten", title: "Första natten i Vinterhamn" };
 const KAJ4 = "vittnet-fran-kaj-4";
 
+/**
+ * Viktors natt, i en version (redaktören och Björn, 12 december): det regnade, en kvinna jagade någon mellan
+ * containrarna, en lång man i grå rock sköt henne en gång i bröstet, hon låg stilla en minut och reste sig och gick
+ * genom grinden två gånger. Någon höll upp reservporten åt skytten innan, och en telefon ringde i hans ficka efteråt.
+ * Alla scener som återger vad Viktor såg håller sig till det här; filmen och Ruths berättelse får skilja sig.
+ */
+export const VIKTORS_NATT =
+  "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4. Hon låg stilla en minut och reste sig. Någon höll upp reservporten åt skytten innan, en telefon ringde i hans ficka efteråt, och kvinnan gick genom grinden två gånger.";
+
 export const FN_NADJA: Story = {
   id: "fn-nadja",
   version: 1,
@@ -1528,7 +1537,7 @@ export const FN_BANKEN: Story = {
                   type: "knowledge",
                   key: "kaj4.viktors-vittnesmal",
                   title: "Vad Viktor såg vid kaj 4",
-                  text: "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4. Hon låg stilla en minut och reste sig. Någon höll upp reservporten åt skytten innan, en telefon ringde i hans ficka efteråt, och kvinnan gick genom grinden två gånger.",
+                  text: VIKTORS_NATT,
                   certainty: "säker",
                 },
                 {
@@ -1562,7 +1571,7 @@ export const FN_BANKEN: Story = {
                   type: "knowledge",
                   key: "kaj4.viktors-vittnesmal",
                   title: "Vad Viktor såg vid kaj 4",
-                  text: "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4. Hon låg stilla en minut och reste sig. Någon höll upp reservporten åt skytten innan, en telefon ringde i hans ficka efteråt, och kvinnan gick genom grinden två gånger.",
+                  text: VIKTORS_NATT,
                   certainty: "säker",
                 },
                 { type: "npc", npc: "viktor", mark: "glomde", note: "Tog bort hans minne av kaj 4." },
@@ -1579,7 +1588,7 @@ export const FN_BANKEN: Story = {
                   type: "knowledge",
                   key: "kaj4.viktors-vittnesmal",
                   title: "Vad Viktor såg vid kaj 4",
-                  text: "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4. Hon låg stilla en minut och reste sig. Någon höll upp reservporten åt skytten innan, en telefon ringde i hans ficka efteråt, och kvinnan gick genom grinden två gånger.",
+                  text: VIKTORS_NATT,
                   certainty: "säker",
                 },
                 { type: "npc", npc: "viktor", delta: -2, mark: "radd", note: "Försökte gå in i hans huvud." },
@@ -1600,7 +1609,7 @@ export const FN_BANKEN: Story = {
                   type: "knowledge",
                   key: "kaj4.viktors-vittnesmal",
                   title: "Vad Viktor såg vid kaj 4",
-                  text: "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4. Hon låg stilla en minut och reste sig. Någon höll upp reservporten åt skytten innan, en telefon ringde i hans ficka efteråt, och kvinnan gick genom grinden två gånger.",
+                  text: VIKTORS_NATT,
                   certainty: "säker",
                 },
                 {
@@ -1635,7 +1644,7 @@ export const FN_BANKEN: Story = {
                   type: "knowledge",
                   key: "kaj4.viktors-vittnesmal",
                   title: "Vad Viktor såg vid kaj 4",
-                  text: "Viktor Ed såg en lång man i grå rock skjuta en kvinna vid kaj 4. Hon låg stilla en minut och reste sig. Någon höll upp reservporten åt skytten innan, en telefon ringde i hans ficka efteråt, och kvinnan gick genom grinden två gånger.",
+                  text: VIKTORS_NATT,
                   certainty: "säker",
                 },
                 { type: "npc", npc: "viktor", note: "Lyssnade och gick." },

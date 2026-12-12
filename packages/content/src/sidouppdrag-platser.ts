@@ -458,7 +458,7 @@ export const LJUSEN_VID_KAJ_4: Story = {
         {
           id: "fraga",
           label: "Fråga vem det sista ljuset är för.",
-          intent: "Förstå vad hon vet om natten för skotten.",
+          intent: "Förstå vad hon vet om natten för skottet.",
           outcomes: {
             auto: {
               next: "END",
@@ -467,7 +467,7 @@ export const LJUSEN_VID_KAJ_4: Story = {
                 {
                   type: "knowledge",
                   key: "plats.marit",
-                  title: "Marit Berg och skotten",
+                  title: "Marit Berg och skottet",
                   text: "Två hamnarbetare hörde skott vid kaj 4 natten mot tisdag. Polisen kallade det en båtmotor. Fackets kassör Marit Berg tände ett ljus för en som ingen saknar.",
                   certainty: "trolig",
                 },

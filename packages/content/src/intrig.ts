@@ -391,7 +391,7 @@ export const PERSPEKTIV_VIKTOR: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Du är Viktor Ed. Klockan är tre, och du har legat vaken sedan ett. Det du såg på kaj 4 kommer tillbaka när du blundar: båten utan lanternor, mannen i grå rock som höjde armen, smällen, och kvinnan som föll och reste sig och sedan stod alldeles stilla och tittade på. Hon har tittat på dig sedan dess. Du är säker på det.",
+      text: "Du är Viktor Ed. Klockan är tre, och du har legat vaken sedan ett. Det du såg på kaj 4 kommer tillbaka när du blundar: regnet, kvinnan som jagade någon mellan containrarna, mannen i grå rock som höjde armen, smällen, och kvinnan som låg stilla en hel minut medan du räknade. Sedan reste hon sig och gick genom grinden, två gånger, som om hon glömt något. Du vet inte om hon såg dig.",
       choices: [
         {
           id: "skriv",
@@ -400,13 +400,13 @@ export const PERSPEKTIV_VIKTOR: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Du skriver tre sidor. Sedan läser du dem, och river ut den tredje. Den handlade om kvinnan, och om hur hon inte andades.",
+              text: "Du skriver tre sidor. Sedan läser du dem, och river ut den tredje. Den handlade om minuten när kvinnan låg stilla och inte andades.",
               effects: [
                 {
                   type: "knowledge",
                   key: "perspektiv.viktor.tredje-sidan",
                   title: "Viktors tredje sida",
-                  text: "Viktor skrev ner vad han såg på kaj 4 och rev ut sidan om kvinnan som stod stilla och inte andades.",
+                  text: "Viktor skrev ner vad han såg på kaj 4 och rev ut sidan om minuten när kvinnan låg stilla och inte andades.",
                   certainty: "säker",
                 },
               ],
