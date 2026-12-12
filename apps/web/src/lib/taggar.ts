@@ -65,7 +65,8 @@ export function sinceCategory(template: string): keyof typeof SINCE {
     template.startsWith("salon.")
   )
     return "court";
-  if (template.startsWith("rumor.") || template === "business.rumor") return "rumor";
+  if (template.startsWith("rumor.") || template === "business.rumor" || template === "social.epithet")
+    return "rumor";
   if (template.startsWith("scenario.") || template === "opening.new") return "city";
   if (template.startsWith("trace.") || template.startsWith("conflict.") || template === "night.hungry")
     return "danger";

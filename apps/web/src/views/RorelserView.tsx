@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BUSINESSES, businessBySlug, type Business } from "@maskeraden/content/verksamheter";
+import { BUSINESSES, businessBySlug, temperamentOf, type Business } from "@maskeraden/content/verksamheter";
 import {
   ASSETS,
   businessPrice,
@@ -7,6 +7,17 @@ import {
   capitalCap,
   EXTRACTION,
   EXTRACTION_LEVELS,
+  fearFrom,
+  KNOWS_LABEL,
+  OWNER_ACTS,
+  ownerLine,
+  STANCE_DOES,
+  STANCE_LABEL,
+  stanceOf,
+  TEMPERAMENT_LABEL,
+  type Knows,
+  type OwnerAct,
+  type PersonState,
   inChain,
   KNOWLEDGE,
   RESOURCES_INCOME,
@@ -34,6 +45,11 @@ interface Row {
   extraction_chapters?: number;
   persona?: string;
   clan_fit?: boolean;
+  keeper_trust?: number;
+  keeper_threat?: number;
+  keeper_knows?: Knows;
+  keeper_talked_today?: boolean;
+  keeper_raised?: boolean;
   knowledge?: 1 | 2 | 3 | null;
   suspect?: string | null;
   source?: string | null;
@@ -164,6 +180,81 @@ function Catalog(props: { b: Business }) {
   );
 }
 
+const KEEPER_ACTS: readonly OwnerAct[] = ["tala", "hoj-lonen", "ge-sig-till-kanna", "be-om-tjanst", "hota"];
+
+/**
+ * Föreståndaren som människa: vad hen säger om dig, var hen står och vad du kan göra med hen. Folk-biblioteket
+ * räknar; spelservern sparar.
+ */
+function Keeper(props: {
+  client: SupabaseClient;
+  characterId: string;
+  row: Row;
+  b: Business;
+  onChanged: () => void;
+}) {
+  const { row, b } = props;
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const person: PersonState = {
+    kind: "forestandare",
+    temperament: temperamentOf(row.slug),
+    loyalty: row.loyalty ?? 3,
+    fear: Math.min(5, fearFrom(row.extraction ?? "normalt", 0) + (row.keeper_threat ?? 0)),
+    trust: row.keeper_trust ?? 1,
+    knows: row.keeper_knows ?? "vet-inte",
+  };
+  const stance = stanceOf(person);
+  const act = async (a: OwnerAct) => {
+    setBusy(true);
+    setNote(null);
+    const r = await callFn<{ refused?: string }>(
+      props.client,
+      "economy/business/keeper",
+      { slug: row.slug, act: a },
+      { characterId: props.characterId },
+    );
+    setBusy(false);
+    if (!r.ok) return setNote(r.error.detail);
+    setNote(r.data.refused ?? null);
+    props.onChanged();
+  };
+  const blocked = (a: OwnerAct) =>
+    (a === "tala" && row.keeper_talked_today) ||
+    (a === "hoj-lonen" && row.keeper_raised) ||
+    (a === "ge-sig-till-kanna" && person.knows === "vet");
+  return (
+    <section className="mk-col" style={{ gap: 6 }} aria-label={`${b.keeper.name} om dig`}>
+      <p className="t-prose-small" style={{ margin: 0 }}>
+        {ownerLine(b.keeper.name, person)}
+      </p>
+      <p className="t-ui-caption muted" style={{ margin: 0 }}>
+        {TEMPERAMENT_LABEL[person.temperament]} · {STANCE_LABEL[stance]} · {KNOWS_LABEL[person.knows]}.{" "}
+        {STANCE_DOES[stance]}
+      </p>
+      <div className="mk-row" style={{ gap: 6, flexWrap: "wrap" }}>
+        {KEEPER_ACTS.map((a) => (
+          <button
+            key={a}
+            type="button"
+            className="btn btn-quiet"
+            disabled={busy || blocked(a)}
+            onClick={() => void act(a)}
+            title={OWNER_ACTS[a].cost}
+          >
+            {OWNER_ACTS[a].label}
+          </button>
+        ))}
+      </div>
+      {note && (
+        <p className="t-ui-caption" role="status" style={{ margin: 0 }}>
+          {note}
+        </p>
+      )}
+    </section>
+  );
+}
+
 function MyBusiness(props: {
   client: SupabaseClient;
   characterId: string;
@@ -291,6 +382,14 @@ function MyBusiness(props: {
           <dd style={{ display: "inline", margin: 0 }}>{b.question}</dd>
         </div>
       </dl>
+
+      <Keeper
+        client={props.client}
+        characterId={props.characterId}
+        row={row}
+        b={b}
+        onChanged={props.onChanged}
+      />
 
       <fieldset className="mk-col" style={{ border: 0, padding: 0, gap: 4 }}>
         <legend className="t-ui-label">Hur hårt du tar ut</legend>

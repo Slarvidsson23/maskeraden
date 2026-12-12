@@ -4,6 +4,7 @@
 //   POST /economy/give     { personaId, amount, note }  Ge kapital till en persona du känner
 //   POST /economy/business/buy        { slug }          Köp in dig i en verksamhet som ingen äger
 //   POST /economy/business/extraction { slug, level }   Uttagsnivå. Hårt och utsugning prövar samvetet.
+//   POST /economy/business/keeper     { slug, act }     Det du gör med föreståndaren (tala, hoj-lonen, hota …)
 //   POST /economy/business/boast      { slug, text }    Säg i scenen att verksamheten är din
 //   POST /economy/business/tend       { slug, action }  Vårda, bygga ut eller släppa (tend|expand|release)
 //   POST /economy/business/hunt       { slug }          Jaga bland dina egna människor, en timme
@@ -21,6 +22,7 @@ import {
 } from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
+import { isOwnerAct, keeperAct } from "../_shared/folket.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 
 const isId = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
@@ -75,6 +77,14 @@ Deno.serve(async (req) => {
       const { data, error } = await db.rpc("business_acquire", { p_character: characterId, p_slug: b.slug });
       if (error) return dbError(error);
       return json(data);
+    }
+    case "/business/keeper": {
+      // Det rollen gör med föreståndaren: talar, höjer lönen, ger sig till känna, ber om en tjänst, hotar.
+      if (!isSlug(b.slug) || !isOwnerAct(b.act) || b.act === "vakta")
+        return problem("BAD_REQUEST", "Välj verksamhet och vad du gör.");
+      const out = await keeperAct(db, characterId, b.slug, b.act);
+      if ("error" in out && out.error) return dbError(out.error);
+      return json(out);
     }
     case "/business/extraction": {
       if (!isSlug(b.slug) || !isExtraction(b.level))

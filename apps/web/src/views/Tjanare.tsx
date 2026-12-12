@@ -3,7 +3,14 @@
  * som kan börja arbeta för henne. En ghoul behöver blod minst en gång i veckan.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { GHOUL_HUNGER_NIGHTS } from "@maskeraden/rules-engine";
+import {
+  GHOUL_HUNGER_NIGHTS,
+  ownerLine,
+  STANCE_DOES,
+  STANCE_LABEL,
+  stanceOf,
+  type PersonState,
+} from "@maskeraden/rules-engine";
 import { Icon } from "@maskeraden/ui";
 import { useEffect, useState } from "react";
 import { callFn } from "../lib/api.ts";
@@ -48,6 +55,19 @@ const TASKS: { id: Task; label: string; ghoulOnly?: boolean }[] = [
 ];
 
 const SKILL: Record<Task, string> = { spana: "spana", tjana: "pengar", vakta: "vakta", blod: "blod" };
+
+/** Tjänaren som människa i folk-biblioteket: hen vet vem hen tjänar, och en ghoul utan blod blir rädd. */
+function retainerPerson(r: Retainer): PersonState {
+  return {
+    kind: r.kind === "ghoul" ? "ghoul" : "tjanare",
+    temperament: r.kind === "ghoul" ? "radd" : "plikttrogen",
+    loyalty: r.loyalty,
+    fear: 0,
+    trust: r.loyalty >= 3 ? 2 : 1,
+    knows: "vet",
+    unfed: r.unfed_nights ?? 0,
+  };
+}
 
 function loyaltyWord(l: number): string {
   return l >= 4 ? "trogen" : l >= 3 ? "lojal" : l === 2 ? "tveksam" : l === 1 ? "på väg bort" : "borta";
@@ -150,6 +170,12 @@ export function RetainersPanel(props: {
           </div>
           <p className="t-prose-small" style={{ margin: "4px 0" }}>
             {r.who}
+          </p>
+          <p className="t-prose-small" style={{ margin: "4px 0" }}>
+            {ownerLine(r.name, retainerPerson(r))}{" "}
+            <span className="t-ui-caption muted">
+              {STANCE_LABEL[stanceOf(retainerPerson(r))]}. {STANCE_DOES[stanceOf(retainerPerson(r))]}
+            </span>
           </p>
           {r.last_report && (
             <p className="t-prose-small wait-event">

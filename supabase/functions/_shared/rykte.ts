@@ -1,0 +1,180 @@
+// Rykte, epitet och statusar (12 december). Rykte-biblioteket i regelmotorn räknar allt ur loggen av handlingar;
+// här läses loggen och rollens läge, och epitetens nya läge sparas när rollen går till vila.
+import {
+  circleLine,
+  CIRCLES,
+  EPITHETS,
+  epithetNotice,
+  epithetStep,
+  isDeed,
+  knownIn,
+  reputation,
+  rumors,
+  statuses,
+  trackWord,
+  TRACKS,
+  type Circle,
+  type DeedEntry,
+  type EpithetId,
+  type EpithetInfo,
+  type EpithetRecord,
+  type EpithetState,
+  type Gender,
+} from "../../../packages/rules-engine/src/index.ts";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
+
+const DAY = 86_400_000;
+const nightOf = (d: string) => Math.floor(Date.parse(`${d}T00:00:00Z`) / DAY);
+const dateOf = (n: number) => new Date(n * DAY).toISOString().slice(0, 10);
+
+interface Ground {
+  now: number;
+  log: DeedEntry[];
+  records: EpithetRecord[];
+  clan?: string;
+  gender: Gender;
+  standing: "newcomer" | "guest" | "recognized" | "denied";
+  markers: { positive: number; negative: number };
+  debts: string[];
+  personaEpithet: string | null;
+}
+
+async function ground(db: SupabaseClient, characterId: string): Promise<Ground> {
+  const [
+    { data: today },
+    { data: deeds },
+    { data: recs },
+    { data: c },
+    { data: marks },
+    { data: boons },
+    { data: p },
+  ] = await Promise.all([
+    db.rpc("character_date", { p_character: characterId }),
+    db.from("deed_log").select("deed, circles, night").eq("character_id", characterId).order("night"),
+    db.from("epithet_record").select("epithet, state, since, reinforced").eq("character_id", characterId),
+    db.from("character").select("true_clan, gender, court_standing").eq("id", characterId).single(),
+    db
+      .from("status_marker")
+      .select("positive")
+      .eq("subject_character_id", characterId)
+      .in("status", ["active", "contested"]),
+    db
+      .from("boon")
+      .select("creditor_persona_id")
+      .eq("debtor_character_id", characterId)
+      .in("status", ["active", "invoked"]),
+    db.from("persona").select("epithet").eq("character_id", characterId).eq("is_primary", true).maybeSingle(),
+  ]);
+  const creditors = [...new Set((boons ?? []).map((b) => b.creditor_persona_id as string))];
+  const names = new Map<string, string>();
+  if (creditors.length) {
+    const { data: ps } = await db.from("persona").select("id, display_name").in("id", creditors);
+    for (const x of ps ?? []) names.set(x.id as string, x.display_name as string);
+  }
+  const row = c as { true_clan?: string; gender?: string; court_standing?: string } | null;
+  return {
+    now: nightOf(String(today ?? new Date().toISOString().slice(0, 10))),
+    log: (deeds ?? [])
+      .filter((d) => isDeed(String(d.deed)))
+      .map((d) => ({
+        deed: d.deed,
+        night: nightOf(String(d.night)),
+        circles: ((d.circles as string[] | null) ?? []).filter((x): x is Circle =>
+          (CIRCLES as readonly string[]).includes(x),
+        ),
+      })) as DeedEntry[],
+    records: (recs ?? [])
+      .filter((r) => String(r.epithet) in EPITHETS)
+      .map((r) => ({
+        id: r.epithet as EpithetId,
+        state: r.state as EpithetState,
+        since: nightOf(String(r.since)),
+        reinforced: nightOf(String(r.reinforced)),
+      })),
+    clan: row?.true_clan ?? undefined,
+    gender: row?.gender === "man" ? "man" : "kvinna",
+    standing: (row?.court_standing as Ground["standing"]) ?? "newcomer",
+    markers: {
+      positive: (marks ?? []).filter((m) => m.positive).length,
+      negative: (marks ?? []).filter((m) => !m.positive).length,
+    },
+    debts: creditors.map((id) => names.get(id) ?? "någon i hovet"),
+    personaEpithet: (p as { epithet?: string | null } | null)?.epithet ?? null,
+  };
+}
+
+/** Hur staden ser rollen: en rad per krets, epiteten, statusarna och ryktena som går. */
+export async function socialOf(db: SupabaseClient, characterId: string) {
+  const g = await ground(db, characterId);
+  const rep = reputation(g.log, g.now, g.clan);
+  return {
+    circles: CIRCLES.map((c) => ({
+      circle: c,
+      known: knownIn(g.log, c),
+      line: circleLine(c, rep, knownIn(g.log, c)),
+      words: TRACKS.map((t) => trackWord(t, rep[c][t])).filter((w): w is string => !!w),
+    })),
+    epithets: g.records
+      .filter((r) => r.state !== "forlorat")
+      .map((r) => ({
+        id: r.id,
+        text: EPITHETS[r.id].text[g.gender],
+        giver: EPITHETS[r.id].giver,
+        circle: EPITHETS[r.id].circle,
+        state: r.state,
+        scar: (EPITHETS[r.id] as EpithetInfo).scar === true,
+        fade: EPITHETS[r.id].fade,
+      })),
+    statuses: statuses({
+      now: g.now,
+      log: g.log,
+      standing: g.standing,
+      markers: g.markers,
+      debts: g.debts,
+      clan: g.clan,
+    }),
+    rumors: rumors(g.log, g.now).map((r) => ({
+      claim: r.claim,
+      strength: r.strength,
+      circles: r.circles,
+    })),
+  };
+}
+
+/** Vid vilan: epiteten viskas, fäster, bleknar eller förloras. Ett hovepitet som har fäst blir personans. */
+export async function socialWork(db: SupabaseClient, characterId: string): Promise<void> {
+  const g = await ground(db, characterId);
+  const { records, events } = epithetStep(g.records, g.log, g.now, {
+    clan: g.clan,
+    gender: g.gender,
+    forgotten: statuses({ now: g.now, log: g.log, standing: g.standing, markers: g.markers }).some(
+      (s) => s.id === "bortglomd",
+    ),
+  });
+  const same =
+    events.length === 0 &&
+    records.length === g.records.length &&
+    records.every((r) => {
+      const o = g.records.find((x) => x.id === r.id);
+      return o && o.state === r.state && o.since === r.since && o.reinforced === r.reinforced;
+    });
+  if (same) return;
+  const court = records.find((r) => r.state === "fast" && EPITHETS[r.id].circle === "hovet");
+  const courtText = court ? EPITHETS[court.id].text[g.gender] : null;
+  const lost = events
+    .filter((e) => e.kind === "blekt" || e.kind === "forlorat" || e.kind === "borta")
+    .map((e) => e.text)
+    .find((t) => t === g.personaEpithet);
+  await db.rpc("epithet_save", {
+    p_character: characterId,
+    p_records: records.map((r) => ({
+      id: r.id,
+      state: r.state,
+      since: dateOf(r.since),
+      reinforced: dateOf(r.reinforced),
+    })),
+    p_events: events.map((e) => ({ kind: e.kind, epithet: e.id, text: epithetNotice(e) })),
+    p_persona_epithet: courtText && courtText !== g.personaEpithet ? courtText : null,
+    p_clear_epithet: lost ?? null,
+  });
+}

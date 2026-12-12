@@ -8,7 +8,7 @@
  * stämmer överens.
  */
 
-import type { AssetKind } from "../../rules-engine/src/index.ts";
+import type { AssetKind, Temperament } from "../../rules-engine/src/index.ts";
 
 export interface Business {
   slug: string;
@@ -563,3 +563,44 @@ export const BUSINESSES: readonly Business[] = [
 ];
 
 export const businessBySlug = (slug: string) => BUSINESSES.find((b) => b.slug === slug);
+
+/**
+ * Föreståndarnas lynne (12 december), för folk-biblioteket: hur hen tar det rollen gör, och vad hen säger om sin
+ * ägare. Ett utkast ur beskrivningarna ovan.
+ */
+export const KEEPER_TEMPERAMENT: Readonly<Record<string, Temperament>> = {
+  "kafe-sundet": "omtanksam",
+  "nattskiftet-kaj-4": "trott",
+  "rederiet-norrstrom": "stolt",
+  kylhuset: "trott",
+  varvet: "plikttrogen",
+  "natt-akuten": "radd",
+  sjomanskyrkan: "omtanksam",
+  fiskauktionen: "beraknande",
+  "sista-skiftet": "stolt",
+  "roda-kvarn": "plikttrogen",
+  "pantbanken-lyckan": "beraknande",
+  tatueraren: "radd",
+  "linje-9": "omtanksam",
+  "hotell-ankaret": "plikttrogen",
+  "spelklubben-ess": "radd",
+  vantsalen: "omtanksam",
+  hittegodset: "plikttrogen",
+  taxivaxeln: "plikttrogen",
+  natverket: "beraknande",
+  pressbyran: "plikttrogen",
+  folkbokforingen: "trott",
+  "vinterhamns-tidning": "stolt",
+  "banken-stortorget": "beraknande",
+  "auktionshuset-wrede": "beraknande",
+  stadsarkivet: "plikttrogen",
+  advokatbyran: "stolt",
+  "restaurang-stjarnan": "plikttrogen",
+  "galleri-sankt-per": "beraknande",
+  "polisens-nattreception": "stolt",
+  "stadshusets-nattvaning": "plikttrogen",
+};
+
+export function temperamentOf(slug: string): Temperament {
+  return KEEPER_TEMPERAMENT[slug] ?? "plikttrogen";
+}

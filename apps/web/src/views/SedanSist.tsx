@@ -17,6 +17,8 @@ const MINE = [
   "story.later",
   "story.ended",
   "business.rumor",
+  "business.keeper",
+  "social.epithet",
   "business.broke",
   "business.challenged",
   "business.challenge_held",

@@ -323,14 +323,14 @@ isOneToOne: false
                   ]
                 },"business": {
                   Row: {
-                    "acquired_at": string | null,"area_id": string,"blood": number,"chronicle_id": string,"clans": (string)[],"extraction": string,"extraction_chapters": number,"hunt": number,"hunted_night": string | null,"id": string,"keeper_loyalty": number,"kind": string,"level": number,"name": string,"owner_character_id": string | null,"owner_persona_id": string | null,"rumored_level": number,"slug": string,"starved_chapter": string | null,"tended_chapter": string | null,"visibility": number
+                    "acquired_at": string | null,"area_id": string,"blood": number,"chronicle_id": string,"clans": (string)[],"extraction": string,"extraction_chapters": number,"hunt": number,"hunted_night": string | null,"id": string,"keeper_contact": string | null,"keeper_knows": string,"keeper_loyalty": number,"keeper_raised": string | null,"keeper_reacted": string | null,"keeper_threat": number,"keeper_trust": number,"kind": string,"level": number,"name": string,"owner_character_id": string | null,"owner_persona_id": string | null,"rumored_level": number,"slug": string,"starved_chapter": string | null,"tended_chapter": string | null,"visibility": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "acquired_at"?: string | null,"area_id": string,"blood"?: number,"chronicle_id": string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"hunt"?: number,"hunted_night"?: string | null,"id"?: string,"keeper_loyalty"?: number,"kind": string,"level": number,"name": string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug": string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
+                    "acquired_at"?: string | null,"area_id": string,"blood"?: number,"chronicle_id": string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"hunt"?: number,"hunted_night"?: string | null,"id"?: string,"keeper_contact"?: string | null,"keeper_knows"?: string,"keeper_loyalty"?: number,"keeper_raised"?: string | null,"keeper_reacted"?: string | null,"keeper_threat"?: number,"keeper_trust"?: number,"kind": string,"level": number,"name": string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug": string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
                   }
                   Update: {
-                    "acquired_at"?: string | null,"area_id"?: string,"blood"?: number,"chronicle_id"?: string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"hunt"?: number,"hunted_night"?: string | null,"id"?: string,"keeper_loyalty"?: number,"kind"?: string,"level"?: number,"name"?: string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug"?: string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
+                    "acquired_at"?: string | null,"area_id"?: string,"blood"?: number,"chronicle_id"?: string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"hunt"?: number,"hunted_night"?: string | null,"id"?: string,"keeper_contact"?: string | null,"keeper_knows"?: string,"keeper_loyalty"?: number,"keeper_raised"?: string | null,"keeper_reacted"?: string | null,"keeper_threat"?: number,"keeper_trust"?: number,"kind"?: string,"level"?: number,"name"?: string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug"?: string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
                   }
                   Relationships: [
                     {
@@ -785,6 +785,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"deed_log": {
+                  Row: {
+                    "character_id": string,"circles": (string)[],"created_at": string,"deed": string,"id": number,"night": string,"source": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"circles"?: (string)[],"created_at"?: string,"deed": string,"id"?: never,"night": string,"source"?: string | null
+                  }
+                  Update: {
+                    "character_id"?: string,"circles"?: (string)[],"created_at"?: string,"deed"?: string,"id"?: never,"night"?: string,"source"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "deed_log_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"delayed_consequence": {
                   Row: {
                     "area_slug": string | null,"blood_max": number,"character_id": string,"done_at": string | null,"effects": NonNullable<Json>,"id": string,"note": string,"run_at": string,"source": string,"title": string
@@ -949,6 +969,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "ending_archive_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"epithet_record": {
+                  Row: {
+                    "character_id": string,"epithet": string,"reinforced": string,"since": string,"state": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"epithet": string,"reinforced": string,"since": string,"state": string
+                  }
+                  Update: {
+                    "character_id"?: string,"epithet"?: string,"reinforced"?: string,"since"?: string,"state"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "epithet_record_character_id_fkey"
       columns: ["character_id"]
 isOneToOne: false
       referencedRelation: "character"
@@ -3477,6 +3517,12 @@ isOneToOne: false
 "business_learn":
 { Args: { "p_business": string,"p_character": string,"p_level": number,"p_persona": string,"p_source": string }; Returns: undefined
                            },
+"business_keeper_act":
+{ Args: { "p_act": string,"p_character": string,"p_deed": string,"p_knows": string,"p_loyalty": number,"p_slug": string,"p_threat": number,"p_trust": number }; Returns: Json
+                           },
+"business_keeper_react":
+{ Args: { "p_character": string,"p_deed": string,"p_kind": string,"p_slug": string,"p_text": string }; Returns: undefined
+                           },
 "business_list":
 { Args: { "p_character": string }; Returns: Json
                            },
@@ -3695,6 +3741,9 @@ isOneToOne: false
                            },
 "enter_side_room":
 { Args: { "p_character": string,"p_name": string,"p_room_scene": string,"p_scene": string }; Returns: undefined
+                           },
+"epithet_save":
+{ Args: { "p_character": string,"p_clear_epithet": string,"p_events": Json,"p_persona_epithet": string,"p_records": Json }; Returns: undefined
                            },
 "evidence_betray":
 { Args: { "p_character": string,"p_offer": string,"p_persona": string }; Returns: undefined
