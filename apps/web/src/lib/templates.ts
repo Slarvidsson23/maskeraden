@@ -624,6 +624,11 @@ export function render(o: Observation): Line {
       };
     case "story.promise_kept":
       return { kind: "notice", text: `${s(p.text)} Du höll det.` };
+    case "story.promise_renegotiated":
+      return {
+        kind: "notice",
+        text: `${s(p.text)} Du sa i förväg att du inte kunde. Löftet står som omförhandlat.`,
+      };
     case "hunt.clue":
       return { kind: "notice", text: `Du hittade en ledtråd i ${s(p.hunt)}: ${s(p.title)}.` };
     case "hunt.you_won":

@@ -693,3 +693,15 @@
 .place-trace-hjalp {
   border-left-color: var(--brass);
 }
+/* Löftets läge står i ord i chippen; kanten är en extra signal (korrigeringsplanen 12 dec). */
+.promise-chip {
+  font-size: 13px;
+}
+.promise-chip-brutet {
+  border-color: var(--blood);
+  color: var(--blood-text);
+}
+.promise-chip-hallet {
+  border-color: var(--brass);
+  color: var(--brass);
+}

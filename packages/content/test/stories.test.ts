@@ -631,9 +631,10 @@ describe("följden för den som drabbades (korrigeringsplanen 12 dec)", () => {
     ),
   );
 
-  it("varje följd hör till en plats i platskatalogen", () => {
+  it("varje följd hör till en plats i platskatalogen, eller till rollens hem", () => {
     for (const { s, c, e } of all)
-      if (e.type === "affected") expect(PLACES[e.place], `${s.id}/${c.id}`).toBeDefined();
+      if (e.type === "affected" && e.place !== "hemma")
+        expect(PLACES[e.place], `${s.id}/${c.id}`).toBeDefined();
   });
 
   it("jakt i kön, sveket mot Hassan, Jonas och matkön sparar vem som drabbades", () => {
@@ -660,5 +661,36 @@ describe("följden för den som drabbades (korrigeringsplanen 12 dec)", () => {
       (c) => c.id === "drink",
     )!;
     expect(drink.sin?.level).toBe(7);
+  });
+});
+
+describe("löftet till Elsa har en livscykel (korrigeringsplanen 12 dec)", () => {
+  const grannen = STORIES.find((s) => s.id === "grannen-i-trapphuset")!;
+  const lucia = STORIES.find((s) => s.id === "lucia-i-skolan")!;
+  const dorr = STORIES.find((s) => s.id === "majas-dorr")!;
+
+  it("löftet leder till scenen och går att omförhandla", () => {
+    const later = grannen.nodes["start"]!.choices.find(
+      (c) => c.id === "promise",
+    )!.outcomes.auto!.effects!.find((e) => e.type === "later")!;
+    expect(later.type === "later" && later.effects[0]).toMatchObject({
+      type: "unless",
+      scene: "lucia-i-skolan",
+      renegotiated: "ogonblick.elsa-omforhandlat",
+    });
+  });
+
+  it("dagen och fristen säger samma sak", () => {
+    expect(grannen.nodes["start"]!.text).not.toContain("fredag");
+    expect(grannen.nodes["start"]!.text).toContain("fyra kvällar");
+  });
+
+  it("omförhandlat stänger Lucia, och dörren finns bara medan löftet väntar", () => {
+    const lovat = { "ogonblick.elsa-lovat": true };
+    expect(storyAvailable(dorr, ctx({ flags: lovat }))).toBe(true);
+    expect(storyAvailable(lucia, ctx({ flags: { ...lovat, "ogonblick.elsa-omforhandlat": true } }))).toBe(
+      false,
+    );
+    expect(storyAvailable(dorr, ctx({ flags: { ...lovat, "ogonblick.elsa-hallet": true } }))).toBe(false);
   });
 });

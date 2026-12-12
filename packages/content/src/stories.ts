@@ -5,7 +5,7 @@
 import { MANNISKAN_II } from "./manniskan-ii.ts";
 import { KLANERNA_II } from "./klanerna-ii.ts";
 import { VERKSAMHETSBAGAR } from "./verksamhetsbagar.ts";
-import { GRANNEN, LUCIA, SNON_PA_KAJEN } from "./ogonblick.ts";
+import { GRANNEN, LUCIA, MAJAS_DORR, SNON_PA_KAJEN } from "./ogonblick.ts";
 import { MANNISKAN } from "./manniskan.ts";
 import { SAMTAL } from "./samtal.ts";
 import type { Story } from "../../rules-engine/src/index.ts";
@@ -472,6 +472,7 @@ const ALL_STORIES: readonly Story[] = [
   ...VERKSAMHETSBAGAR,
   GRANNEN,
   LUCIA,
+  MAJAS_DORR,
   SNON_PA_KAJEN,
   MANNEN_PA_POLLAREN,
   ATELJEN,
