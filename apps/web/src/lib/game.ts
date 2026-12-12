@@ -424,26 +424,33 @@ export interface CourtCase {
   created_at: string;
 }
 
-export function useCourt(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
+export function useCourt(
+  client: SupabaseClient | null,
+  characterId: string | null,
+  refresh: unknown,
+  chronicleId: string | null = null,
+) {
   const [board, setBoard] = useState<CourtSeat[]>([]);
   const [edicts, setEdicts] = useState<Edict[]>([]);
   const [mine, setMine] = useState<MyCourt | null>(null);
   const [inbox, setInbox] = useState<CourtCase[]>([]);
   useEffect(() => {
-    if (!client || !characterId) return;
+    if (!client || !characterId || !chronicleId) return;
     rpc(client, "court_board", { p_character: characterId }).then(({ data }) =>
       setBoard((data ?? []) as CourtSeat[]),
     );
     client
       .from("edict")
       .select(Q.edicts)
+      // Bara rollens egen stad: kontot kan ha haft rollpersoner i andra städer.
+      .eq("chronicle_id", chronicleId)
       .order("effective_from", { ascending: false })
       .then(({ data }) => setEdicts((data ?? []) as Edict[]));
     rpc(client, "my_court", { p_character: characterId }).then(({ data }) => setMine(data as MyCourt | null));
     rpc(client, "court_inbox", { p_character: characterId }).then(({ data }) =>
       setInbox((data ?? []) as CourtCase[]),
     );
-  }, [client, characterId, refresh]);
+  }, [client, characterId, chronicleId, refresh]);
   return { board, edicts, mine, inbox };
 }
 

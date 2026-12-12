@@ -28,7 +28,7 @@ export const NPC_MOVES: readonly NpcMove[] = [
   {
     key: "drag.ruth.kollar",
     npc: "ruth",
-    requires: [{ type: "npc", npc: "ruth", met: true, trustMin: 1 }],
+    requires: [{ type: "npc", npc: "ruth", met: true, trustMin: 1 }, { type: "haven" }],
     text: "Ruth gick förbi ditt tillhåll i gryningen. Hon knackade inte. Hon ville bara se att du var där du sa att du skulle vara.",
     effects: [
       {
@@ -42,7 +42,7 @@ export const NPC_MOVES: readonly NpcMove[] = [
   {
     key: "drag.ruth.misstro",
     npc: "ruth",
-    requires: [{ type: "npc", npc: "ruth", met: true, trustMax: -1 }],
+    requires: [{ type: "npc", npc: "ruth", met: true, trustMax: -1 }, { type: "haven" }],
     text: "Någon har sett Ruth i trapphuset där du bor. Hon frågade grannen när du brukar komma hem.",
   },
   {

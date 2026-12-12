@@ -109,6 +109,8 @@ export type Condition =
   | { type: "concept"; concepts: readonly string[] }
   /** Vilja kvar just nu, för val som kostar Vilja. */
   | { type: "willpower"; min: number }
+  /** Rollen har ett eget tillhåll (Björns speltest: Ruth kan inte gå förbi ett som inte finns). */
+  | { type: "haven"; value?: boolean }
   /** En status rollen har eller inte har (rykte.ts): i-onad, favorit, utfryst:hovet … */
   | { type: "status"; statuses: readonly string[]; value?: boolean }
   /** Hungerns nivå 0–10 (10 är mätt), som en andel av blodpoolen. */
@@ -505,6 +507,8 @@ export interface StoryContext {
    * `utfryst:<krets>` och `favorit:<namn>`.
    */
   statuses?: readonly string[];
+  /** Har rollen ett eget tillhåll? Okänt räknas som nej. */
+  hasHaven?: boolean;
   /**
    * Det rollen har gjort mot människor de senaste nätterna (person_trace), nyast först: vem, var, hur, och hur många
    * nätter sedan. Det inre livet låter det komma tillbaka.
@@ -632,6 +636,8 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       return !!ctx.concept && c.concepts.includes(ctx.concept);
     case "willpower":
       return ctx.sheet.willpowerCur >= c.min;
+    case "haven":
+      return !!ctx.hasHaven === (c.value ?? true);
     case "status":
       return c.statuses.some((x) => (ctx.statuses ?? []).includes(x)) === (c.value ?? true);
     case "hunger": {
@@ -763,6 +769,8 @@ function lockedHint(c: Choice, ctx: StoryContext): string | null {
       return `Kräver ${unmet.min} blod.`;
     case "willpower":
       return `Kräver ${unmet.min} Vilja.`;
+    case "haven":
+      return unmet.value === false ? "Bara utan eget tillhåll." : "Kräver ett eget tillhåll.";
     case "clan":
       return "Inte för din klan.";
     case "humanity":

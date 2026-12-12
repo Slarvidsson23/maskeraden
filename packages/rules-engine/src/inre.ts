@@ -579,6 +579,13 @@ export function innerCandidates(
 
 const rank = (t: InnerTier) => INNER_TIERS.indexOf(t);
 
+/** Talar bakgrunden i det här steget? Ungefär var tredje gång. */
+export const backgroundSpeaks = (seed: string) => hash(`bakgrund:${seed}`) % 3 === 0;
+
+/** Rader som följer rollen själv och inte scenen. */
+const BACKGROUND_IDS = (id: string) =>
+  id === "naturen" || id === "minnet" || id === "klanen" || id.startsWith("formaga:");
+
 /**
  * Rösterna som tar ordet i en scen: oftast en, ibland två som står mot varandra. Samma frö ger samma röster.
  * `recent` är rader spelaren nyss har läst; de tas bara om inget annat finns att säga.
@@ -593,7 +600,13 @@ export function innerVoices(
     place?: string | null;
   },
 ): InnerVoiceLine[] {
-  const all = innerCandidates(ctx, opts.node, { place: opts.place });
+  // Bakgrundens rader (naturen, minnet från livet innan, förmågorna, klanen) är desamma i varje scen. De talar
+  // ungefär var tredje gång, annars upprepas samma mening i nästan varje scen (Björns speltest 12 december).
+  // Antingen talar bakgrunden eller inte, så att dess inbördes ordning står kvar.
+  const background = backgroundSpeaks(opts.seed);
+  const all = innerCandidates(ctx, opts.node, { place: opts.place }).filter(
+    (c) => c.authored || background || !BACKGROUND_IDS(c.id),
+  );
   const recent = new Set(opts.recent ?? []);
   const fresh = all.filter((c) => !recent.has(c.line));
   const pool = fresh.length > 0 ? fresh : all;

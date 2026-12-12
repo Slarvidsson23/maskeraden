@@ -6,6 +6,7 @@ import {
   hungerLevel,
   hungerStage,
   innerCandidates,
+  backgroundSpeaks,
   innerVoices,
   learnedBeast,
   meets,
@@ -79,11 +80,19 @@ describe("rösterna i underlagets ordning", () => {
   });
 
   it("Isaks vård går före klanens maxim: naturen och bakgrunden talar innan Nosferatu gör det", () => {
-    for (const seed of ["a", "b", "c", "d", "e", "f"]) {
+    const seeds = Array.from({ length: 40 }, (_, i) => `s${i}`).filter(backgroundSpeaks);
+    expect(seeds.length).toBeGreaterThan(5);
+    for (const seed of seeds) {
       const v = innerVoices(isak(5), { seed })[0]!;
       expect(["Odjuret", "Du", "Minnet", "Oron"]).toContain(v.name);
       expect(v.name).not.toBe("Klanen");
     }
+  });
+
+  it("bakgrunden upprepar sig inte i varje scen (Björns speltest 12 december)", () => {
+    const seeds = Array.from({ length: 30 }, (_, i) => `scen${i}`);
+    const nature = seeds.filter((seed) => innerVoices(isak(8), { seed }).some((v) => v.name === "Du")).length;
+    expect(nature).toBeLessThan(seeds.length * 0.6);
   });
 
   it("hungrig läkarstudent: Minnet vet hur mycket blod en människa kan förlora", () => {
