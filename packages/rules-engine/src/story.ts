@@ -212,6 +212,12 @@ export type Effect =
    * och visas i kvittot och under platsens namn.
    */
   | { type: "affected"; person: string; key: string; kind: AffectedKind; place: string; note: string }
+  /**
+   * Hovets samtal ger rollen en statusmarkör för något hon gjorde inför hovet (genomspelningarna 12 dec: med Harpyans
+   * plats tom stod statusspelet still). Utgivaren är samtalen i Elysium, inte en person; samma händelse ger högst en
+   * markör.
+   */
+  | { type: "standing"; positive: boolean; label: string; event: string }
   /* Effekter som når ut i staden. Se effektkatalogen (EFFECTS) för vem som ser dem och hur de bokförs. */
   /** Något rollen nu vet. Kan berättas vidare, med lägre säkerhet. */
   | {
@@ -781,7 +787,7 @@ export function viewNode(
 function personalizeEffect(e: Effect, tie: StoryContext["tie"]): Effect {
   const p = (t: string) => personalize(t, tie);
   const out: Record<string, unknown> = { ...e };
-  for (const k of ["note", "title", "text", "claim"] as const)
+  for (const k of ["note", "title", "text", "claim", "person"] as const)
     if (typeof out[k] === "string") out[k] = p(out[k] as string);
   if (e.type === "evidence") out.copy = { title: p(e.copy.title), text: p(e.copy.text) };
   if (e.type === "later") out.effects = e.effects.map((x) => personalizeEffect(x, tie));
@@ -1042,12 +1048,24 @@ const hidden = (c: Condition) =>
   c.type === "office" ||
   c.type === "npc_vouched";
 
+/** Kapital i hundradelar som K, med en decimal när det behövs: 200 → "2 K", 40 → "0,4 K". */
+export function kronor(hundredths: number): string {
+  const k = Math.round(hundredths / 10) / 10;
+  return `${k.toLocaleString("sv-SE")} K`;
+}
+
 /** Kontroll av en enskild effekt mot effektkatalogens gränser. */
 export function effectProblem(e: Effect): string | null {
   switch (e.type) {
     case "intrigue_clue":
     case "intrigue_accuse":
       return ["seller", "holder", "liar"].includes(e.role) ? null : "intrigen har bara tre frågor.";
+    case "standing":
+      if (e.label.trim().length < 2 || e.label.length > 40)
+        return "en statusmarkör har en etikett på 2–40 tecken.";
+      return e.event.trim().length >= 3 && e.event.length <= 300
+        ? null
+        : "en statusmarkör säger vad som hände.";
     case "affected":
       if (!e.person.trim() || !e.note.trim()) return "en följd behöver en person och en rad.";
       if (!/^[a-z0-9.-]+$/.test(e.key)) return "en följds nyckel är gemener, siffror, punkt och bindestreck.";
@@ -1194,10 +1212,15 @@ export function effectNotes(
         add(e.note);
         break;
       case "capital":
-        add(`${e.note} (${Math.round(-e.amount / 100)} K)`);
+        add(`${e.note} (${kronor(-e.amount)})`);
         break;
       case "affected":
         add(`${e.person}: ${e.note}`);
+        break;
+      case "standing":
+        add(
+          `Hovet talar om dig: ${e.label.toLowerCase()} (${e.positive ? "till din fördel" : "till din nackdel"}).`,
+        );
         break;
       case "news":
         add("Det här kan hamna i tidningen.");

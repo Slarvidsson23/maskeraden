@@ -4217,6 +4217,9 @@ isOneToOne: false
 "retainer_report":
 { Args: { "p_blood": number,"p_blood_max": number,"p_capital_k": number,"p_character": string,"p_dossier": Json,"p_id": string,"p_lost": boolean,"p_loyalty": number,"p_noticed": boolean,"p_text": string }; Returns: undefined
                            },
+"retainer_start":
+{ Args: { "p_character": string,"p_key": string,"p_name": string,"p_skills": Json,"p_who": string }; Returns: string
+                           },
 "retire_character":
 { Args: { "p_character": string }; Returns: undefined
                            },

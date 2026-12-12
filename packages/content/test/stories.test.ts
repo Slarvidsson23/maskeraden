@@ -10,6 +10,7 @@ import {
   threadBecause,
   validateStory,
   viewNode,
+  PREMADE,
   type Sheet,
   type StoryContext,
 } from "../../rules-engine/src/index.ts";
@@ -24,6 +25,7 @@ import {
   MANNEN_PA_POLLAREN,
   NPCS,
   PLACES,
+  recruitByKey,
   STORIES,
   TRILOGI_S2_STORIES,
   TRILOGI_STORIES,
@@ -692,5 +694,61 @@ describe("löftet till Elsa har en livscykel (korrigeringsplanen 12 dec)", () =>
       false,
     );
     expect(storyAvailable(dorr, ctx({ flags: { ...lovat, "ogonblick.elsa-hallet": true } }))).toBe(false);
+  });
+});
+
+describe("människorna märker förändringen (Perspektiv och vampyrålder, 12 dec)", () => {
+  const fodelsedagen = STORIES.find((s) => s.id === "fodelsedagen")!;
+
+  it("bandet svarar med egen röst efter Födelsedagen, olika efter det hen såg", () => {
+    const notes = Object.values(fodelsedagen.nodes)
+      .flatMap((n) => n.choices)
+      .flatMap((c) => Object.values(c.outcomes))
+      .flatMap((o) => o?.effects ?? [])
+      .flatMap((e) => (e.type === "later" && e.effects.length === 0 ? [e.note] : []));
+    expect(notes.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(notes).size).toBe(notes.length);
+    expect(notes.some((n) => n.includes("beställa åt två"))).toBe(true);
+  });
+
+  it("namnet på bandet sätts in i följden", () => {
+    const step = choose(
+      fodelsedagen,
+      "start",
+      "lie",
+      ctx({ tie: { name: "Liv", relation: "syster", state: "tryggt" } }),
+      sequenceRng([]),
+    );
+    if (isDenied(step)) throw new Error(step.reason);
+    const aff = step.effects.find((e) => e.type === "affected");
+    expect(aff && aff.type === "affected" && aff.person).toBe("Liv");
+  });
+});
+
+describe("hovets samtal, startresurser och Tomas pengar (12 dec)", () => {
+  it("det rollen gör inför hovet ger en statusmarkör", () => {
+    const publicChoices = STORIES.flatMap((s) =>
+      Object.values(s.nodes).flatMap((n) =>
+        n.choices.filter((c) => c.audience === "public").map((c) => ({ s, c })),
+      ),
+    ).filter(({ s }) => s.id.startsWith("kap") || s.id === "hovet-sammantrader");
+    const withStanding = publicChoices.filter(({ c }) =>
+      Object.values(c.outcomes).some((o) => (o?.effects ?? []).some((e) => e.type === "standing")),
+    );
+    expect(withStanding.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it("varje färdig roll börjar med någon som redan arbetar för henne", () => {
+    for (const p of PREMADE) expect(recruitByKey(p.retainer), p.clan).toBeDefined();
+  });
+
+  it("fyrahundra kronor till Tomas kommer ur kapitalet", () => {
+    const bilen = STORIES.find((s) => s.id === "den-som-inte-kom")!;
+    const pengar = bilen.nodes["start"]!.choices.find((c) => c.id === "pengar")!;
+    expect(pengar.outcomes.auto!.effects).toContainEqual({
+      type: "capital",
+      amount: -40,
+      note: "Fyrahundra kronor till Tomas",
+    });
   });
 });

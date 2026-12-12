@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { effectNotes, effectProblem, resultNotes } from "../src/index.ts";
+import { effectNotes, effectProblem, kronor, resultNotes } from "../src/index.ts";
 
 describe("prosans köp kostar pengar (Kaj 4-kedjan, 12 dec)", () => {
   it("en kostnad visas med belopp i K", () => {
@@ -22,5 +22,15 @@ describe("prosans köp kostar pengar (Kaj 4-kedjan, 12 dec)", () => {
     expect(effectProblem({ type: "capital", amount: -2500, note: "x" })).not.toBeNull();
     expect(effectProblem({ type: "capital", amount: -200, note: "" })).not.toBeNull();
     expect(effectProblem({ type: "capital", amount: -200, note: "Du köpte kopian" })).toBeNull();
+  });
+});
+
+describe("små belopp syns som de är (korrigeringsplanen 12 dec)", () => {
+  it("fyrahundra kronor är 0,4 K, inte 0 K", () => {
+    expect(kronor(40)).toBe("0,4 K");
+    expect(kronor(200)).toBe("2 K");
+    expect(effectNotes([{ type: "capital", amount: -40, note: "Fyrahundra kronor till Tomas" }])).toEqual([
+      "Fyrahundra kronor till Tomas (0,4 K)",
+    ]);
   });
 });

@@ -28,6 +28,8 @@ export interface Premade {
    * behandlar henne (Perspektiv och vampyrålder, 12 dec).
    */
   time: { embraced: string; city: string };
+  /** Människan som redan arbetar för rollen när hon börjar: en nyckel bland rekryterna (startresurs). */
+  retainer: string;
 }
 
 export const PREMADE: readonly Premade[] = [
@@ -48,6 +50,7 @@ export const PREMADE: readonly Premade[] = [
     },
     plus: "Hovet tar dig på allvar. Du har papper, pengar och en väg in till fursten.",
     minus: "Du dricker bara av en sorts människor, och gatan litar inte på dig.",
+    retainer: "ingrid",
     time: {
       embraced:
         "I slutet av oktober. Du minns en middag i styrelserummet och en bil som inte körde dig hem. Sedan ingenting förrän du vaknade.",
@@ -70,6 +73,7 @@ export const PREMADE: readonly Premade[] = [
     },
     plus: "Hamnen och gatan känner dig. Ruth och Nadja vet vem du är.",
     minus: "Hovet ser en bråkstake. Ilskan sitter nära ytan.",
+    retainer: "dan",
     time: {
       embraced:
         "I höstas. Du gick ett nattskift på kaj 4 och vaknade någon annanstans. Natten däremellan saknas.",
@@ -93,6 +97,7 @@ export const PREMADE: readonly Premade[] = [
     },
     plus: "Elysium är ditt hem. Du läser rummet och människorna i det.",
     minus: "Skönhet kan fånga dig mitt i ett beslut, och avund följer dig.",
+    retainer: "mona",
     time: {
       embraced:
         "Någon gång i november. Du minns en sal på museet med släckt ljus och en röst som sa att du såg rätt. Resten saknas.",
@@ -115,6 +120,7 @@ export const PREMADE: readonly Premade[] = [
     },
     plus: "Du hör allt och tar reda på det mesta. Kulvertarna och arkiven är dina.",
     minus: "Människor flyr ditt ansikte. Ett misstag med Maskeraden kostar mer för dig.",
+    retainer: "sara",
     time: {
       embraced:
         "I september, efter ett pass på Nattkliniken. Du minns smärtan och spegeln efteråt, inte vem som gjorde det.",

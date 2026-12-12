@@ -89,6 +89,12 @@ export const HOVET_SAMMANTRADER: Story = {
               },
               effects: [
                 {
+                  type: "standing",
+                  positive: true,
+                  label: "Frågar högt",
+                  event: "Frågade sheriffen om filmen så att hela hovet hörde.",
+                },
+                {
                   type: "npc",
                   npc: "ruth",
                   delta: -2,
@@ -263,6 +269,20 @@ export const HOVET_SAMMANTRADER: Story = {
               },
               effects: [
                 {
+                  type: "standing",
+                  positive: true,
+                  label: "Har ett vittne",
+                  event: "Sa inför hovet att det fanns ett vittne på kaj 4.",
+                },
+                {
+                  type: "affected",
+                  person: "Viktor",
+                  key: "viktor.namnd",
+                  kind: "skada",
+                  place: "kaj-4",
+                  note: "Hovet vet nu att det finns ett vittne. Någon kommer att fråga vem.",
+                },
+                {
                   type: "relation",
                   npc: "ruth",
                   trust: -1,
@@ -298,6 +318,12 @@ export const HOVET_SAMMANTRADER: Story = {
               },
               text: "Du säger det högt. Ruth vänder sig om. Carl Holm ler, som åt något han redan räknat med. Tove Svarte skriver, och läser sedan upp det hon skrev: ”Filmen lämnar inte Vinterhamn. Det har jag lovat inför hovet.”",
               effects: [
+                {
+                  type: "standing",
+                  positive: true,
+                  label: "Lovade inför hovet",
+                  event: "Lovade inför hovet att filmen inte lämnar Vinterhamn.",
+                },
                 {
                   type: "knowledge",
                   key: "hovet.loftet-om-filmen",
