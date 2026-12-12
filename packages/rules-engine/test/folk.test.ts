@@ -6,6 +6,7 @@ import {
   fearFrom,
   ownerLine,
   stanceOf,
+  staffLeaves,
   staffLine,
   STAFF_LINE,
   type PersonState,
@@ -79,5 +80,16 @@ describe("personalen under föreståndaren", () => {
     expect(bitter).toContain("Nadja");
     expect(staffLine("Lollo", "Nadja", base, "hart")).toContain("Lönen");
     expect(staffLine("Lollo", "Nadja", base, "varsamt")).not.toContain("Lönen");
+  });
+});
+
+describe("personalen slutar", () => {
+  it("går med föreståndaren", () => {
+    expect(staffLeaves(base, "varsamt", true)).toBe(true);
+  });
+  it("går när uttaget är hårt och föreståndaren är bitter, men inte under en lojal", () => {
+    expect(staffLeaves({ ...base, loyalty: 1, fear: 1 }, "hart", false)).toBe(true);
+    expect(staffLeaves(base, "hart", false)).toBe(false);
+    expect(staffLeaves({ ...base, loyalty: 1, fear: 1 }, "normalt", false)).toBe(false);
   });
 });

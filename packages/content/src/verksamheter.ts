@@ -601,40 +601,50 @@ export const KEEPER_TEMPERAMENT: Readonly<Record<string, Temperament>> = {
   "stadshusets-nattvaning": "plikttrogen",
 };
 
-/** Personalen under föreståndaren: en anställd per verksamhet, som ser ägaren genom föreståndaren. */
-export const STAFF: Readonly<Record<string, { name: string; role: string }>> = {
-  "kafe-sundet": { name: "Jonne", role: "diskar och bakar bullar" },
-  "nattskiftet-kaj-4": { name: "Sirpa", role: "truckförare" },
-  "rederiet-norrstrom": { name: "Mattias", role: "trafikledare" },
-  kylhuset: { name: "Dragan", role: "lagerarbetare" },
-  varvet: { name: "Kim", role: "svetsare" },
-  "natt-akuten": { name: "Amal", role: "undersköterska" },
-  sjomanskyrkan: { name: "Birgitta", role: "volontär i köket" },
-  fiskauktionen: { name: "Rasmus", role: "utropare" },
-  "sista-skiftet": { name: "Lollo", role: "bartender" },
-  "roda-kvarn": { name: "Dennis", role: "dörrvakt" },
-  "pantbanken-lyckan": { name: "Gun", role: "värderare" },
-  tatueraren: { name: "Nova", role: "lärling" },
-  "linje-9": { name: "Hamid", role: "förare på kvällsturerna" },
-  "hotell-ankaret": { name: "Petra", role: "nattportier" },
-  "spelklubben-ess": { name: "Tony", role: "croupier" },
-  vantsalen: { name: "Ulla", role: "städare" },
-  hittegodset: { name: "Arvid", role: "expedit" },
-  taxivaxeln: { name: "Leila", role: "växeltelefonist" },
-  natverket: { name: "Sami", role: "springpojke" },
-  pressbyran: { name: "Wilma", role: "biträde" },
-  folkbokforingen: { name: "Krister", role: "handläggare" },
-  "vinterhamns-tidning": { name: "Freja", role: "nattredigerare" },
-  "banken-stortorget": { name: "Henrik", role: "kassör" },
-  "auktionshuset-wrede": { name: "Ingela", role: "katalogförfattare" },
-  stadsarkivet: { name: "Oskar", role: "arkivarie på nattskiftet" },
-  advokatbyran: { name: "Maria", role: "biträdande jurist" },
-  "restaurang-stjarnan": { name: "Luca", role: "kock" },
-  "galleri-sankt-per": { name: "Edith", role: "hängningsansvarig" },
-  "polisens-nattreception": { name: "Johan", role: "receptionist" },
-  "stadshusets-nattvaning": { name: "Annelie", role: "vaktmästare" },
+/**
+ * Personalen under föreståndaren: en anställd per verksamhet, som ser ägaren genom föreståndaren. När någon slutar
+ * börjar nästa i listan (business.staff_turnover).
+ */
+export const STAFF: Readonly<Record<string, { names: readonly string[]; role: string }>> = {
+  "kafe-sundet": { names: ["Jonne", "Tuula", "Ali"], role: "diskar och bakar bullar" },
+  "nattskiftet-kaj-4": { names: ["Sirpa", "Göran", "Yasmin"], role: "truckförare" },
+  "rederiet-norrstrom": { names: ["Mattias", "Linnea", "Kenny"], role: "trafikledare" },
+  kylhuset: { names: ["Dragan", "Ewa", "Mirza"], role: "lagerarbetare" },
+  varvet: { names: ["Kim", "Bosse", "Hanna"], role: "svetsare" },
+  "natt-akuten": { names: ["Amal", "Fredrik", "Sofia"], role: "undersköterska" },
+  sjomanskyrkan: { names: ["Birgitta", "Lars-Erik", "Mona"], role: "volontär i köket" },
+  fiskauktionen: { names: ["Rasmus", "Elias", "Pia"], role: "utropare" },
+  "sista-skiftet": { names: ["Lollo", "Ronja", "Matte"], role: "bartender" },
+  "roda-kvarn": { names: ["Dennis", "Jessica", "Ivan"], role: "dörrvakt" },
+  "pantbanken-lyckan": { names: ["Gun", "Roger", "Selma"], role: "värderare" },
+  tatueraren: { names: ["Nova", "Alex", "Tilde"], role: "lärling" },
+  "linje-9": { names: ["Hamid", "Marie", "Sven"], role: "förare på kvällsturerna" },
+  "hotell-ankaret": { names: ["Petra", "Ola", "Dalia"], role: "nattportier" },
+  "spelklubben-ess": { names: ["Tony", "Nina", "Patrik"], role: "croupier" },
+  vantsalen: { names: ["Ulla", "Bertil", "Jenny"], role: "städare" },
+  hittegodset: { names: ["Arvid", "Lena", "Omar"], role: "expedit" },
+  taxivaxeln: { names: ["Leila", "Stefan", "Agnes"], role: "växeltelefonist" },
+  natverket: { names: ["Sami", "Dino", "Ebba"], role: "springpojke" },
+  pressbyran: { names: ["Wilma", "Kalle", "Ayla"], role: "biträde" },
+  folkbokforingen: { names: ["Krister", "Margareta", "Daniel"], role: "handläggare" },
+  "vinterhamns-tidning": { names: ["Freja", "Love", "Karin"], role: "nattredigerare" },
+  "banken-stortorget": { names: ["Henrik", "Therese", "Mikael"], role: "kassör" },
+  "auktionshuset-wrede": { names: ["Ingela", "Gunnar", "Ida"], role: "katalogförfattare" },
+  stadsarkivet: { names: ["Oskar", "Viveka", "Emil"], role: "arkivarie på nattskiftet" },
+  advokatbyran: { names: ["Maria", "Jonathan", "Leyla"], role: "biträdande jurist" },
+  "restaurang-stjarnan": { names: ["Luca", "Aino", "Nils"], role: "kock" },
+  "galleri-sankt-per": { names: ["Edith", "Vilhelm", "Saga"], role: "hängningsansvarig" },
+  "polisens-nattreception": { names: ["Johan", "Malin", "Robert"], role: "receptionist" },
+  "stadshusets-nattvaning": { names: ["Annelie", "Per", "Zeynep"], role: "vaktmästare" },
 };
 
 export function temperamentOf(slug: string): Temperament {
   return KEEPER_TEMPERAMENT[slug] ?? "plikttrogen";
+}
+
+/** Den som arbetar där nu, efter så många som har slutat. */
+export function staffOf(slug: string, turnover = 0): { name: string; role: string } | null {
+  const s = STAFF[slug];
+  if (!s) return null;
+  return { name: s.names[turnover % s.names.length]!, role: s.role };
 }

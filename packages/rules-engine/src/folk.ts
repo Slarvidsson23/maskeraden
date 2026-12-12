@@ -239,3 +239,18 @@ export function staffLine(staff: string, keeper: string, p: PersonState, extract
     ? `${line} Lönen har inte höjts sedan i somras, och ${staff} räknar.`
     : line;
 }
+
+/**
+ * Slutar den anställda vid kapitelskiftet? När föreståndaren slutar går personalen med, och när uttaget är hårt går
+ * den som arbetar under en bitter, en på väg eller en som är en fara.
+ */
+export function staffLeaves(p: PersonState, extraction: Extraction, keeperQuit: boolean): boolean {
+  if (keeperQuit) return true;
+  const hard = extraction === "hart" || extraction === "utsugning";
+  return hard && ["bitter", "pa-vag", "fara"].includes(stanceOf(p));
+}
+
+/** Notisen när någon i personalen slutar och någon ny börjar. */
+export function staffLeftNotice(left: string, next: string, place: string): string {
+  return `${left} har slutat på ${place}. ${next} har börjat i stället, och vet ingenting om dig än.`;
+}

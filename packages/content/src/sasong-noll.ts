@@ -862,6 +862,36 @@ export const SEASON_ZERO: S0Season = {
       act: "forsta-tiden",
       title: "Den första hungern",
       text: "Du vaknar. Det är det första som är fel: att du vaknar, när du minns att du dog. Det andra är hungern. Den är inte som att vara hungrig. Den är som att vara ett hål.",
+      variants: [
+        {
+          when: [{ type: "sire", clans: ["brujah"] }],
+          text: "Du vaknar på en madrass i en verkstad på det nedlagda varvet. Det luktar svetslåga och kall olja. Edvin Mård sitter på en pall vid dörren och säger: ”Det är hungern. Den går inte över. Man lär sig att vara arg på rätt saker i stället.” Sedan väntar han på vad du ska göra.",
+        },
+        {
+          when: [{ type: "sire", clans: ["nosferatu"] }],
+          text: "Du vaknar i mörker som luktar fukt och gammalt tegel. Någonstans över dig går en spårvagn. Ylva Bäck säger, från ett hörn du inte ser: ”Rör inte ditt ansikte än. Ät först.” Hungern är så stor att du inte frågar varför.",
+        },
+        {
+          when: [{ type: "sire", clans: ["toreador"] }],
+          text: "Du vaknar i ett mörkrum. Röda lampan lyser, och på linorna hänger fotografier av dig, tagna de senaste veckorna, utan att du har märkt det. Rafael Sand framkallar ett till. ”Det här är den sista bilden av dig som människa”, säger han. Hungern gör att du inte kan se på den.",
+        },
+        {
+          when: [{ type: "sire", clans: ["ventrue"] }],
+          text: "Du vaknar i en säng som är bäddad med strukna lakan, i ett rum med utsikt över Stortorget. Cecilia Hjortsköld har lämnat ett kort på nattduksbordet: ”Ät med omdöme. Allt annat lär vi oss sedan.” Hungern har inget omdöme.",
+        },
+        {
+          when: [{ type: "sire", clans: ["malkavian"] }],
+          text: "Du vaknar mellan två bokhyllor i Stadsbibliotekets magasin. Signe Wall läser högt ur en bok du inte ser titeln på, och det hon läser är vad du tänker, i samma ögonblick som du tänker det. ”Hungern talar också”, säger hon och slår igen boken. ”Lyssna inte på allt den säger.”",
+        },
+        {
+          when: [{ type: "sire", clans: ["tremere"] }],
+          text: "Du vaknar på en brits i ett laboratorium i gamla Tekniska skolan. Arvid Ekelund antecknar din puls, som inte finns, och skriver något i marginalen. ”Hungern är det första symptomet”, säger han. ”Notera hur den känns. Du kommer att vilja minnas det.”",
+        },
+        {
+          when: [{ type: "sire", clans: ["gangrel"] }],
+          text: "Du vaknar under ett lager av jord och granris på Fyrskäret, och det är kallt på ett sätt som inte gör ont längre. Jon Tallqvist står i fyrens dörr och ser ut över isen. ”Hungern är djuret”, säger han. ”Det är inte din fiende. Det är bara ärligare än du.”",
+        },
+      ],
       next: "det-du-lamnade",
       choices: [
         {
@@ -1076,6 +1106,20 @@ export const SEASON_ZERO: S0Season = {
       act: "neonat",
       title: "Det du byggde",
       text: "Ett år i staden som vampyr, utan att furstinnan vet om dig. Du har klarat dig. Det är inte {skapare}s förtjänst. Vad är det som har burit dig?",
+      variants: [
+        {
+          when: [{ type: "sire", clans: ["malkavian"] }],
+          text: "Ett år i staden som vampyr, utan att furstinnan vet om dig. Signe Wall har lärt dig att läsa staden: affischerna som någon river ner, ljuset som tänds i fel fönster, det folk säger två gånger. Det är inte hennes förtjänst att du har klarat dig. Vad är det som har burit dig?",
+        },
+        {
+          when: [{ type: "sire", clans: ["tremere"] }],
+          text: "Ett år i staden som vampyr, utan att furstinnan vet om dig och utan att Arvid Ekelunds överordnade vet om dig heller. Han säger att det är det farligaste av de två. Du har klarat dig. Vad är det som har burit dig?",
+        },
+        {
+          when: [{ type: "sire", clans: ["gangrel"] }],
+          text: "Ett år i staden som vampyr, utan att furstinnan vet om dig. Jon Tallqvist gick ut på isen i mars och har inte kommit tillbaka. Du har klarat dig ändå. Vad är det som har burit dig?",
+        },
+      ],
       next: "varfor-nu",
       choices: [
         {
@@ -1103,6 +1147,37 @@ export const SEASON_ZERO: S0Season = {
           effects: [
             { type: "background", background: "resources" },
             { type: "ability", ability: "finance" },
+          ],
+        },
+        {
+          id: "magasinet",
+          label:
+            "Stadsbibliotekets magasin, där Signe Wall lät dig läsa det ingen annan har lånat på hundra år.",
+          intent: "Veta det staden har glömt.",
+          when: [{ type: "sire", clans: ["malkavian"] }],
+          effects: [
+            { type: "background", background: "mentor" },
+            { type: "ability", ability: "occult" },
+          ],
+        },
+        {
+          id: "laboratoriet",
+          label: "Arvid Ekelunds laboratorium, och hans anteckningar om vad blodet gör när man värmer det.",
+          intent: "Förstå vad du har blivit, på papper.",
+          when: [{ type: "sire", clans: ["tremere"] }],
+          effects: [
+            { type: "background", background: "mentor" },
+            { type: "ability", ability: "academics" },
+          ],
+        },
+        {
+          id: "skaret",
+          label: "Fyrskäret, och vägen över isen dit ingen följer efter.",
+          intent: "Ha ett ställe utanför staden när staden blir för trång.",
+          when: [{ type: "sire", clans: ["gangrel"] }],
+          effects: [
+            { type: "background", background: "domain" },
+            { type: "ability", ability: "survival" },
           ],
         },
         {

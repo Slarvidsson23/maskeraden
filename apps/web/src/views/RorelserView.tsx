@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import {
   BUSINESSES,
   businessBySlug,
-  STAFF,
+  staffOf,
   temperamentOf,
   type Business,
 } from "@maskeraden/content/verksamheter";
@@ -57,6 +57,7 @@ interface Row {
   keeper_knows?: Knows;
   keeper_talked_today?: boolean;
   keeper_raised?: boolean;
+  staff_turnover?: number;
   knowledge?: 1 | 2 | 3 | null;
   suspect?: string | null;
   source?: string | null;
@@ -212,6 +213,7 @@ function Keeper(props: {
     knows: row.keeper_knows ?? "vet-inte",
   };
   const stance = stanceOf(person);
+  const staff = staffOf(row.slug, row.staff_turnover ?? 0);
   const act = async (a: OwnerAct) => {
     setBusy(true);
     setNote(null);
@@ -239,12 +241,12 @@ function Keeper(props: {
         {TEMPERAMENT_LABEL[person.temperament]} · {STANCE_LABEL[stance]} · {KNOWS_LABEL[person.knows]}.{" "}
         {STANCE_DOES[stance]}
       </p>
-      {STAFF[row.slug] && (
+      {staff && (
         <p className="t-prose-small" style={{ margin: 0 }}>
           <span className="t-ui-label">
-            {STAFF[row.slug]!.name}, {STAFF[row.slug]!.role}:
+            {staff.name}, {staff.role}:
           </span>{" "}
-          {staffLine(STAFF[row.slug]!.name, b.keeper.name, person, row.extraction ?? "normalt")}
+          {staffLine(staff.name, b.keeper.name, person, row.extraction ?? "normalt")}
         </p>
       )}
       <div className="mk-row" style={{ gap: 6, flexWrap: "wrap" }}>
