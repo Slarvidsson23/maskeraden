@@ -26,6 +26,8 @@ import { SIDOUPPDRAG_PLATSER } from "./sidouppdrag-platser.ts";
 import { ATERBESOK } from "./aterbesok.ts";
 import { DOMEN_OCH_EPILOGER } from "./domen-och-epiloger.ts";
 import { SASONG_II } from "./sasong-ii.ts";
+import { TIONDET_AKT } from "./tiondet.ts";
+import { SANDEBUDET } from "./sandebudet.ts";
 import { RUTH_OCH_ANNIKA } from "./ruth-och-annika.ts";
 import { withFollowups } from "./foljder.ts";
 import { UPPRATTELSER } from "./upprattelse.ts";
@@ -522,6 +524,8 @@ const ALL_STORIES: readonly Story[] = [
   ...ATERBESOK,
   ...DOMEN_OCH_EPILOGER,
   ...SASONG_II,
+  ...TIONDET_AKT,
+  ...SANDEBUDET,
   ...RUTH_OCH_ANNIKA,
   ...UPPRATTELSER,
   ...HARPYORNA,
