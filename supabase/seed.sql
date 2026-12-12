@@ -688,3 +688,16 @@ select n.id, p.id, v.f, v.t
   join public.npc n on n.slug = v.npc and n.chronicle_id = '01938000-0000-7000-8000-000000000001'
   join public.place p on p.slug = v.place and p.chronicle_id = n.chronicle_id
 on conflict do nothing;
+
+-- Primogenerna (Björn, 12 december): den äldsta, med lägst generation, i varje klan som har någon i hovet. Ruth för
+-- Brujah, fast hon också är sheriff; Henrietta Löwe för Toreador, fast hon också är harpya; Tove Svarte för Ventrue,
+-- eftersom furstinnan inte kan vara sin egen klans röst. Ingen Nosferatu har gett sig till känna, och platsen står tom.
+insert into public.mandate (office_id, holder_character_id, holder_persona_id)
+select o.id, pe.character_id, pe.id
+  from public.office o
+  join (values ('brujah', 'ruth'), ('toreador', 'henrietta-lowe'), ('ventrue', 'tove-svarte')) v (clan, slug)
+    on v.clan = o.scope_clan
+  join public.npc n on n.chronicle_id = o.chronicle_id and n.slug = v.slug
+  join public.persona pe on pe.id = n.persona_id
+ where o.kind = 'primogen' and o.chronicle_id = '01938000-0000-7000-8000-000000000001'
+   and not exists (select 1 from public.mandate m where m.office_id = o.id and m.revoked_at is null);

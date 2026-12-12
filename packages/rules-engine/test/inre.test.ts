@@ -133,7 +133,7 @@ describe("efteråt, också när samvetet inte prövas", () => {
   });
 
   it("vårdaren försöker minnas den hen skadade; den döende väntar på något som inte kommer", () => {
-    expect(aftermathLine(isak(5), "Mannen på nattbussen").line).toContain("mannen på nattbussen");
+    expect(aftermathLine(isak(5), "Janne Lund").line).toContain("Janne Lund");
     expect(aftermathLine(isak(5, { sheet: { ...isak(5).sheet, humanity: 2 } }), "x").line).toContain(
       "Det brukar komma nu",
     );
