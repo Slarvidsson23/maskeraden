@@ -43,7 +43,7 @@ for i in $(seq 0 $((DAGAR - 1))); do
       round(max($TID)) as mx,
       countIf(toInt32OrZero(log_attributes['response.status_code']) >= 500) as fel
     from logs
-    where source = 'function_edge_logs' and log_attributes['request.path'] like '%/stories/choose%'" "$START" "$SLUT" |
+    where source = 'function_edge_logs' and log_attributes['request.pathname'] like '%/stories/choose%'" "$START" "$SLUT" |
     jq -r --arg d "$SLUT" '.result[0] // {} | "| \($d) | \(.n // 0) | \(.p50 // "-") | \(.p90 // "-") | \(.p99 // "-") | \(.mx // "-") | \(.fel // 0) |"' >>"$UT"
   L=$(fraga "select event_message from logs
       where source = 'function_logs' and event_message like '%långsamt:%'
