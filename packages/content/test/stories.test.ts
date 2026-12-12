@@ -783,3 +783,24 @@ describe("upprättelse (korrigeringsplanen 12 dec, P2)", () => {
     );
   });
 });
+
+describe("harpyorna har egna scener (12 dec)", () => {
+  it("salongen ger en statusmarkör och möten med alla fyra", () => {
+    const s = STORIES.find((x) => x.id === "salongen-pa-torsdag")!;
+    const eff = s.nodes["start"]!.choices.find((c) => c.id === "presentera")!.outcomes.auto!.effects!;
+    expect(eff.some((e) => e.type === "standing")).toBe(true);
+    const met = eff.flatMap((e) => (e.type === "npc" ? [e.npc] : []));
+    expect(met).toEqual(
+      expect.arrayContaining(["henrietta-lowe", "felix-ahlgren", "oscar-rehn", "margit-sjoo"]),
+    );
+  });
+
+  it("Margits verkliga klan kan anas först när rollen har mött henne, och ses med Auspex", () => {
+    const d = STORIES.find((x) => x.id === "margits-dikt")!;
+    expect(d.requires).toContainEqual({ type: "npc", npc: "margit-sjoo", met: true });
+    const se = d.nodes["start"]!.choices.find((c) => c.id === "se")!;
+    expect(se.outcomes.success!.effects).toContainEqual(
+      expect.objectContaining({ key: "margit.klanen", certainty: "säker" }),
+    );
+  });
+});

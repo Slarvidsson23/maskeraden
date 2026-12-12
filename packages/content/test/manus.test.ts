@@ -38,3 +38,10 @@ describe("manusinventeringen", () => {
     );
   });
 });
+
+describe("vad den berörda själv vill", () => {
+  it("varje val som berör någon säger vad hen vill", () => {
+    const missing = manusRows(STORIES).filter((r) => r.affected.length > 0 && r.wants.length === 0);
+    expect(missing.map((r) => `${r.story}/${r.choice}: ${r.affected.join(", ")}`)).toEqual([]);
+  });
+});
