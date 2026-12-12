@@ -8,6 +8,7 @@ import {
   type Sphere,
 } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { useFraga } from "../shell/Fraga.tsx";
 import { useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { Contact, Place } from "../lib/game.ts";
@@ -44,6 +45,7 @@ export function StandingTab(props: {
   places: Place[];
   onChanged: () => void;
 }) {
+  const [fraga, fragaRuta] = useFraga();
   const { call, msg, setMsg } = useCall(props.client, props.characterId, props.onChanged);
   const known = props.contacts.filter((c) => c.name_known);
   const [m, setM] = useState({
@@ -57,6 +59,7 @@ export function StandingTab(props: {
   const isPrimogen = s?.offices.some((o) => o.startsWith("Primogen")) ?? false;
   return (
     <div className="mk-col" style={{ gap: 20, marginTop: 16 }}>
+      {fragaRuta}
       {msg && (
         <p className="t-blood" role="alert">
           {msg}
@@ -149,8 +152,14 @@ export function StandingTab(props: {
               {!x.mine && x.status === "active" && (
                 <button
                   className="btn btn-quiet"
-                  onClick={() => {
-                    const reason = window.prompt("Varför bestrider du tolkningen?");
+                  onClick={async () => {
+                    const reason = await fraga({
+                      title: "Bestrid tolkningen",
+                      terms:
+                        "Harpyan prövar invändningen. Den som bestrider utan grund förlorar själv anseende.",
+                      label: "Varför bestrider du tolkningen?",
+                      confirm: "Bestrid",
+                    });
                     if (reason) void call("social/marker/contest", { markerId: x.id, reason });
                   }}
                 >
@@ -281,6 +290,7 @@ export function BoonsTab(props: {
   contacts: Contact[];
   onChanged: () => void;
 }) {
+  const [fraga, fragaRuta] = useFraga();
   const { call, msg } = useCall(props.client, props.characterId, props.onChanged);
   const known = props.contacts.filter((c) => c.name_known);
   const [f, setF] = useState({
@@ -292,13 +302,26 @@ export function BoonsTab(props: {
     transferable: false,
     witnessPersonaId: "",
   });
-  const act = (b: Boon, action: string, needText = false) => {
-    const text = needText ? window.prompt(action === "invoke" ? "Vad begär du?" : "Ditt svar:") : "";
+  const act = async (b: Boon, action: string, needText = false) => {
+    const text = needText
+      ? await fraga(
+          action === "invoke"
+            ? {
+                title: "Kräv in tjänsten",
+                terms:
+                  "Den som är skyldig får frågan och svarar. Vägrar hen inför en harpya förlorar hen anseende.",
+                label: "Vad begär du?",
+                confirm: "Kräv in",
+              }
+            : { title: "Svara", label: "Ditt svar", confirm: "Skicka" },
+        )
+      : "";
     if (needText && !text) return;
     void call("social/boon/act", { boonId: b.id, action, text });
   };
   return (
     <div className="mk-col" style={{ gap: 16, marginTop: 16 }}>
+      {fragaRuta}
       {msg && (
         <p className="t-blood" role="alert">
           {msg}
@@ -492,6 +515,7 @@ export function DomainsTab(props: {
   contacts: Contact[];
   onChanged: () => void;
 }) {
+  const [fraga, fragaRuta] = useFraga();
   const { call, msg, setMsg } = useCall(props.client, props.characterId, props.onChanged);
   const [gift, setGift] = useState({ personaId: "", amount: 1 });
   const p = props.purse;
@@ -506,6 +530,7 @@ export function DomainsTab(props: {
   };
   return (
     <div className="mk-col" style={{ gap: 16, marginTop: 16 }}>
+      {fragaRuta}
       {msg && (
         <p className="t-prose-small" role="status">
           {msg}
@@ -577,8 +602,14 @@ export function DomainsTab(props: {
                   <button
                     className="btn btn-quiet"
                     onClick={async () => {
-                      const text =
-                        window.prompt("Vad säger du till fursten? Varför ska området bli ditt?") ?? "";
+                      const text = await fraga({
+                        title: `Sök erkännande för ${d.area}`,
+                        terms:
+                          "Ansökan går till hovet och syns för fursten och seneschalen, som avgör den vid nästa hov. Blir området ditt får du jakträtt där och svarar för Maskeraden i det; tillgångarna i området följer inte med.",
+                        label: "Vad säger du till fursten? Varför ska området bli ditt?",
+                        confirm: "Lämna in ansökan",
+                      });
+                      if (text === null) return;
                       if (!(await call("economy/domain", { areaId: d.area_id, text })))
                         setMsg("Ärendet ligger hos hovet. Fursten eller seneschalen avgör.");
                     }}

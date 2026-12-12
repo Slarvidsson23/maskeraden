@@ -358,16 +358,20 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await tab(pBo, "Tjänster").click();
     const boon = card(pBo, "article", "Att Bo håller tyst om filmen.");
     await boon.getByRole("button", { name: "Bekräfta", exact: true }).click();
-    answerNextDialog(pBo, "Gå till sheriffen och berätta vad du såg.");
     await boon.getByRole("button", { name: "Åberopa", exact: true }).click();
+    const krav = pBo.getByRole("dialog", { name: "Kräv in tjänsten" });
+    await krav.getByLabel("Vad begär du?").fill("Gå till sheriffen och berätta vad du såg.");
+    await krav.getByRole("button", { name: "Kräv in", exact: true }).click();
     await expect(boon).toContainText("åberopad");
 
     await reloadTo(pAda, "Hov");
     await tab(pAda, "Tjänster").click();
     const mine = card(pAda, "article", "Att Bo håller tyst om filmen.");
     await expect(mine).toContainText("Gå till sheriffen och berätta vad du såg.");
-    answerNextDialog(pAda, "Jag går till sheriffen i morgon natt.");
     await mine.getByRole("button", { name: "Infria", exact: true }).click();
+    const svar = pAda.getByRole("dialog", { name: "Svara" });
+    await svar.getByLabel("Ditt svar").fill("Jag går till sheriffen i morgon natt.");
+    await svar.getByRole("button", { name: "Skicka", exact: true }).click();
 
     await reloadTo(pBo, "Hov");
     await tab(pBo, "Tjänster").click();
@@ -495,8 +499,14 @@ async function play(browser: Browser, pages: [string, Page][]) {
 
     await reloadTo(pBo, "Hov");
     await tab(pBo, "Domäner").click();
-    answerNextDialog(pBo, "Ingen vaktar kajerna. Jag gör det.");
     await card(pBo, "tr", "Kajerna").getByRole("button", { name: "Sök erkännande", exact: true }).click();
+    // Ansökan är ett formulär i spelet, med villkoren, i stället för webbläsarens dialogruta.
+    const ansokan = pBo.getByRole("dialog", { name: "Sök erkännande för Kajerna" });
+    await expect(ansokan).toContainText("avgör den vid nästa hov");
+    await ansokan
+      .getByLabel("Vad säger du till fursten? Varför ska området bli ditt?")
+      .fill("Ingen vaktar kajerna. Jag gör det.");
+    await ansokan.getByRole("button", { name: "Lämna in ansökan", exact: true }).click();
     await expect(pBo.getByText("Ärendet ligger hos hovet.")).toBeVisible();
 
     await reloadTo(pTor, "Personal");
