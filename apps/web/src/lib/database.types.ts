@@ -3425,6 +3425,9 @@ isOneToOne: false
               "capital": number,"influence": number,"intel": number,"sphere": string
             }[]
                            },
+"backfill_harpies":
+{ Args: never; Returns: number
+                           },
 "blackmail_answer":
 { Args: { "p_character": string,"p_id": string,"p_pay": boolean }; Returns: string
                            },

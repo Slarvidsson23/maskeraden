@@ -1,8 +1,10 @@
 # Manusinventering
 
-Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs, vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
+Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-114 berättelser, 512 val. 26 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+116 berättelser, 519 val. 26 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+
+0 val berör någon vars vilja inte är skriven.
 
 ## Synder utan följd för den drabbade
 
@@ -10,1083 +12,1100 @@ Inga.
 
 ## Fotografiet (fotografiet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Köp det och gå. | – | – | fotografiet.akta | – | val |
-| start | Fråga var lådan kommer ifrån. | – | – | fotografiet.britt | – | slag |
-| start | Lägg tillbaka det. Den personen finns inte längre. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Köp det och gå. | – | – | – | fotografiet.akta | – | val |
+| start | Fråga var lådan kommer ifrån. | – | – | – | fotografiet.britt | – | slag |
+| start | Lägg tillbaka det. Den personen finns inte längre. | – | – | – | – | – | val |
 
 ## Brevet (brevet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Skriv något som är sant, även om det inte är allt. | – | – | brevet.skrivet, brevet.sant | svaret | val |
-| start | Skriv en god historia: nytt jobb, nattskift, en resa. | – | – | brevet.logn, brevet.skrivet | svaret | val |
-| start | Bränn det. Det är bäst om {band} glömmer dig. | – | Det finns inget band utan någon i andra änden. | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Skriv något som är sant, även om det inte är allt. | – | – | – | brevet.skrivet, brevet.sant | svaret | val |
+| start | Skriv en god historia: nytt jobb, nattskift, en resa. | – | – | – | brevet.logn, brevet.skrivet | svaret | val |
+| start | Bränn det. Det är bäst om {band} glömmer dig. | – | – | Det finns inget band utan någon i andra änden. | – | – | val |
 
 ## Blodet på hållplatsen (blodet-pa-hallplatsen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Hjälp henne. Linda handen. Andas inte. | – | – | hallplatsen.hjalpte | – | slag |
-| start | Ring ambulans och gå därifrån innan den kommer. | – | – | – | – | val |
-| start | Gå förbi. Någon annan hjälper henne. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Hjälp henne. Linda handen. Andas inte. | – | – | – | hallplatsen.hjalpte | – | slag |
+| start | Ring ambulans och gå därifrån innan den kommer. | – | – | – | – | – | val |
+| start | Gå förbi. Någon annan hjälper henne. | – | – | – | – | – | val |
 
 ## Vargarna vid Färjeläget (vargarna-vid-farjelaget)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Hälsa på henne som man hälsar på en främling i någon annans domän. | – | – | gangrel.ylva | – | slag |
-| start | Tala med hundarna i stället. | – | – | gangrel.gra-rocken | – | val |
-| start | Låt naglarna växa, så att hon ser vad du är. | – | – | gangrel.fler | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Hälsa på henne som man hälsar på en främling i någon annans domän. | – | – | – | gangrel.ylva | – | slag |
+| start | Tala med hundarna i stället. | – | – | – | gangrel.gra-rocken | – | val |
+| start | Låt naglarna växa, så att hon ser vad du är. | – | – | – | gangrel.fler | – | val |
 
 ## Kvinnan i väntsalen (kvinnan-i-vantsalen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Sätt dig och lyssna. | – | – | malkavian.edith | – | slag |
-| start | Svara henne i samma ton. | – | – | malkavian.biljetten | – | val |
-| start | Gå. Det här är inte ditt problem. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Sätt dig och lyssna. | – | – | – | malkavian.edith | – | slag |
+| start | Svara henne i samma ton. | – | – | – | malkavian.biljetten | – | val |
+| start | Gå. Det här är inte ditt problem. | – | – | – | – | – | val |
 
 ## Kapellet i Gamla stan (kapellet-i-gamla-stan)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Knacka. | – | – | tremere.konrad | – | slag |
-| start | Smaka på blodet som har torkat i låset. | – | – | tremere.bandet | – | val |
-| start | Låt blodet tjockna i dig, så att den bakom porten känner det. | – | – | tremere.regenten | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Knacka. | – | – | – | tremere.konrad | – | slag |
+| start | Smaka på blodet som har torkat i låset. | – | – | – | tremere.bandet | – | val |
+| start | Låt blodet tjockna i dig, så att den bakom porten känner det. | – | – | – | tremere.regenten | – | val |
 
 ## Marjas hjärta (marjas-hjarta)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg åt henne att sluta jobba nätter. Du ordnar någon annan. | – | Kaféet blir ett annat utan henne. | marja-dagtid | – | val |
-| start | Ge henne av ditt blod. Bara lite, så att hjärtat orkar. | – | Hon blir din på ett sätt hon inte har valt. | marja.blod | – | val |
-| start | Låt henne sitta. Det går nog över. | – | – | marja.ingenting | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg åt henne att sluta jobba nätter. Du ordnar någon annan. | – | – | Kaféet blir ett annat utan henne. | marja-dagtid | – | val |
+| start | Ge henne av ditt blod. Bara lite, så att hjärtat orkar. | – | – | Hon blir din på ett sätt hon inte har valt. | marja.blod | – | val |
+| start | Låt henne sitta. Det går nog över. | – | – | – | marja.ingenting | – | val |
 
 ## Sixtens arv (sixtens-arv)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg ja. Noah får lära sig, på fredagarna, i den tidiga visningen. | – | Ett barn i ditt maskinrum, år efter år. | sixten-noah | – | val |
-| start | Säg att en kedja har hört av sig. Biografen kan byggas om, med digital projektor. | – | Det som gör stället till det det är försvinner. | – | – | val |
-| start | Ta nycklarna själv. Du lär dig. | – | – | sixten-maskinen | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg ja. Noah får lära sig, på fredagarna, i den tidiga visningen. | – | – | Ett barn i ditt maskinrum, år efter år. | sixten-noah | – | val |
+| start | Säg att en kedja har hört av sig. Biografen kan byggas om, med digital projektor. | – | – | Det som gör stället till det det är försvinner. | – | – | val |
+| start | Ta nycklarna själv. Du lär dig. | – | – | – | sixten-maskinen | – | val |
 
 ## De som ingen saknar (de-som-ingen-saknar)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Sluta jaga här. Säg att du ska höra med polisen. | – | Du tar mindre ur den. Det kostar. | sjomanskyrkan.slutat | – | val |
-| start | Ta pärmen. Säg att du ska lämna den till rätt person. | – | Elsa märker att hon aldrig får höra något mer. | – | – | val |
-| start | Berätta något som är nästan sant: att någon jagar dem, och att du ska stoppa det. | – | – | sjomanskyrkan.elsa | – | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Sluta jaga här. Säg att du ska höra med polisen. | – | – | Du tar mindre ur den. Det kostar. | sjomanskyrkan.slutat | – | val |
+| start | Ta pärmen. Säg att du ska lämna den till rätt person. | – | – | Elsa märker att hon aldrig får höra något mer. | – | – | val |
+| start | Berätta något som är nästan sant: att någon jagar dem, och att du ska stoppa det. | – | – | – | sjomanskyrkan.elsa | – | slag |
 
 ## Grannen i trapphuset (grannen-i-trapphuset)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Lova att komma. | Elsa | Du måste hålla det. Ett barn kommer att titta efter dig. | ogonblick.elsa-lovat, elsa.lovat, ogonblick.elsa-hallet, ogonblick.elsa-omforhandlat, ogonblick.elsa-svikit, elsa.svikit | lucia-i-skolan, majas-dorr, upprattelse-elsa-svikit | val |
-| start | Säg att du jobbar nätter. | – | – | – | – | val |
-| start | Le och gå förbi. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lova att komma. | Elsa | Att den hon har frågat kommer, och att ingen ljuger för henne om varför. | Du måste hålla det. Ett barn kommer att titta efter dig. | ogonblick.elsa-lovat, elsa.lovat, ogonblick.elsa-hallet, ogonblick.elsa-omforhandlat, ogonblick.elsa-svikit, elsa.svikit | lucia-i-skolan, majas-dorr, upprattelse-elsa-svikit | val |
+| start | Säg att du jobbar nätter. | – | – | – | – | – | val |
+| start | Le och gå förbi. | – | – | – | – | – | val |
 
 ## Lucia i skolan (lucia-i-skolan)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Lyft handen så att hon ser dig. | Elsa | – | ogonblick.elsa-hallet, elsa.kom, elsa-lucia | majas-dorr | val |
-| start | Gå innan sången är slut. | Elsa | – | ogonblick.elsa-hallet, elsa.gick-tidigt | majas-dorr | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lyft handen så att hon ser dig. | Elsa | Att den hon har frågat kommer, och att ingen ljuger för henne om varför. | – | ogonblick.elsa-hallet, elsa.kom, elsa-lucia | majas-dorr | val |
+| start | Gå innan sången är slut. | Elsa | Att den hon har frågat kommer, och att ingen ljuger för henne om varför. | – | ogonblick.elsa-hallet, elsa.gick-tidigt | majas-dorr | val |
 
 ## Majas dörr (majas-dorr)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Knacka och säg att du inte kan komma. | Elsa | Maja kommer att minnas att du sa det i förväg. Elsa kommer att minnas att du inte kom. | ogonblick.elsa-omforhandlat, elsa.omforhandlat | lucia-i-skolan | val |
-| start | Sänk handen och gå upp till dig. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Knacka och säg att du inte kan komma. | Elsa | Att den hon har frågat kommer, och att ingen ljuger för henne om varför. | Maja kommer att minnas att du sa det i förväg. Elsa kommer att minnas att du inte kom. | ogonblick.elsa-omforhandlat, elsa.omforhandlat | lucia-i-skolan | val |
+| start | Sänk handen och gå upp till dig. | – | – | – | – | – | val |
 
 ## Snön på kajen (snon-pa-kajen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Stå still och se på den. | – | – | snon | – | val |
-| start | Gå vidare. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Stå still och se på den. | – | – | – | snon | – | val |
+| start | Gå vidare. | – | – | – | – | – | val |
 
 ## Mannen på pollaren (mannen-pa-pollaren)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Kliv fram och fråga vad som pågår. | – | – | – | – | slag |
-| start | Dra dig in i skuggorna och iaktta. | – | – | – | – | val |
-| start | Blodet. Du måste ha det. | – | – | – | – | slag |
-| start | Gå därifrån. Det är inte ditt revir. | – | – | – | – | val |
-| thanks | Fråga vad han såg i container sju. | Jonas | – | kajerna.jonas, jonas.hjalpt | jonas-pa-nattskiftet | val |
-| thanks | Ta lite av hans blod medan han är tacksam. | Jonas | Synd 7: Att ta blod från den du just hade hjälpt | kajerna.jonas, jonas.drack | jonas-pa-nattskiftet, upprattelse-jonas-drack | samvete |
-| brawl | Slå tillbaka. | – | – | – | – | slag |
-| brawl | Backa och låt dem vara. | – | – | – | – | val |
-| watch | Följ dem till bilen. | – | – | – | – | slag |
-| watch | Hjälp Jonas när de gått. | – | – | – | – | val |
-| frenzy | Släpp honom. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Kliv fram och fråga vad som pågår. | – | – | – | – | – | slag |
+| start | Dra dig in i skuggorna och iaktta. | – | – | – | – | – | val |
+| start | Blodet. Du måste ha det. | – | – | – | – | – | slag |
+| start | Gå därifrån. Det är inte ditt revir. | – | – | – | – | – | val |
+| thanks | Fråga vad han såg i container sju. | Jonas | Att få sova igen, och att det han skrev ner skyddar honom. | – | kajerna.jonas, jonas.hjalpt | jonas-pa-nattskiftet | val |
+| thanks | Ta lite av hans blod medan han är tacksam. | Jonas | Att få sova igen, och att det han skrev ner skyddar honom. | Synd 7: Att ta blod från den du just hade hjälpt | kajerna.jonas, jonas.drack | jonas-pa-nattskiftet, upprattelse-jonas-drack | samvete |
+| brawl | Slå tillbaka. | – | – | – | – | – | slag |
+| brawl | Backa och låt dem vara. | – | – | – | – | – | val |
+| watch | Följ dem till bilen. | – | – | – | – | – | slag |
+| watch | Hjälp Jonas när de gått. | – | – | – | – | – | val |
+| frenzy | Släpp honom. | – | – | – | – | – | val |
 
 ## Ateljén på Söderport (ateljen-pa-soderport)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Knacka på och prata med henne. | – | – | – | – | val |
-| start | Lägg handen på en duk och känn vem som har rört vid den. | – | – | ateljen-drommar | – | slag |
-| start | Det är inte ditt problem. | – | – | – | – | val |
-| inside | Övertala henne att sluta ställa ut. | – | – | soderport.sara | – | slag |
-| inside | Ta bort hennes minne av ansiktena. | – | – | soderport.sara | – | slag |
-| inside | Fråga vem som visar henne ansiktena. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Knacka på och prata med henne. | – | – | – | – | – | val |
+| start | Lägg handen på en duk och känn vem som har rört vid den. | – | – | – | ateljen-drommar | – | slag |
+| start | Det är inte ditt problem. | – | – | – | – | – | val |
+| inside | Övertala henne att sluta ställa ut. | – | – | – | soderport.sara | – | slag |
+| inside | Ta bort hennes minne av ansiktena. | – | – | – | soderport.sara | – | slag |
+| inside | Fråga vem som visar henne ansiktena. | – | – | – | – | – | val |
 
 ## Kryptan under domkyrkan (kryptan-under-domkyrkan)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Läs inskriptionen. | – | – | isvintern-1709 | – | slag |
-| start | Lägg handen på stenen och känn dess minne. | – | – | vaken | – | slag |
-| deeper | Lämna den orörd och gå upp igen. | – | – | kryptan.kistan | – | val |
-| deeper | Bryt sigillet. | – | – | – | – | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Läs inskriptionen. | – | – | – | isvintern-1709 | – | slag |
+| start | Lägg handen på stenen och känn dess minne. | – | – | – | vaken | – | slag |
+| deeper | Lämna den orörd och gå upp igen. | – | – | – | kryptan.kistan | – | val |
+| deeper | Bryt sigillet. | – | – | – | – | – | slag |
 
 ## Sista nattbussen (nattbussen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Prata med flickan och få henne att glömma det. | – | – | – | – | slag |
-| start | Ta reda på var föraren bor. | – | – | soderport.kent | – | slag |
-| start | Gå därifrån. Det är bara en buss. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Prata med flickan och få henne att glömma det. | – | – | – | – | – | slag |
+| start | Ta reda på var föraren bor. | – | – | – | soderport.kent | – | slag |
+| start | Gå därifrån. Det är bara en buss. | – | – | – | – | – | val |
 
 ## Väntsalen (vantsalen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Se vad kvinnan tänker göra. | – | – | – | – | slag |
-| start | Väck mannen och skicka iväg honom. | – | – | – | – | val |
-| her | Hälsa artigt och låt henne gå först. | – | – | centralen.damen | – | val |
-| her | Säg att allmänningen är allas. | – | – | – | – | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Se vad kvinnan tänker göra. | – | – | – | – | – | slag |
+| start | Väck mannen och skicka iväg honom. | – | – | – | – | – | val |
+| her | Hälsa artigt och låt henne gå först. | – | – | – | centralen.damen | – | val |
+| her | Säg att allmänningen är allas. | – | – | – | – | – | slag |
 
 ## Natten på varvet (varvet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Klättra upp och tala med honom. | – | – | – | – | val |
-| start | Fråga arbetarna om honom. | – | – | – | – | slag |
-| ghoul | Fråga vem hans herre är. | – | – | – | – | slag |
-| ghoul | Lämna honom i fred. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Klättra upp och tala med honom. | – | – | – | – | – | val |
+| start | Fråga arbetarna om honom. | – | – | – | – | – | slag |
+| ghoul | Fråga vem hans herre är. | – | – | – | – | – | slag |
+| ghoul | Lämna honom i fred. | – | – | – | – | – | val |
 
 ## Brevet i arkivet (stadsarkivet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Läs brevet. | – | – | arkivet-1911 | – | slag |
-| start | Fråga vem som beställde fram det. | – | – | arkivet.grarock | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Läs brevet. | – | – | – | arkivet-1911 | – | slag |
+| start | Fråga vem som beställde fram det. | – | – | – | arkivet.grarock | – | val |
 
 ## Sista färjan (sista-farjan)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ta dig in i lastutrymmet. | – | – | – | – | slag |
-| start | Fråga föraren vad han kör. | – | – | farjan.blodlasten | – | slag |
-| cargo | Ta några påsar. | – | – | – | – | val |
-| cargo | Lämna allt som det är, och ta med dig vad du såg. | – | – | farjan.blod, farjan.blodlasten | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta dig in i lastutrymmet. | – | – | – | – | – | slag |
+| start | Fråga föraren vad han kör. | – | – | – | farjan.blodlasten | – | slag |
+| cargo | Ta några påsar. | – | – | – | – | – | val |
+| cargo | Lämna allt som det är, och ta med dig vad du såg. | – | – | – | farjan.blod, farjan.blodlasten | – | val |
 
 ## Dörren på Sista Skiftet (sista-skiftet-dorren)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Gå efter dem in. | – | – | – | – | val |
-| start | Gå härifrån och berätta det för sheriffen. | – | – | klubben.anmalt, klubben.gasterna | – | val |
-| inside | Förklara Traditionerna och var allmänningarna ligger. | – | – | klubben.hjalpte | – | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå efter dem in. | – | – | – | – | – | val |
+| start | Gå härifrån och berätta det för sheriffen. | – | – | – | klubben.anmalt, klubben.gasterna | – | val |
+| inside | Förklara Traditionerna och var allmänningarna ligger. | – | – | – | klubben.hjalpte | – | slag |
 
 ## Regn över kajen (regnet-over-kajen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Vänta och se vem som kommer med nästa ros. | – | – | – | – | slag |
-| start | Ta rosen med dig. | – | – | kajen.rosen | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Vänta och se vem som kommer med nästa ros. | – | – | – | – | – | slag |
+| start | Ta rosen med dig. | – | – | – | kajen.rosen | – | val |
 
 ## Nadja på Sista Skiftet (fn-nadja)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Sätt dig och säg som det är: du är ny och vet ingenting. | nadja | – | – | – | val |
-| start | Säg att du klarar dig själv. | nadja | – | – | – | val |
-| start | Säg ingenting. Läs av henne först. | – | – | fn.nadja | – | slag |
-| rules | ”Vilken film?” | – | – | fn.filmen | – | val |
-| rules | Fråga om det finns något du kan göra för stället. | nadja | – | – | – | val |
-| rules | Fråga om hon har något att dricka. Riktigt dricka. | – | – | – | – | val |
-| errand | Ta väskan. | – | – | fn.uppdraget, fn.1 | fn-nattkliniken | val |
-| errand | Fråga varför hon inte hämtar det själv. | – | – | fn.inez-litar-inte, fn.uppdraget, fn.1 | fn-nattkliniken | val |
-| errand | Säg nej. Du är ingens bud. | nadja | – | – | – | val |
-| refused | Vänd och ta väskan ändå. | – | – | fn.uppdraget, fn.1 | fn-nattkliniken | val |
-| refused | Gå utan väskan. | – | – | fn.utan-vaska, fn.1 | fn-nattkliniken | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Sätt dig och säg som det är: du är ny och vet ingenting. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | – | – | val |
+| start | Säg att du klarar dig själv. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | – | – | val |
+| start | Säg ingenting. Läs av henne först. | – | – | – | fn.nadja | – | slag |
+| rules | ”Vilken film?” | – | – | – | fn.filmen | – | val |
+| rules | Fråga om det finns något du kan göra för stället. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | – | – | val |
+| rules | Fråga om hon har något att dricka. Riktigt dricka. | – | – | – | – | – | val |
+| errand | Ta väskan. | – | – | – | fn.uppdraget, fn.1 | fn-nattkliniken | val |
+| errand | Fråga varför hon inte hämtar det själv. | – | – | – | fn.inez-litar-inte, fn.uppdraget, fn.1 | fn-nattkliniken | val |
+| errand | Säg nej. Du är ingens bud. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | – | – | val |
+| refused | Vänd och ta väskan ändå. | – | – | – | fn.uppdraget, fn.1 | fn-nattkliniken | val |
+| refused | Gå utan väskan. | – | – | – | fn.utan-vaska, fn.1 | fn-nattkliniken | val |
 
 ## Nattkliniken (fn-nattkliniken)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg att du har kommit för att hämta det Nadja ska ha. | – | – | – | – | val |
-| start | Säg att du är hungrig och har hört att hon kan hjälpa. | – | – | fn.uppdraget | – | val |
-| start | Läs hennes aura. | – | – | fn.sag-inez, fn.inez-ghoul | – | slag |
-| cold | Gå efter Inez och säg att du inte är Nadjas bud. | inez-sand, nadja | – | fn.2 | fn-jakten | val |
-| cold | Lägg påsarna i väskan och vänta med den stängd. | inez-sand | – | – | – | val |
-| cold | Drick en påse och hoppas att ingen räknar. | – | – | fn.drack | fn-jakten | val |
-| cold | Titta i hennes pärm på skrivbordet medan hon är borta. | – | Om hon kommer tillbaka för tidigt ser hon dig. | fn.viktor-pa-kliniken | fn-alva | slag |
-| back | Fråga vem som ringde. | – | – | fn.viktor-pa-kliniken, fn.2 | fn-alva, fn-jakten | val |
-| back | Tacka och gå med väskan. | – | – | fn.2 | fn-jakten | val |
-| back-fem | Fråga vem som ringde. | – | – | fn.viktor-pa-kliniken, fn.2 | fn-alva, fn-jakten | val |
-| back-fem | Tacka och gå med väskan. | – | – | fn.2 | fn-jakten | val |
-| nadja | Lämna väskan och gå ut i natten. | nadja | – | fn.2 | fn-jakten | val |
-| nadja-fem | Säg som det är: du var hungrig och drack en. | nadja | – | fn.2 | fn-jakten | val |
-| nadja-fem | Säg att Inez bara hade fem. | inez-sand, nadja | Nadja och Inez pratar med varandra, även när de inte litar på varandra. | fn.2 | fn-jakten | slag |
-| nadja-fem | Säg ingenting. | nadja | – | fn.2 | fn-jakten | val |
-| caught | Be om ursäkt och lägg tillbaka pärmen. | inez-sand | – | fn.2 | fn-jakten | val |
-| caught | Säg att du letade efter en penna för att skriva ett kvitto. | inez-sand | – | fn.2 | fn-jakten | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg att du har kommit för att hämta det Nadja ska ha. | – | – | – | – | – | val |
+| start | Säg att du är hungrig och har hört att hon kan hjälpa. | – | – | – | fn.uppdraget | – | val |
+| start | Läs hennes aura. | – | – | – | fn.sag-inez, fn.inez-ghoul | – | slag |
+| cold | Gå efter Inez och säg att du inte är Nadjas bud. | inez-sand, nadja | Att blodet räcker utan att någon upptäcker vem hon arbetar åt. Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | fn.2 | fn-jakten | val |
+| cold | Lägg påsarna i väskan och vänta med den stängd. | inez-sand | Att blodet räcker utan att någon upptäcker vem hon arbetar åt. | – | – | – | val |
+| cold | Drick en påse och hoppas att ingen räknar. | – | – | – | fn.drack | fn-jakten | val |
+| cold | Titta i hennes pärm på skrivbordet medan hon är borta. | – | – | Om hon kommer tillbaka för tidigt ser hon dig. | fn.viktor-pa-kliniken | fn-alva | slag |
+| back | Fråga vem som ringde. | – | – | – | fn.viktor-pa-kliniken, fn.2 | fn-alva, fn-jakten | val |
+| back | Tacka och gå med väskan. | – | – | – | fn.2 | fn-jakten | val |
+| back-fem | Fråga vem som ringde. | – | – | – | fn.viktor-pa-kliniken, fn.2 | fn-alva, fn-jakten | val |
+| back-fem | Tacka och gå med väskan. | – | – | – | fn.2 | fn-jakten | val |
+| nadja | Lämna väskan och gå ut i natten. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | fn.2 | fn-jakten | val |
+| nadja-fem | Säg som det är: du var hungrig och drack en. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | fn.2 | fn-jakten | val |
+| nadja-fem | Säg att Inez bara hade fem. | inez-sand, nadja | Att blodet räcker utan att någon upptäcker vem hon arbetar åt. Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | Nadja och Inez pratar med varandra, även när de inte litar på varandra. | fn.2 | fn-jakten | slag |
+| nadja-fem | Säg ingenting. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | fn.2 | fn-jakten | val |
+| caught | Be om ursäkt och lägg tillbaka pärmen. | inez-sand | Att blodet räcker utan att någon upptäcker vem hon arbetar åt. | – | fn.2 | fn-jakten | val |
+| caught | Säg att du letade efter en penna för att skriva ett kvitto. | inez-sand | Att blodet räcker utan att någon upptäcker vem hon arbetar åt. | – | fn.2 | fn-jakten | slag |
 
 ## Klockan två vid busstationen (fn-jakten)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Gå bort till mannen på bänken. | – | – | – | – | val |
-| start | Gå in i kiosken. | – | – | – | – | val |
-| start | Vänta i skuggan under taket och se vem som kommer. | – | – | fn.alva-sag-dig | fn-alva | slag |
-| watcher | Gå till mannen på bänken. | – | – | – | – | val |
-| watcher | Gå in i kiosken. | – | – | – | – | val |
-| sleeper | Drick försiktigt, och låt honom sova vidare. | – | Vaknar han kan han se dig, och det lämnar spår. | fn.3 | fn-alva, fn-banken | slag |
-| sleeper | Låt honom sova. Gå in i kiosken i stället. | – | – | – | – | val |
-| sleeper | Gå därifrån, hungrig. | – | Hungern följer med dig resten av natten. | fn.lat-honom-sova, fn.3 | fn-alva, fn-banken | val |
-| sleeper | Drick tills hungern tystnar, även om det skadar honom. | – | – | – | – | val |
-| toomuch | Sluta nu. | – | – | fn.3 | fn-alva, fn-banken | val |
-| toomuch | Fortsätt. | – | – | fn.nastan-dod, fn.3 | fn-alva, fn-banken | val |
-| elin | Köp kaffe och prata med henne en stund. | elin-strand | – | – | – | val |
-| elin | Se henne i ögonen och befall henne att följa med ut, så att du kan dricka. | elin-strand | – | fn.3 | fn-alva, fn-banken | slag |
-| talk | Önska henne lycka till med tentan och gå hungrig. | – | – | fn.viktor-banken, fn.3 | fn-alva, fn-banken | val |
-| talk | Erbjud dig att följa henne till bussen när skiftet slutar. | – | – | – | – | val |
-| busstop | Säg god natt när bussen kommer, och gå hungrig. | elin-strand | – | fn.viktor-banken, fn.3 | fn-alva, fn-banken | val |
-| busstop | Försök dricka diskret medan hon slumrar. | elin-strand | Om hon märker bettet blir hon rädd, och du lämnar spår. | fn.viktor-banken, fn.3 | fn-alva, fn-banken | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå bort till mannen på bänken. | – | – | – | – | – | val |
+| start | Gå in i kiosken. | – | – | – | – | – | val |
+| start | Vänta i skuggan under taket och se vem som kommer. | – | – | – | fn.alva-sag-dig | fn-alva | slag |
+| watcher | Gå till mannen på bänken. | – | – | – | – | – | val |
+| watcher | Gå in i kiosken. | – | – | – | – | – | val |
+| sleeper | Drick försiktigt, och låt honom sova vidare. | – | – | Vaknar han kan han se dig, och det lämnar spår. | fn.3 | fn-alva, fn-banken | slag |
+| sleeper | Låt honom sova. Gå in i kiosken i stället. | – | – | – | – | – | val |
+| sleeper | Gå därifrån, hungrig. | – | – | Hungern följer med dig resten av natten. | fn.lat-honom-sova, fn.3 | fn-alva, fn-banken | val |
+| sleeper | Drick tills hungern tystnar, även om det skadar honom. | – | – | – | – | – | val |
+| toomuch | Sluta nu. | – | – | – | fn.3 | fn-alva, fn-banken | val |
+| toomuch | Fortsätt. | – | – | – | fn.nastan-dod, fn.3 | fn-alva, fn-banken | val |
+| elin | Köp kaffe och prata med henne en stund. | elin-strand | Att klara tentan och att någon frågar hur hon mår, en gång. | – | – | – | val |
+| elin | Se henne i ögonen och befall henne att följa med ut, så att du kan dricka. | elin-strand | Att klara tentan och att någon frågar hur hon mår, en gång. | – | fn.3 | fn-alva, fn-banken | slag |
+| talk | Önska henne lycka till med tentan och gå hungrig. | – | – | – | fn.viktor-banken, fn.3 | fn-alva, fn-banken | val |
+| talk | Erbjud dig att följa henne till bussen när skiftet slutar. | – | – | – | – | – | val |
+| busstop | Säg god natt när bussen kommer, och gå hungrig. | elin-strand | Att klara tentan och att någon frågar hur hon mår, en gång. | – | fn.viktor-banken, fn.3 | fn-alva, fn-banken | val |
+| busstop | Försök dricka diskret medan hon slumrar. | elin-strand | Att klara tentan och att någon frågar hur hon mår, en gång. | Om hon märker bettet blir hon rädd, och du lämnar spår. | fn.viktor-banken, fn.3 | fn-alva, fn-banken | slag |
 
 ## Ett namn i trapphallen (fn-alva)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Berätta om nattarbetaren som kom in på Nattkliniken. | alva-hed, viktor | – | fn.gav-viktor | fe-alva-tar-betalt, fn-banken | val |
-| start | Berätta om mannen som sitter på bänken vid reservporten. | alva-hed, viktor | – | fn.gav-viktor | fe-alva-tar-betalt, fn-banken | val |
-| start | Erbjud henne en tjänst i stället för en hemlighet. | alva-hed | – | fn.skuld-alva | – | val |
-| start | Tacka nej och fråga väktaren vid dörren hur man presenterar sig utan mellanhand. | – | – | – | – | val |
-| pleased | Tacka henne. | – | – | fn.alva-presenterar, fn.4 | fe-alva-tar-betalt, fe-var-man-star | val |
-| pleased | Fråga vad hon tänker göra med det du har berättat. | – | – | fn.alva-presenterar, fn.4 | fe-alva-tar-betalt, fe-var-man-star | val |
-| pleased-skuld | Tacka henne. | – | – | fn.alva-presenterar, fn.4 | fe-alva-tar-betalt, fe-var-man-star | val |
-| pleased-skuld | Fråga vad hon kan komma att begära av dig. | – | – | fn.alva-presenterar, fn.4 | fe-alva-tar-betalt, fe-var-man-star | val |
-| tove | Tacka Tove och gå. | tove-svarte, alva-hed | – | fn.elysium, fn.4 | fe-var-man-star | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Berätta om nattarbetaren som kom in på Nattkliniken. | alva-hed, viktor | Att bli härold, utan att förlora det hon fortfarande skapar. Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | fn.gav-viktor | fe-alva-tar-betalt, fn-banken | val |
+| start | Berätta om mannen som sitter på bänken vid reservporten. | alva-hed, viktor | Att bli härold, utan att förlora det hon fortfarande skapar. Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | fn.gav-viktor | fe-alva-tar-betalt, fn-banken | val |
+| start | Erbjud henne en tjänst i stället för en hemlighet. | alva-hed | Att bli härold, utan att förlora det hon fortfarande skapar. | – | fn.skuld-alva | – | val |
+| start | Tacka nej och fråga väktaren vid dörren hur man presenterar sig utan mellanhand. | – | – | – | – | – | val |
+| pleased | Tacka henne. | – | – | – | fn.alva-presenterar, fn.4 | fe-alva-tar-betalt, fe-var-man-star | val |
+| pleased | Fråga vad hon tänker göra med det du har berättat. | – | – | – | fn.alva-presenterar, fn.4 | fe-alva-tar-betalt, fe-var-man-star | val |
+| pleased-skuld | Tacka henne. | – | – | – | fn.alva-presenterar, fn.4 | fe-alva-tar-betalt, fe-var-man-star | val |
+| pleased-skuld | Fråga vad hon kan komma att begära av dig. | – | – | – | fn.alva-presenterar, fn.4 | fe-alva-tar-betalt, fe-var-man-star | val |
+| tove | Tacka Tove och gå. | tove-svarte, alva-hed | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att bli härold, utan att förlora det hon fortfarande skapar. | – | fn.elysium, fn.4 | fe-var-man-star | val |
 
 ## Bänken vid reservporten (fn-banken)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Sätt dig bredvid honom utan att säga något. | viktor | – | – | – | val |
-| start | Fråga rakt ut vad han såg vid kaj 4. | – | Pressar du honom kan han gå sin väg, och han minns hur du frågade. | – | – | slag |
-| start | Ge efter för hungern. | – | – | – | – | val |
-| scared | Låt honom gå. | viktor | – | fn.5 | fn-hamnens-hund | val |
-| scared | Ställ dig i vägen och tvinga honom att prata. | viktor | Det kan höras ända bort till vaktkuren. | fn.5 | fn-hamnens-hund | slag |
-| story | Ta honom till Nadja. På Sista Skiftet är han säker i natt. | viktor, nadja | – | kaj4.viktors-vittnesmal, fn.viktor-hos-nadja, fn.5 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst, fn-hamnens-hund, hovet-sammantrader, samtal-bo-vik, tva-kallor | val |
-| story | Ta bort hans minne av natten vid kaj 4. | viktor | – | kaj4.viktors-vittnesmal, fn.viktor-glomde, fn.5 | fe-banken-igen, fe-leif, fn-hamnens-hund, hovet-sammantrader, kap-fristad, samtal-bo-vik, tva-kallor | slag |
-| story | Säg åt honom att åka till sin syster och inte prata med någon. | viktor | – | kaj4.viktors-vittnesmal, kaj4.viktor-vill-ga, fn.viktor-reser, fn.5 | fe-banken-igen, fe-farjan, fe-leif, fn-hamnens-hund, hovet-sammantrader, samtal-bo-vik, tva-kallor | val |
-| story | Tacka honom och gå. Det här är inte din sak. | viktor | – | kaj4.viktors-vittnesmal, fn.5 | fe-banken-igen, fe-leif, fn-hamnens-hund, hovet-sammantrader, samtal-bo-vik, tva-kallor | val |
-| feed | Sluta i tid. | viktor | – | fn.5 | fn-hamnens-hund | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Sätt dig bredvid honom utan att säga något. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | – | – | val |
+| start | Fråga rakt ut vad han såg vid kaj 4. | – | – | Pressar du honom kan han gå sin väg, och han minns hur du frågade. | – | – | slag |
+| start | Ge efter för hungern. | – | – | – | – | – | val |
+| scared | Låt honom gå. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | fn.5 | fn-hamnens-hund | val |
+| scared | Ställ dig i vägen och tvinga honom att prata. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Det kan höras ända bort till vaktkuren. | fn.5 | fn-hamnens-hund | slag |
+| story | Ta honom till Nadja. På Sista Skiftet är han säker i natt. | viktor, nadja | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | kaj4.viktors-vittnesmal, fn.viktor-hos-nadja, fn.5 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst, fn-hamnens-hund, hovet-sammantrader, samtal-bo-vik, tva-kallor | val |
+| story | Ta bort hans minne av natten vid kaj 4. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | kaj4.viktors-vittnesmal, fn.viktor-glomde, fn.5 | fe-banken-igen, fe-leif, fn-hamnens-hund, hovet-sammantrader, kap-fristad, samtal-bo-vik, tva-kallor | slag |
+| story | Säg åt honom att åka till sin syster och inte prata med någon. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | kaj4.viktors-vittnesmal, kaj4.viktor-vill-ga, fn.viktor-reser, fn.5 | fe-banken-igen, fe-farjan, fe-leif, fn-hamnens-hund, hovet-sammantrader, samtal-bo-vik, tva-kallor | val |
+| story | Tacka honom och gå. Det här är inte din sak. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | kaj4.viktors-vittnesmal, fn.5 | fe-banken-igen, fe-leif, fn-hamnens-hund, hovet-sammantrader, samtal-bo-vik, tva-kallor | val |
+| feed | Sluta i tid. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | fn.5 | fn-hamnens-hund | val |
 
 ## Hamnens hund (fn-hamnens-hund)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg som det är: han behövde någon att prata med. | ruth | – | – | – | val |
-| start | Säg att du inte vet var han är. | viktor, ruth | – | – | – | slag |
-| start | Fråga om det var hon på filmen. | ruth | Om du inte övertygar henne har du frågat för mycket. | – | – | slag |
-| confession | ”Vad vill du att jag ska göra?” | – | – | kaj4.ruth-erkanner | – | val |
-| deal | Lova att hålla ögonen öppna för mannen i grå rock. | ruth | – | fn.hjalper-ruth, fn.6 | det-som-inte-stammer, fe-efter-avgorandet, fe-gra-rocken, fe-hovets-vag, fe-nadjas-forslag, inez-kylskap, kap-avsikten, kiosken, perspektiv-ruth, perspektiv-viktor, ring-nadja, svara-innan | val |
-| deal | Säg att du gör det du själv tycker är rätt. | ruth | – | fn.6 | det-som-inte-stammer, fe-efter-avgorandet, fe-gra-rocken, fe-hovets-vag, fe-nadjas-forslag, inez-kylskap, kap-avsikten, kiosken, perspektiv-ruth, perspektiv-viktor, ring-nadja, svara-innan | val |
-| deal | Säg att hovet borde få veta vad som hände. | ruth, nadja | Sheriffen kommer att minnas att du sa det. | fn.mot-ruth, fn.6 | det-som-inte-stammer, fe-efter-avgorandet, fe-gra-rocken, fe-hovets-vag, fe-nadjas-forslag, inez-kylskap, kap-avsikten, kiosken, perspektiv-ruth, perspektiv-viktor, ring-nadja, svara-innan | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg som det är: han behövde någon att prata med. | ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | – | – | val |
+| start | Säg att du inte vet var han är. | viktor, ruth | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | – | – | slag |
+| start | Fråga om det var hon på filmen. | ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | Om du inte övertygar henne har du frågat för mycket. | – | – | slag |
+| confession | ”Vad vill du att jag ska göra?” | – | – | – | kaj4.ruth-erkanner | – | val |
+| deal | Lova att hålla ögonen öppna för mannen i grå rock. | ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | fn.hjalper-ruth, fn.6 | det-som-inte-stammer, fe-efter-avgorandet, fe-gra-rocken, fe-hovets-vag, fe-nadjas-forslag, inez-kylskap, kap-avsikten, kiosken, perspektiv-ruth, perspektiv-viktor, ring-nadja, svara-innan | val |
+| deal | Säg att du gör det du själv tycker är rätt. | ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | fn.6 | det-som-inte-stammer, fe-efter-avgorandet, fe-gra-rocken, fe-hovets-vag, fe-nadjas-forslag, inez-kylskap, kap-avsikten, kiosken, perspektiv-ruth, perspektiv-viktor, ring-nadja, svara-innan | val |
+| deal | Säg att hovet borde få veta vad som hände. | ruth, nadja | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | Sheriffen kommer att minnas att du sa det. | fn.mot-ruth, fn.6 | det-som-inte-stammer, fe-efter-avgorandet, fe-gra-rocken, fe-hovets-vag, fe-nadjas-forslag, inez-kylskap, kap-avsikten, kiosken, perspektiv-ruth, perspektiv-viktor, ring-nadja, svara-innan | val |
 
 ## Rederiets papper (in-rederiet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Skriv till Tove Svarte och be om en audiens hos fursten. | tove-svarte | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
-| start | Följ pengarna: när betalades lånet? | – | – | in.lanet, fn.viktor-ingang, fn.ingang | fn-banken | slag |
-| start | Ring Hamnbolagets nattvakt och fråga efter Viktor Ed. | – | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Skriv till Tove Svarte och be om en audiens hos fursten. | tove-svarte | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
+| start | Följ pengarna: när betalades lånet? | – | – | – | in.lanet, fn.viktor-ingang, fn.ingang | fn-banken | slag |
+| start | Ring Hamnbolagets nattvakt och fråga efter Viktor Ed. | – | – | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
 
 ## Skiftet som inte fick lön (in-facket)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Lova Bo att du tar reda på varför lönerna uteblev. | bo-vik | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
-| start | Ta uppsägningen och gå till Viktor själv. | – | – | in.uppsagningen, fn.viktor-ingang, fn.ingang | fn-banken | val |
-| start | Fråga Bo vem på kontoret som stoppade lönerna. | – | – | in.brevet-uppifran, fn.viktor-ingang, fn.ingang | fn-banken | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lova Bo att du tar reda på varför lönerna uteblev. | bo-vik | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
+| start | Ta uppsägningen och gå till Viktor själv. | – | – | – | in.uppsagningen, fn.viktor-ingang, fn.ingang | fn-banken | val |
+| start | Fråga Bo vem på kontoret som stoppade lönerna. | – | – | – | in.brevet-uppifran, fn.viktor-ingang, fn.ingang | fn-banken | slag |
 
 ## Bladet i magasinet (in-magasinet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Lägg tillbaka bladet i Toves bok utan att säga något. | tove-svarte | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
-| start | Behåll bladet och ta reda på vem V. E. är. | – | – | in.bladet, fn.viktor-ingang, fn.ingang | fn-banken | val |
-| start | Visa bladet för Alva Hed. | alva-hed | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lägg tillbaka bladet i Toves bok utan att säga något. | tove-svarte | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
+| start | Behåll bladet och ta reda på vem V. E. är. | – | – | – | in.bladet, fn.viktor-ingang, fn.ingang | fn-banken | val |
+| start | Visa bladet för Alva Hed. | alva-hed | Att bli härold, utan att förlora det hon fortfarande skapar. | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
 
 ## Rösten genom gallret (in-kulverten)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Lyssna tills han går, och följ honom under gatan. | – | – | fn.viktor-ingang, fn.ingang | fn-banken | slag |
-| start | Ring honom från telefonen i kulverten. | viktor | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
-| start | Ta hans journal ur arkivet innan någon annan gör det. | inez-sand | Inez räknar mer än blodpåsar. | in.journalen, fn.viktor-pa-kliniken, fn.viktor-ingang, fn.ingang | fn-alva, fn-banken | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lyssna tills han går, och följ honom under gatan. | – | – | – | fn.viktor-ingang, fn.ingang | fn-banken | slag |
+| start | Ring honom från telefonen i kulverten. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | fn.viktor-ingang, fn.ingang | fn-banken | val |
+| start | Ta hans journal ur arkivet innan någon annan gör det. | inez-sand | Att blodet räcker utan att någon upptäcker vem hon arbetar åt. | Inez räknar mer än blodpåsar. | in.journalen, fn.viktor-pa-kliniken, fn.viktor-ingang, fn.ingang | fn-alva, fn-banken | val |
 
 ## Mannen i grå rock (fe-gra-rocken)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Be att få se kvittorullen. | – | – | fe.gra-rocken-biljetten | fe-farjan | slag |
-| start | Fråga om han kom ensam. | – | – | fe.gra-rocken-samtalet | – | val |
-| found | Gå till Ruth först, som du lovade. | ruth | – | fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
-| found | Gå till hovet med det. Löftet till Ruth får vänta. | ruth, carl-holm | Ruth kommer att få veta att du gick förbi henne. | fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
-| found | Behåll det för dig själv tills du vet vem som betalade honom. | – | – | fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Be att få se kvittorullen. | – | – | – | fe.gra-rocken-biljetten | fe-farjan | slag |
+| start | Fråga om han kom ensam. | – | – | – | fe.gra-rocken-samtalet | – | val |
+| found | Gå till Ruth först, som du lovade. | ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
+| found | Gå till hovet med det. Löftet till Ruth får vänta. | ruth, carl-holm | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. | Ruth kommer att få veta att du gick förbi henne. | fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
+| found | Behåll det för dig själv tills du vet vem som betalade honom. | – | – | – | fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
 
 ## Hovets väg (fe-hovets-vag)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Fråga vad som räknas när fursten prövar ett mandat. | – | – | fe.granskning | – | val |
-| start | Fråga vad Ruth ville. | – | – | – | – | val |
-| decide | Säg att du vill begära audiens om sheriffens mandat. | tove-svarte, ruth | Ruth kommer att veta att det var du. | fe.begarde-audiens, fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
-| decide | Säg att du behöver tänka. | – | – | fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Fråga vad som räknas när fursten prövar ett mandat. | – | – | – | fe.granskning | – | val |
+| start | Fråga vad Ruth ville. | – | – | – | – | – | val |
+| decide | Säg att du vill begära audiens om sheriffens mandat. | tove-svarte, ruth | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | Ruth kommer att veta att det var du. | fe.begarde-audiens, fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
+| decide | Säg att du behöver tänka. | – | – | – | fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
 
 ## Nadjas förslag (fe-nadjas-forslag)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg att du står bakom en neutral förvaltare. | nadja, tove-svarte | – | fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
-| start | Fråga vad det kostar dig. | – | – | fe.forvaltaren, fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg att du står bakom en neutral förvaltare. | nadja, tove-svarte | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
+| start | Fråga vad det kostar dig. | – | – | – | fe.forvaltaren, fe.1 | fe-banken-igen, fe-farjan, fe-leif, fe-sjalv-forst | val |
 
 ## Han vill säga det själv (fe-sjalv-forst)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Följ honom hem och vänta utanför. | viktor | – | – | – | val |
-| start | Säg att han måste stanna en natt till. | viktor | Han kanske går ändå, och då utan dig. | fe.2 | fe-alva-tar-betalt, fe-var-man-star | slag |
-| home | Säg att han behövde en plats där ingen letade. | annika-salo | – | fe.annika, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
-| home | Säg att du bara är en vän och gå. | annika-salo | – | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Följ honom hem och vänta utanför. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | – | – | val |
+| start | Säg att han måste stanna en natt till. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Han kanske går ändå, och då utan dig. | fe.2 | fe-alva-tar-betalt, fe-var-man-star | slag |
+| home | Säg att han behövde en plats där ingen letade. | annika-salo | Att ingen vet att hon och Ruth känner varandra. | – | fe.annika, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| home | Säg att du bara är en vän och gå. | annika-salo | Att ingen vet att hon och Ruth känner varandra. | – | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
 
 ## Kvällen vid färjan (fe-farjan)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Be vakten hålla grinden en kvart. | – | Vakten kommer att minnas att någon bad om det. | fe.holl-farjan | fe-farjan-ligger-kvar | slag |
-| start | Gå fram till Viktor. | – | – | – | – | val |
-| start | Gå först till bagageskåpet. | – | Viktor står ensam vid gaten medan du är borta. | – | – | val |
-| viktor | Följ Viktor ombord och se till att han kommer iväg. | viktor | Under tiden blir kopian kvar i skåp 41. | fe.viktor-sakrad, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
-| viktor | Få Viktor genom grinden och spring sedan till skåpet. | – | Hinner du inte måste du välja på vägen. | – | – | slag |
-| viktor | Få Viktor genom grinden och spring sedan till skåpet. | – | Hinner du inte måste du välja på vägen. | – | – | slag |
-| viktor | Ring hovets sekreterare och gå i borgen för Viktor. | viktor | Du svarar för allt han säger och gör härefter. | fe.borgen-viktor, fe.borgen, fe.2 | fe-alva-tar-betalt, fe-var-man-star, kap-fristad | val |
-| viktor | Ring {band} och be hen hämta en väska ur skåp 41. | – | Hen kommer att fråga varför. | – | – | val |
-| viktor | Låt det ske och gå därifrån. | viktor | Om du går nu kliver han på eller inte, utan dig. Kopian ligger kvar i skåpet. | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
-| valet | Ropa till vakten att släppa igenom Viktor. | viktor | Kopian är borta när du kommer fram. | fe.handskarna, fe.viktor-sakrad, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
-| valet | Spring till skåpet. | – | Viktor blir kvar på kajen. | – | – | val |
-| bada | Ta kopian. | viktor | – | kaj4.viktors-kopia, fe.viktor-sakrad, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
-| skap | Ta kopian och gå tillbaka till gaten. | – | – | kaj4.viktors-kopia | – | val |
-| omvag | Fråga vad hon såg. | viktor | – | fe.annikas-biljett, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
-| omvag | Gå därifrån med kopian. | – | – | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
-| band | Ge telefonen till Viktor. | viktor | Det tar tid. Färjan väntar inte. | kaj4.viktors-kopia, band.tvivlar, fe.2 | avskedet, fe-alva-tar-betalt, fe-var-man-star, svaret | val |
-| band | ”Jag ger dig mitt ord att det inte är farligt.” | viktor, {band} | Synd 8: Att ljuga för någon man älskar för att få hjälp | kaj4.viktors-kopia, fe.viktor-sakrad, fe.2, band.farjan-ordet | fe-alva-tar-betalt, fe-var-man-star | samvete |
-| band | ”Du får lita på att vi behöver varandra nu.” | viktor | – | kaj4.viktors-kopia, fe.viktor-sakrad, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
-| band | ”Säg först vad du är rädd för.” | viktor | Kopian hinner försvinna medan ni pratar. | farjan.lyssnade, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Be vakten hålla grinden en kvart. | – | – | Vakten kommer att minnas att någon bad om det. | fe.holl-farjan | fe-farjan-ligger-kvar | slag |
+| start | Gå fram till Viktor. | – | – | – | – | – | val |
+| start | Gå först till bagageskåpet. | – | – | Viktor står ensam vid gaten medan du är borta. | – | – | val |
+| viktor | Följ Viktor ombord och se till att han kommer iväg. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Under tiden blir kopian kvar i skåp 41. | fe.viktor-sakrad, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| viktor | Få Viktor genom grinden och spring sedan till skåpet. | – | – | Hinner du inte måste du välja på vägen. | – | – | slag |
+| viktor | Få Viktor genom grinden och spring sedan till skåpet. | – | – | Hinner du inte måste du välja på vägen. | – | – | slag |
+| viktor | Ring hovets sekreterare och gå i borgen för Viktor. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Du svarar för allt han säger och gör härefter. | fe.borgen-viktor, fe.borgen, fe.2 | fe-alva-tar-betalt, fe-var-man-star, kap-fristad | val |
+| viktor | Ring {band} och be hen hämta en väska ur skåp 41. | – | – | Hen kommer att fråga varför. | – | – | val |
+| viktor | Låt det ske och gå därifrån. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Om du går nu kliver han på eller inte, utan dig. Kopian ligger kvar i skåpet. | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| valet | Ropa till vakten att släppa igenom Viktor. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Kopian är borta när du kommer fram. | fe.handskarna, fe.viktor-sakrad, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| valet | Spring till skåpet. | – | – | Viktor blir kvar på kajen. | – | – | val |
+| bada | Ta kopian. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | kaj4.viktors-kopia, fe.viktor-sakrad, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| skap | Ta kopian och gå tillbaka till gaten. | – | – | – | kaj4.viktors-kopia | – | val |
+| omvag | Fråga vad hon såg. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | fe.annikas-biljett, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| omvag | Gå därifrån med kopian. | – | – | – | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| band | Ge telefonen till Viktor. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Det tar tid. Färjan väntar inte. | kaj4.viktors-kopia, band.tvivlar, fe.2 | avskedet, fe-alva-tar-betalt, fe-var-man-star, svaret | val |
+| band | ”Jag ger dig mitt ord att det inte är farligt.” | viktor, {band} | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att du kommer när du säger att du ska komma, och att du inte ljuger. | Synd 8: Att ljuga för någon man älskar för att få hjälp | kaj4.viktors-kopia, fe.viktor-sakrad, fe.2, band.farjan-ordet | fe-alva-tar-betalt, fe-var-man-star | samvete |
+| band | ”Du får lita på att vi behöver varandra nu.” | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | kaj4.viktors-kopia, fe.viktor-sakrad, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| band | ”Säg först vad du är rädd för.” | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Kopian hinner försvinna medan ni pratar. | farjan.lyssnade, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
 
 ## Bänken igen (fe-banken-igen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg som det är: vem du har berättat det för, och varför. | viktor | – | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
-| start | Fråga vem kvinnan i uniformen är. | annika-salo | – | fe.annika, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
-| start | Säg ingenting och gå. | – | – | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg som det är: vem du har berättat det för, och varför. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| start | Fråga vem kvinnan i uniformen är. | annika-salo | Att ingen vet att hon och Ruth känner varandra. | – | fe.annika, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| start | Säg ingenting och gå. | – | – | – | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
 
 ## Någon annan såg (fe-leif)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Be honom berätta vad han såg. | – | – | fe.leifs-vittnesmal, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
-| start | Fråga hur Viktor mår. | – | – | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Be honom berätta vad han såg. | – | – | – | fe.leifs-vittnesmal, fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
+| start | Fråga hur Viktor mår. | – | – | – | fe.2 | fe-alva-tar-betalt, fe-var-man-star | val |
 
 ## Alva tar betalt (fe-alva-tar-betalt)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Stå bredvid henne och nicka när hon berättar om Viktor. | alva-hed, viktor | Det du gör för Alva gör du inför hela hovet, och Viktor får veta det. | fe.betalade-alva, fe.3 | – | val |
-| start | Ta brevet till seneschalen, oläst. | alva-hed, carl-holm | Du vet inte vad du bär, och seneschalen vet att du bar det. | fe.alvas-brev, fe.betalade-alva, fe.3 | – | val |
-| start | Säg nej. Det här var inte vad du gick med på. | alva-hed | Alva glömmer inte en bruten överenskommelse. | fe.3 | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Stå bredvid henne och nicka när hon berättar om Viktor. | alva-hed, viktor | Att bli härold, utan att förlora det hon fortfarande skapar. Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Det du gör för Alva gör du inför hela hovet, och Viktor får veta det. | fe.betalade-alva, fe.3 | – | val |
+| start | Ta brevet till seneschalen, oläst. | alva-hed, carl-holm | Att bli härold, utan att förlora det hon fortfarande skapar. Att hamnen förblir tyst och att mötet går lugnt. | Du vet inte vad du bär, och seneschalen vet att du bar det. | fe.alvas-brev, fe.betalade-alva, fe.3 | – | val |
+| start | Säg nej. Det här var inte vad du gick med på. | alva-hed | Att bli härold, utan att förlora det hon fortfarande skapar. | Alva glömmer inte en bruten överenskommelse. | fe.3 | – | val |
 
 ## Var man står (fe-var-man-star)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ställ dig på stenen och vänta. | tove-svarte | – | fe.3 | – | val |
-| start | Gå upp till Alva och fråga vad hon räknar. | alva-hed | – | fe.3 | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ställ dig på stenen och vänta. | tove-svarte | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | fe.3 | – | val |
+| start | Gå upp till Alva och fråga vad hon räknar. | alva-hed | Att bli härold, utan att förlora det hon fortfarande skapar. | – | fe.3 | – | val |
 
 ## Efter avgörandet (fe-efter-avgorandet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Sätt dig bredvid henne en stund. | ruth | – | fe.4 | – | val |
-| start | Lämna henne ifred. | – | – | fe.4 | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Sätt dig bredvid henne en stund. | ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | fe.4 | – | val |
+| start | Lämna henne ifred. | – | – | – | fe.4 | – | val |
 
 ## Färjan ligger kvar (fe-farjan-ligger-kvar)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Fråga vakten varför den inte har gått. | – | Han kommer att minnas att du frågade. | fe.nagon-holl-farjan | – | slag |
-| start | Kliv ombord innan den går. | – | Färjan går med dig ombord. Ingen annan hinner med den i natt. | fe.mannen-med-sportbagen | – | val |
-| start | Låt det vara. Det är inte ditt ärende. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Fråga vakten varför den inte har gått. | – | – | Han kommer att minnas att du frågade. | fe.nagon-holl-farjan | – | slag |
+| start | Kliv ombord innan den går. | – | – | Färjan går med dig ombord. Ingen annan hinner med den i natt. | fe.mannen-med-sportbagen | – | val |
+| start | Låt det vara. Det är inte ditt ärende. | – | – | – | – | – | val |
 
 ## Lagarna i trapphallen (lagarna-i-trapphallen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Lyssna till slutet. | – | – | – | – | val |
-| start | Fråga vad Domänen betyder i Vinterhamn. | carl-holm | – | lag.kajerna-ingens | – | slag |
-| start | Gå innan han är klar. | – | Du hör bara de två första. | lag.maskeraden, lag.domanen | – | val |
-| lagarna | Tacka honom och gå. | – | – | lag.maskeraden, lag.domanen, lag.avkomman, lag.ansvaret, lag.gastfriheten, lag.forintelsen | – | val |
-| lagarna | Be att få läsa den sista lagen högt själv. | carl-holm | – | lag.maskeraden, lag.domanen, lag.avkomman, lag.ansvaret, lag.gastfriheten, lag.forintelsen | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lyssna till slutet. | – | – | – | – | – | val |
+| start | Fråga vad Domänen betyder i Vinterhamn. | carl-holm | Att hamnen förblir tyst och att mötet går lugnt. | – | lag.kajerna-ingens | – | slag |
+| start | Gå innan han är klar. | – | – | Du hör bara de två första. | lag.maskeraden, lag.domanen | – | val |
+| lagarna | Tacka honom och gå. | – | – | – | lag.maskeraden, lag.domanen, lag.avkomman, lag.ansvaret, lag.gastfriheten, lag.forintelsen | – | val |
+| lagarna | Be att få läsa den sista lagen högt själv. | carl-holm | Att hamnen förblir tyst och att mötet går lugnt. | – | lag.maskeraden, lag.domanen, lag.avkomman, lag.ansvaret, lag.gastfriheten, lag.forintelsen | – | val |
 
 ## Hovet sammanträder (hovet-sammantrader)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Fråga Ruth om filmen, högt, så att hovet hör. | ruth, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Ruth glömmer inte vem som frågade. Hovet glömmer inte hur hon svarade. | hovet.ruth-sakert-forvar | – | val |
-| start | Vänta tills mötet är slut och be Ruth om ett enskilt ord. | ruth, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Ingen annan får veta vad hon sa. Inte heller att du frågade. | hovet.ruth-inte-hos-mig | – | slag |
-| start | Säg till Annika, när hon går, att Ruth aldrig förr har kallat henne fru Salo. | annika-salo, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Det du säger kan komma tillbaka till Ruth. | hovet.ruth-och-annika | – | val |
-| start | Fråga Tove Svarte vem som bad henne låta Annika vänta. | Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Tove skriver ner att du frågade. | hovet.holm-dorren | – | slag |
-| start | Säg högt att det fanns ett vittne på kaj 4, och att han såg mer än en båt. | Viktor, ruth, carl-holm, viktor, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Viktor blir någon hovet vet om. Det kan han inte ta tillbaka. | viktor.namnd | upprattelse-viktor-utpekad | val |
-| start | Lova inför hovet att filmen inte lämnar Vinterhamn. | ruth, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Lämnar filmen staden är det ditt löfte som bröts. | hovet.loftet-om-filmen | – | val |
-| start | Säg ingenting. Stanna kvar och lyssna på vem som talar först. | Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | – | – | – | val |
-| listened | Gå därifrån med det du hörde. | – | – | hovet.holm-vet-for-mycket, hovet.lat-andra-tala | – | val |
-| after | Gå ut i natten. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Fråga Ruth om filmen, högt, så att hovet hör. | ruth, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att ingen vet att hon och Ruth känner varandra. | Ruth glömmer inte vem som frågade. Hovet glömmer inte hur hon svarade. | hovet.ruth-sakert-forvar | – | val |
+| start | Vänta tills mötet är slut och be Ruth om ett enskilt ord. | ruth, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att ingen vet att hon och Ruth känner varandra. | Ingen annan får veta vad hon sa. Inte heller att du frågade. | hovet.ruth-inte-hos-mig | – | slag |
+| start | Säg till Annika, när hon går, att Ruth aldrig förr har kallat henne fru Salo. | annika-salo, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att ingen vet att hon och Ruth känner varandra. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Det du säger kan komma tillbaka till Ruth. | hovet.ruth-och-annika | – | val |
+| start | Fråga Tove Svarte vem som bad henne låta Annika vänta. | Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att ingen vet att hon och Ruth känner varandra. | Tove skriver ner att du frågade. | hovet.holm-dorren | – | slag |
+| start | Säg högt att det fanns ett vittne på kaj 4, och att han såg mer än en båt. | Viktor, ruth, carl-holm, viktor, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att ingen vet att hon och Ruth känner varandra. | Viktor blir någon hovet vet om. Det kan han inte ta tillbaka. | viktor.namnd | upprattelse-viktor-utpekad | val |
+| start | Lova inför hovet att filmen inte lämnar Vinterhamn. | ruth, Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att ingen vet att hon och Ruth känner varandra. | Lämnar filmen staden är det ditt löfte som bröts. | hovet.loftet-om-filmen | – | val |
+| start | Säg ingenting. Stanna kvar och lyssna på vem som talar först. | Ruth, sheriff, Carl Holm, seneschal, Tove Svarte, Annika Salo, ett tjugotal till | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att ingen vet att hon och Ruth känner varandra. | – | – | – | val |
+| listened | Gå därifrån med det du hörde. | – | – | – | hovet.holm-vet-for-mycket, hovet.lat-andra-tala | – | val |
+| after | Gå ut i natten. | – | – | – | – | – | val |
 
 ## Vad vill du med kaj 4? (kap-avsikten)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Skydda Viktor. | – | Det kostar dig i makt. Hovet ser vem som skyddar vittnen. | kap.vag.skydda | kap-fristad | val |
-| start | Få fram sanningen. | – | Sanningen pressas ibland ur någon. | kap.vag.sanning | kap-tre-versioner | val |
-| start | Vinna en plats vid hovet. | – | Den effektiva vägen kostar ofta någon annan. | kap.vag.hovet | kap-ett-byte | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Skydda Viktor. | – | – | Det kostar dig i makt. Hovet ser vem som skyddar vittnen. | kap.vag.skydda | kap-fristad | val |
+| start | Få fram sanningen. | – | – | Sanningen pressas ibland ur någon. | kap.vag.sanning | kap-tre-versioner | val |
+| start | Vinna en plats vid hovet. | – | – | Den effektiva vägen kostar ofta någon annan. | kap.vag.hovet | kap-ett-byte | val |
 
 ## En fristad (kap-fristad)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ta honom till Sjömanskyrkan. Elsa Berg frågar inte. | viktor | – | kap.a.kyrkan | – | val |
-| start | Ta honom till ditt eget tillhåll. | viktor | Den som hittar honom hittar dig. | kap.a.tillhall | – | val |
-| annika | Låt honom ringa henne från din telefon. Stå bredvid. | annika-salo | – | kap.a.annika | – | val |
-| annika | Säg att det får vänta tills det är över. | – | Annika fortsätter fråga, och fler hör frågan. | – | – | val |
-| vad | ”Säg allt du såg. Det är det enda som skyddar dig.” | – | – | kap.a.allt, kap.a.1, kap.a.motdrag | kap-ruth-vill-ha-honom | val |
-| vad | ”Säg bara det du såg, inte vem du tror det var.” | – | – | kap.a.lite, kap.a.1, kap.a.motdrag | kap-ruth-vill-ha-honom | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta honom till Sjömanskyrkan. Elsa Berg frågar inte. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | kap.a.kyrkan | – | val |
+| start | Ta honom till ditt eget tillhåll. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Den som hittar honom hittar dig. | kap.a.tillhall | – | val |
+| annika | Låt honom ringa henne från din telefon. Stå bredvid. | annika-salo | Att ingen vet att hon och Ruth känner varandra. | – | kap.a.annika | – | val |
+| annika | Säg att det får vänta tills det är över. | – | – | Annika fortsätter fråga, och fler hör frågan. | – | – | val |
+| vad | ”Säg allt du såg. Det är det enda som skyddar dig.” | – | – | – | kap.a.allt, kap.a.1, kap.a.motdrag | kap-ruth-vill-ha-honom | val |
+| vad | ”Säg bara det du såg, inte vem du tror det var.” | – | – | – | kap.a.lite, kap.a.1, kap.a.motdrag | kap-ruth-vill-ha-honom | val |
 
 ## Ruth vill ha honom vid hovet (kap-ruth-vill-ha-honom)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Låt Ruth ta honom nu. | viktor, ruth, Ruth, sheriff, Viktor Ed | Viktor kommer att minnas att du lämnade över honom. | kap.underlag.vittne, kap.slut.a.overlamnad, kap.klar | kap-aterbesok-viktor, kap-forhandlingen | val |
-| start | ”Han stannar. Han kommer till hovet när han själv vill.” | ruth, viktor, Ruth, sheriff, Viktor Ed | Ruth glömmer inte ett nej. | kap.valde-manniskan, kap.slut.a.skyddad, kap.klar | kap-aterbesok-viktor, kap-forhandlingen | val |
-| start | Föreslå att han skriver ner det han såg, utan namn. Ruth får papperet, inte honom. | viktor, Ruth, sheriff, Viktor Ed | Misslyckas du vet Ruth var han sover, och hon väntar inte. | kaj4.viktors-skrift, kap.underlag.skrift, kap.slut.a.skrift, kap.klar, kap.underlag.vittne, kap.slut.a.forlorad | kap-aterbesok-viktor, kap-forhandlingen | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Låt Ruth ta honom nu. | viktor, ruth, Ruth, sheriff, Viktor Ed | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | Viktor kommer att minnas att du lämnade över honom. | kap.underlag.vittne, kap.slut.a.overlamnad, kap.klar | kap-aterbesok-viktor, kap-forhandlingen | val |
+| start | ”Han stannar. Han kommer till hovet när han själv vill.” | ruth, viktor, Ruth, sheriff, Viktor Ed | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Ruth glömmer inte ett nej. | kap.valde-manniskan, kap.slut.a.skyddad, kap.klar | kap-aterbesok-viktor, kap-forhandlingen | val |
+| start | Föreslå att han skriver ner det han såg, utan namn. Ruth får papperet, inte honom. | viktor, Ruth, sheriff, Viktor Ed | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | Misslyckas du vet Ruth var han sover, och hon väntar inte. | kaj4.viktors-skrift, kap.underlag.skrift, kap.slut.a.skrift, kap.klar, kap.underlag.vittne, kap.slut.a.forlorad | kap-aterbesok-viktor, kap-forhandlingen | slag |
 
 ## Tre versioner av samma natt (kap-tre-versioner)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ta lånehandlingen. | – | Någon kommer att sakna den. | kaj4.lanehandlingen | – | val |
-| start | Fotografera den och lägg tillbaka den. | – | – | kap.lanet | – | val |
-| jamfor | Ge det du vet till Lea Nordin på tidningen. | lea-nordin | Du bestämmer inte längre när saken blir offentlig. | kap.b.1, kap.b.lea, kap.b.motdrag | kap-gra-rocken-koper | val |
-| jamfor | Behåll det. Du bestämmer när. | – | – | kap.b.1, kap.b.motdrag | kap-gra-rocken-koper | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta lånehandlingen. | – | – | Någon kommer att sakna den. | kaj4.lanehandlingen | – | val |
+| start | Fotografera den och lägg tillbaka den. | – | – | – | kap.lanet | – | val |
+| jamfor | Ge det du vet till Lea Nordin på tidningen. | lea-nordin | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. | Du bestämmer inte längre när saken blir offentlig. | kap.b.1, kap.b.lea, kap.b.motdrag | kap-gra-rocken-koper | val |
+| jamfor | Behåll det. Du bestämmer när. | – | – | – | kap.b.1, kap.b.motdrag | kap-gra-rocken-koper | val |
 
 ## Mannen i grå rock vill köpa (kap-gra-rocken-koper)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ta kuvertet och lämna ifrån dig det du har. | Viktor, mannen i grå rock | Sanningen blir någon annans igen. Synd 7: Att sälja ut det som kan ge en död man rättvisa | kap.slut.b.salde, kap.klar, kap.underlag.kopt, viktor.salt | kap-aterbesok-viktor, kap-forhandlingen | samvete |
-| start | Säg att du ska tänka på saken, och följ efter honom när han går. | mannen i grå rock | Upptäcker han dig vet han att du inte tänker sälja. | kap.gra-rocken-holm, kap.underlag.sanning, kap.slut.b.avslojad, kap.klar, kap.slut.b.hotad | kap-aterbesok-viktor, kap-forhandlingen | slag |
-| start | Ta honom i kragen och pressa fram ett namn. | Viktor, mannen i grå rock | Sanningen du pressar fram är också något du gjorde. Synd 6: Att pressa sanningen ur en människa med hot och smärta | kap.gra-rocken-holm, kap.underlag.sanning, kap.slut.b.pressad, kap.klar, viktor.pressat, kap.slut.b.hotad | kap-aterbesok-viktor, kap-forhandlingen | samvete |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta kuvertet och lämna ifrån dig det du har. | Viktor, mannen i grå rock | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | Sanningen blir någon annans igen. Synd 7: Att sälja ut det som kan ge en död man rättvisa | kap.slut.b.salde, kap.klar, kap.underlag.kopt, viktor.salt | kap-aterbesok-viktor, kap-forhandlingen | samvete |
+| start | Säg att du ska tänka på saken, och följ efter honom när han går. | mannen i grå rock | Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | Upptäcker han dig vet han att du inte tänker sälja. | kap.gra-rocken-holm, kap.underlag.sanning, kap.slut.b.avslojad, kap.klar, kap.slut.b.hotad | kap-aterbesok-viktor, kap-forhandlingen | slag |
+| start | Ta honom i kragen och pressa fram ett namn. | Viktor, mannen i grå rock | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | Sanningen du pressar fram är också något du gjorde. Synd 6: Att pressa sanningen ur en människa med hot och smärta | kap.gra-rocken-holm, kap.underlag.sanning, kap.slut.b.pressad, kap.klar, viktor.pressat, kap.slut.b.hotad | kap-aterbesok-viktor, kap-forhandlingen | samvete |
 
 ## Ett byte vid hovet (kap-ett-byte)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ta emot erbjudandet. | Carl Holm, seneschal, Tove Svarte | Du står i skuld till honom. | kap.c.holm, kap.c.1, kap.c.motdrag | kap-forhandlingen, kap-harpyan-provar | val |
-| start | Tacka nej, och erbjud sheriffen samma sak i stället. | carl-holm, ruth, Carl Holm, seneschal, Tove Svarte | Seneschalen glömmer inte ett nej. | kap.c.ruth, kap.c.1, kap.c.motdrag | kap-harpyan-provar | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta emot erbjudandet. | Carl Holm, seneschal, Tove Svarte | Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Du står i skuld till honom. | kap.c.holm, kap.c.1, kap.c.motdrag | kap-forhandlingen, kap-harpyan-provar | val |
+| start | Tacka nej, och erbjud sheriffen samma sak i stället. | carl-holm, ruth, Carl Holm, seneschal, Tove Svarte | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Seneschalen glömmer inte ett nej. | kap.c.ruth, kap.c.1, kap.c.motdrag | kap-harpyan-provar | val |
 
 ## Harpyan prövar ditt ord (kap-harpyan-provar)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Svara sant, inför alla, vad det än kostar. | alva-hed, Alva Hed, ett dussin på Elysium | – | kap.underlag.ord, kap.slut.c.arlig, kap.klar | kap-aterbesok-viktor, kap-forhandlingen | val |
-| start | Säg att det var Viktor som ljög, inte du. | Viktor, viktor, Alva Hed, ett dussin på Elysium | Det är Viktor som får betala. Synd 7: Att lägga sin skuld på en människa som inte kan försvara sig | viktor.utpekad, kap.underlag.ord, kap.slut.c.forradde, kap.klar | kap-aterbesok-viktor, kap-forhandlingen, upprattelse-viktor-utpekad | samvete |
-| start | Säg att du inte tänker tala vid hovet ändå. | alva-hed, Alva Hed, ett dussin på Elysium | – | kap.slut.c.backade, kap.klar | kap-aterbesok-viktor, kap-forhandlingen | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Svara sant, inför alla, vad det än kostar. | alva-hed, Alva Hed, ett dussin på Elysium | Att bli härold, utan att förlora det hon fortfarande skapar. | – | kap.underlag.ord, kap.slut.c.arlig, kap.klar | kap-aterbesok-viktor, kap-forhandlingen | val |
+| start | Säg att det var Viktor som ljög, inte du. | Viktor, viktor, Alva Hed, ett dussin på Elysium | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att bli härold, utan att förlora det hon fortfarande skapar. | Det är Viktor som får betala. Synd 7: Att lägga sin skuld på en människa som inte kan försvara sig | viktor.utpekad, kap.underlag.ord, kap.slut.c.forradde, kap.klar | kap-aterbesok-viktor, kap-forhandlingen, upprattelse-viktor-utpekad | samvete |
+| start | Säg att du inte tänker tala vid hovet ändå. | alva-hed, Alva Hed, ett dussin på Elysium | Att bli härold, utan att förlora det hon fortfarande skapar. | – | kap.slut.c.backade, kap.klar | kap-aterbesok-viktor, kap-forhandlingen | val |
 
 ## Förhandlingen om kaj 4 (kap-forhandlingen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Lägg fram lånehandlingen från Holm & Söner. | carl-holm, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Seneschalen kommer att veta att det var du. | kap.forh.lanet | – | val |
-| start | Be att Viktor får säga vad han såg. | Viktor, viktor, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | – | viktor.horde, kap.forh.vittne | – | val |
-| start | Läs upp Viktors skrift, utan hans namn. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | – | kap.forh.skrift | – | val |
-| start | Berätta vart mannen i grå rock gick. | carl-holm, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Utan bevis är det ditt ord mot seneschalens. | kap.forh.rocken | – | val |
-| start | Tala för seneschalen: sheriffen teg, och det är skäl nog. | carl-holm, ruth, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | – | kap.forh.holm | – | val |
-| start | Tala för sheriffen: hon teg för att skydda vittnet. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | – | kap.forh.for-ruth | – | val |
-| start | Tala mot sheriffen: hon teg om en film som hotade maskeraden. | ruth, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | – | kap.forh.mot-ruth | – | val |
-| start | Föreslå att filmen lämnas till en neutral förvaltare. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | – | kap.forh.forvaltare | – | val |
-| start | Be Nadja föra din sak, på hennes villkor. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Nadja säger det hon själv tycker, och du står i skuld till henne. | kap.forh.nadja | – | val |
-| start | Säg ingenting. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | – | kap.forh.tyst | – | val |
-| dom | Gå ut i natten. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lägg fram lånehandlingen från Holm & Söner. | carl-holm, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att bli härold, utan att förlora det hon fortfarande skapar. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Seneschalen kommer att veta att det var du. | kap.forh.lanet | – | val |
+| start | Be att Viktor får säga vad han såg. | Viktor, viktor, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Att själv få bestämma vem som får tro på honom, och hur det han såg används. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att bli härold, utan att förlora det hon fortfarande skapar. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | viktor.horde, kap.forh.vittne | – | val |
+| start | Läs upp Viktors skrift, utan hans namn. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att bli härold, utan att förlora det hon fortfarande skapar. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.forh.skrift | – | val |
+| start | Berätta vart mannen i grå rock gick. | carl-holm, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att bli härold, utan att förlora det hon fortfarande skapar. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Utan bevis är det ditt ord mot seneschalens. | kap.forh.rocken | – | val |
+| start | Tala för seneschalen: sheriffen teg, och det är skäl nog. | carl-holm, ruth, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att bli härold, utan att förlora det hon fortfarande skapar. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.forh.holm | – | val |
+| start | Tala för sheriffen: hon teg för att skydda vittnet. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att bli härold, utan att förlora det hon fortfarande skapar. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.forh.for-ruth | – | val |
+| start | Tala mot sheriffen: hon teg om en film som hotade maskeraden. | ruth, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att bli härold, utan att förlora det hon fortfarande skapar. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.forh.mot-ruth | – | val |
+| start | Föreslå att filmen lämnas till en neutral förvaltare. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att bli härold, utan att förlora det hon fortfarande skapar. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.forh.forvaltare | – | val |
+| start | Be Nadja föra din sak, på hennes villkor. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att bli härold, utan att förlora det hon fortfarande skapar. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Nadja säger det hon själv tycker, och du står i skuld till henne. | kap.forh.nadja | – | val |
+| start | Säg ingenting. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, sheriff, Alva Hed, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att bli härold, utan att förlora det hon fortfarande skapar. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.forh.tyst | – | val |
+| dom | Gå ut i natten. | – | – | – | – | – | val |
 
 ## Kaffe på kaj 4 (kap-aterbesok-viktor)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Sätt dig bredvid honom. | – | – | kap.aterbesok | – | val |
-| start | Lämna kaffet och gå. | – | – | kap.aterbesok | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Sätt dig bredvid honom. | – | – | – | kap.aterbesok | – | val |
+| start | Lämna kaffet och gå. | – | – | – | kap.aterbesok | – | val |
 
 ## Garderobskvittot (garderobskvittot)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ta kvittot. | – | – | kaj4.garderobskvittot | – | val |
-| start | Fråga Nadja i baren vem som hängde jackan där. | nadja | – | kaj4.fragade-nadja, kaj4.viktors-nota | – | slag |
-| start | Låt jackan hänga. | – | – | – | – | val |
-| number | Ring och fråga hur han mår. | viktor | – | kaj4.viktor-vill-ga | – | val |
-| number | Spara numret till senare. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta kvittot. | – | – | – | kaj4.garderobskvittot | – | val |
+| start | Fråga Nadja i baren vem som hängde jackan där. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | kaj4.fragade-nadja, kaj4.viktors-nota | – | slag |
+| start | Låt jackan hänga. | – | – | – | – | – | val |
+| number | Ring och fråga hur han mår. | viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | – | kaj4.viktor-vill-ga | – | val |
+| number | Spara numret till senare. | – | – | – | – | – | val |
 
 ## Två koppar kvar (tva-koppar-kvar)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Låt Disa ge brevet vidare, utan ditt namn. | disa | – | – | – | val |
-| start | Erbjud hjälp i eget namn. | disa | – | kaj4.lonerna | – | val |
-| start | Sök upp arbetsgivaren och fråga om de uteblivna lönerna. | – | – | kaj4.lonestoppet, kaj4.skiftledaren | – | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Låt Disa ge brevet vidare, utan ditt namn. | disa | Att köket går runt och att ingen frågar om de sena gästerna. | – | – | – | val |
+| start | Erbjud hjälp i eget namn. | disa | Att köket går runt och att ingen frågar om de sena gästerna. | – | kaj4.lonerna | – | val |
+| start | Sök upp arbetsgivaren och fråga om de uteblivna lönerna. | – | – | – | kaj4.lonestoppet, kaj4.skiftledaren | – | slag |
 
 ## En timme före första bussen (fore-forsta-bussen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Lämna tillbaka kortet till Bo Vik. | bo-vik | – | kaj4.porten | – | val |
-| start | Behåll kortet. Det visar vem som kom in. | bo-vik | – | kaj4.passerkortet | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lämna tillbaka kortet till Bo Vik. | bo-vik | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | – | kaj4.porten | – | val |
+| start | Behåll kortet. Det visar vem som kom in. | bo-vik | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | – | kaj4.passerkortet | – | val |
 
 ## Två källor (tva-kallor)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Berätta vad Viktor Ed såg vid kaj 4. | lea-nordin | – | – | – | val |
-| start | Visa henne garderobskvittot. | lea-nordin | – | – | – | val |
-| start | Berätta det du har hört om filmen. | lea-nordin | – | kaj4.lea-vill-ha-belagg | – | val |
-| start | Ge henne en bättre historia: filmen var en reklamkampanj. | lea-nordin | – | – | – | slag |
-| start | Säg att du inte vet något och gå. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Berätta vad Viktor Ed såg vid kaj 4. | lea-nordin | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. | – | – | – | val |
+| start | Visa henne garderobskvittot. | lea-nordin | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. | – | – | – | val |
+| start | Berätta det du har hört om filmen. | lea-nordin | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. | – | kaj4.lea-vill-ha-belagg | – | val |
+| start | Ge henne en bättre historia: filmen var en reklamkampanj. | lea-nordin | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. | – | – | – | slag |
+| start | Säg att du inte vet något och gå. | – | – | – | – | – | val |
 
 ## Minnesstunden (minnesstunden)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Stanna och lyssna till slutet. | marit-berg | – | kaj4.ersattningen-2009 | – | val |
-| start | Smyg ut i mörkret bakom folksamlingen. Någon står ensam och fryser. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Stanna och lyssna till slutet. | marit-berg | Att den som ingen letade efter får ett ljus, och att facket får veta vad som hände. | – | kaj4.ersattningen-2009 | – | val |
+| start | Smyg ut i mörkret bakom folksamlingen. Någon står ensam och fryser. | – | – | – | – | – | val |
 
 ## Det som inte stämmer (det-som-inte-stammer)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Vem säljer blod ur Nattklinikens kylrum? | – | – | – | – | val |
-| start | Vem har filmen från kaj 4? | – | – | – | – | val |
-| start | Vem ljuger för fursten? | – | – | – | – | val |
-| start | Låt det vara i natt. | – | – | – | – | val |
-| seller | Fråga runt bland dem som köper blod av fel folk. | – | Det som är lätt att hitta har någon kanske lagt där. | – | – | val |
-| seller | Gå igenom Nattklinikens journaler, natt för natt. | – | Det kan ta hela natten och ge ingenting. | – | – | slag |
-| seller | Pröva de belägg du redan har. | – | – | – | – | slag |
-| holder | Fråga Tove Svartes bokhållare vad som har förvarats sedan kaj 4. | – | Det som är lätt att hitta har någon kanske lagt där. | – | – | val |
-| holder | Följ filmrullen: från kajen, via framkallningen, till den som hämtade den. | – | Det kan ta hela natten och ge ingenting. | – | – | slag |
-| holder | Pröva de belägg du redan har. | – | – | – | – | slag |
-| liar | Lyssna på vad folk i trapphallen säger om vem som ljuger. | – | Det som är lätt att hitta har någon kanske lagt där. | – | – | val |
-| liar | Lägg protokollen och breven till fursten bredvid varandra. | – | Det kan ta hela natten och ge ingenting. | – | – | slag |
-| liar | Pröva de belägg du redan har. | – | – | – | – | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Vem säljer blod ur Nattklinikens kylrum? | – | – | – | – | – | val |
+| start | Vem har filmen från kaj 4? | – | – | – | – | – | val |
+| start | Vem ljuger för fursten? | – | – | – | – | – | val |
+| start | Låt det vara i natt. | – | – | – | – | – | val |
+| seller | Fråga runt bland dem som köper blod av fel folk. | – | – | Det som är lätt att hitta har någon kanske lagt där. | – | – | val |
+| seller | Gå igenom Nattklinikens journaler, natt för natt. | – | – | Det kan ta hela natten och ge ingenting. | – | – | slag |
+| seller | Pröva de belägg du redan har. | – | – | – | – | – | slag |
+| holder | Fråga Tove Svartes bokhållare vad som har förvarats sedan kaj 4. | – | – | Det som är lätt att hitta har någon kanske lagt där. | – | – | val |
+| holder | Följ filmrullen: från kajen, via framkallningen, till den som hämtade den. | – | – | Det kan ta hela natten och ge ingenting. | – | – | slag |
+| holder | Pröva de belägg du redan har. | – | – | – | – | – | slag |
+| liar | Lyssna på vad folk i trapphallen säger om vem som ljuger. | – | – | Det som är lätt att hitta har någon kanske lagt där. | – | – | val |
+| liar | Lägg protokollen och breven till fursten bredvid varandra. | – | – | Det kan ta hela natten och ge ingenting. | – | – | slag |
+| liar | Pröva de belägg du redan har. | – | – | – | – | – | slag |
 
 ## Anklagelsen (anklagelsen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Inez Sand säljer blod ur Nattklinikens kylrum. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Har du fel är det du som blir ihågkommen. | – | – | val |
-| start | Bo Vik säljer blod ur Nattklinikens kylrum. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Har du fel är det du som blir ihågkommen. | – | – | val |
-| start | Alva Hed säljer blod ur Nattklinikens kylrum. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Har du fel är det du som blir ihågkommen. | – | – | val |
-| start | Annika Salo har filmen från kaj 4. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Har du fel är det du som blir ihågkommen. | – | – | val |
-| start | Tove Svarte har filmen från kaj 4. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Har du fel är det du som blir ihågkommen. | – | – | val |
-| start | Agnes Wrede har filmen från kaj 4. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Har du fel är det du som blir ihågkommen. | – | – | val |
-| start | Carl Holm ljuger för fursten. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Har du fel är det du som blir ihågkommen. | – | – | val |
-| start | Alva Hed ljuger för fursten. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Har du fel är det du som blir ihågkommen. | – | – | val |
-| start | Agnes Wrede ljuger för fursten. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Har du fel är det du som blir ihågkommen. | – | – | val |
-| start | Säg ingenting. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | – | intrig.tyst | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Inez Sand säljer blod ur Nattklinikens kylrum. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Har du fel är det du som blir ihågkommen. | – | – | val |
+| start | Bo Vik säljer blod ur Nattklinikens kylrum. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Har du fel är det du som blir ihågkommen. | – | – | val |
+| start | Alva Hed säljer blod ur Nattklinikens kylrum. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Har du fel är det du som blir ihågkommen. | – | – | val |
+| start | Annika Salo har filmen från kaj 4. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Har du fel är det du som blir ihågkommen. | – | – | val |
+| start | Tove Svarte har filmen från kaj 4. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Har du fel är det du som blir ihågkommen. | – | – | val |
+| start | Agnes Wrede har filmen från kaj 4. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Har du fel är det du som blir ihågkommen. | – | – | val |
+| start | Carl Holm ljuger för fursten. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Har du fel är det du som blir ihågkommen. | – | – | val |
+| start | Alva Hed ljuger för fursten. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Har du fel är det du som blir ihågkommen. | – | – | val |
+| start | Agnes Wrede ljuger för fursten. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Har du fel är det du som blir ihågkommen. | – | – | val |
+| start | Säg ingenting. | Carl Holm, seneschal, Ruth, sheriff, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | intrig.tyst | – | val |
 
 ## Ruth, en natt (perspektiv-ruth)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ring fursten tillbaka och säg att allt är under kontroll. | – | – | perspektiv.ruth.kopte-tid | – | val |
-| start | Öppna seneschalens kuvert. | – | – | perspektiv.ruth.listan | – | val |
-| efter | Vakna som dig själv. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ring fursten tillbaka och säg att allt är under kontroll. | – | – | – | perspektiv.ruth.kopte-tid | – | val |
+| start | Öppna seneschalens kuvert. | – | – | – | perspektiv.ruth.listan | – | val |
+| efter | Vakna som dig själv. | – | – | – | – | – | val |
 
 ## Viktor, en natt (perspektiv-viktor)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Skriv ner allt, medan du minns det. | – | – | perspektiv.viktor.tredje-sidan | – | val |
-| start | Gå ner till kajen och se efter. | – | – | perspektiv.viktor.paketet | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Skriv ner allt, medan du minns det. | – | – | – | perspektiv.viktor.tredje-sidan | – | val |
+| start | Gå ner till kajen och se efter. | – | – | – | perspektiv.viktor.paketet | – | val |
 
 ## Svara innan hen slutar fråga (svara-innan)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ring upp, nu, och låt hen höra din röst. | – | Hen kommer att fråga var du är. Du måste säga något. | – | – | val |
-| start | Skriv att du kommer förbi i helgen. | – | Ett löfte till {band} är ett löfte. Det kommer att räknas. | band.kom-forbi, band.lovat | avskedet | val |
-| start | Låt telefonen vara. | – | Tystnad är också ett svar. | – | – | val |
-| samtalet | Säg att du jobbar natt nu, och att du saknar hen. | – | – | – | – | val |
-| samtalet | Säg att du är hemma och inte kunde sova. | {band} | Synd 9: Ljög för {band} om var du var | band.tvivlar, band.ljog-hemma | avskedet, fe-farjan, svaret | samvete |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ring upp, nu, och låt hen höra din röst. | – | – | Hen kommer att fråga var du är. Du måste säga något. | – | – | val |
+| start | Skriv att du kommer förbi i helgen. | – | – | Ett löfte till {band} är ett löfte. Det kommer att räknas. | band.kom-forbi, band.lovat | avskedet | val |
+| start | Låt telefonen vara. | – | – | Tystnad är också ett svar. | – | – | val |
+| samtalet | Säg att du jobbar natt nu, och att du saknar hen. | – | – | – | – | – | val |
+| samtalet | Säg att du är hemma och inte kunde sova. | {band} | Att du kommer när du säger att du ska komma, och att du inte ljuger. | Synd 9: Ljög för {band} om var du var | band.tvivlar, band.ljog-hemma | avskedet, fe-farjan, svaret | samvete |
 
 ## Vem vet om {band}? (vem-vet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Gå till Nadja och be henne ta reda på vem som frågade. | – | Nadja gör inget gratis. Du kommer att stå i skuld. | – | – | val |
-| start | Gå till {band} i natt och säg att hen ska vara försiktig en tid. | – | Hen kommer att vilja veta varför. Det kostar att inte ljuga. | – | – | val |
-| start | Riv ut sidan ur boken medan Tove ser på. | tove-svarte | Tove glömmer inte. Hovet får veta att du har något att skydda. | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå till Nadja och be henne ta reda på vem som frågade. | – | – | Nadja gör inget gratis. Du kommer att stå i skuld. | – | – | val |
+| start | Gå till {band} i natt och säg att hen ska vara försiktig en tid. | – | – | Hen kommer att vilja veta varför. Det kostar att inte ljuga. | – | – | val |
+| start | Riv ut sidan ur boken medan Tove ser på. | tove-svarte | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Tove glömmer inte. Hovet får veta att du har något att skydda. | – | – | val |
 
 ## Avskedet (avskedet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Lyssna, och låt hen gå. | – | – | bandet.avskedet | – | val |
-| start | Ta hens hand och få hen att stanna. | {band} | Synd 7: Böjde viljan hos någon du älskade för att få behålla hen | band.tvungen, band.behallen | – | samvete |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lyssna, och låt hen gå. | – | – | – | bandet.avskedet | – | val |
+| start | Ta hens hand och få hen att stanna. | {band} | Att du kommer när du säger att du ska komma, och att du inte ljuger. | Synd 7: Böjde viljan hos någon du älskade för att få behålla hen | band.tvungen, band.behallen | – | samvete |
 
 ## Kiosken vid busstationen (kiosken)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ta kaffet, och fråga om tentan. | elin-strand | – | – | – | val |
-| start | Säg att hon ska sova en timme. Du håller kiosken. | elin-strand | Någon kan komma förbi och undra vem du är. | kiosken.vakade | – | val |
-| start | Följ med henne ut på rökpausen, där ingen ser. | elin-strand, Elin Strand | Synd 7: Drack av Elin, som litade på dig | elin.rokpausen | – | samvete |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta kaffet, och fråga om tentan. | elin-strand | Att klara tentan och att någon frågar hur hon mår, en gång. | – | – | – | val |
+| start | Säg att hon ska sova en timme. Du håller kiosken. | elin-strand | Att klara tentan och att någon frågar hur hon mår, en gång. | Någon kan komma förbi och undra vem du är. | kiosken.vakade | – | val |
+| start | Följ med henne ut på rökpausen, där ingen ser. | elin-strand, Elin Strand | Att klara tentan och att någon frågar hur hon mår, en gång. | Synd 7: Drack av Elin, som litade på dig | elin.rokpausen | – | samvete |
 
 ## Svaret (svaret)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Skriv tillbaka det du kan säga, och inget mer. | – | – | svaret.sant | – | val |
-| start | Hitta på mer: kollegor, en resa, en bild från nätet. | {band} | En lögn till {band} är en lögn till {band}, hur snäll den än är. Synd 9: Ljög för {band} om ditt liv | band.tvivlar, band.mer-lognar | avskedet, fe-farjan | samvete |
-| start | Skriv att du kommer förbi en kväll i veckan. | – | Ett löfte till {band} räknas. | band.kom-forbi, band.lovat | avskedet | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Skriv tillbaka det du kan säga, och inget mer. | – | – | – | svaret.sant | – | val |
+| start | Hitta på mer: kollegor, en resa, en bild från nätet. | {band} | Att du kommer när du säger att du ska komma, och att du inte ljuger. | En lögn till {band} är en lögn till {band}, hur snäll den än är. Synd 9: Ljög för {band} om ditt liv | band.tvivlar, band.mer-lognar | avskedet, fe-farjan | samvete |
+| start | Skriv att du kommer förbi en kväll i veckan. | – | – | Ett löfte till {band} räknas. | band.kom-forbi, band.lovat | avskedet | val |
 
 ## Inez kylskåp (inez-kylskap)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ta påsen och tacka. | – | Du står i skuld till Inez, och hon räknar allt. | – | – | val |
-| start | Säg att du klarar dig. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta påsen och tacka. | – | – | Du står i skuld till Inez, och hon räknar allt. | – | – | val |
+| start | Säg att du klarar dig. | – | – | – | – | – | val |
 
 ## Ring Nadja (ring-nadja)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Tacka och gå hem. | – | Nadja säger till när hon vill ha något tillbaka. | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Tacka och gå hem. | – | – | Nadja säger till när hon vill ha något tillbaka. | – | – | val |
 
 ## Följebrevet (foljebrevet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Öppna skåpet tillsammans med henne. | marit-berg | – | nattavtalet.bilagan | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Öppna skåpet tillsammans med henne. | marit-berg | Att den som ingen letade efter får ett ljus, och att facket får veta vad som hände. | – | nattavtalet.bilagan | – | val |
 
 ## Ett glas hos Nadja (samtal-nadja)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg som det är: du är ny och vet inte hur något fungerar. | nadja | – | – | – | val |
-| start | Säg ingenting. Läs henne i stället. | – | – | nadja.vantar-pa-nagon | – | slag |
-| start | Säg att du har varit i staden länge och känner folk. | nadja | Hon kan genomskåda det. | – | – | slag |
-| advice | Fråga var man kan jaga utan att få problem. | – | – | nadja.olast-dorr | – | val |
-| advice | Fråga hur man presenterar sig för hovet. | – | – | nadja.hovets-dorr | – | val |
-| advice | Fråga om sheriffen. | nadja | – | – | – | val |
-| advice | Tacka och gå. | – | – | – | – | val |
-| favor | Ta kuvertet. | nadja | Du vet inte vad som står i det. | nadja.kuvert, nadja.kuvertet | samtal-tove | val |
-| favor | Ta kuvertet och fråga vad som står i det. | nadja | – | nadja.kuvert, nadja.kuvertet | samtal-tove | slag |
-| favor | Säg nej. Du bär inte andras post. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg som det är: du är ny och vet inte hur något fungerar. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | – | – | val |
+| start | Säg ingenting. Läs henne i stället. | – | – | – | nadja.vantar-pa-nagon | – | slag |
+| start | Säg att du har varit i staden länge och känner folk. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | Hon kan genomskåda det. | – | – | slag |
+| advice | Fråga var man kan jaga utan att få problem. | – | – | – | nadja.olast-dorr | – | val |
+| advice | Fråga hur man presenterar sig för hovet. | – | – | – | nadja.hovets-dorr | – | val |
+| advice | Fråga om sheriffen. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | – | – | val |
+| advice | Tacka och gå. | – | – | – | – | – | val |
+| favor | Ta kuvertet. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | Du vet inte vad som står i det. | nadja.kuvert, nadja.kuvertet | samtal-tove | val |
+| favor | Ta kuvertet och fråga vad som står i det. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | nadja.kuvert, nadja.kuvertet | samtal-tove | slag |
+| favor | Säg nej. Du bär inte andras post. | – | – | – | – | – | val |
 
 ## Grinden vid kaj 4 (samtal-bo-vik)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Bjud på en cigarett och prata om ingenting. | bo-vik | – | – | – | slag |
-| start | Fråga rakt ut var hans passerkort är. | bo-vik | Han kan bli rädd och gå. | – | – | slag |
-| start | Låt honom vara och gå till inspektören i stället. | – | – | – | – | val |
-| card | Fråga om mannen med handskarna. | bo-vik | – | kaj4.bo-viks-kortparti | – | val |
-| card | Lova att inte säga något till Annika. | bo-vik | – | – | – | val |
-| card | Tacka och gå. | – | – | – | – | val |
-| annika | Säg att du vill hjälpa Viktor. | annika-salo | – | kaj4.osignerat-protokoll | – | val |
-| annika | Säg att du är från bolaget. | annika-salo | – | kaj4.osignerat-protokoll | – | slag |
-| annika | Säg att du gick fel och gå. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Bjud på en cigarett och prata om ingenting. | bo-vik | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | – | – | – | slag |
+| start | Fråga rakt ut var hans passerkort är. | bo-vik | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | Han kan bli rädd och gå. | – | – | slag |
+| start | Låt honom vara och gå till inspektören i stället. | – | – | – | – | – | val |
+| card | Fråga om mannen med handskarna. | bo-vik | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | – | kaj4.bo-viks-kortparti | – | val |
+| card | Lova att inte säga något till Annika. | bo-vik | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | – | – | – | val |
+| card | Tacka och gå. | – | – | – | – | – | val |
+| annika | Säg att du vill hjälpa Viktor. | annika-salo | Att ingen vet att hon och Ruth känner varandra. | – | kaj4.osignerat-protokoll | – | val |
+| annika | Säg att du är från bolaget. | annika-salo | Att ingen vet att hon och Ruth känner varandra. | – | kaj4.osignerat-protokoll | – | slag |
+| annika | Säg att du gick fel och gå. | – | – | – | – | – | val |
 
 ## Den svarta boken (samtal-tove)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ge henne Nadjas kuvert. | tove-svarte, nadja | – | nadja.kuvert, tove.fick-kuvertet | – | val |
-| start | Fråga om Elysiums regler. | – | – | – | – | val |
-| start | Säg ditt namn och be att få stå i boken. | tove-svarte | – | – | – | val |
-| after_envelope | Fråga vem som har kommit tillbaka. | – | – | tove.den-strukne | – | slag |
-| after_envelope | Buga och gå. | – | – | – | – | val |
-| book | Fråga vad strecken betyder. | – | – | tove.strecken | – | slag |
-| book | Fråga om kvinnan i röd kappa. | – | – | faktion.tove-om-alva | – | val |
-| book | Fråga vem som står närmast fursten. | – | – | faktion.hovet | – | slag |
-| book | Nej. Tack. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ge henne Nadjas kuvert. | tove-svarte, nadja | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | nadja.kuvert, tove.fick-kuvertet | – | val |
+| start | Fråga om Elysiums regler. | – | – | – | – | – | val |
+| start | Säg ditt namn och be att få stå i boken. | tove-svarte | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | – | – | val |
+| after_envelope | Fråga vem som har kommit tillbaka. | – | – | – | tove.den-strukne | – | slag |
+| after_envelope | Buga och gå. | – | – | – | – | – | val |
+| book | Fråga vad strecken betyder. | – | – | – | tove.strecken | – | slag |
+| book | Fråga om kvinnan i röd kappa. | – | – | – | faktion.tove-om-alva | – | val |
+| book | Fråga vem som står närmast fursten. | – | – | – | faktion.hovet | – | slag |
+| book | Nej. Tack. | – | – | – | – | – | val |
 
 ## Födelsedagen (fodelsedagen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Gå dit. | – | Du kan inte äta. Hen kommer att se det. | band.kom-forbi | – | val |
-| start | Skicka blommor och ett kort, men gå inte. | {band} | – | band.blommorna | – | val |
-| start | Skriv att du är bortrest i jobbet. | {band} | Synd 9: Att ljuga för någon du älskar för att slippa | band.bortrest | – | samvete |
-| dinner | Ät, och betala för det senare. | – | Kroppen tar inte emot maten. Om det syns blir hen orolig. | – | – | slag |
-| dinner | Säg att du har ont i magen och bara dricker vatten. | {band} | Det är inte sant, och {band} vet att du har sagt det förut. Synd 9: Ljög för {band} om varför du inte åt | band.ont-i-magen | – | samvete |
-| dinner | Följ efter servitrisen in i kylrummet. | Servitrisen på Stjärnan | Synd 7: Att ta blod från någon på en kväll som skulle vara för någon annan | fodelsedagen.servitrisen | – | samvete |
-| talk | Säg en del av sanningen: att du är sjuk, att det inte går över och att du inte vill att de ska oroa sig. | {band} | Det kostar dig att säga det högt. | band.sanningen, fodelsedagen.sanningen | – | val |
-| talk | Säg att du har fått ett nattjobb som du inte får prata om. | {band} | Det är en lögn. {band} vill tro dig, men kommer att fråga igen. Synd 9: Ljög för {band} om ett nattjobb | band.tvivlar, band.nattjobbet | avskedet, fe-farjan, svaret | samvete |
-| talk | Ta {band}s hand och få hen att sluta fråga. | {band} | Synd 7: Att böja viljan hos någon du älskar | band.tvivlar, band.narvaron | avskedet, fe-farjan, svaret, upprattelse-elsa-svikit | samvete |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå dit. | – | – | Du kan inte äta. Hen kommer att se det. | band.kom-forbi | – | val |
+| start | Skicka blommor och ett kort, men gå inte. | {band} | Att du kommer när du säger att du ska komma, och att du inte ljuger. | – | band.blommorna | – | val |
+| start | Skriv att du är bortrest i jobbet. | {band} | Att du kommer när du säger att du ska komma, och att du inte ljuger. | Synd 9: Att ljuga för någon du älskar för att slippa | band.bortrest | – | samvete |
+| dinner | Ät, och betala för det senare. | – | – | Kroppen tar inte emot maten. Om det syns blir hen orolig. | – | – | slag |
+| dinner | Säg att du har ont i magen och bara dricker vatten. | {band} | Att du kommer när du säger att du ska komma, och att du inte ljuger. | Det är inte sant, och {band} vet att du har sagt det förut. Synd 9: Ljög för {band} om varför du inte åt | band.ont-i-magen | – | samvete |
+| dinner | Följ efter servitrisen in i kylrummet. | Servitrisen på Stjärnan | Att avsluta passet och gå hem. | Synd 7: Att ta blod från någon på en kväll som skulle vara för någon annan | fodelsedagen.servitrisen | – | samvete |
+| talk | Säg en del av sanningen: att du är sjuk, att det inte går över och att du inte vill att de ska oroa sig. | {band} | Att du kommer när du säger att du ska komma, och att du inte ljuger. | Det kostar dig att säga det högt. | band.sanningen, fodelsedagen.sanningen | – | val |
+| talk | Säg att du har fått ett nattjobb som du inte får prata om. | {band} | Att du kommer när du säger att du ska komma, och att du inte ljuger. | Det är en lögn. {band} vill tro dig, men kommer att fråga igen. Synd 9: Ljög för {band} om ett nattjobb | band.tvivlar, band.nattjobbet | avskedet, fe-farjan, svaret | samvete |
+| talk | Ta {band}s hand och få hen att sluta fråga. | {band} | Att du kommer när du säger att du ska komma, och att du inte ljuger. | Synd 7: Att böja viljan hos någon du älskar | band.tvivlar, band.narvaron | avskedet, fe-farjan, svaret, upprattelse-elsa-svikit | samvete |
 
 ## Hungern på nattbussen (hungern-pa-nattbussen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Sätt dig långt fram och se ut genom fönstret. | – | Misslyckas du tar Odjuret över. | nattbussen.lat-honom-sova | – | slag |
-| start | Sätt dig bredvid honom och drick lite, försiktigt, medan han sover. | Mannen på nattbussen | Vaknar han måste du välja igen. Synd 7: Att ta från någon som sover och inte kan säga nej | nattbussen.sov | – | samvete |
-| start | Kliv av vid nästa hållplats och gå hem hungrig. | – | – | – | – | val |
-| woke | Säg att han svimmade och att du hjälpte honom. | – | – | – | – | slag |
-| woke | Håll för hans mun tills han slutar kämpa emot. | Mannen på nattbussen | Synd 6: Att nästan kväva någon som var försvarslös | nattbussen.tystad | – | samvete |
-| frenzy | Riv dig loss och spring mot dörren. | – | – | – | – | slag |
-| after | Ring 112 från hans telefon och stanna tills ambulansen kommer. | – | Någon kommer att se dig. | nattbussen.stannade | – | val |
-| after | Gå av och lämna honom där. Någon hittar honom. | Mannen på nattbussen | Synd 6: Att tömma ett byte och lämna det | nattbussen.lamnad | – | samvete |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Sätt dig långt fram och se ut genom fönstret. | – | – | Misslyckas du tar Odjuret över. | nattbussen.lat-honom-sova | – | slag |
+| start | Sätt dig bredvid honom och drick lite, försiktigt, medan han sover. | Mannen på nattbussen | Att komma hem efter passet. | Vaknar han måste du välja igen. Synd 7: Att ta från någon som sover och inte kan säga nej | nattbussen.sov | – | samvete |
+| start | Kliv av vid nästa hållplats och gå hem hungrig. | – | – | – | – | – | val |
+| woke | Säg att han svimmade och att du hjälpte honom. | – | – | – | – | – | slag |
+| woke | Håll för hans mun tills han slutar kämpa emot. | Mannen på nattbussen | Att komma hem efter passet. | Synd 6: Att nästan kväva någon som var försvarslös | nattbussen.tystad | – | samvete |
+| frenzy | Riv dig loss och spring mot dörren. | – | – | – | – | – | slag |
+| after | Ring 112 från hans telefon och stanna tills ambulansen kommer. | – | – | Någon kommer att se dig. | nattbussen.stannade | – | val |
+| after | Gå av och lämna honom där. Någon hittar honom. | Mannen på nattbussen | Att komma hem efter passet. | Synd 6: Att tömma ett byte och lämna det | nattbussen.lamnad | – | samvete |
 
 ## Den som minns ditt namn (den-som-minns)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Låt honom tro att han tog fel. | – | – | – | – | slag |
-| start | Säg som det är: att du flyttade och började om. | – | – | – | – | val |
-| start | Se honom i ögonen och ta bort minnet av dig. | Mikael | Synd 7: Att ta något ur någons minne för din egen skull | mikael.raderad | – | samvete |
-| start | Följ efter honom ut på den tomma perrongen. | Mikael | Synd 7: Att jaga någon som kände dig när du levde | mikael.foljd | – | samvete |
-| insists | Ta telefonen ur hans hand och krossa den mot golvet. | Mikael | Synd 5: Att förstöra det som är någon annans | mikael.telefonen | – | samvete |
-| insists | Säg hans dotters namn och be honom låta bli. | – | – | den-som-minns.emma | – | val |
-| insists | Låt honom ta bilden och gå. | – | – | – | – | val |
-| coffee | Lova att höra av dig. | – | – | mikael.ringde | – | val |
-| coffee | Säg att det är bäst att han glömmer dig. | – | Det gör ont att säga. | den-som-minns.lat-honom-ga | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Låt honom tro att han tog fel. | – | – | – | – | – | slag |
+| start | Säg som det är: att du flyttade och började om. | – | – | – | – | – | val |
+| start | Se honom i ögonen och ta bort minnet av dig. | Mikael | Att återuppta kontakten med någon han trodde att han hade förlorat. | Synd 7: Att ta något ur någons minne för din egen skull | mikael.raderad | – | samvete |
+| start | Följ efter honom ut på den tomma perrongen. | Mikael | Att återuppta kontakten med någon han trodde att han hade förlorat. | Synd 7: Att jaga någon som kände dig när du levde | mikael.foljd | – | samvete |
+| insists | Ta telefonen ur hans hand och krossa den mot golvet. | Mikael | Att återuppta kontakten med någon han trodde att han hade förlorat. | Synd 5: Att förstöra det som är någon annans | mikael.telefonen | – | samvete |
+| insists | Säg hans dotters namn och be honom låta bli. | – | – | – | den-som-minns.emma | – | val |
+| insists | Låt honom ta bilden och gå. | – | – | – | – | – | val |
+| coffee | Lova att höra av dig. | – | – | – | mikael.ringde | – | val |
+| coffee | Säg att det är bäst att han glömmer dig. | – | – | Det gör ont att säga. | den-som-minns.lat-honom-ga | – | val |
 
 ## Kylrummet (kylrummet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Läs pärmen ordentligt. | Hassan, nattvakt | – | – | – | slag |
-| start | Fråga Hassan vad han själv har sett. | Hassan, nattvakt | – | spår.kvinnan-klockan-fyra, spår.inez-raknar | inez-raknar, kvinnan-klockan-fyra | slag |
-| start | Tacka för kaffet och gå. | Hassan, nattvakt | – | spår.ruth-pa-varvet | ruth-pa-varvet | val |
-| start | Gå ner i kulverten under lastporten. | Hassan, nattvakt | – | spår.kvinnan-klockan-fyra | kvinnan-klockan-fyra | val |
-| logg | Säg att du vill tala med Inez själv. | Hassan, nattvakt | – | spår.inez-raknar | inez-raknar | val |
-| logg | Gå ut och se vem det var som gick förbi. | Hassan, nattvakt | – | spår.kvinnan-klockan-fyra | kvinnan-klockan-fyra | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Läs pärmen ordentligt. | Hassan, nattvakt | Att någon ser honom, och att den andra muggen inte står kvar full. | – | – | – | slag |
+| start | Fråga Hassan vad han själv har sett. | Hassan, nattvakt | Att någon ser honom, och att den andra muggen inte står kvar full. | – | spår.kvinnan-klockan-fyra, spår.inez-raknar | inez-raknar, kvinnan-klockan-fyra | slag |
+| start | Tacka för kaffet och gå. | Hassan, nattvakt | Att någon ser honom, och att den andra muggen inte står kvar full. | – | spår.ruth-pa-varvet | ruth-pa-varvet | val |
+| start | Gå ner i kulverten under lastporten. | Hassan, nattvakt | Att någon ser honom, och att den andra muggen inte står kvar full. | – | spår.kvinnan-klockan-fyra | kvinnan-klockan-fyra | val |
+| logg | Säg att du vill tala med Inez själv. | Hassan, nattvakt | Att någon ser honom, och att den andra muggen inte står kvar full. | – | spår.inez-raknar | inez-raknar | val |
+| logg | Gå ut och se vem det var som gick förbi. | Hassan, nattvakt | Att någon ser honom, och att den andra muggen inte står kvar full. | – | spår.kvinnan-klockan-fyra | kvinnan-klockan-fyra | slag |
 
 ## Kvinnan klockan fyra (kvinnan-klockan-fyra)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Sätt dig bredvid henne och fråga vad hon heter. | en ung kvinna | – | – | – | slag |
-| start | Säg åt henne att hon jagar på någon annans mark. | en ung kvinna | – | spår.ruth-pa-varvet | ruth-pa-varvet | slag |
-| signe | Fråga vad hon betalar Inez med. | Signe | – | spår.inez-raknar, vaven.signe | inez-raknar, ruth-pa-varvet | val |
-| signe | Lova att hitta ett ställe där hon kan sova. | Signe | – | spår.signes-forsta-gryning, vaven.signe-lofte | signes-forsta-gryning | val |
-| signe | Säg att sheriffen måste få veta. | Signe | Signe kanske inte finns kvar när du kommer tillbaka. | spår.ruth-pa-varvet | ruth-pa-varvet | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Sätt dig bredvid henne och fråga vad hon heter. | en ung kvinna | Bara en påse per natt, och att ingen ser vad hon har blivit. | – | – | – | slag |
+| start | Säg åt henne att hon jagar på någon annans mark. | en ung kvinna | Bara en påse per natt, och att ingen ser vad hon har blivit. | – | spår.ruth-pa-varvet | ruth-pa-varvet | slag |
+| signe | Fråga vad hon betalar Inez med. | Signe | Att få bestämma själv vad som händer med henne innan hovet gör det. | – | spår.inez-raknar, vaven.signe | inez-raknar, ruth-pa-varvet | val |
+| signe | Lova att hitta ett ställe där hon kan sova. | Signe | Att få bestämma själv vad som händer med henne innan hovet gör det. | – | spår.signes-forsta-gryning, vaven.signe-lofte | signes-forsta-gryning | val |
+| signe | Säg att sheriffen måste få veta. | Signe | Att få bestämma själv vad som händer med henne innan hovet gör det. | Signe kanske inte finns kvar när du kommer tillbaka. | spår.ruth-pa-varvet | ruth-pa-varvet | val |
 
 ## Inez räknar (inez-raknar)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg rakt ut att du vet att hon säljer blod. | inez-sand, Inez Sand | – | spår.kvinnan-klockan-fyra | kvinnan-klockan-fyra | slag |
-| start | Säg att du inte är här för att stoppa henne. | inez-sand, Inez Sand | – | – | – | slag |
-| herre | Fråga om det verkligen är fursten. | Inez Sand | – | spår.signes-forsta-gryning, vaven.inez-ljuger | signes-forsta-gryning | slag |
-| herre | Säg att sheriffen kommer att få veta. | inez-sand, Inez Sand | Inez minns vem som sa det. | spår.ruth-pa-varvet | ruth-pa-varvet | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg rakt ut att du vet att hon säljer blod. | inez-sand, Inez Sand | Att blodet räcker utan att någon upptäcker vem hon arbetar åt. | – | spår.kvinnan-klockan-fyra | kvinnan-klockan-fyra | slag |
+| start | Säg att du inte är här för att stoppa henne. | inez-sand, Inez Sand | Att blodet räcker utan att någon upptäcker vem hon arbetar åt. | – | – | – | slag |
+| herre | Fråga om det verkligen är fursten. | Inez Sand | Att blodet räcker utan att någon upptäcker vem hon arbetar åt. | – | spår.signes-forsta-gryning, vaven.inez-ljuger | signes-forsta-gryning | slag |
+| herre | Säg att sheriffen kommer att få veta. | inez-sand, Inez Sand | Att blodet räcker utan att någon upptäcker vem hon arbetar åt. | Inez minns vem som sa det. | spår.ruth-pa-varvet | ruth-pa-varvet | val |
 
 ## Ruth på varvet (ruth-pa-varvet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Berätta om Signe. | ruth, Ruth | Ruth bestämmer vad som händer med Signe. | spår.signes-forsta-gryning | signes-forsta-gryning | val |
-| start | Säg att det är Inez Sand som säljer. | ruth, Ruth | – | spår.signes-forsta-gryning | signes-forsta-gryning | val |
-| start | Säg att du inte vet något än. | ruth, Ruth | – | spår.signes-forsta-gryning | signes-forsta-gryning | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Berätta om Signe. | ruth, Ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | Ruth bestämmer vad som händer med Signe. | spår.signes-forsta-gryning | signes-forsta-gryning | val |
+| start | Säg att det är Inez Sand som säljer. | ruth, Ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | spår.signes-forsta-gryning | signes-forsta-gryning | val |
+| start | Säg att du inte vet något än. | ruth, Ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | spår.signes-forsta-gryning | signes-forsta-gryning | slag |
 
 ## Signes första gryning (signes-forsta-gryning)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ta henne till Carl Holm och be att hon blir presenterad. | ruth, Signe | Det blir din sak om hon bryter mot dem. | – | – | slag |
-| start | Ta henne till Nadja på Sista Skiftet. | ruth, Signe | Ruth kommer att leta. | – | – | val |
-| start | Låt Ruth hämta henne. | ruth, Signe | Synd 7: Lämna en hjälplös åt den som tänker döda henne. | signe.ruth | – | samvete |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta henne till Carl Holm och be att hon blir presenterad. | ruth, Signe | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att få bestämma själv vad som händer med henne innan hovet gör det. | Det blir din sak om hon bryter mot dem. | – | – | slag |
+| start | Ta henne till Nadja på Sista Skiftet. | ruth, Signe | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att få bestämma själv vad som händer med henne innan hovet gör det. | Ruth kommer att leta. | – | – | val |
+| start | Låt Ruth hämta henne. | ruth, Signe | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att få bestämma själv vad som händer med henne innan hovet gör det. | Synd 7: Lämna en hjälplös åt den som tänker döda henne. | signe.ruth | – | samvete |
 
 ## Redaktionen klockan två (redaktionen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Läs hela utkastet. | – | – | – | – | slag |
-| start | Ta utkastet med dig. | lea-nordin | Hon kommer att märka att det är borta. | spår.inkassot | inkassot | val |
-| start | Läs Lea genom texten: vad är hon rädd för? | – | – | spår.inkassot | inkassot | slag |
-| utkast | Följ spåret till kortspelet. | – | – | spår.torsdagens-kortspel | torsdagens-kortspel | val |
-| utkast | Följ spåret till arkivet. | – | – | spår.arkivet | arkivet | val |
-| utkast | Läs lappen på skärmen. | – | – | spår.inkassot | inkassot | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Läs hela utkastet. | – | – | – | – | – | slag |
+| start | Ta utkastet med dig. | lea-nordin | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. | Hon kommer att märka att det är borta. | spår.inkassot | inkassot | val |
+| start | Läs Lea genom texten: vad är hon rädd för? | – | – | – | spår.inkassot | inkassot | slag |
+| utkast | Följ spåret till kortspelet. | – | – | – | spår.torsdagens-kortspel | torsdagens-kortspel | val |
+| utkast | Följ spåret till arkivet. | – | – | – | spår.arkivet | arkivet | val |
+| utkast | Läs lappen på skärmen. | – | – | – | spår.inkassot | inkassot | val |
 
 ## Torsdagens kortspel (torsdagens-kortspel)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Sätt dig och spela en hand. | Bo Vik, sex spelare, en man med anteckningsblock | – | – | – | slag |
-| start | Ta Bo åt sidan. | bo-vik, Bo Vik, sex spelare, en man med anteckningsblock | – | spår.arkivet | arkivet | val |
-| start | Sätt dig bredvid Bo som en gammal arbetskamrat. | bo-vik, Bo Vik, sex spelare, en man med anteckningsblock | – | spår.arkivet | arkivet | val |
-| block | Fotografera sidan. | – | – | spår.arkivet, vaven.blocket, spår.inkassot | arkivet, inkassot | slag |
-| block | Lämna blocket och gå innan han kommer tillbaka. | – | – | spår.inkassot | inkassot | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Sätt dig och spela en hand. | Bo Vik, sex spelare, en man med anteckningsblock | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | – | – | – | slag |
+| start | Ta Bo åt sidan. | bo-vik, Bo Vik, sex spelare, en man med anteckningsblock | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | – | spår.arkivet | arkivet | val |
+| start | Sätt dig bredvid Bo som en gammal arbetskamrat. | bo-vik, Bo Vik, sex spelare, en man med anteckningsblock | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. | – | spår.arkivet | arkivet | val |
+| block | Fotografera sidan. | – | – | – | spår.arkivet, vaven.blocket, spår.inkassot | arkivet, inkassot | slag |
+| block | Lämna blocket och gå innan han kommer tillbaka. | – | – | – | spår.inkassot | inkassot | val |
 
 ## Inkassot (inkassot)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Knacka på bilrutan och be dem åka hem. | två män i en Volvo | – | spår.arkivet | arkivet | slag |
-| start | Erbjud dig att betala Leas skuld. | lea-nordin, två män i en Volvo | Det kostar. | spår.artikeln | artikeln | val |
-| start | Vänta och se vad de gör. | två män i en Volvo | – | spår.arkivet | arkivet | val |
-| start | Ring rederiets styrelseordförande och fråga om deras inkassometoder. | lea-nordin, två män i en Volvo | – | spår.artikeln | artikeln | val |
-| parmen | Behåll pärmen. | – | – | spår.artikeln, vaven.parmen | artikeln | val |
-| parmen | Ge tillbaka pärmen och säg att de har tre nätter på sig att försvinna. | – | – | spår.arkivet | arkivet | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Knacka på bilrutan och be dem åka hem. | två män i en Volvo | Att skulden betalas i kväll, av vem som helst. | – | spår.arkivet | arkivet | slag |
+| start | Erbjud dig att betala Leas skuld. | lea-nordin, två män i en Volvo | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. Att skulden betalas i kväll, av vem som helst. | Det kostar. | spår.artikeln | artikeln | val |
+| start | Vänta och se vad de gör. | två män i en Volvo | Att skulden betalas i kväll, av vem som helst. | – | spår.arkivet | arkivet | val |
+| start | Ring rederiets styrelseordförande och fråga om deras inkassometoder. | lea-nordin, två män i en Volvo | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. Att skulden betalas i kväll, av vem som helst. | – | spår.artikeln | artikeln | val |
+| parmen | Behåll pärmen. | – | – | – | spår.artikeln, vaven.parmen | artikeln | val |
+| parmen | Ge tillbaka pärmen och säg att de har tre nätter på sig att försvinna. | – | – | – | spår.arkivet | arkivet | val |
 
 ## Arkivet (arkivet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Gå fram till Lea och säg hennes namn. | lea-nordin, Lea Nordin, Carl Holm, i rummet bredvid | – | spår.artikeln | artikeln | slag |
-| start | Gå in till Carl Holm först. | Lea Nordin, Carl Holm, i rummet bredvid | – | – | – | val |
-| carl | Säg att Lea står under ditt skydd. | carl-holm, Carl Holm | – | spår.artikeln | artikeln | val |
-| carl | Säg att det inte är din sak. | Carl Holm | – | spår.artikeln | artikeln | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå fram till Lea och säg hennes namn. | lea-nordin, Lea Nordin, Carl Holm, i rummet bredvid | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. Att hamnen förblir tyst och att mötet går lugnt. | – | spår.artikeln | artikeln | slag |
+| start | Gå in till Carl Holm först. | Lea Nordin, Carl Holm, i rummet bredvid | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. Att hamnen förblir tyst och att mötet går lugnt. | – | – | – | val |
+| carl | Säg att Lea står under ditt skydd. | carl-holm, Carl Holm | Att hamnen förblir tyst och att mötet går lugnt. | – | spår.artikeln | artikeln | val |
+| carl | Säg att det inte är din sak. | Carl Holm | Att hamnen förblir tyst och att mötet går lugnt. | – | spår.artikeln | artikeln | val |
 
 ## Artikeln går i tryck (artikeln)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ge henne en bättre historia: Rederiet Norrström och kuverten till inspektörerna. | lea-nordin, Lea Nordin | – | – | – | val |
-| start | Be henne stryka allt om nätterna. | Lea Nordin | – | – | – | slag |
-| start | Vänta tills hon går och hämtar kaffe, och radera artikeln. | lea-nordin, Lea Nordin | Hon kommer att veta att det var du. Synd 9: Förstöra någons arbete i smyg. | lea.raderad | – | samvete |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ge henne en bättre historia: Rederiet Norrström och kuverten till inspektörerna. | lea-nordin, Lea Nordin | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. | – | – | – | val |
+| start | Be henne stryka allt om nätterna. | Lea Nordin | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. | – | – | – | slag |
+| start | Vänta tills hon går och hämtar kaffe, och radera artikeln. | lea-nordin, Lea Nordin | Att skilja mellan källskydd, skada och vad läsarna har rätt att veta. | Hon kommer att veta att det var du. Synd 9: Förstöra någons arbete i smyg. | lea.raderad | – | samvete |
 
 ## Lampan i kranen (lampan-i-kranen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Klättra upp till hytten. | Ruth, på avstånd | – | – | – | slag |
-| start | Fråga Ruth vad hon själv tror. | ruth, Ruth, på avstånd | – | spår.gamla-tidningar | gamla-tidningar | val |
-| hytten | Läs artikeln om redaren. | – | – | spår.isvintern | isvintern | val |
-| hytten | Titta närmare på färjebiljetten. | – | – | spår.den-gamle-pa-farjan, spår.gamla-tidningar | den-gamle-pa-farjan, gamla-tidningar | slag |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Klättra upp till hytten. | Ruth, på avstånd | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | – | – | slag |
+| start | Fråga Ruth vad hon själv tror. | ruth, Ruth, på avstånd | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | spår.gamla-tidningar | gamla-tidningar | val |
+| hytten | Läs artikeln om redaren. | – | – | – | spår.isvintern | isvintern | val |
+| hytten | Titta närmare på färjebiljetten. | – | – | – | spår.den-gamle-pa-farjan, spår.gamla-tidningar | den-gamle-pa-farjan, gamla-tidningar | slag |
 
 ## Mannen som köper gamla tidningar (gamla-tidningar)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Vänta i Väntsalen tills han kommer. | biträdet i Pressbyrån | – | spår.den-gamle-pa-farjan, spår.isvintern | den-gamle-pa-farjan, isvintern | slag |
-| start | Be att få köpa sedeln. | biträdet i Pressbyrån | – | spår.isvintern, kranen.sedeln | isvintern | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Vänta i Väntsalen tills han kommer. | biträdet i Pressbyrån | Att den artige kunden fortsätter komma, utan att han behöver fråga varför. | – | spår.den-gamle-pa-farjan, spår.isvintern | den-gamle-pa-farjan, isvintern | slag |
+| start | Be att få köpa sedeln. | biträdet i Pressbyrån | Att den artige kunden fortsätter komma, utan att han behöver fråga varför. | – | spår.isvintern, kranen.sedeln | isvintern | val |
 
 ## Isvintern (isvintern)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Följ kusinen. | – | – | spår.den-gamle-pa-farjan | den-gamle-pa-farjan | slag |
-| start | Läs om barnet som kom tillbaka. | – | – | spår.den-gamle-pa-farjan, kranen.agnes | den-gamle-pa-farjan | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Följ kusinen. | – | – | – | spår.den-gamle-pa-farjan | den-gamle-pa-farjan | slag |
+| start | Läs om barnet som kom tillbaka. | – | – | – | spår.den-gamle-pa-farjan, kranen.agnes | den-gamle-pa-farjan | val |
 
 ## Den gamle på färjan (den-gamle-pa-farjan)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Fråga varför han låter henne tro att han är död. | Gustav Wrede | – | – | – | slag |
-| start | Flytta en svart pjäs. | Gustav Wrede | – | – | – | val |
-| svar | Lova att inte säga något förrän han har bestämt sig. | Gustav Wrede | – | spår.vad-fursten-inte-vet | vad-fursten-inte-vet | val |
-| svar | Säg att du inte kan bära det ensam. | Gustav Wrede | – | spår.vad-fursten-inte-vet | vad-fursten-inte-vet | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Fråga varför han låter henne tro att han är död. | Gustav Wrede | Att få komma hem utan att straffas för det han gjorde på isen. | – | – | – | slag |
+| start | Flytta en svart pjäs. | Gustav Wrede | Att få komma hem utan att straffas för det han gjorde på isen. | – | – | – | val |
+| svar | Lova att inte säga något förrän han har bestämt sig. | Gustav Wrede | Att få komma hem utan att straffas för det han gjorde på isen. | – | spår.vad-fursten-inte-vet | vad-fursten-inte-vet | val |
+| svar | Säg att du inte kan bära det ensam. | Gustav Wrede | Att få komma hem utan att straffas för det han gjorde på isen. | – | spår.vad-fursten-inte-vet | vad-fursten-inte-vet | val |
 
 ## Vad fursten inte vet (vad-fursten-inte-vet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Be furstinnan om ett enskilt ord, och berätta. | agnes-wrede, carl-holm, Agnes Wrede, Carl Holm, hovet | Hon kan straffa budbäraren. | – | – | slag |
-| start | Säg ingenting. Låt Gustav välja själv. | Agnes Wrede, Carl Holm, hovet | – | kranen.tystnad, kranen.gustav-reste | – | val |
-| start | Berätta för Carl Holm, och låt honom avgöra. | carl-holm, Agnes Wrede, Carl Holm, hovet | Gustav bad dig att inte göra just det. | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Be furstinnan om ett enskilt ord, och berätta. | agnes-wrede, carl-holm, Agnes Wrede, Carl Holm, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. | Hon kan straffa budbäraren. | – | – | slag |
+| start | Säg ingenting. Låt Gustav välja själv. | Agnes Wrede, Carl Holm, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. | – | kranen.tystnad, kranen.gustav-reste | – | val |
+| start | Berätta för Carl Holm, och låt honom avgöra. | carl-holm, Agnes Wrede, Carl Holm, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. | Gustav bad dig att inte göra just det. | – | – | val |
 
 ## Brödet vid dörrarna (brodet-vid-dorrarna)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Hjälp henne dela ut brödet och fråga dem som kommer. | – | – | spår.den-som-inte-kom | den-som-inte-kom | val |
-| start | Fråga Mona varför hon bryr sig om två hon knappt känner. | – | – | – | – | val |
-| start | Låt en av dem i kön följa med dig ut i gränden. | Mannen med två par vantar | Synd 7: Att jaga bland dem som står i brödkön | spår.den-som-inte-kom, brodet.granden | den-som-inte-kom, mona-bakar-for-en-till, upprattelse-brodet-granden | samvete |
-| mona | Lova att ta reda på var Jari och Lisen är. | – | – | spår.den-som-inte-kom | den-som-inte-kom | val |
-| mona | Säg att städer slukar folk, och att hon inte kan rädda alla. | – | – | spår.den-som-inte-kom | den-som-inte-kom | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Hjälp henne dela ut brödet och fråga dem som kommer. | – | – | – | spår.den-som-inte-kom | den-som-inte-kom | val |
+| start | Fråga Mona varför hon bryr sig om två hon knappt känner. | – | – | – | – | – | val |
+| start | Låt en av dem i kön följa med dig ut i gränden. | Mannen med två par vantar | Skor som håller, och att få bestämma själv vem han följer med. | Synd 7: Att jaga bland dem som står i brödkön | spår.den-som-inte-kom, brodet.granden | den-som-inte-kom, mona-bakar-for-en-till, upprattelse-brodet-granden | samvete |
+| mona | Lova att ta reda på var Jari och Lisen är. | – | – | – | spår.den-som-inte-kom | den-som-inte-kom | val |
+| mona | Säg att städer slukar folk, och att hon inte kan rädda alla. | – | – | – | spår.den-som-inte-kom | den-som-inte-kom | val |
 
 ## Bilen vid Väntsalen (den-som-inte-kom)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Vänta i skuggan vid dörrarna och se vem som kör bilen. | – | – | spår.nattjobbet | nattjobbet | slag |
-| start | Ge Tomas fyrahundra kronor så att han slipper åka. | Tomas | – | brodet.tomas, brodet.tomas-stannade, spår.nattjobbet | nattjobbet | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Vänta i skuggan vid dörrarna och se vem som kör bilen. | – | – | – | spår.nattjobbet | nattjobbet | slag |
+| start | Ge Tomas fyrahundra kronor så att han slipper åka. | Tomas | Ett jobb som faktiskt betalar, inte en natt i taget. | – | brodet.tomas, brodet.tomas-stannade, spår.nattjobbet | nattjobbet | val |
 
 ## Nattjobbet (nattjobbet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Gå in i containern när ingen ser. | – | – | – | – | slag |
-| start | Ställ dig bland arbetarna och vänta på att bli uppropad. | – | – | brodet.lisen, spår.mona-bakar-for-en-till | mona-bakar-for-en-till | val |
-| start | Ta två påsar ur kylen åt dig själv. | Lisen | Synd 7: Att stjäla blod som människor har sålt för att överleva | spår.mona-bakar-for-en-till, lisen.pasarna | mona-bakar-for-en-till | samvete |
-| containern | Bär ut Jari innan nästa namn ropas. | – | – | spår.mona-bakar-for-en-till | mona-bakar-for-en-till | slag |
-| containern | Ta listan från spiken. | – | – | brodet.listan, spår.mona-bakar-for-en-till | mona-bakar-for-en-till | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå in i containern när ingen ser. | – | – | – | – | – | slag |
+| start | Ställ dig bland arbetarna och vänta på att bli uppropad. | – | – | – | brodet.lisen, spår.mona-bakar-for-en-till | mona-bakar-for-en-till | val |
+| start | Ta två påsar ur kylen åt dig själv. | Lisen | Ett jobb som håller, och att någon räknar henne när hon saknas. | Synd 7: Att stjäla blod som människor har sålt för att överleva | spår.mona-bakar-for-en-till, lisen.pasarna | mona-bakar-for-en-till | samvete |
+| containern | Bär ut Jari innan nästa namn ropas. | – | – | – | spår.mona-bakar-for-en-till | mona-bakar-for-en-till | slag |
+| containern | Ta listan från spiken. | – | – | – | brodet.listan, spår.mona-bakar-for-en-till | mona-bakar-for-en-till | val |
 
 ## Mona bakar för en till (mona-bakar-for-en-till)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ta det till sheriffen. Ruth stänger sådant som syns. | ruth | – | – | – | val |
-| start | Ge det till Lea Nordin på tidningen, utan oss i det. | – | Det som står i tidningen kan läsas av fel ögon. | – | – | val |
-| start | Hjälp Mona att baka för fler, så att färre behöver jobbet. | – | – | brodet.mona | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta det till sheriffen. Ruth stänger sådant som syns. | ruth | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. | – | – | – | val |
+| start | Ge det till Lea Nordin på tidningen, utan oss i det. | – | – | Det som står i tidningen kan läsas av fel ögon. | – | – | val |
+| start | Hjälp Mona att baka för fler, så att färre behöver jobbet. | – | – | – | brodet.mona | – | val |
 
 ## Kaffe åt nattvakten (kaffe-at-nattvakten)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ta emot muggen och låt honom prata. | Hassan | – | plats.hassan, hassan.kaffet | den-andra-muggen, kylrummet | val |
-| start | Fråga vem som brukar komma till lastporten efter klockan fyra. | Hassan | – | plats.kylbilen, hassan.porten | – | slag |
-| start | Vänta tills han somnar på pallen, och drick lite. | Hassan | Synd 7: Att ta från någon som bjöd dig på kaffe | hassan.svek | den-andra-muggen, kylrummet, upprattelse-hassan-svek | samvete |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta emot muggen och låt honom prata. | Hassan | Att någon ser honom, och att den andra muggen inte står kvar full. | – | plats.hassan, hassan.kaffet | den-andra-muggen, kylrummet | val |
+| start | Fråga vem som brukar komma till lastporten efter klockan fyra. | Hassan | Att någon ser honom, och att den andra muggen inte står kvar full. | – | plats.kylbilen, hassan.porten | – | slag |
+| start | Vänta tills han somnar på pallen, och drick lite. | Hassan | Att någon ser honom, och att den andra muggen inte står kvar full. | Synd 7: Att ta från någon som bjöd dig på kaffe | hassan.svek | den-andra-muggen, kylrummet, upprattelse-hassan-svek | samvete |
 
 ## Den sista gästen (den-sista-gasten)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Erbjud dig att följa honom hem. | nadja | – | – | – | val |
-| start | Säg till honom att inte komma tillbaka på torsdagar. | – | – | plats.arne | – | val |
-| start | Låt honom sitta. Han är inte ditt ansvar. | nadja | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Erbjud dig att följa honom hem. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | – | – | val |
+| start | Säg till honom att inte komma tillbaka på torsdagar. | – | – | – | plats.arne | – | val |
+| start | Låt honom sitta. Han är inte ditt ansvar. | nadja | Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | – | – | val |
 
 ## Kopian i salen (kopian-i-salen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg åt henne att inte gå dit. | – | – | plats.saga | – | slag |
-| start | Köp kopian innan någon annan gör det. | – | – | plats.kopian | – | val |
-| start | Säg ingenting. Trapphallen har sina egna regler. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg åt henne att inte gå dit. | – | – | – | plats.saga | – | slag |
+| start | Köp kopian innan någon annan gör det. | – | – | – | plats.kopian | – | val |
+| start | Säg ingenting. Trapphallen har sina egna regler. | – | – | – | – | – | val |
 
 ## Breven han inte ser (breven-han-inte-ser)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Läs breven högt för honom. | – | – | plats.breven | – | val |
-| start | Hjälp honom, och be om att få se arkivets utlåningsregister i gengäld. | – | – | plats.kulvertritningarna | – | val |
-| start | Säg att du måste gå. Det är inte därför du kom. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Läs breven högt för honom. | – | – | – | plats.breven | – | val |
+| start | Hjälp honom, och be om att få se arkivets utlåningsregister i gengäld. | – | – | – | plats.kulvertritningarna | – | val |
+| start | Säg att du måste gå. Det är inte därför du kom. | – | – | – | – | – | val |
 
 ## Tåget klockan sex (taget-klockan-sex)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Gå fram och låt honom se vad du är. | – | Det han ser kan han berätta. | – | – | slag |
-| start | Sätt dig bredvid henne och vänta, så länge natten räcker. | – | – | plats.amira | – | val |
-| start | Gå förbi. Det är inte din sak. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå fram och låt honom se vad du är. | – | – | Det han ser kan han berätta. | – | – | slag |
+| start | Sätt dig bredvid henne och vänta, så länge natten räcker. | – | – | – | plats.amira | – | val |
+| start | Gå förbi. Det är inte din sak. | – | – | – | – | – | val |
 
 ## Ljusen vid avspärrningen (ljusen-vid-kaj-4)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg som det är: du förlorade dig själv någonstans i den här staden. | – | – | plats.ljuset | – | val |
-| start | Fråga vem det sista ljuset är för. | – | – | plats.marit | – | val |
-| start | Säg att ljusen syns för långt och att hon borde släcka dem. | – | – | plats.morkret | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg som det är: du förlorade dig själv någonstans i den här staden. | – | – | – | plats.ljuset | – | val |
+| start | Fråga vem det sista ljuset är för. | – | – | – | plats.marit | – | val |
+| start | Säg att ljusen syns för långt och att hon borde släcka dem. | – | – | – | plats.morkret | – | val |
 
 ## Klockan på torget (klockan-pa-torget)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Klättra upp och håll urverket medan han arbetar. | – | – | plats.klockan | – | slag |
-| start | Håll stegen och låt honom göra det själv. | – | – | – | – | val |
-| start | Säg att den digitala kommer att gå rätt, i alla fall. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Klättra upp och håll urverket medan han arbetar. | – | – | – | plats.klockan | – | slag |
+| start | Håll stegen och låt honom göra det själv. | – | – | – | – | – | val |
+| start | Säg att den digitala kommer att gå rätt, i alla fall. | – | – | – | – | – | val |
 
 ## Maten från färjan (maten-fran-farjan)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Prata med tulltjänstemannen och få henne att titta bort. | Kenneth | – | kenneth.tullen | kenneth-vid-landgangen | slag |
-| start | Bär lådorna så att Kenneth hinner tillbaka till fartyget i tid. | Kenneth | – | plats.leif, kenneth.ladorna | kenneth-vid-landgangen | val |
-| start | Se vem i kön som ingen skulle sakna. | Mannen sist i matkön | Synd 7: Att välja ett offer bland dem som står i matkön | kenneth.kon | kenneth-vid-landgangen, upprattelse-kenneth-kon | samvete |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Prata med tulltjänstemannen och få henne att titta bort. | Kenneth | Att maten når dem den är till för, vad tullen än säger. | – | kenneth.tullen | kenneth-vid-landgangen | slag |
+| start | Bär lådorna så att Kenneth hinner tillbaka till fartyget i tid. | Kenneth | Att maten når dem den är till för, vad tullen än säger. | – | plats.leif, kenneth.ladorna | kenneth-vid-landgangen | val |
+| start | Se vem i kön som ingen skulle sakna. | Mannen sist i matkön | Att få äta i fred utan att någon ser på honom. | Synd 7: Att välja ett offer bland dem som står i matkön | kenneth.kon | kenneth-vid-landgangen, upprattelse-kenneth-kon | samvete |
 
 ## Den andra muggen (den-andra-muggen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Fråga hur han mår. | Hassan | – | hassan.atervande | – | val |
-| start | Fråga hur han mår. | Hassan | – | hassan.atervande | – | val |
-| start | Säg att det var du. | Hassan | – | hassan.erkant | – | val |
-| start | Fråga om kylbilen som hämtar efter fyra. | – | – | plats.kylbilen | – | val |
-| start | Fråga om kylbilen som hämtar efter fyra. | Hassan | – | plats.kylbilen, hassan.anvand | upprattelse-hassan-svek | val |
-| start | Nicka åt honom och gå vidare. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Fråga hur han mår. | Hassan | Att någon ser honom, och att den andra muggen inte står kvar full. | – | hassan.atervande | – | val |
+| start | Fråga hur han mår. | Hassan | Att någon ser honom, och att den andra muggen inte står kvar full. | – | hassan.atervande | – | val |
+| start | Säg att det var du. | Hassan | Att någon ser honom, och att den andra muggen inte står kvar full. | – | hassan.erkant | – | val |
+| start | Fråga om kylbilen som hämtar efter fyra. | – | – | – | plats.kylbilen | – | val |
+| start | Fråga om kylbilen som hämtar efter fyra. | Hassan | Att någon ser honom, och att den andra muggen inte står kvar full. | – | plats.kylbilen, hassan.anvand | upprattelse-hassan-svek | val |
+| start | Nicka åt honom och gå vidare. | – | – | – | – | – | val |
 
 ## Jonas på nattskiftet (jonas-pa-nattskiftet)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg åt honom att lämna det han skrev till någon han litar på. | Jonas | – | jonas.systern | – | val |
-| start | Be att få läsa det han skrev. | Jonas | – | kajerna.container-sju, jonas.blocket | – | val |
-| start | Fråga vad läkaren sa mer. | Jonas | – | jonas.fragan | – | val |
-| start | Säg att han har tagit fel på person. | Jonas | – | jonas.forneka | upprattelse-jonas-drack | val |
-| start | Låt honom köra vidare. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg åt honom att lämna det han skrev till någon han litar på. | Jonas | Att få sova igen, och att det han skrev ner skyddar honom. | – | jonas.systern | – | val |
+| start | Be att få läsa det han skrev. | Jonas | Att få sova igen, och att det han skrev ner skyddar honom. | – | kajerna.container-sju, jonas.blocket | – | val |
+| start | Fråga vad läkaren sa mer. | Jonas | Att få sova igen, och att det han skrev ner skyddar honom. | – | jonas.fragan | – | val |
+| start | Säg att han har tagit fel på person. | Jonas | Att få sova igen, och att det han skrev ner skyddar honom. | – | jonas.forneka | upprattelse-jonas-drack | val |
+| start | Låt honom köra vidare. | – | – | – | – | – | val |
 
 ## Kenneth vid landgången (kenneth-vid-landgangen)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ställ dig bredvid kvinnan med gafflarna och hjälp till. | Kenneth | – | kenneth.utdelningen | – | val |
-| start | Ställ dig bredvid kvinnan med gafflarna och hjälp till. | Kenneth | – | kenneth.avstand | – | val |
-| start | Fråga Kenneth om mannen som stod sist i kön. | Leif | – | kenneth.leif | upprattelse-kenneth-kon | val |
-| start | Gå förbi utan att stanna. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ställ dig bredvid kvinnan med gafflarna och hjälp till. | Kenneth | Att maten når dem den är till för, vad tullen än säger. | – | kenneth.utdelningen | – | val |
+| start | Ställ dig bredvid kvinnan med gafflarna och hjälp till. | Kenneth | Att maten når dem den är till för, vad tullen än säger. | – | kenneth.avstand | – | val |
+| start | Fråga Kenneth om mannen som stod sist i kön. | Leif | Att bli frisk nog att stå i kön igen, utan att behöva tacka någon. | – | kenneth.leif | upprattelse-kenneth-kon | val |
+| start | Gå förbi utan att stanna. | – | – | – | – | – | val |
 
 ## Det du är skyldig Hassan (upprattelse-hassan-svek)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Betala hans läkarbesök och säg att det inte kommer att hända igen. | Hassan | Hen kan säga nej. Det du gjorde står kvar i alla fall. | hassan.svek.upprattelse, hassan.svek.tog-emot | – | val |
-| start | Betala hans läkarbesök och säg att det inte kommer att hända igen. | Hassan | Hen kan säga nej. Det du gjorde står kvar i alla fall. | hassan.svek.upprattelse, hassan.svek.sa-nej | – | val |
-| start | Låt det vara. Gå därifrån. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Betala hans läkarbesök och säg att det inte kommer att hända igen. | Hassan | Att någon ser honom, och att den andra muggen inte står kvar full. | Hen kan säga nej. Det du gjorde står kvar i alla fall. | hassan.svek.upprattelse, hassan.svek.tog-emot | – | val |
+| start | Betala hans läkarbesök och säg att det inte kommer att hända igen. | Hassan | Att någon ser honom, och att den andra muggen inte står kvar full. | Hen kan säga nej. Det du gjorde står kvar i alla fall. | hassan.svek.upprattelse, hassan.svek.sa-nej | – | val |
+| start | Låt det vara. Gå därifrån. | – | – | – | – | – | val |
 
 ## Det du tog av Jonas (upprattelse-jonas-drack)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg som det var den natten, så mycket du kan, och betala de pass han har tagit extra. | Jonas | Hen kan säga nej. Det du gjorde står kvar i alla fall. | jonas.drack.upprattelse, jonas.drack.tog-emot | – | val |
-| start | Säg som det var den natten, så mycket du kan, och betala de pass han har tagit extra. | Jonas | Hen kan säga nej. Det du gjorde står kvar i alla fall. | jonas.drack.upprattelse, jonas.drack.sa-nej | – | val |
-| start | Låt det vara. Gå därifrån. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg som det var den natten, så mycket du kan, och betala de pass han har tagit extra. | Jonas | Att få sova igen, och att det han skrev ner skyddar honom. | Hen kan säga nej. Det du gjorde står kvar i alla fall. | jonas.drack.upprattelse, jonas.drack.tog-emot | – | val |
+| start | Säg som det var den natten, så mycket du kan, och betala de pass han har tagit extra. | Jonas | Att få sova igen, och att det han skrev ner skyddar honom. | Hen kan säga nej. Det du gjorde står kvar i alla fall. | jonas.drack.upprattelse, jonas.drack.sa-nej | – | val |
+| start | Låt det vara. Gå därifrån. | – | – | – | – | – | val |
 
 ## Leif på Nattkliniken (upprattelse-kenneth-kon)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Betala det försäkringen inte täcker, och be personalen säga att det kom från färjan. | Leif | Hen kan säga nej. Det du gjorde står kvar i alla fall. | kenneth.kon.upprattelse, kenneth.kon.tog-emot | – | val |
-| start | Betala det försäkringen inte täcker, och be personalen säga att det kom från färjan. | Leif | Hen kan säga nej. Det du gjorde står kvar i alla fall. | kenneth.kon.upprattelse, kenneth.kon.sa-nej | – | val |
-| start | Låt det vara. Gå därifrån. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Betala det försäkringen inte täcker, och be personalen säga att det kom från färjan. | Leif | Att bli frisk nog att stå i kön igen, utan att behöva tacka någon. | Hen kan säga nej. Det du gjorde står kvar i alla fall. | kenneth.kon.upprattelse, kenneth.kon.tog-emot | – | val |
+| start | Betala det försäkringen inte täcker, och be personalen säga att det kom från färjan. | Leif | Att bli frisk nog att stå i kön igen, utan att behöva tacka någon. | Hen kan säga nej. Det du gjorde står kvar i alla fall. | kenneth.kon.upprattelse, kenneth.kon.sa-nej | – | val |
+| start | Låt det vara. Gå därifrån. | – | – | – | – | – | val |
 
 ## Vantarna vid bageriet (upprattelse-brodet-granden)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Ställ dig i kön bredvid honom och fråga vad han behöver, och ge det. | Mannen med två par vantar | Hen kan säga nej. Det du gjorde står kvar i alla fall. | brodet.granden.upprattelse, brodet.granden.tog-emot | – | val |
-| start | Låt det vara. Gå därifrån. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ställ dig i kön bredvid honom och fråga vad han behöver, och ge det. | Mannen med två par vantar | Skor som håller, och att få bestämma själv vem han följer med. | Hen kan säga nej. Det du gjorde står kvar i alla fall. | brodet.granden.upprattelse, brodet.granden.tog-emot | – | val |
+| start | Låt det vara. Gå därifrån. | – | – | – | – | – | val |
 
 ## Elsa i trappan (upprattelse-elsa-svikit)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Sätt dig ett trappsteg ner och säg förlåt, utan någon ursäkt efter. | Elsa | Hen kan säga nej. Det du gjorde står kvar i alla fall. | elsa.svikit.upprattelse, elsa.svikit.tog-emot | – | val |
-| start | Sätt dig ett trappsteg ner och säg förlåt, utan någon ursäkt efter. | Elsa | Hen kan säga nej. Det du gjorde står kvar i alla fall. | elsa.svikit.upprattelse, elsa.svikit.sa-nej | – | val |
-| start | Låt det vara. Gå därifrån. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Sätt dig ett trappsteg ner och säg förlåt, utan någon ursäkt efter. | Elsa | Att den hon har frågat kommer, och att ingen ljuger för henne om varför. | Hen kan säga nej. Det du gjorde står kvar i alla fall. | elsa.svikit.upprattelse, elsa.svikit.tog-emot | – | val |
+| start | Sätt dig ett trappsteg ner och säg förlåt, utan någon ursäkt efter. | Elsa | Att den hon har frågat kommer, och att ingen ljuger för henne om varför. | Hen kan säga nej. Det du gjorde står kvar i alla fall. | elsa.svikit.upprattelse, elsa.svikit.sa-nej | – | val |
+| start | Låt det vara. Gå därifrån. | – | – | – | – | – | val |
 
 ## Viktor vid reservporten (upprattelse-viktor-utpekad)
 
-| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |
-|---|---|---|---|---|---|---|
-| start | Säg till honom att det var du som sa det, och att du tänker säga det igen, inför dem. | Viktor | Hen kan säga nej. Det du gjorde står kvar i alla fall. | viktor.utpekad.upprattelse, viktor.utpekad.tog-emot | – | val |
-| start | Säg till honom att det var du som sa det, och att du tänker säga det igen, inför dem. | Viktor | Hen kan säga nej. Det du gjorde står kvar i alla fall. | viktor.utpekad.upprattelse, viktor.utpekad.sa-nej | – | val |
-| start | Låt det vara. Gå därifrån. | – | – | – | – | val |
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Säg till honom att det var du som sa det, och att du tänker säga det igen, inför dem. | Viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Hen kan säga nej. Det du gjorde står kvar i alla fall. | viktor.utpekad.upprattelse, viktor.utpekad.tog-emot | – | val |
+| start | Säg till honom att det var du som sa det, och att du tänker säga det igen, inför dem. | Viktor | Att själv få bestämma vem som får tro på honom, och hur det han såg används. | Hen kan säga nej. Det du gjorde står kvar i alla fall. | viktor.utpekad.upprattelse, viktor.utpekad.sa-nej | – | val |
+| start | Låt det vara. Gå därifrån. | – | – | – | – | – | val |
+
+## Salongen på torsdag (salongen-pa-torsdag)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Låt Henrietta presentera dig för rummet. | henrietta-lowe, felix-ahlgren, oscar-rehn, margit-sjoo, Henrietta Löwe, Felix Ahlgren, Oscar Rehn, Margit Sjöö | Att salongen är där hovet bestämmer vad som är sant. Att priset är det man kommer överens om, och att ingen tittar för noga på penseldragen. Att ingen märker att hans sire har gått, förrän han har blivit någon själv. Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. | Det som sägs om dig här sägs i Elysium i morgon, och du styr inte orden. | – | – | val |
+| start | Fråga Felix vad tavlan över kaminen är värd. | felix-ahlgren, Henrietta Löwe, Felix Ahlgren, Oscar Rehn, Margit Sjöö | Att priset är det man kommer överens om, och att ingen tittar för noga på penseldragen. Att salongen är där hovet bestämmer vad som är sant. Att ingen märker att hans sire har gått, förrän han har blivit någon själv. Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. | – | felix.kopian | – | slag |
+| start | Ställ dig bredvid Oscar och låt honom tala om affärer. | oscar-rehn, Henrietta Löwe, Felix Ahlgren, Oscar Rehn, Margit Sjöö | Att ingen märker att hans sire har gått, förrän han har blivit någon själv. Att salongen är där hovet bestämmer vad som är sant. Att priset är det man kommer överens om, och att ingen tittar för noga på penseldragen. Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. | – | oscar.reser | – | val |
+| start | Tacka nej till glaset och gå innan klockan slår. | Henrietta Löwe, Felix Ahlgren, Oscar Rehn, Margit Sjöö | Att salongen är där hovet bestämmer vad som är sant. Att priset är det man kommer överens om, och att ingen tittar för noga på penseldragen. Att ingen märker att hans sire har gått, förrän han har blivit någon själv. Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. | – | – | – | val |
+
+## Margits dikt (margits-dikt)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Se på henne med de andra sinnena. | margit-sjoo, Margit Sjöö, Tove Svarte | Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | margit.klanen | – | slag |
+| start | Fråga henne efteråt hur hon visste om bänken. | margit-sjoo, Margit Sjöö, Tove Svarte | Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | margit.visste | – | slag |
+| start | Applådera med de andra. | margit-sjoo, Margit Sjöö, Tove Svarte | Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | – | – | val |
 

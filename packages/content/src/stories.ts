@@ -26,6 +26,7 @@ import { SIDOUPPDRAG_PLATSER } from "./sidouppdrag-platser.ts";
 import { ATERBESOK } from "./aterbesok.ts";
 import { withFollowups } from "./foljder.ts";
 import { UPPRATTELSER } from "./upprattelse.ts";
+import { HARPYORNA } from "./harpyorna.ts";
 import { VAVEN_BRODET } from "./vaven-brodet.ts";
 import { INGANGAR } from "./ingangar.ts";
 import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
@@ -498,6 +499,7 @@ const ALL_STORIES: readonly Story[] = [
   ...SIDOUPPDRAG_PLATSER,
   ...ATERBESOK,
   ...UPPRATTELSER,
+  ...HARPYORNA,
 ];
 
 /**
@@ -542,6 +544,7 @@ export const STORY_PLACE: Readonly<Record<string, string>> = {
   "upprattelse-kenneth-kon": "nattkliniken",
   "upprattelse-brodet-granden": "sodra-torget",
   "upprattelse-viktor-utpekad": "kaj-4",
+  "margits-dikt": "stadsmuseet",
 };
 
 /** Alla berättelser, med avsikten på varje val (scenmallen) och platsen där de utspelar sig. */

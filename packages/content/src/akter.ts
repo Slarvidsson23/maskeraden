@@ -297,6 +297,92 @@ export const DOSSIERS: readonly Dossier[] = [
     spine: 2,
     purse: 2,
   },
+  // Harpyorna (Björn, 12 december).
+  {
+    slug: "henrietta-lowe",
+    home: {
+      area: "gamla-stan",
+      text: "En salong i en våning vid Domkyrkan, där klockorna står stilla på kvart över tre.",
+    },
+    income: "Arv från en grosshandlarfamilj som slutade fråga var hon tog vägen för hundra år sedan.",
+    hunts: { area: "gamla-stan", text: "Bland gästerna i sin egen salong, aldrig två gånger av samma." },
+    routine:
+      "Salong varje torsdag. Elysium de andra nätterna, alltid vid samma pelare, med ett glas hon inte dricker ur.",
+    secrets: [
+      {
+        key: "henrietta.boken",
+        text: "Henrietta för en egen bok över hovets tjänster, och den stämmer inte med seneschalens. Hennes är mer sann.",
+        value: 3,
+        gives: "berättar",
+        tells: {
+          key: "henrietta.skulderna",
+          title: "Henriettas bok",
+          text: "Enligt Henrietta Löwe står seneschalen Carl Holm i skuld till furstinnan sedan isvintern 1911.",
+        },
+      },
+    ],
+    spine: 3,
+    purse: 6,
+  },
+  {
+    slug: "felix-ahlgren",
+    home: { area: "gamla-stan", text: "Ovanför sitt konsthandlarlager, bakom en dörr utan namn." },
+    income: "Konsthandeln, och provision på det som byter ägare vid hovet.",
+    hunts: { area: "soderport", text: "Vid vernissager, bland dem som har druckit för mycket vin." },
+    routine: "Handeln till midnatt, sedan Elysium. Han skriver ner varje pris han hör och vem som sa det.",
+    secrets: [
+      {
+        key: "felix.forfalskningen",
+        text: "Hälften av det Felix sålt till hovet de senaste tio åren är kopior. Han vet vilka.",
+        value: 2,
+        gives: "betalar",
+      },
+    ],
+    spine: 1,
+    purse: 8,
+  },
+  {
+    slug: "oscar-rehn",
+    home: { area: "gamla-stan", text: "En lägenhet som hans sire äger och som han inte får möblera om." },
+    income: "Bolag som hans sire har skrivit över i hans namn, och som han inte får sälja.",
+    hunts: { area: "centralstationen", text: "Bland affärsresenärer på nattåget, som Ventrue brukar." },
+    routine: "Ett kontor till midnatt. Elysium efter, där han står närmast den som just har vunnit.",
+    secrets: [
+      {
+        key: "oscar.siren",
+        text: "Oscar Rehns sire har lämnat staden utan lov, och Oscar sköter hennes affärer som om hon fortfarande var här.",
+        value: 3,
+        gives: "tjänst",
+      },
+    ],
+    spine: 1,
+    purse: 5,
+  },
+  {
+    slug: "margit-sjoo",
+    home: {
+      area: "soderport",
+      text: "Ett vindsrum med väggarna fulla av rim, några av dem skrivna innan hon förvandlades.",
+    },
+    income:
+      "Ett stipendium från en stiftelse som ingen har hört talas om, och dikter som hon läser upp för pengar.",
+    hunts: {
+      area: "soderport",
+      text: "Bland dem som sitter uppe för länge på Sista Skiftet, när de har slutat lyssna.",
+    },
+    routine:
+      "Läser dikter i Elysium när ingen har bett henne. Försvinner i tre nätter varje månad och säger att hon har skrivit.",
+    secrets: [
+      {
+        key: "margit.klanen",
+        text: "Margit Sjöö är inte Toreador. Hon är Malkavian, och hovet vet det inte.",
+        value: 3,
+        gives: "tjänst",
+      },
+    ],
+    spine: 2,
+    purse: 2,
+  },
 ];
 
 export function dossierBySlug(slug: string): Dossier | undefined {

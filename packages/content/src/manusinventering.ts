@@ -7,6 +7,7 @@
  * Inventeringen skrivs till docs/manusinventering.md med `pnpm manus`. Ett test håller filen i takt med manuset.
  */
 import type { Condition, Effect, Story } from "../../rules-engine/src/index.ts";
+import { wantOf } from "./vill.ts";
 
 export interface ManusRow {
   story: string;
@@ -17,6 +18,8 @@ export interface ManusRow {
   action: string;
   /** Vem som berörs: följdernas personer, bifigurer och de som står i scenen. */
   affected: string[];
+  /** Vad de berörda själva vill, där det är skrivet (vill.ts). */
+  wants: string[];
   /** Vad rollen riskerar: valets risk och synden. */
   risk: string;
   /** Vilka fakta som sparas: flaggor, kunskaper, följder, löften. */
@@ -109,6 +112,7 @@ export function manusRows(stories: readonly Story[]): ManusRow[] {
           choice: c.id,
           action: c.label,
           affected: [...persons],
+          wants: [...new Set([...persons].flatMap((p) => wantOf(p) ?? []))],
           risk,
           saved,
           next,
@@ -128,9 +132,11 @@ export function manusMarkdown(stories: readonly Story[]): string {
   const out: string[] = [
     "# Manusinventering",
     "",
-    "Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs, vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.",
+    "Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.",
     "",
     `${stories.length} berättelser, ${rows.length} val. ${rows.filter((r) => r.test === "samvete").length} val prövar samvetet; ${gaps.length} av dem saknar en följd för den som drabbas.`,
+    "",
+    `${rows.filter((r) => r.affected.length > 0 && r.wants.length === 0).length} val berör någon vars vilja inte är skriven.`,
     "",
     "## Synder utan följd för den drabbade",
     "",
@@ -145,12 +151,12 @@ export function manusMarkdown(stories: readonly Story[]): string {
     out.push(
       `## ${s.title} (${s.id})`,
       "",
-      "| Nod | Handling | Berörd | Risk | Sparas | Syns nästa gång | Prövas |",
-      "|---|---|---|---|---|---|---|",
+      "| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |",
+      "|---|---|---|---|---|---|---|---|",
     );
     for (const r of mine)
       out.push(
-        `| ${r.node} | ${cell(r.action)} | ${cell(r.affected.join(", "))} | ${cell(r.risk)} | ${cell(r.saved.join(", "))} | ${cell(r.next.join(", "))} | ${r.test}${r.gap ? " (saknar följd)" : ""} |`,
+        `| ${r.node} | ${cell(r.action)} | ${cell(r.affected.join(", "))} | ${cell(r.wants.join(" "))} | ${cell(r.risk)} | ${cell(r.saved.join(", "))} | ${cell(r.next.join(", "))} | ${r.test}${r.gap ? " (saknar följd)" : ""} |`,
       );
     out.push("");
   }
