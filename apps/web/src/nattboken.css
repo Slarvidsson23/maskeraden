@@ -654,3 +654,25 @@
 .bok-bygg {
   margin-left: auto;
 }
+
+/* ---------- Nattens ärenden och platsens läge (genomspelningarna 12 dec) ---------- */
+.snabbrad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.place.place-now-trad {
+  border-color: var(--brass);
+}
+.place-now-chip {
+  font-size: 13px;
+}
+.place-now-chip-trad {
+  border-color: var(--brass);
+  color: var(--brass);
+}
+.place-now-reason {
+  font-size: 15px;
+  line-height: 1.45;
+}

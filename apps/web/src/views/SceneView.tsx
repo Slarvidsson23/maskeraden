@@ -8,6 +8,8 @@ import { Term } from "../shell/Term.tsx";
 import { rpc } from "../lib/rpc.ts";
 import { ConflictPanel, ConflictStart } from "./Konflikt.tsx";
 import type { Place, ResponseWindow, SceneInfo, SceneParticipant } from "../lib/game.ts";
+import type { StoryListItem } from "../lib/city.ts";
+import { byRelevance, placesNow, STATE_LABEL } from "../lib/platslage.ts";
 import { CHOICE_LABEL, POWER_LABEL, render, type Observation } from "../lib/templates.ts";
 
 type Mode = "say" | "emote" | "whisper" | "rumor";
@@ -21,36 +23,64 @@ export const MODE_HELP: Record<Mode, string> = {
   rumor: "Något du för vidare som hörsägen. Det står inte i scenens logg men kan spridas i staden.",
 };
 
-/** Platser att gå till. Kartan kommer senare; tills dess en lista. */
+/**
+ * Platser att gå till, med det som är aktuellt i natt först: trådens nästa steg, där någon går att tala med, där
+ * berättelser väntar (genomspelningarna 12 dec).
+ */
 export function PlacesView(props: {
   places: Place[];
   onEnter: (placeId: string, hidden?: boolean) => void;
   busy: boolean;
   /** Obfuscate 2: kan gå in osedd. */
   canHide?: boolean;
+  /** Berättelserna i natt, för platsens läge. */
+  stories?: StoryListItem[] | null;
 }) {
+  const now = placesNow(
+    props.places.map((p) => p.slug),
+    props.stories,
+  );
+  const ordered = byRelevance(props.places, now);
   return (
-    <section>
+    <section id="mal-platser" tabIndex={-1} style={{ scrollMarginTop: 16 }}>
       <div className="overline">Vinterhamn</div>
       <h2 className="t-display-l" style={{ margin: "6px 0 16px" }}>
         Vart går du i natt?
       </h2>
       <div className="card-grid">
-        {props.places.map((p) => (
+        {ordered.map((p) => (
           <div
             key={p.id}
             data-lots={`plats-${p.slug}`}
-            className={`mk-card place card-with-foot${p.is_elysium ? " elysium" : ""}`}
+            className={`mk-card place card-with-foot place-now-${now[p.slug]?.state ?? "tyst"}${p.is_elysium ? " elysium" : ""}`}
           >
-            <div className="overline">{p.is_elysium ? "Elysium" : p.kind === "club" ? "Klubb" : "Plats"}</div>
+            <div className="mk-row" style={{ justifyContent: "space-between", gap: 8 }}>
+              <span className="overline">
+                {p.is_elysium ? "Elysium" : p.kind === "club" ? "Klubb" : "Plats"}
+              </span>
+              {now[p.slug] && now[p.slug]!.state !== "tyst" && (
+                <span className={`chip place-now-chip place-now-chip-${now[p.slug]!.state}`}>
+                  {STATE_LABEL[now[p.slug]!.state]}
+                </span>
+              )}
+            </div>
             <h3 className="t-display-l" style={{ fontSize: 26, lineHeight: "30px", margin: 0 }}>
               {p.name}
             </h3>
             <div className="t-prose-emote muted" style={{ fontSize: 15 }}>
               {p.mood}
             </div>
+            {now[p.slug] && (
+              <p className="t-ui-body place-now-reason" style={{ margin: "8px 0 0" }}>
+                {now[p.slug]!.reason}
+                {now[p.slug]!.cheapest !== null &&
+                  (now[p.slug]!.cheapest === 0
+                    ? " Något här kostar ingen tid."
+                    : ` Från ${now[p.slug]!.cheapest} ${now[p.slug]!.cheapest === 1 ? "timme" : "timmar"}.`)}
+              </p>
+            )}
             {p.description && (
-              <p className="t-prose-small" style={{ margin: "8px 0 0" }}>
+              <p className="t-prose-small muted" style={{ margin: "8px 0 0" }}>
                 {p.description}
               </p>
             )}

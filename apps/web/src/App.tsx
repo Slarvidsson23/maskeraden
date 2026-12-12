@@ -584,6 +584,32 @@ function Game(props: { session: SessionState }) {
         <h1 className="visually-hidden">Staden: kartan över Vinterhamn</h1>
         {!cityScene && !finale && (
           <>
+            {/* Nattens ärenden före kartan: platserna, berättelserna och jakten utan att passera listorna
+                (genomspelningarna 12 dec). */}
+            <nav className="snabbrad" aria-label="Nattens ärenden">
+              {[
+                ["mal-platser", "Platserna"],
+                ["berattelsen", "Berättelser i natt"],
+                ["mal-jakt", "Jakt"],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="btn btn-quiet"
+                  onClick={() => {
+                    const el = document.getElementById(id!);
+                    el?.scrollIntoView({
+                      behavior: prefersReducedMotion() ? "auto" : "smooth",
+                      block: "start",
+                    });
+                    if (el && !el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+                    el?.focus({ preventScroll: true });
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
             <div className="map-layout">
               <div data-lots="karta">
                 <CityMap
@@ -606,6 +632,7 @@ function Game(props: { session: SessionState }) {
                   onEnter={enter}
                   busy={entering}
                   canHide={(sheet?.disciplines?.obfuscate ?? 0) >= 2}
+                  stories={stories.stories}
                 />
               </div>
             </div>
@@ -985,6 +1012,7 @@ function Game(props: { session: SessionState }) {
             onEnter={enter}
             busy={entering}
             canHide={(sheet?.disciplines?.obfuscate ?? 0) >= 2}
+            stories={stories.stories}
           />
         </section>
       );
