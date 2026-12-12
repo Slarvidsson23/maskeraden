@@ -32,9 +32,9 @@ export function PlacesView(props: {
   return (
     <section>
       <div className="overline">Vinterhamn</div>
-      <h1 className="t-display-l" style={{ margin: "6px 0 16px" }}>
+      <h2 className="t-display-l" style={{ margin: "6px 0 16px" }}>
         Vart går du i natt?
-      </h1>
+      </h2>
       <div className="card-grid">
         {props.places.map((p) => (
           <div
@@ -43,9 +43,9 @@ export function PlacesView(props: {
             className={`mk-card place card-with-foot${p.is_elysium ? " elysium" : ""}`}
           >
             <div className="overline">{p.is_elysium ? "Elysium" : p.kind === "club" ? "Klubb" : "Plats"}</div>
-            <div className="t-display-l" style={{ fontSize: 26, lineHeight: "30px" }}>
+            <h3 className="t-display-l" style={{ fontSize: 26, lineHeight: "30px", margin: 0 }}>
               {p.name}
-            </div>
+            </h3>
             <div className="t-prose-emote muted" style={{ fontSize: 15 }}>
               {p.mood}
             </div>
@@ -54,21 +54,26 @@ export function PlacesView(props: {
                 {p.description}
               </p>
             )}
-            <div className="mk-row" style={{ flexWrap: "wrap", gap: 6, margin: "10px 0" }}>
-              {p.is_elysium ? (
+            {/* Det ofredade är det vanliga och behöver ingen röd etikett; det fredade är undantaget (genomspelningen 12 dec). */}
+            {p.is_elysium && (
+              <div className="mk-row" style={{ flexWrap: "wrap", gap: 6, margin: "10px 0" }}>
                 <span className="chip chip-brass">Fredat</span>
-              ) : (
-                <span className="chip chip-blood">Ej fredat</span>
-              )}
-            </div>
+              </div>
+            )}
             <span className="card-foot">
-              <button className="btn" disabled={props.busy} onClick={() => props.onEnter(p.id)}>
+              <button
+                className="btn"
+                disabled={props.busy}
+                aria-label={`Gå in på ${p.name}`}
+                onClick={() => props.onEnter(p.id)}
+              >
                 Gå in
               </button>
               {props.canHide && (
                 <button
                   className="btn btn-quiet"
                   disabled={props.busy}
+                  aria-label={`Gå in osedd på ${p.name}`}
                   onClick={() => props.onEnter(p.id, true)}
                 >
                   Gå in osedd
@@ -834,14 +839,16 @@ export function SceneView(props: {
       <section className="scene-main">
         <header className="scene-head">
           <div className="overline">
-            {scene.place.is_elysium ? "Elysium · fredat" : "Ej fredat"}
+            {scene.place.is_elysium ? "Elysium · fredat" : "Plats"}
             {scene.hidden && (
               <span className="chip chip-frost" style={{ marginLeft: 8 }}>
                 Du är dold
               </span>
             )}
           </div>
-          <div className="t-display-l">{scene.place.name}</div>
+          <h1 id="mal-platsen" tabIndex={-1} className="t-display-l" style={{ margin: 0 }}>
+            {scene.place.name}
+          </h1>
           <div className="t-prose-emote muted" style={{ fontSize: 15 }}>
             {scene.place.mood}
           </div>

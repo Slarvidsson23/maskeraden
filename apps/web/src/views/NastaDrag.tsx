@@ -14,6 +14,8 @@ export interface Move {
   action: string;
   cost?: string;
   view: ViewId;
+  /** Målet i vyn som knappen ska landa på och ge fokus (mal-tillhall, mal-presentation, mal-jakt). */
+  item?: string;
   tour?: TourId;
 }
 
@@ -41,6 +43,7 @@ export function nextMoves(s: {
       action: "Jaga",
       cost: `${hoursWord(TIME.hunt)}, också om du inte hittar något`,
       view: "map",
+      item: "mal-jakt",
       tour: "jakt",
     });
   if (s.hasHaven === false && hours >= 1)
@@ -51,6 +54,7 @@ export function nextMoves(s: {
       action: "Skaffa ett tillhåll",
       cost: "1 timme",
       view: "haven",
+      item: "mal-tillhall",
       tour: "tillhall",
     });
   if (s.courtStanding === "newcomer" || s.courtStanding === "guest") {
@@ -75,6 +79,7 @@ export function nextMoves(s: {
             action: "Presentera dig vid hovet",
             cost: "Kostar ingen tid",
             view: "court",
+            item: "mal-presentation",
             tour: "hovet",
           },
     );
@@ -101,7 +106,11 @@ export function nextMoves(s: {
   return out.slice(0, 3);
 }
 
-export function NextMoves(props: { moves: Move[]; onGo: (v: ViewId) => void; onShow: (t: TourId) => void }) {
+export function NextMoves(props: {
+  moves: Move[];
+  onGo: (v: ViewId, item?: string) => void;
+  onShow: (t: TourId) => void;
+}) {
   if (props.moves.length === 0) return null;
   return (
     <section className="next-moves" data-lots="nasta-drag" aria-labelledby="next-moves-heading">
@@ -120,7 +129,7 @@ export function NextMoves(props: { moves: Move[]; onGo: (v: ViewId) => void; onS
               </details>
             </div>
             <div className="next-act">
-              <button className="btn" onClick={() => props.onGo(m.view)}>
+              <button className="btn" onClick={() => props.onGo(m.view, m.item)}>
                 {m.action}
               </button>
               {m.tour && (

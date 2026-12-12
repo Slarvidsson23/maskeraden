@@ -126,6 +126,8 @@ function Game(props: { session: SessionState }) {
   const [tour, setTour] = useState<TourId | null>(null);
   const [bug, setBug] = useState(false);
   const [syncing, setSyncing] = useState<null | "action" | "night">(null);
+  // En berättelse har just tagit slut: dess sista sida står ensam i Staden tills spelaren går tillbaka.
+  const [finale, setFinale] = useState(false);
   const openBug = useCallback(() => setBug(true), []);
   const closeBug = useCallback(() => setBug(false), []);
   const [lotsTick, setLotsTick] = useState(0);
@@ -197,6 +199,12 @@ function Game(props: { session: SessionState }) {
       setLanding(false);
     };
   }, [item, view]);
+  // En ny sida börjar överst. Ett ställe i adressen (item) och Tillbaka (restoreOrigin) bestämmer annars själva var
+  // spelaren hamnar (genomspelningen 12 dec: Människorna öppnades längst ned efter Du).
+  useEffect(() => {
+    if (!item) window.scrollTo({ top: 0, behavior: "auto" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, courtTab, contactsTab]);
   useEffect(() => {
     const back = (e: PopStateEvent) => {
       const r = fromHash(window.location.hash);
@@ -387,7 +395,7 @@ function Game(props: { session: SessionState }) {
     setEntering(false);
     if (r.ok) {
       await reloadScene();
-      setView("scenes");
+      goTo("view:scenes#mal-platsen");
     } else setToast({ key: Date.now(), text: r.error.detail, tone: "denied" });
   }
 
@@ -543,7 +551,7 @@ function Game(props: { session: SessionState }) {
                 hoursLeft: night?.hours_left ?? null,
                 conversations: stories.stories ?? [],
               })}
-              onGo={setView}
+              onGo={(v, it) => (it ? goTo(`view:${v}#${it}`) : setView(v))}
               onShow={setTour}
             />
           )
@@ -559,7 +567,7 @@ function Game(props: { session: SessionState }) {
       <>
         {/* Nattboken: en pågående scen tar hela sidan; kartan, platserna och jakten väntar tills den är slut. */}
         <h1 className="visually-hidden">Staden: kartan över Vinterhamn</h1>
-        {!cityScene && (
+        {!cityScene && !finale && (
           <>
             <div className="map-layout">
               <div data-lots="karta">
@@ -611,6 +619,7 @@ function Game(props: { session: SessionState }) {
             onDone={refresh}
             onGo={goTo}
             vowsPending={active.kind === "vampire" && !active.vows_chosen_at}
+            onFinale={setFinale}
           />
         )}
       </>
@@ -949,11 +958,19 @@ function Game(props: { session: SessionState }) {
           </div>
         </>
       ) : (
+        // Fliken Platser är en lista över platserna när rollen inte är på någon (genomspelningen 12 dec).
         <section>
-          <p className="t-prose">Du är inte på någon plats just nu. Platserna finns på kartan.</p>
-          <button className="btn" onClick={() => setView("map")}>
+          <h1 className="visually-hidden">Platser</h1>
+          <p className="t-prose">Du är inte på någon plats just nu. Välj en, eller se dem på kartan.</p>
+          <button className="btn btn-quiet" onClick={() => setView("map")}>
             Till kartan
           </button>
+          <PlacesView
+            places={places}
+            onEnter={enter}
+            busy={entering}
+            canHide={(sheet?.disciplines?.obfuscate ?? 0) >= 2}
+          />
         </section>
       );
   else
@@ -973,7 +990,7 @@ function Game(props: { session: SessionState }) {
     <ModeContext.Provider value={mode}>
       <AppShell
         aside={
-          active && view !== "tonight" && !(view === "map" && cityScene) ? (
+          active && view !== "tonight" && !(view === "map" && (cityScene || finale)) ? (
             <PageRail
               view={view}
               sections={page.sections}

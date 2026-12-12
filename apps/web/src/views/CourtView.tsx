@@ -338,8 +338,10 @@ export function CourtView(props: {
             </div>
           )}
           {canPresent && (
-            <div className="mk-float">
-              <div className="overline">Presentera dig vid hovet</div>
+            <div className="mk-float" id="mal-presentation" tabIndex={-1} style={{ scrollMarginTop: 16 }}>
+              <h2 className="overline" style={{ margin: 0 }}>
+                Presentera dig vid hovet
+              </h2>
               <p className="t-prose-small">
                 Berätta vem du är, vem din sire är och varför du kommit till Vinterhamn. Det du säger sparas
                 och kan prövas senare.

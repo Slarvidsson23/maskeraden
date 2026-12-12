@@ -39,7 +39,8 @@ export function toHash(view: ViewId, tab?: InboxTab, item?: string | null): stri
   return `#/${VIEW[view]}${tab ? `/${TAB[tab]}` : ""}${it}`;
 }
 
-const ITEM_RE = /^(story|person|event|place)-[a-z0-9-]{1,80}$/;
+// mal-*: ett namngivet mål i en vy (formuläret för tillhållet, presentationen, jakten, platsens rubrik).
+const ITEM_RE = /^(story|person|event|place|mal)-[a-z0-9-]{1,80}$/;
 
 export function fromHash(hash: string): { view?: ViewId; tab?: InboxTab; item?: string } {
   const parts = hash.replace(/^#\/?/, "").split("/");
@@ -81,16 +82,20 @@ export function parseTarget(to: string): NavTarget {
 export interface NavOrigin {
   id?: string;
   text?: string;
+  /** Hur långt ned spelaren hade läst, så att Tillbaka återger samma ställe i listan (genomspelningen 12 dec). */
+  y?: number;
 }
 
 /** Sparar kontrollen som har fokus i den nuvarande historikposten, innan vyn byts. */
 export function rememberOrigin(): void {
+  const y = Math.round(window.scrollY);
   const el = document.activeElement as HTMLElement | null;
-  if (!el || el === document.body) return;
-  const origin: NavOrigin = el.id
-    ? { id: el.id }
-    : { text: (el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 120) };
-  if (!origin.id && !origin.text) return;
+  const origin: NavOrigin =
+    !el || el === document.body
+      ? { y }
+      : el.id
+        ? { id: el.id, y }
+        : { text: (el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 120), y };
   window.history.replaceState(origin, "", window.location.hash || "#/");
 }
 
@@ -100,14 +105,20 @@ export function restoreOrigin(origin: NavOrigin | null): void {
   const t = window.setInterval(() => {
     tries += 1;
     const el = findOrigin(origin);
-    const fallback = tries >= 15 ? document.querySelector<HTMLElement>("main h1, main h2") : null;
+    const onlyY = !!origin && !origin.id && !origin.text;
+    const fallback =
+      tries >= 15 || (onlyY && tries >= 2) ? document.querySelector<HTMLElement>("main h1, main h2") : null;
     const target = el ?? fallback;
     if (!target) return;
     window.clearInterval(t);
     if (!target.matches("button, a, input, select, textarea, [tabindex]"))
       target.setAttribute("tabindex", "-1");
+    // Samma läsläge som när spelaren gick: först den sparade höjden, sedan kontrollen om den ändå hamnar utanför.
+    if (origin?.y !== undefined) window.scrollTo({ top: origin.y, behavior: "auto" });
     target.focus({ preventScroll: true });
-    target.scrollIntoView?.({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
+    const r = target.getBoundingClientRect?.();
+    if (!r || r.top < 0 || r.bottom > window.innerHeight)
+      target.scrollIntoView?.({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
   }, 100);
 }
 
