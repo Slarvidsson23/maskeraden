@@ -6,9 +6,10 @@ import type { Story } from "../../rules-engine/src/index.ts";
 
 export const NATTBUSSEN: Story = {
   id: "nattbussen",
-  version: 1,
-  title: "Sista nattbussen",
-  teaser: "Föraren på linje 4 har slutat stanna vid Söderport. Passagerarna säger att det är för din skull.",
+  version: 2,
+  title: "Hållplatsen vid Södra torget",
+  teaser:
+    "Föraren på linje 4 har slutat stanna vid Södra torget. Han säger att det står en död man där varje natt.",
   type: "street",
   area: "soderport",
   themes: [],
@@ -18,7 +19,7 @@ export const NATTBUSSEN: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Hållplatsen vid Södra torget, tjugo i tre. Bussen saktar in, föraren ser dig i backspegeln och kör förbi. En flicka på bänken skrattar nervöst. ”Han säger att det står en död man här varje natt.”",
+      text: "Hållplatsen vid Södra torget, tjugo i tre. Bussen saktar in, föraren ser dig i backspegeln, och så gasar han och kör förbi med passagerarna stirrande genom rutorna. En flicka på bänken med en sportväska i knät skrattar för högt. ”Det är tredje natten”, säger hon. ”Han säger att det står en död man här. Jag har missat jobbet två gånger.”",
       choices: [
         {
           id: "talk",
@@ -27,12 +28,12 @@ export const NATTBUSSEN: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "Hon skrattar igen, nu åt sig själv. Historien blir en rolig anekdot om en tokig förare.",
+              text: "Du säger något om förare som jobbar dubbla pass, och hon skrattar igen, nu åt sig själv. När nästa buss kommer håller hon upp handen åt dig och kliver på. Historien blir en rolig anekdot om en tokig förare, och anekdoter dör av sig själva.",
               effects: [{ type: "exposure", amount: -1 }],
             },
             failure: {
               next: "END",
-              text: "Hon tittar på dig lite för länge och tar fram telefonen.",
+              text: "Hon tittar på dig lite för länge, på huden under gatlyktan, och tar fram telefonen. Hon tar ingen bild. Hon ringer någon och säger att hon står bredvid honom nu.",
               effects: [
                 { type: "trace", kind: "recording", severity: 1 },
                 { type: "exposure", amount: 1 },
@@ -47,10 +48,13 @@ export const NATTBUSSEN: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "Han heter Kent och bor ovanför bussdepån. Han har skrivit en anmälan som ännu ligger i hans väska.",
+              text: "Han heter Kent och bor ovanför bussdepån. Genom köksfönstret ser du honom sitta vid bordet med en anmälan han inte har skickat, och läsa den om och om igen.",
               effects: [{ type: "flag", key: "soderport.kent", value: true }],
             },
-            failure: { next: "END", text: "Depån är stängd och vakten frågar vem du är." },
+            failure: {
+              next: "END",
+              text: "Depån är stängd, och vakten frågar vem du är på ett sätt som betyder att han kommer att minnas svaret.",
+            },
           },
         },
         {
@@ -59,7 +63,7 @@ export const NATTBUSSEN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Du går. Om några nätter står det något i tidningen.",
+              text: "Du går. Bakom dig sätter sig flickan på bänken igen för att vänta på en buss som inte kommer att stanna. Om några nätter står det något i tidningen.",
               effects: [
                 {
                   type: "later",
@@ -85,7 +89,7 @@ export const NATTBUSSEN: Story = {
 
 export const VANTSALEN: Story = {
   id: "vantsalen",
-  version: 1,
+  version: 2,
   title: "Väntsalen",
   teaser: "På Centralstationen sover en man som inte har ätit på tre dygn. Någon annan har också sett honom.",
   type: "street",
@@ -97,7 +101,7 @@ export const VANTSALEN: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Väntsalen är nästan tom. En man sover under en tidning. Vid kiosken står en kvinna i dyr kappa och ser på honom som man ser på ett skyltfönster.",
+      text: "Väntsalen är nästan tom och mycket kall. En man sover under en tidning med skorna i famnen. Vid kiosken står en kvinna i dyr kappa och ser på honom som man ser på ett skyltfönster: utan brådska, med ett pris i huvudet.",
       choices: [
         {
           id: "watch",
@@ -106,9 +110,12 @@ export const VANTSALEN: Story = {
           outcomes: {
             success: {
               next: "her",
-              text: "Hon andas inte. Hon är en av er, och hon har inte sett dig än.",
+              text: "Det står ingen imma ur hennes mun, fast du ser din egen blåsa bort mot taket. Hon har inte sett dig än.",
             },
-            failure: { next: "her", text: "Hon vänder sig om och ser rakt på dig." },
+            failure: {
+              next: "her",
+              text: "Hon vänder sig om och ser rakt på dig, som om hon hade vetat hela tiden att du stod där.",
+            },
           },
         },
         {
@@ -117,7 +124,7 @@ export const VANTSALEN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Han muttrar och går ut i kylan. Kvinnan vid kiosken ler mot dig, som om ni spelat ett parti schack.",
+              text: "Han muttrar, drar på sig skorna och går ut i kylan utan att förstå varför. Kvinnan vid kiosken ler mot dig, som efter ett parti schack där hon har förlorat en bonde och inte bryr sig.",
               effects: [
                 {
                   type: "rumor",
@@ -133,7 +140,7 @@ export const VANTSALEN: Story = {
     },
     her: {
       id: "her",
-      text: "Kvinnan går fram till dig. ”Det här är en allmänning”, säger hon. ”Men det betyder inte att den är din.”",
+      text: "Kvinnan går fram till dig och stannar lite för nära. Hon luktar snö och dyr parfym och ingenting annat. ”Det här är en allmänning”, säger hon. ”Men det betyder inte att den är din.”",
       choices: [
         {
           id: "bow",
@@ -141,7 +148,7 @@ export const VANTSALEN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Hon nickar. Hon kommer att minnas att du kände till etiketten.",
+              text: "Hon nickar, en enda gång, och går före dig mot mannen. Du hör inte vad hon säger till honom. Hon kommer att minnas att du kände till etiketten, och du kommer att minnas hur han såg på dig när de gick.",
               effects: [{ type: "flag", key: "centralen.damen", value: true }],
             },
           },
@@ -151,10 +158,13 @@ export const VANTSALEN: Story = {
           label: "Säg att allmänningen är allas.",
           roll: { pool: ["attributes.manipulation", "abilities.etiquette"], difficulty: 7 },
           outcomes: {
-            success: { next: "END", text: "Hon skrattar till. ”Modigt.” Hon går därifrån utan mannen." },
+            success: {
+              next: "END",
+              text: "Hon skrattar till. ”Modigt”, säger hon, och det låter inte som beröm. Hon går därifrån utan mannen, som sover vidare och aldrig får veta.",
+            },
             failure: {
               next: "END",
-              text: "Hon tar mannen under armen och går. Det känns som att du förlorat något.",
+              text: "Hon tar mannen under armen som en dotter tar sin far, och han går med henne. Du står kvar i den tomma väntsalen och vet precis vad du förlorade, och att det inte var ditt.",
               effects: [{ type: "willpower", amount: -1 }],
             },
           },
@@ -166,7 +176,7 @@ export const VANTSALEN: Story = {
 
 export const VARVET: Story = {
   id: "varvet",
-  version: 1,
+  version: 2,
   title: "Natten på varvet",
   teaser: "Nattskiftet på varvet har fått en ny förman. Arbetarna säger att han aldrig äter.",
   type: "job",
@@ -194,9 +204,12 @@ export const VARVET: Story = {
           outcomes: {
             success: {
               next: "ghoul",
-              text: "Han heter Stig, kom för en månad sedan och betalar skiftet kontant ur egen ficka. En av svetsarna ropar hans namn upp mot containern och pekar på dig. Förmannen vänder sig om, klättrar ner utan brådska och kommer fram till dig.",
+              text: "Han heter Stig, kom för en månad sedan och betalar skiftet kontant ur egen ficka. ”Han har aldrig ätit med oss”, säger en svetsare. En annan ropar hans namn upp mot containern och pekar på dig. Förmannen vänder sig om, klättrar ner utan brådska och kommer fram till dig.",
             },
-            failure: { next: "END", text: "Ingen vill prata med en främling på varvet efter midnatt." },
+            failure: {
+              next: "END",
+              text: "Ingen vill prata med en främling på varvet efter midnatt. När du går har svetsarna slutat arbeta, och förmannen står kvar på containern och ser efter dig.",
+            },
           },
         },
       ],
@@ -212,7 +225,7 @@ export const VARVET: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "”Någon som kommer att äga hela Kajerna innan månen är ny.” Mer säger han inte.",
+              text: "”Någon som kommer att äga hela Kajerna innan månen är ny.” Mer säger han inte. Men han säger det med stolthet, och när du går har han redan vänt sig mot svetsarna igen, som en man som vet vem han tjänar.",
               effects: [
                 {
                   type: "rumor",
@@ -222,13 +235,21 @@ export const VARVET: Story = {
                 },
               ],
             },
-            failure: { next: "END", text: "Han ler och kliver ner på andra sidan containern." },
+            failure: {
+              next: "END",
+              text: "Han ler och kliver ner på andra sidan containern. När du går ut genom grinden står han där och håller upp den åt dig.",
+            },
           },
         },
         {
           id: "leave",
           label: "Lämna honom i fred.",
-          outcomes: { auto: { next: "END", text: "Du lämnar varvet. Svetsljusen fortsätter blinka." } },
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du lämnar varvet. Svetsljusen fortsätter blinka bakom dig, och någon av dem kommer att arbeta för Stigs herre i morgon också.",
+            },
+          },
         },
       ],
     },
@@ -237,9 +258,9 @@ export const VARVET: Story = {
 
 export const ARKIVET: Story = {
   id: "stadsarkivet",
-  version: 1,
-  title: "Brevet i arkivet",
-  teaser: "I Gamla stans arkiv ligger ett brev som ingen beställt fram på hundra år. Nu har någon gjort det.",
+  version: 2,
+  title: "Brevet i Stadsarkivet",
+  teaser: "I Stadsarkivet ligger ett brev som ingen har beställt fram på hundra år. Nu har någon gjort det.",
   type: "lore",
   area: "gamla-stan",
   themes: [],
@@ -249,7 +270,7 @@ export const ARKIVET: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Arkivarien är en gammal man som inte frågar varför du kommer efter stängningsdags. Brevet ligger redan på bordet, framplockat av någon annan i går.",
+      text: "Arkivarien är en gammal man med vantar utan fingrar som inte frågar varför du kommer efter stängningsdags. Brevet ligger redan på läsbordet, framplockat av någon annan i går, med ett bokmärke av tunt silver i vecket.",
       choices: [
         {
           id: "read",
@@ -258,7 +279,7 @@ export const ARKIVET: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "Det är skrivet 1911 av en kvinna som undertecknar sig A. W. Hon ber stadens råd om rätten till hamnens nätter.",
+              text: "Det är skrivet 1911 av en kvinna som undertecknar sig A. W., med en handstil som lutar framåt som om hon hade bråttom. Hon ber stadens råd om rätten till hamnens nätter. Svaret har aldrig kommit. Du vet vem som fortfarande väntar på det.",
               effects: [
                 {
                   type: "lore",
@@ -268,7 +289,10 @@ export const ARKIVET: Story = {
                 },
               ],
             },
-            failure: { next: "END", text: "Handstilen är svår och arkivarien vill stänga." },
+            failure: {
+              next: "END",
+              text: "Handstilen är svår och arkivarien vill stänga. Du hinner läsa två ord, isen och nätterna, innan han tar brevet ur dina händer.",
+            },
           },
         },
         {
@@ -277,7 +301,7 @@ export const ARKIVET: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "”En lång man i grå rock”, säger arkivarien. ”Han betalade för att ingen annan skulle få se det.”",
+              text: "”En lång man i grå rock”, säger arkivarien. ”Han betalade för att ingen annan skulle få se det.” Han ser på sedeln i sin hand och sedan på dig. ”Det ser ut som att han inte betalade nog.”",
               effects: [{ type: "flag", key: "arkivet.grarock", value: true }],
             },
           },
@@ -311,11 +335,11 @@ export const FARJAN: Story = {
           outcomes: {
             success: {
               next: "cargo",
-              text: "Låset ger efter utan ljud.",
+              text: "Låset ger efter utan ljud. Kylan som slår emot dig är inte vinterns.",
             },
             failure: {
               next: "END",
-              text: "Larmet tjuter. Föraren svär och ringer någon.",
+              text: "Larmet tjuter. Föraren svär och ringer någon, och han säger ditt utseende i telefonen innan du har hunnit runt hörnet.",
               effects: [
                 { type: "trace", kind: "witness", severity: 1 },
                 { type: "exposure", amount: 1 },
@@ -331,7 +355,7 @@ export const FARJAN: Story = {
           outcomes: {
             failure: {
               next: "END",
-              text: "”Jag kör det jag får betalt för att köra.” Han kastar fimpen och sätter sig i hytten.",
+              text: "”Jag kör det jag får betalt för att köra.” Han kastar fimpen och sätter sig i hytten. Lastbilen rullar ombord med det du aldrig fick se.",
             },
             success: {
               next: "END",
@@ -367,7 +391,7 @@ export const FARJAN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Blodet är kallt men mättar. Någon kommer att räkna påsarna i Tallinn.",
+              text: "Blodet är kallt och smakar plast, och det mättar. Någon kommer att räkna påsarna i Tallinn och komma fram till ett annat tal än det på fraktsedeln.",
               effects: [
                 { type: "blood", amount: 3 },
                 {
@@ -408,7 +432,7 @@ export const FARJAN: Story = {
 
 export const KLUBBEN: Story = {
   id: "sista-skiftet-dorren",
-  version: 1,
+  version: 2,
   title: "Dörren på Sista Skiftet",
   teaser: "Dörrvakten på Sista Skiftet släpper in en grupp unga som ingen av er känner. De är inte levande.",
   type: "street",
@@ -420,7 +444,7 @@ export const KLUBBEN: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Basen går genom golvet. Tre unga kvinnor går förbi kön, och dörrvakten flyttar repet utan att säga något. Ingen av dem har presenterat sig vid hovet.",
+      text: "Basen går genom golvet. Tre unga kvinnor går förbi kön, och dörrvakten flyttar repet utan att säga något. Ingen av dem fryser i sina tunna jackor, och ingen av dem har stått i Tove Svartes bok.",
       choices: [
         {
           id: "follow",
@@ -452,7 +476,7 @@ export const KLUBBEN: Story = {
     },
     inside: {
       id: "inside",
-      text: "Vid baren vänder sig en av dem mot dig. ”Ni är så många här”, säger hon. ”Var finns alla jaktmarker?”",
+      text: "Vid baren vänder sig en av dem mot dig. Hon är kanske nitton, eller var det när det hände. ”Ni är så många här”, säger hon. ”Var finns alla jaktmarker?”",
       choices: [
         {
           id: "teach",
@@ -461,12 +485,12 @@ export const KLUBBEN: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "De lyssnar. I morgon presenterar de sig vid hovet, och de vet vem som hjälpte dem.",
+              text: "De lyssnar, och den yngsta skriver i telefonen. I morgon står deras namn i Tove Svartes bok, och de vet vem som hjälpte dem dit.",
               effects: [{ type: "flag", key: "klubben.hjalpte", value: true }],
             },
             failure: {
               next: "END",
-              text: "De skrattar och försvinner i folkmassan. I natt jagar de där de vill.",
+              text: "De skrattar och försvinner i folkmassan. I natt jagar de där de vill, och i morgon får hela Söderport veta hur det gick.",
               effects: [
                 {
                   type: "later",

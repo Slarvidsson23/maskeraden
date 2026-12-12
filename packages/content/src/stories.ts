@@ -27,6 +27,7 @@ import { ATERBESOK } from "./aterbesok.ts";
 import { DOMEN_OCH_EPILOGER } from "./domen-och-epiloger.ts";
 import { INRE_LIVET } from "./inre-livet.ts";
 import { SASONG_II } from "./sasong-ii.ts";
+import { RUTH_OCH_ANNIKA } from "./ruth-och-annika.ts";
 import { withFollowups } from "./foljder.ts";
 import { UPPRATTELSER } from "./upprattelse.ts";
 import { HARPYORNA } from "./harpyorna.ts";
@@ -36,7 +37,7 @@ import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
 
 export const MANNEN_PA_POLLAREN: Story = {
   id: "mannen-pa-pollaren",
-  version: 1,
+  version: 2,
   title: "Mannen på pollaren",
   teaser: "Kajerna, strax efter midnatt. Någon blöder, och någon annan är på väg.",
   type: "street",
@@ -48,7 +49,7 @@ export const MANNEN_PA_POLLAREN: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Kajerna, strax efter midnatt. En ung man sitter på en pollare och blöder ur näsan. Två män i reflexvästar går mot honom från lagret, utan brådska. Du känner lukten av blod innan du ser det.",
+      text: "Kajerna, strax efter midnatt. Det blåser från hamninloppet. En ung man i truckförarjacka sitter på pollaren vid kaj 3 med huvudet bakåtlutat och en näsduk som redan är röd. Han sitter där för att han inte vågar gå hem förbi lagret. Två män i reflexvästar kommer ut därifrån och går mot honom utan brådska, som man går mot något som redan är bestämt. Du hör hans puls innan du hör deras steg.",
       choices: [
         {
           id: "step-in",
@@ -57,7 +58,7 @@ export const MANNEN_PA_POLLAREN: Story = {
           outcomes: {
             success: {
               next: "thanks",
-              text: "Männen stannar. Den ene säger något om att det inte angår dig, men de vänder tillbaka mot lagret.",
+              text: "Männen stannar. Den ene säger att det här inte angår dig, och den andre tar honom i armen innan han hinner säga mer. De går tillbaka mot lagret, men den förste ser sig om två gånger.",
             },
             failure: { next: "brawl", text: "Den längre av dem skrattar och går rakt på dig." },
             botch: {
@@ -93,7 +94,7 @@ export const MANNEN_PA_POLLAREN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Du vänder ryggen åt kajen. Bakom dig hörs ett kort skrik, sedan ingenting.",
+              text: "Du vänder ryggen åt kajen. Bakom dig hörs ett kort skrik och sedan ingenting, och sedan vinden igen. Pollaren är tom när du ser dig om från bron.",
             },
           },
         },
@@ -101,7 +102,7 @@ export const MANNEN_PA_POLLAREN: Story = {
     },
     thanks: {
       id: "thanks",
-      text: "Den unge mannen torkar blodet med ärmen. Han heter Jonas och kör truck på nattskiftet. ”De trodde att jag sett något i container sju”, säger han. ”Det hade jag.”",
+      text: "Den unge mannen torkar blodet med ärmen. Han heter Jonas och kör truck på nattskiftet. ”Ruth brukade säga att ingen rör oss på kaj 3”, säger han. ”Hon har inte varit här på länge.” Han spottar blod på stenen. ”De trodde att jag sett något i container sju. Det hade jag.”",
       choices: [
         {
           id: "ask",
@@ -159,7 +160,7 @@ export const MANNEN_PA_POLLAREN: Story = {
     },
     brawl: {
       id: "brawl",
-      text: "Han är stor och van. Den andre ställer sig mellan dig och Jonas.",
+      text: "Den längre är stor och van, och han har gjort det här förut. Den andre ställer sig mellan dig och Jonas med händerna i fickorna.",
       choices: [
         {
           id: "fight",
@@ -168,7 +169,7 @@ export const MANNEN_PA_POLLAREN: Story = {
           outcomes: {
             success: {
               next: "thanks",
-              text: "Ett slag räcker. Han hamnar på kajen och den andre drar honom därifrån.",
+              text: "Ett slag räcker. Han hamnar på stenen, och den andre drar upp honom och därifrån utan att säga något. Ingen av dem kommer att berätta hur det gick till.",
             },
             failure: {
               next: "END",
@@ -183,7 +184,12 @@ export const MANNEN_PA_POLLAREN: Story = {
         {
           id: "retreat",
           label: "Backa och låt dem vara.",
-          outcomes: { auto: { next: "END", text: "Du lämnar Jonas åt hans öde. Det kommer att följa dig." } },
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du backar. Jonas ser på dig när du går, och han slutar inte se på dig förrän du har svängt runt lagret.",
+            },
+          },
         },
       ],
     },
@@ -233,7 +239,7 @@ export const MANNEN_PA_POLLAREN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Han andas, knappt. Någon kommer att hitta honom på kajen och ringa en ambulans.",
+              text: "Han andas, knappt. Du sitter på huk bredvid honom med hans blod på hakan och vet inte hur länge du har suttit där. Någon kommer att hitta honom på kajen och ringa en ambulans. Det kommer inte att vara du.",
               effects: [
                 { type: "blood", amount: 5 },
                 { type: "exposure", amount: 1 },
@@ -250,7 +256,7 @@ export const MANNEN_PA_POLLAREN: Story = {
 
 export const ATELJEN: Story = {
   id: "ateljen-pa-soderport",
-  version: 1,
+  version: 2,
   title: "Ateljén på Söderport",
   teaser: "En målare som arbetar på natten har börjat måla ansikten hon inte borde ha sett.",
   type: "job",
@@ -262,7 +268,7 @@ export const ATELJEN: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Ljuset står på i ateljén ovanför tvättomaten, som varje natt. Genom fönstret ser du dukarna: bleka ansikten med svarta ögon. Ett av dem känner du igen från Elysium.",
+      text: "Ljuset står på i ateljén ovanför tvättomaten, som varje natt. Genom fönstret ser du dukarna lutade mot väggen, en rad ansikten med samma blekhet. Det fjärde från vänster är ditt. Inte som du är nu. Som du var, med färg i kinderna och ögon som tål sol, och någon har målat det i går.",
       choices: [
         {
           id: "knock",
@@ -294,13 +300,18 @@ export const ATELJEN: Story = {
         {
           id: "leave",
           label: "Det är inte ditt problem.",
-          outcomes: { auto: { next: "END", text: "Ljuset i ateljén brinner kvar när du går." } },
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Ljuset i ateljén brinner kvar när du går. Du ser inte efter om ditt ansikte står kvar i fönstret.",
+            },
+          },
         },
       ],
     },
     inside: {
       id: "inside",
-      text: "Hon heter Sara Lund. Hon ser inte rädd ut, bara trött. ”Ni kommer till slut”, säger hon. ”Alla ni som jag målar.”",
+      text: "Hon heter Hedvig Ros och har färg på underarmarna upp till armbågarna. Hon ser inte rädd ut, bara trött. Hon följer din blick till duken med ditt ansikte. ”Det är så du såg ut”, säger hon. ”Jag vet inte hur jag vet det. Ni kommer hit till slut, alla som jag målar, och ingen av er tycker om att se det.”",
       choices: [
         {
           id: "convince",
@@ -309,7 +320,7 @@ export const ATELJEN: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "Hon lovar att hålla dukarna för sig själv. Ingen kommer att fråga, den här gången.",
+              text: "Hon vänder dukarna mot väggen en efter en. Din sist. ”Jag ställer inte ut dem”, säger hon. ”Men jag slutar inte måla.” Ingen kommer att fråga, den här gången.",
               effects: [
                 { type: "exposure", amount: -1 },
                 { type: "flag", key: "soderport.sara", value: true },
@@ -317,7 +328,7 @@ export const ATELJEN: Story = {
             },
             failure: {
               next: "END",
-              text: "Hon skrattar och visar dig vernissagekortet. Om en vecka hänger ansiktena på Konsthallen.",
+              text: "Hon skrattar och räcker dig ett vernissagekort. Om en vecka hänger ansiktena på Konsthallen, och ditt hänger i mitten.",
               effects: [
                 { type: "exposure", amount: 1 },
                 { type: "trace", kind: "recording", severity: 1 },
@@ -335,13 +346,16 @@ export const ATELJEN: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "Hennes blick blir tom. När hon ser upp igen målar hon ett hav.",
+              text: "Hennes blick blir tom. När hon ser upp igen målar hon ett hav, och hon undrar högt varför hon har så mycket hudfärg kvar på paletten.",
               effects: [
                 { type: "exposure", amount: -1 },
                 { type: "flag", key: "soderport.sara", value: true },
               ],
             },
-            failure: { next: "END", text: "Hon tittar bort precis när du talar. Orden når henne inte." },
+            failure: {
+              next: "END",
+              text: "Hon tittar bort precis när du talar, mot duken med ditt ansikte. Orden når henne inte. Ansiktet gör det.",
+            },
           },
         },
         {
@@ -356,8 +370,8 @@ export const ATELJEN: Story = {
                   type: "rumor",
                   claim:
                     "Någon visar målaren på Söderport våra ansikten i drömmen och säger att vi alla står i skuld till honom.",
-                  source: "Sara Lund, målaren ovanför tvättomaten",
-                  teller: "Sara Lund, en målare",
+                  source: "Hedvig Ros, målaren ovanför tvättomaten",
+                  teller: "Hedvig Ros, en målare",
                 },
               ],
             },
@@ -370,7 +384,7 @@ export const ATELJEN: Story = {
 
 export const KRYPTAN: Story = {
   id: "kryptan-under-domkyrkan",
-  version: 1,
+  version: 2,
   title: "Kryptan under domkyrkan",
   teaser: "Under golvet i Gamla stan finns ett rum som inte står på några ritningar.",
   type: "lore",
@@ -382,7 +396,7 @@ export const KRYPTAN: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Bakom altaret i domkyrkan finns en lucka som ingen kyrkvaktmästare har nyckel till. Trappan leder ned till ett valv där kylan är äldre än stenen. På väggen finns en inskription, halvt dold av frost.",
+      text: "Det första är ljudet: droppar, långsamma, som ingen har räknat på trehundra år. Du står i mörkret längst ner i trappan bakom altaret och låter ögonen hinna ikapp. Kylan här är äldre än stenen. Ur mörkret växer en vägg, och på väggen en inskription, halvt dold av frost, som någon har skrapat ren på ett ställe nyligen.",
       choices: [
         {
           id: "read",
@@ -391,7 +405,7 @@ export const KRYPTAN: Story = {
           outcomes: {
             success: {
               next: "deeper",
-              text: "Det är latin, och ett datum: vintern 1709.",
+              text: "Det är latin, och ett datum: vintern 1709. Någon har skrapat bort frosten just där datumet står.",
               effects: [
                 {
                   type: "lore",
@@ -403,7 +417,7 @@ export const KRYPTAN: Story = {
             },
             failure: {
               next: "deeper",
-              text: "Bokstäverna glider undan. Du känner bara igen ett årtal: 1709.",
+              text: "Bokstäverna glider undan i mörkret. Du känner bara igen ett årtal, 1709, och det är där någon har skrapat.",
             },
           },
         },
@@ -426,14 +440,17 @@ export const KRYPTAN: Story = {
                 },
               ],
             },
-            failure: { next: "deeper", text: "Stenen är bara kall." },
+            failure: {
+              next: "deeper",
+              text: "Stenen är bara kall. Dropparna fortsätter, och du har tappat räkningen.",
+            },
           },
         },
       ],
     },
     deeper: {
       id: "deeper",
-      text: "Längre in i valvet står en kista av svart trä, förseglad med ett sigill i form av en snöflinga.",
+      text: "Dropparna kommer från taket ovanför en kista av svart trä. De har gröpt ur en grop i locket, precis bredvid sigillet, som är en snöflinga i vax som inte har smält på trehundra år.",
       choices: [
         {
           id: "leave-it",
@@ -441,7 +458,7 @@ export const KRYPTAN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Du går upp i natten och låter frosten dölja dina spår.",
+              text: "Du går uppför trappan baklänges, med ansiktet mot mörkret, tills dropparna inte hörs längre. Frosten täcker dina spår innan du är uppe.",
               effects: [{ type: "flag", key: "kryptan.kistan", value: true }],
             },
           },
@@ -464,7 +481,10 @@ export const KRYPTAN: Story = {
                 },
               ],
             },
-            failure: { next: "END", text: "Sigillet håller. Det är kallare här nu än när du kom." },
+            failure: {
+              next: "END",
+              text: "Sigillet håller. Det är kallare här nu än när du kom, och dropparna har slutat.",
+            },
           },
         },
       ],
@@ -504,6 +524,7 @@ const ALL_STORIES: readonly Story[] = [
   ...DOMEN_OCH_EPILOGER,
   ...INRE_LIVET,
   ...SASONG_II,
+  ...RUTH_OCH_ANNIKA,
   ...UPPRATTELSER,
   ...HARPYORNA,
 ];
