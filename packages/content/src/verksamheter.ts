@@ -601,6 +601,40 @@ export const KEEPER_TEMPERAMENT: Readonly<Record<string, Temperament>> = {
   "stadshusets-nattvaning": "plikttrogen",
 };
 
+/** Personalen under föreståndaren: en anställd per verksamhet, som ser ägaren genom föreståndaren. */
+export const STAFF: Readonly<Record<string, { name: string; role: string }>> = {
+  "kafe-sundet": { name: "Jonne", role: "diskar och bakar bullar" },
+  "nattskiftet-kaj-4": { name: "Sirpa", role: "truckförare" },
+  "rederiet-norrstrom": { name: "Mattias", role: "trafikledare" },
+  kylhuset: { name: "Dragan", role: "lagerarbetare" },
+  varvet: { name: "Kim", role: "svetsare" },
+  "natt-akuten": { name: "Amal", role: "undersköterska" },
+  sjomanskyrkan: { name: "Birgitta", role: "volontär i köket" },
+  fiskauktionen: { name: "Rasmus", role: "utropare" },
+  "sista-skiftet": { name: "Lollo", role: "bartender" },
+  "roda-kvarn": { name: "Dennis", role: "dörrvakt" },
+  "pantbanken-lyckan": { name: "Gun", role: "värderare" },
+  tatueraren: { name: "Nova", role: "lärling" },
+  "linje-9": { name: "Hamid", role: "förare på kvällsturerna" },
+  "hotell-ankaret": { name: "Petra", role: "nattportier" },
+  "spelklubben-ess": { name: "Tony", role: "croupier" },
+  vantsalen: { name: "Ulla", role: "städare" },
+  hittegodset: { name: "Arvid", role: "expedit" },
+  taxivaxeln: { name: "Leila", role: "växeltelefonist" },
+  natverket: { name: "Sami", role: "springpojke" },
+  pressbyran: { name: "Wilma", role: "biträde" },
+  folkbokforingen: { name: "Krister", role: "handläggare" },
+  "vinterhamns-tidning": { name: "Freja", role: "nattredigerare" },
+  "banken-stortorget": { name: "Henrik", role: "kassör" },
+  "auktionshuset-wrede": { name: "Ingela", role: "katalogförfattare" },
+  stadsarkivet: { name: "Oskar", role: "arkivarie på nattskiftet" },
+  advokatbyran: { name: "Maria", role: "biträdande jurist" },
+  "restaurang-stjarnan": { name: "Luca", role: "kock" },
+  "galleri-sankt-per": { name: "Edith", role: "hängningsansvarig" },
+  "polisens-nattreception": { name: "Johan", role: "receptionist" },
+  "stadshusets-nattvaning": { name: "Annelie", role: "vaktmästare" },
+};
+
 export function temperamentOf(slug: string): Temperament {
   return KEEPER_TEMPERAMENT[slug] ?? "plikttrogen";
 }

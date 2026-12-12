@@ -216,3 +216,26 @@ export function reactionNotice(name: string, place: string, r: Reaction): string
       return null;
   }
 }
+
+/**
+ * Personalen under föreståndaren: de ser ägaren genom föreståndaren. Det de säger följer föreståndarens läge, och
+ * ett hårt uttag märks först hos dem. `{n}` är den anställdes namn och `{k}` föreståndarens.
+ */
+export const STAFF_LINE: Readonly<Record<Stance, string>> = {
+  hangiven: "{n} säger att {k} talar om ägaren som om det vore släkt. {n} vet inte vad hen ska tycka om det.",
+  lojal: "{n} gör sitt pass och går hem. {k} har sagt att det räcker, och {n} tror på det.",
+  plikttrogen:
+    "{n} frågar inte om nätterna. {k} har sagt att man inte gör det, och {n} har slutat undra varför.",
+  radd: "{n} har märkt att {k} låser kontoret nu. {n} har börjat låsa skåpet i personalrummet.",
+  bitter: "{n} har hört {k} säga saker om ägaren i köket och har berättat det för två andra.",
+  "pa-vag": "{n} har sett {k} läsa platsannonser på rasten. {n} läser dem också.",
+  fara: "{n} säger att {k} har ringt någon från kontoret två gånger och stängt dörren. {n} vet inte vem.",
+};
+
+/** Vad personalen säger om ägaren, genom föreståndaren. Ett hårt uttag märks i lönekuvertet. */
+export function staffLine(staff: string, keeper: string, p: PersonState, extraction: Extraction): string {
+  const line = STAFF_LINE[stanceOf(p)].replaceAll("{n}", staff).replaceAll("{k}", keeper);
+  return extraction === "hart" || extraction === "utsugning"
+    ? `${line} Lönen har inte höjts sedan i somras, och ${staff} räknar.`
+    : line;
+}

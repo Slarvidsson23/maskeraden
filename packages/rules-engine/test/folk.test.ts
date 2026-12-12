@@ -6,6 +6,8 @@ import {
   fearFrom,
   ownerLine,
   stanceOf,
+  staffLine,
+  STAFF_LINE,
   type PersonState,
 } from "../src/index.ts";
 
@@ -61,5 +63,21 @@ describe("människorna i tillgångarna (12 dec)", () => {
     expect(ownerLine("Marja Lind", { ...base, loyalty: 1, fear: 0, knows: "vet" })).toContain(
       "Hen menar dig",
     );
+  });
+});
+
+describe("personalen under föreståndaren", () => {
+  it("varje läge har en rad, och raden nämner både den anställda och föreståndaren", () => {
+    for (const line of Object.values(STAFF_LINE)) {
+      expect(line).toContain("{n}");
+      expect(line).toContain("{k}");
+    }
+  });
+  it("personalen ser ägaren genom föreståndaren, och ett hårt uttag märks i lönen", () => {
+    const bitter = staffLine("Lollo", "Nadja", { ...base, loyalty: 1, fear: 1 }, "normalt");
+    expect(bitter).toContain("Lollo");
+    expect(bitter).toContain("Nadja");
+    expect(staffLine("Lollo", "Nadja", base, "hart")).toContain("Lönen");
+    expect(staffLine("Lollo", "Nadja", base, "varsamt")).not.toContain("Lönen");
   });
 });

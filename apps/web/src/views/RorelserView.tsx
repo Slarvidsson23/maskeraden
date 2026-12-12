@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { BUSINESSES, businessBySlug, temperamentOf, type Business } from "@maskeraden/content/verksamheter";
+import {
+  BUSINESSES,
+  businessBySlug,
+  STAFF,
+  temperamentOf,
+  type Business,
+} from "@maskeraden/content/verksamheter";
 import {
   ASSETS,
   businessPrice,
@@ -14,6 +20,7 @@ import {
   STANCE_DOES,
   STANCE_LABEL,
   stanceOf,
+  staffLine,
   TEMPERAMENT_LABEL,
   type Knows,
   type OwnerAct,
@@ -232,6 +239,14 @@ function Keeper(props: {
         {TEMPERAMENT_LABEL[person.temperament]} · {STANCE_LABEL[stance]} · {KNOWS_LABEL[person.knows]}.{" "}
         {STANCE_DOES[stance]}
       </p>
+      {STAFF[row.slug] && (
+        <p className="t-prose-small" style={{ margin: 0 }}>
+          <span className="t-ui-label">
+            {STAFF[row.slug]!.name}, {STAFF[row.slug]!.role}:
+          </span>{" "}
+          {staffLine(STAFF[row.slug]!.name, b.keeper.name, person, row.extraction ?? "normalt")}
+        </p>
+      )}
       <div className="mk-row" style={{ gap: 6, flexWrap: "wrap" }}>
         {KEEPER_ACTS.map((a) => (
           <button
