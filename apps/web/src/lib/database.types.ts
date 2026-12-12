@@ -3514,14 +3514,14 @@ isOneToOne: false
 "business_hunt":
 { Args: { "p_character": string,"p_slug": string }; Returns: Json
                            },
-"business_learn":
-{ Args: { "p_business": string,"p_character": string,"p_level": number,"p_persona": string,"p_source": string }; Returns: undefined
-                           },
 "business_keeper_act":
 { Args: { "p_act": string,"p_character": string,"p_deed": string,"p_knows": string,"p_loyalty": number,"p_slug": string,"p_threat": number,"p_trust": number }; Returns: Json
                            },
 "business_keeper_react":
 { Args: { "p_character": string,"p_deed": string,"p_kind": string,"p_slug": string,"p_text": string }; Returns: undefined
+                           },
+"business_learn":
+{ Args: { "p_business": string,"p_character": string,"p_level": number,"p_persona": string,"p_source": string }; Returns: undefined
                            },
 "business_list":
 { Args: { "p_character": string }; Returns: Json
