@@ -676,3 +676,20 @@
   font-size: 15px;
   line-height: 1.45;
 }
+/* Det rollen senast såg hända med någon på platsen (korrigeringsplanen 12 dec). Etiketten i text bär betydelsen;
+   kantens färg är bara en extra signal. */
+.place-trace {
+  font-size: 15px;
+  line-height: 1.45;
+  border-left: 3px solid var(--line);
+  padding-left: 8px;
+}
+.place-trace-label {
+  font-weight: 600;
+}
+.place-trace-skada {
+  border-left-color: var(--blood);
+}
+.place-trace-hjalp {
+  border-left-color: var(--brass);
+}

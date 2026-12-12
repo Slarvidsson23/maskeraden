@@ -10,6 +10,7 @@ import { ConflictPanel, ConflictStart } from "./Konflikt.tsx";
 import type { Place, ResponseWindow, SceneInfo, SceneParticipant } from "../lib/game.ts";
 import type { StoryListItem } from "../lib/city.ts";
 import { byRelevance, placesNow, STATE_LABEL } from "../lib/platslage.ts";
+import { TRACE_LABEL, type PersonTrace } from "../lib/foljder.ts";
 import { CHOICE_LABEL, POWER_LABEL, render, type Observation } from "../lib/templates.ts";
 
 type Mode = "say" | "emote" | "whisper" | "rumor";
@@ -35,6 +36,8 @@ export function PlacesView(props: {
   canHide?: boolean;
   /** Berättelserna i natt, för platsens läge. */
   stories?: StoryListItem[] | null;
+  /** Det rollen senast såg hända med någon på platsen. */
+  traces?: Record<string, PersonTrace>;
 }) {
   const now = placesNow(
     props.places.map((p) => p.slug),
@@ -77,6 +80,16 @@ export function PlacesView(props: {
                   (now[p.slug]!.cheapest === 0
                     ? " Något här kostar ingen tid."
                     : ` Från ${now[p.slug]!.cheapest} ${now[p.slug]!.cheapest === 1 ? "timme" : "timmar"}.`)}
+              </p>
+            )}
+            {props.traces?.[p.slug] && (
+              <p
+                className={`t-ui-body place-trace place-trace-${props.traces[p.slug]!.kind}`}
+                style={{ margin: "8px 0 0" }}
+              >
+                <span className="place-trace-label">Senast du var här: </span>
+                {props.traces[p.slug]!.person} {TRACE_LABEL[props.traces[p.slug]!.kind]}.{" "}
+                {props.traces[p.slug]!.note}
               </p>
             )}
             {p.description && (

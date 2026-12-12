@@ -240,6 +240,9 @@ function perspectives(effects: readonly Effect[]): { role: string[]; npcs: strin
       case "business":
         city.push(`Rörelsen ${e.slug}: ${e.note}`);
         break;
+      case "affected":
+        npcs.push(`${e.person}: ${e.note}`);
+        break;
       case "capital":
         role.push(`Betalar ${Math.round(-e.amount / 100)} K: ${e.note}`);
         break;
@@ -292,6 +295,9 @@ function applyToContext(ctx: StoryContext, effects: readonly Effect[]): StoryCon
     switch (e.type) {
       case "flag":
         next = { ...next, flags: { ...next.flags, [e.key]: e.value } };
+        break;
+      case "affected":
+        next = { ...next, flags: { ...next.flags, [e.key]: true } };
         break;
       case "knowledge":
         next = { ...next, world: { ...w, knowledge: [...w.knowledge, e.key] } };

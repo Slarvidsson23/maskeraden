@@ -30,6 +30,16 @@ export const EFFECTS: Readonly<Record<string, EffectInfo>> = {
     bookkeeping: "Ett spår per steg.",
   },
   flag: { sources: ["story"], visibility: "Ingen. Styr senare stories.", bookkeeping: "Skrivs över." },
+  capital: {
+    sources: ["story"],
+    visibility: "Rollen, i kvittot och huvudboken.",
+    bookkeeping: "Ett köp per steg, aldrig mer än rollen har.",
+  },
+  affected: {
+    sources: ["story"],
+    visibility: "Rollen: kvittot och raden under platsens namn. Personen själv märker följden i nästa scen.",
+    bookkeeping: "En rad per steg och person; flaggan skrivs över.",
+  },
   lore: { sources: ["story"], visibility: "Rollen.", bookkeeping: "En gång per roll och lore." },
   rumor: {
     sources: ["story", "scenario", "agenda", "staff"],
