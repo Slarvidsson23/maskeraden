@@ -10,7 +10,7 @@ import type { Story } from "../../rules-engine/src/index.ts";
 
 export const FODELSEDAGEN: Story = {
   id: "fodelsedagen",
-  version: 1,
+  version: 2,
   title: "Födelsedagen",
   teaser: "{band} fyller år på lördag och har bokat bord. Klockan sju. Det är redan mörkt då, i december.",
   type: "personal",
@@ -24,6 +24,26 @@ export const FODELSEDAGEN: Story = {
     start: {
       id: "start",
       text: "Meddelandet kom i går: ”Fyller år på lördag. Stjärnan, klockan sju. Du kommer, va? Jag har inte sett dig sedan i somras.” Det är {relation}. Hen har skrivit tre gånger sedan dess, och du har svarat en.",
+      // Det inre livet: bandet, minnet och det som har ändrats.
+      inner: [
+        {
+          voice: "Minnet",
+          tier: "relation",
+          text: "{band} brukade alltid beställa efterrätt först, för säkerhets skull. Du skrattade åt det varje år.",
+        },
+        {
+          voice: "Hungern",
+          tier: "kontroll",
+          when: [{ type: "hunger", max: 3 }],
+          text: "En hel kväll vid samma bord. Du vet hur varmt det blir i en restaurang i december.",
+        },
+        {
+          voice: "Samvetet",
+          tier: "lofte",
+          when: [{ type: "humanity", min: 6 }],
+          text: "Du har svarat en gång av tre. Hen räknar också.",
+        },
+      ],
       choices: [
         {
           id: "go",

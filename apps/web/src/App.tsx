@@ -75,6 +75,7 @@ import { SedanSist } from "./views/SedanSist.tsx";
 import { Kvittot } from "./views/Kvittot.tsx";
 import { InboxView, type InboxTab } from "./views/InboxView.tsx";
 import { StoriesPanel } from "./views/StoriesPanel.tsx";
+import { InreLivetView } from "./views/InreLivet.tsx";
 import { SheetView } from "./views/SheetView.tsx";
 import { LoginView } from "./views/LoginView.tsx";
 import { OnboardingView } from "./views/OnboardingView.tsx";
@@ -718,6 +719,7 @@ function Game(props: { session: SessionState }) {
         onChanged={refresh}
       />
     );
+  else if (view === "inner" && active) content = <InreLivetView client={client} characterId={active.id} />;
   else if (view === "sheet" && active && persona)
     content = (
       <>

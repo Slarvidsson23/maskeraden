@@ -3,7 +3,11 @@
 import {
   circleLine,
   CIRCLE_LABEL,
+  convictionLine,
   convictionStep,
+  generationLimits,
+  hungerStage,
+  humanityTier,
   type Conviction,
   CIRCLES,
   EPITHETS,
@@ -232,4 +236,95 @@ export async function statusIdsOf(db: SupabaseClient, characterId: string): Prom
         ? `favorit:${s.about.replace(/^hos /, "")}`
         : s.id,
   );
+}
+
+/**
+ * Det inre livet: det rollen har gjort mot människor de senaste nätterna, med hur många nätter sedan, och hur ofta
+ * hon har gjort varje sorts handling. Nätterna läses ur handlingsloggen, som skrivs i samma steg som följden.
+ */
+export async function innerTracesOf(
+  db: SupabaseClient,
+  characterId: string,
+): Promise<{
+  traces: { person: string; kind: string; place: string; note: string; nightsAgo: number }[];
+  deedCounts: Record<string, number>;
+}> {
+  const [{ data: today }, { data: traces }, { data: deeds }] = await Promise.all([
+    db.rpc("character_date", { p_character: characterId }),
+    db
+      .from("person_trace")
+      .select("person, kind, place, note, created_at")
+      .eq("character_id", characterId)
+      .order("created_at", { ascending: false })
+      .limit(10),
+    db
+      .from("deed_log")
+      .select("deed, night, created_at")
+      .eq("character_id", characterId)
+      .order("created_at", { ascending: false })
+      .limit(400),
+  ]);
+  const now = nightOf(String(today ?? new Date().toISOString().slice(0, 10)));
+  const log = (deeds ?? []) as { deed: string; night: string; created_at: string }[];
+  const deedCounts: Record<string, number> = {};
+  for (const d of log) deedCounts[d.deed] = (deedCounts[d.deed] ?? 0) + 1;
+  const out = [];
+  for (const t of (traces ?? []) as {
+    person: string;
+    kind: string;
+    place: string;
+    note: string;
+    created_at: string;
+  }[]) {
+    const at = Date.parse(t.created_at);
+    const match = log.find((d) => Math.abs(Date.parse(d.created_at) - at) < 5000);
+    if (!match) continue;
+    out.push({
+      person: t.person,
+      kind: t.kind,
+      place: t.place,
+      note: t.note,
+      nightsAgo: now - nightOf(match.night),
+    });
+  }
+  return { traces: out.filter((t) => t.nightsAgo <= 7), deedCounts };
+}
+
+/**
+ * Sidan Det inre livet: hungern just nu, det rollen tror på och hur det står till med det, vad som har hänt
+ * människor nyligen, och minnena (människolivet och det som dröjer sig kvar). Allt är rollens eget.
+ */
+export async function innerOf(db: SupabaseClient, characterId: string) {
+  const [{ data: sh }, { data: c }, { data: ins }, { traces }] = await Promise.all([
+    db.from("character_sheet").select("blood_cur, humanity").eq("character_id", characterId).single(),
+    db
+      .from("character")
+      .select("convictions, true_generation, temp_generation")
+      .eq("id", characterId)
+      .single(),
+    db
+      .from("insight")
+      .select("key, title, text, created_at")
+      .eq("character_id", characterId)
+      .order("created_at", { ascending: false })
+      .limit(200),
+    innerTracesOf(db, characterId),
+  ]);
+  const gen = Number(c?.temp_generation ?? c?.true_generation ?? 13);
+  const hunger = hungerStage(Number(sh?.blood_cur ?? 0), generationLimits(gen).maxBlood);
+  const humanity = Number(sh?.humanity ?? 7);
+  const memories = ((ins ?? []) as { key: string; title: string; text: string }[]).filter(
+    (i) => i.key.startsWith("s0.") || i.key.startsWith("reflektion.") || i.key.startsWith("minne."),
+  );
+  return {
+    hunger: { name: hunger.name, does: hunger.does, level: hunger.level },
+    humanity: humanityTier(humanity),
+    convictions: ((c?.convictions ?? []) as unknown as Conviction[]).map((x) => ({
+      key: x.key,
+      state: x.state,
+      text: convictionLine(x),
+    })),
+    traces: traces.map((t) => ({ person: t.person, note: t.note, nightsAgo: t.nightsAgo })),
+    memories: memories.map((m) => ({ key: m.key, title: m.title, text: m.text })),
+  };
 }
