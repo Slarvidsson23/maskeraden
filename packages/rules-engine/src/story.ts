@@ -781,7 +781,7 @@ export function viewNode(
 function personalizeEffect(e: Effect, tie: StoryContext["tie"]): Effect {
   const p = (t: string) => personalize(t, tie);
   const out: Record<string, unknown> = { ...e };
-  for (const k of ["note", "title", "text", "claim"] as const)
+  for (const k of ["note", "title", "text", "claim", "person"] as const)
     if (typeof out[k] === "string") out[k] = p(out[k] as string);
   if (e.type === "evidence") out.copy = { title: p(e.copy.title), text: p(e.copy.text) };
   if (e.type === "later") out.effects = e.effects.map((x) => personalizeEffect(x, tie));

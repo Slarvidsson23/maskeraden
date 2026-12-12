@@ -104,6 +104,7 @@ import {
   seasonEpilogue,
   recruitByKey,
   retainerReport,
+  recruitMemory,
   clanStep,
   factionLevel,
   absenceLine,
@@ -735,7 +736,10 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     return json({ ok: true });
   }
   if (path === "/retainers/candidates") {
-    const { data } = await db.rpc("my_retainers", { p_character: characterId });
+    const [{ data }, flags] = await Promise.all([
+      db.rpc("my_retainers", { p_character: characterId }),
+      recruitFlags(db, characterId),
+    ]);
     const mine = new Set(
       ((data ?? []) as { key: string; status: string }[])
         .filter((r) => r.status === "active")
@@ -749,6 +753,9 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
         place: r.place,
         skills: r.skills,
         wageK: r.wageK,
+        // Samma person som i berättelserna: vad hen minns av rollen, och om hen vill (korrigeringsplanen 12 dec).
+        memory: recruitMemory(r, flags)?.note ?? null,
+        refuses: recruitMemory(r, flags)?.refuses ?? false,
       })),
     });
   }
@@ -756,6 +763,8 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     const r = typeof b.key === "string" ? recruitByKey(b.key) : undefined;
     const kind = b.kind === "ghoul" ? "ghoul" : b.kind === "servant" ? "servant" : null;
     if (!r || !kind) return problem("BAD_REQUEST", "Vem, och som vad?");
+    const memory = recruitMemory(r, await recruitFlags(db, characterId));
+    if (memory?.refuses) return problem("DENIED", memory.note);
     const { data, error } = await db.rpc("retainer_recruit", {
       p_character: characterId,
       p_key: r.key,
@@ -767,7 +776,7 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
       p_wage_k: r.wageK,
     });
     if (error) return dbError(error);
-    return json({ id: data, yes: r.yes });
+    return json({ id: data, yes: memory?.yes ?? r.yes });
   }
   if (path === "/retainers/assign") {
     const task = b.task === null ? null : (b.task as RetainerTask);
@@ -1037,6 +1046,16 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
 type Db = ReturnType<typeof serviceClient>;
 
 /** Det rollen vet: bifigurerna hon har mött och hennes kunskapsposter med säkerhet. */
+/** Rollens satta flaggor, för vad kandidaterna minns av henne. */
+async function recruitFlags(db: Db, characterId: string): Promise<Set<string>> {
+  const { data } = await db
+    .from("character_flag")
+    .select("key")
+    .eq("character_id", characterId)
+    .eq("value", true);
+  return new Set((data ?? []).map((f) => f.key as string));
+}
+
 async function knownOf(db: Db, characterId: string) {
   const [{ data: memories }, { data: items }] = await Promise.all([
     db.from("npc_memory").select("npc:npc_id (slug)").eq("character_id", characterId),
@@ -1135,6 +1154,7 @@ async function retainersWork(db: ReturnType<typeof serviceClient>, characterId: 
   ).maxBlood;
   const rows = (data ?? []) as {
     id: string;
+    key: string;
     name: string;
     kind: "servant" | "ghoul";
     approved: boolean;
@@ -1159,7 +1179,7 @@ async function retainersWork(db: ReturnType<typeof serviceClient>, characterId: 
       cryptoRng(),
     );
     let text = task
-      ? retainerReport(r.name, task, out.success)
+      ? retainerReport(r.name, task, out.success, undefined, { key: r.key, kind: r.kind })
       : `${r.name.split(" ")[0]} väntade på besked från dig hela natten.`;
     let dossier: Record<string, unknown> | null = null;
     let capitalK = 0;
@@ -1195,6 +1215,7 @@ async function retainersWork(db: ReturnType<typeof serviceClient>, characterId: 
             "spana",
             true,
             dossier ? `Det står i akten nu.` : "Men det fanns inget nytt att hitta.",
+            { key: r.key, kind: r.kind },
           );
         }
       }

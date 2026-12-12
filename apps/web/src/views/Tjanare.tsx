@@ -34,6 +34,10 @@ interface Candidate {
   who: string;
   skills: Record<Task, number>;
   wageK: number;
+  /** Vad hen minns av rollen från berättelserna. */
+  memory?: string | null;
+  /** Hen vill inte arbeta åt rollen. */
+  refuses?: boolean;
 }
 
 const TASKS: { id: Task; label: string; ghoulOnly?: boolean }[] = [
@@ -246,48 +250,57 @@ export function RetainersPanel(props: {
                 Spana {c.skills.spana} · pengar {c.skills.tjana} · vakta {c.skills.vakta} · blod{" "}
                 {c.skills.blod}
               </div>
-              <div className="mk-row" style={{ gap: 8, flexWrap: "wrap", marginTop: 6 }}>
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={busy}
-                  onClick={() =>
-                    void call("recruit", { key: c.key, kind: "servant" }, (d) =>
-                      String(d.yes ?? "Hen tackar ja."),
-                    )
-                  }
-                >
-                  Anställ · {c.wageK} K, 1 h
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  disabled={busy}
-                  onClick={() =>
-                    void call(
-                      "recruit",
-                      { key: c.key, kind: "ghoul", approved: true },
-                      (d) => `${String(d.yes ?? "")} Seneschalen skriver in hen. Du står i skuld till honom.`,
-                    )
-                  }
-                >
-                  Gör till ghoul, med hovets godkännande · 1 blod, en tjänst
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-quiet"
-                  disabled={busy}
-                  onClick={() =>
-                    void call(
-                      "recruit",
-                      { key: c.key, kind: "ghoul", approved: false },
-                      (d) => `${String(d.yes ?? "")} Ingen vid hovet vet om det. Än.`,
-                    )
-                  }
-                >
-                  Gör till ghoul i hemlighet · 1 blod
-                </button>
-              </div>
+              {c.memory && (
+                <p className="t-prose-small" style={{ margin: "6px 0 0" }}>
+                  <span className="t-ui-label">Hen minns dig. </span>
+                  {c.memory}
+                </p>
+              )}
+              {!c.refuses && (
+                <div className="mk-row" style={{ gap: 8, flexWrap: "wrap", marginTop: 6 }}>
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={busy}
+                    onClick={() =>
+                      void call("recruit", { key: c.key, kind: "servant" }, (d) =>
+                        String(d.yes ?? "Hen tackar ja."),
+                      )
+                    }
+                  >
+                    Anställ · {c.wageK} K, 1 h
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-quiet"
+                    disabled={busy}
+                    onClick={() =>
+                      void call(
+                        "recruit",
+                        { key: c.key, kind: "ghoul", approved: true },
+                        (d) =>
+                          `${String(d.yes ?? "")} Seneschalen skriver in hen. Du står i skuld till honom.`,
+                      )
+                    }
+                  >
+                    Gör till ghoul, med hovets godkännande · 1 blod, en tjänst
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-quiet"
+                    disabled={busy}
+                    onClick={() =>
+                      void call(
+                        "recruit",
+                        { key: c.key, kind: "ghoul", approved: false },
+                        (d) => `${String(d.yes ?? "")} Ingen vid hovet vet om det. Än.`,
+                      )
+                    }
+                  >
+                    Gör till ghoul i hemlighet · 1 blod
+                  </button>
+                </div>
+              )}
             </article>
           ))}
     </section>

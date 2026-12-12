@@ -694,3 +694,31 @@ describe("löftet till Elsa har en livscykel (korrigeringsplanen 12 dec)", () =>
     expect(storyAvailable(dorr, ctx({ flags: { ...lovat, "ogonblick.elsa-hallet": true } }))).toBe(false);
   });
 });
+
+describe("människorna märker förändringen (Perspektiv och vampyrålder, 12 dec)", () => {
+  const fodelsedagen = STORIES.find((s) => s.id === "fodelsedagen")!;
+
+  it("bandet svarar med egen röst efter Födelsedagen, olika efter det hen såg", () => {
+    const notes = Object.values(fodelsedagen.nodes)
+      .flatMap((n) => n.choices)
+      .flatMap((c) => Object.values(c.outcomes))
+      .flatMap((o) => o?.effects ?? [])
+      .flatMap((e) => (e.type === "later" && e.effects.length === 0 ? [e.note] : []));
+    expect(notes.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(notes).size).toBe(notes.length);
+    expect(notes.some((n) => n.includes("beställa åt två"))).toBe(true);
+  });
+
+  it("namnet på bandet sätts in i följden", () => {
+    const step = choose(
+      fodelsedagen,
+      "start",
+      "lie",
+      ctx({ tie: { name: "Liv", relation: "syster", state: "tryggt" } }),
+      sequenceRng([]),
+    );
+    if (isDenied(step)) throw new Error(step.reason);
+    const aff = step.effects.find((e) => e.type === "affected");
+    expect(aff && aff.type === "affected" && aff.person).toBe("Liv");
+  });
+});
