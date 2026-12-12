@@ -752,3 +752,34 @@ describe("hovets samtal, startresurser och Tomas pengar (12 dec)", () => {
     });
   });
 });
+
+describe("upprättelse (korrigeringsplanen 12 dec, P2)", () => {
+  const hassan = STORIES.find((s) => s.id === "upprattelse-hassan-svek")!;
+
+  it("öppnas av skadan och stängs när den är försökt", () => {
+    expect(storyAvailable(hassan, ctx())).toBe(false);
+    expect(storyAvailable(hassan, ctx({ flags: { "hassan.svek": true } }))).toBe(true);
+    expect(
+      storyAvailable(hassan, ctx({ flags: { "hassan.svek": true, "hassan.svek.upprattelse": true } })),
+    ).toBe(false);
+  });
+
+  it("den drabbade kan säga nej, och det som hände nollställs inte", () => {
+    const view = (flags: Record<string, boolean>) =>
+      viewNode(hassan, "start", ctx({ flags: { "hassan.svek": true, ...flags } }))!.choices.map((c) => c.id);
+    expect(view({})).toContain("gottgor");
+    expect(view({ "hassan.anvand": true })).toContain("gottgor-nej");
+    expect(view({ "hassan.anvand": true })).not.toContain("gottgor");
+    const all = Object.values(hassan.nodes)
+      .flatMap((n) => n.choices)
+      .flatMap((c) => Object.values(c.outcomes))
+      .flatMap((o) => o?.effects ?? []);
+    expect(all.some((e) => e.type === "humanity")).toBe(false);
+  });
+
+  it("efter långt förfall hör rollen sin egen röst", () => {
+    expect(nodeText(hassan.nodes["start"]!, ctx({ flags: { "forfall.kall": true } }))).toContain(
+      "någon annans röst",
+    );
+  });
+});

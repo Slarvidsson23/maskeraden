@@ -46,3 +46,19 @@ export function usePersonTraces(client: SupabaseClient | null, characterId: stri
   }, [client, characterId, refresh]);
   return traces;
 }
+
+/** Alla rollens följder, nyast först, för listan över dem hon har påverkat. */
+export function usePersonLedger(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
+  const [rows, setRows] = useState<PersonTrace[] | null>(null);
+  useEffect(() => {
+    if (!client || !characterId) return;
+    client
+      .from("person_trace")
+      .select("person, place, kind, note, created_at")
+      .eq("character_id", characterId)
+      .order("created_at", { ascending: false })
+      .limit(100)
+      .then(({ data }) => setRows((data ?? []) as PersonTrace[]));
+  }, [client, characterId, refresh]);
+  return rows;
+}
