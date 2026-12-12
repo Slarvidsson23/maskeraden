@@ -7,6 +7,8 @@ export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type, x-character-id, idempotency-key",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  // Så att webbläsaren visar Server-Timing för spelets egen sida: var tiden går i ett långsamt val.
+  "Timing-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") ?? "*",
 };
 
 export type ErrorCode =
