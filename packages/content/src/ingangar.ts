@@ -233,7 +233,7 @@ export const IN_TOREADOR: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Boken ligger på Toves pulpet. Du hittar kanten där bladet satt och stoppar in det. När du vänder dig om står Tove i dörren. Hon säger ingenting, bara nickar en gång. På väg ut ser du initialerna framför dig. Det finns bara en V. E. som folk i trapphallen har viskat om den här veckan: nattarbetaren Viktor Ed, han som sitter vid reservporten.",
+              text: "Boken ligger på Toves pulpet. Du hittar kanten där bladet satt och stoppar in det. När du vänder dig om står Tove i dörren. Hon nickar en gång. ”Det här är veckans blad”, säger hon. ”Det gamla, det som revs ut för fyrtio år sedan, saknas fortfarande. Den som hittar det vet var jag står.” På väg ut ser du initialerna framför dig. Det finns bara en V. E. som folk i trapphallen har viskat om den här veckan: nattarbetaren Viktor Ed, han som sitter vid reservporten.",
               effects: [
                 {
                   type: "npc",
@@ -357,6 +357,7 @@ export const IN_NOSFERATU: Story = {
               next: "END",
               text: "Arkivet ligger vägg i vägg med kulverten. Viktors journal är tunn. Längst bak står det med blyerts: ”Säger att han såg en död kvinna resa sig vid kaj 4.” Nu är det du som har den.",
               effects: [
+                { type: "flag", key: "in.journalen", value: true },
                 {
                   type: "knowledge",
                   key: "fn.viktor-pa-kliniken",

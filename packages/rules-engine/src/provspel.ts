@@ -240,6 +240,9 @@ function perspectives(effects: readonly Effect[]): { role: string[]; npcs: strin
       case "business":
         city.push(`Rörelsen ${e.slug}: ${e.note}`);
         break;
+      case "capital":
+        role.push(`Betalar ${Math.round(-e.amount / 100)} K: ${e.note}`);
+        break;
       case "flag":
         role.push(`Flagga ${e.key} = ${e.value}`);
         break;
