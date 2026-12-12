@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-117 berättelser, 532 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+117 berättelser, 534 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1114,6 +1114,8 @@ Inga.
 
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
+| start | Be Henrietta om en kväll att visa att de har fel om dig. | henrietta-lowe, Henrietta Löwe, Felix Ahlgren, Oscar Rehn, Margit Sjöö | Att salongen är där hovet bestämmer vad som är sant. Att priset är det man kommer överens om, och att ingen tittar för noga på penseldragen. Att ingen märker att hans sire har gått, förrän han har blivit någon själv. Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. | Misslyckas du har de något nytt att säga. | – | – | slag |
+| start | Fråga Henrietta, tyst, vad hovet säger om dig när du inte hör. | Henrietta Löwe, Felix Ahlgren, Oscar Rehn, Margit Sjöö | Att salongen är där hovet bestämmer vad som är sant. Att priset är det man kommer överens om, och att ingen tittar för noga på penseldragen. Att ingen märker att hans sire har gått, förrän han har blivit någon själv. Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. | – | salongen.henriettas-gunst | – | val |
 | start | Låt Henrietta presentera dig för rummet. | henrietta-lowe, felix-ahlgren, oscar-rehn, margit-sjoo, Henrietta Löwe, Felix Ahlgren, Oscar Rehn, Margit Sjöö | Att salongen är där hovet bestämmer vad som är sant. Att priset är det man kommer överens om, och att ingen tittar för noga på penseldragen. Att ingen märker att hans sire har gått, förrän han har blivit någon själv. Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. | Det som sägs om dig här sägs i Elysium i morgon, och du styr inte orden. | – | – | val |
 | start | Fråga Felix vad tavlan över kaminen är värd. | felix-ahlgren, Henrietta Löwe, Felix Ahlgren, Oscar Rehn, Margit Sjöö | Att priset är det man kommer överens om, och att ingen tittar för noga på penseldragen. Att salongen är där hovet bestämmer vad som är sant. Att ingen märker att hans sire har gått, förrän han har blivit någon själv. Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. | – | felix.kopian | – | slag |
 | start | Ställ dig bredvid Oscar och låt honom tala om affärer. | oscar-rehn, Henrietta Löwe, Felix Ahlgren, Oscar Rehn, Margit Sjöö | Att ingen märker att hans sire har gått, förrän han har blivit någon själv. Att salongen är där hovet bestämmer vad som är sant. Att priset är det man kommer överens om, och att ingen tittar för noga på penseldragen. Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. | – | oscar.reser | – | val |

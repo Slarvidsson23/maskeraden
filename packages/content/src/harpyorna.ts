@@ -7,7 +7,7 @@ import type { Story } from "../../rules-engine/src/index.ts";
 
 export const SALONGEN: Story = {
   id: "salongen-pa-torsdag",
-  version: 1,
+  version: 2,
   title: "Salongen på torsdag",
   teaser:
     "Henrietta Löwe har salong på torsdagar. Den som blir sedd där blir omtalad vid hovet veckan efter.",
@@ -22,10 +22,78 @@ export const SALONGEN: Story = {
     start: {
       id: "start",
       text: "Våningen vid Domkyrkan har alla klockor stannade på kvart över tre. Henrietta Löwe tar emot vid dörren med ett glas hon aldrig dricker ur. Vid kaminen står Felix Ahlgren och pekar med silverkäppen på en tavla, som om han sålde den. Oscar Rehn, i en kostym skuren för någon äldre, står så nära Henrietta som han vågar. I fönstersmygen sitter Margit Sjöö med en fjäderboa och skrattar en sekund efter alla andra. ”Du är den nya”, säger Henrietta. ”Vi har pratat om dig. Nu får du bestämma vad vi ska säga.”",
+      // Statusarna ändrar hur salongen tar emot rollen (Björn, 12 december).
+      variants: [
+        {
+          when: [{ type: "status", statuses: ["i-onad", "utfryst:hovet"] }],
+          text: "Våningen vid Domkyrkan har alla klockor stannade på kvart över tre. Henrietta Löwe står vid dörren med ett glas hon aldrig dricker ur, och hon flyttar sig inte när du kommer. ”Du är den nya”, säger hon, lagom högt. ”Vi har pratat om dig. Det var inte smickrande.” Bakom henne slutar Felix Ahlgren mitt i en mening. Oscar Rehn ser på Henrietta för att veta vad han ska tycka. Bara Margit Sjöö, i fönstersmygen, vinkar åt dig.",
+        },
+      ],
       present: ["Henrietta Löwe", "Felix Ahlgren", "Oscar Rehn", "Margit Sjöö"],
       choices: [
         {
+          id: "vinna",
+          label: "Be Henrietta om en kväll att visa att de har fel om dig.",
+          intent: "Vinna tillbaka rummet, inför dem som för talet vidare.",
+          risk: "Misslyckas du har de något nytt att säga.",
+          requires: [{ type: "status", statuses: ["i-onad", "utfryst:hovet"] }],
+          audience: "public",
+          roll: { pool: ["attributes.charisma", "abilities.etiquette"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Henrietta ser på dig länge. Sedan räcker hon dig sitt glas, det hon aldrig dricker ur, och låter dig hålla det resten av kvällen. Alla ser det. Ingen säger något. Det är mer än nog.",
+              effects: [
+                {
+                  type: "standing",
+                  positive: true,
+                  label: "Sedd i salongen",
+                  event: "Bad Henrietta Löwe om en chans i hennes salong och fick den.",
+                },
+                { type: "npc", npc: "henrietta-lowe", delta: 1, note: "Gav dig en chans i salongen." },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "”En kväll”, säger Henrietta, ”är precis vad du har haft.” Hon vänder sig till Felix och frågar om tavlan. Du står kvar med frågan i munnen tills du förstår att den inte kommer att besvaras.",
+              effects: [
+                {
+                  type: "standing",
+                  positive: false,
+                  label: "Avvisad i salongen",
+                  event: "Bad om en chans i Henrietta Löwes salong och blev avvisad inför alla.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "fraga-favorit",
+          label: "Fråga Henrietta, tyst, vad hovet säger om dig när du inte hör.",
+          intent: "Använd att du står henne nära.",
+          requires: [{ type: "status", statuses: ["favorit:Henrietta Löwe"] }],
+          audience: "private",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon drar dig mot fönstret. ”De säger att du är min”, säger hon. ”Låt dem. Det skyddar dig så länge jag vill det.” Hon ler som om hon hade sagt något vänligt, och kanske hade hon det.",
+              effects: [
+                {
+                  type: "knowledge",
+                  key: "salongen.henriettas-gunst",
+                  title: "Henriettas gunst",
+                  text: "Hovet säger att du tillhör Henrietta Löwe. Det skyddar dig, så länge hon vill det.",
+                  certainty: "säker",
+                },
+              ],
+            },
+          },
+        },
+        {
           id: "presentera",
+          lockedText: "Henrietta presenterar inte den som hovet talar illa om.",
+          showWhenUnavailable: true,
+          requires: [{ type: "status", statuses: ["i-onad", "utfryst:hovet"], value: false }],
           label: "Låt Henrietta presentera dig för rummet.",
           intent: "Bli sedd av dem som för hovets tal vidare.",
           risk: "Det som sägs om dig här sägs i Elysium i morgon, och du styr inte orden.",

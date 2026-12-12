@@ -94,13 +94,25 @@ export function hasTrait(ctx: Pick<StoryContext, "insights">, k: EarnedTraitKey)
 }
 
 const SCARE: readonly string[] = ["abilities.intimidation"];
+const SOCIAL: readonly string[] = [
+  "attributes.charisma",
+  "attributes.manipulation",
+  "attributes.appearance",
+  "abilities.etiquette",
+  "abilities.leadership",
+  "abilities.politics",
+  "abilities.expression",
+  "abilities.empathy",
+  "abilities.streetwise",
+];
+const HIDE: readonly string[] = ["abilities.stealth", "abilities.subterfuge"];
 
 /**
  * Tärningar egenskaperna lägger till eller drar ifrån ett slag i en berättelse. `register` och `audience` säger var
  * repliken sägs.
  */
 export function traitDice(
-  ctx: Pick<StoryContext, "insights">,
+  ctx: Pick<StoryContext, "insights" | "statuses">,
   pool: readonly TraitRef[],
   register?: string,
   audience?: string | null,
@@ -115,6 +127,18 @@ export function traitDice(
     if (hasTrait(ctx, "hungrig-blick")) dice += 1;
     if (hasTrait(ctx, "odjurets-rost")) dice += 1;
   }
+  // Statusarna ändrar hur andra tar emot rollen (Björn, 12 december; webbregel). Vid hovet: den i onåd eller utfryst
+  // får svårare att bli hörd, favoriten får en tärning till. På gatan: den utfrysta får svårare. Den som är i ropet
+  // känns igen, och den misstänkta blir iakttagen: att smyga eller ljuga blir svårare.
+  const st = ctx.statuses ?? [];
+  const social = pool.some((r) => SOCIAL.includes(r));
+  if (social && register === "court") {
+    if (st.includes("i-onad") || st.includes("utfryst:hovet")) difficulty += 1;
+    if (st.some((x) => x.startsWith("favorit"))) dice += 1;
+  }
+  if (social && register === "street" && st.includes("utfryst:gatan")) difficulty += 1;
+  if (pool.some((r) => HIDE.includes(r)) && (st.includes("i-ropet") || st.includes("misstankt")))
+    difficulty += 1;
   return { dice, difficulty };
 }
 

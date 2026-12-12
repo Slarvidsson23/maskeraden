@@ -15,7 +15,15 @@ interface Social {
     scar: boolean;
     fade: number;
   }[];
-  statuses: { id: string; label: string; meaning: string; ends: string; left?: string; about?: string }[];
+  statuses: {
+    id: string;
+    label: string;
+    meaning: string;
+    ends: string;
+    left?: string;
+    about?: string;
+    effect?: string;
+  }[];
   rumors: { claim: string; strength: number; circles: Circle[] }[];
 }
 
@@ -82,7 +90,8 @@ export function RyktePanel(props: { client: SupabaseClient; characterId: string 
               {s.label}
               {s.about ? ` ${s.about}` : ""}.
             </strong>{" "}
-            {s.meaning} <span className="muted">Tar slut: {s.left ?? s.ends}</span>
+            {s.meaning} {s.effect && <>Det märks: {s.effect} </>}
+            <span className="muted">Tar slut: {s.left ?? s.ends}</span>
           </p>
         ))}
       </div>

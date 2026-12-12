@@ -2,6 +2,7 @@
 // här läses loggen och rollens läge, och epitetens nya läge sparas när rollen går till vila.
 import {
   circleLine,
+  CIRCLE_LABEL,
   convictionStep,
   type Conviction,
   CIRCLES,
@@ -212,4 +213,23 @@ async function convictionsWork(db: SupabaseClient, characterId: string, g: Groun
     p_events: step.events.map((e) => ({ key: e.key, kind: e.kind, text: e.text })),
     p_willpower: step.willpower,
   });
+}
+
+/** Rollens statusar som id:n för berättelserna: `utfryst:<krets>` och `favorit:<namn>` där det gäller. */
+export async function statusIdsOf(db: SupabaseClient, characterId: string): Promise<string[]> {
+  const g = await ground(db, characterId);
+  return statuses({
+    now: g.now,
+    log: g.log,
+    standing: g.standing,
+    markers: g.markers,
+    debts: g.debts,
+    clan: g.clan,
+  }).map((s) =>
+    s.id === "utfryst"
+      ? `utfryst:${CIRCLES.find((c) => s.about === CIRCLE_LABEL[c].toLowerCase()) ?? "hovet"}`
+      : s.id === "favorit" && s.about
+        ? `favorit:${s.about.replace(/^hos /, "")}`
+        : s.id,
+  );
 }
