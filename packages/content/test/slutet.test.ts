@@ -113,5 +113,8 @@ describe("säsongens slut i en egen stad", () => {
     expect(seasonEpilogue(1, "revoke")).toContain("drog in sheriffens mandat");
     expect(seasonEpilogue(1, null)).toContain("avgjordes aldrig");
     expect(seasonEpilogue(2, null).length).toBeGreaterThan(3);
+    expect(seasonEpilogue(2, "hamnen")).toContain("2009");
+    expect(seasonEpilogue(3, "arkonten")).toContain("förvaltare");
+    expect(seasonEpilogue(3, "player")).toContain("Stockholm");
   });
 });

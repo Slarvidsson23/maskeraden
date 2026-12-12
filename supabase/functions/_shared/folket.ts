@@ -1,6 +1,6 @@
 // Människorna i tillgångarna (12 december): föreståndaren på varje rörelse har ett lynne, en lojalitet, en rädsla,
 // en tillit och en aning om vem som äger stället. Folk-biblioteket i regelmotorn räknar; här läses och sparas måtten.
-import { businessBySlug, temperamentOf } from "../../../packages/content/src/index.ts";
+import { businessBySlug, staffOf, temperamentOf } from "../../../packages/content/src/index.ts";
 import {
   applyOwnerAct,
   chapterReaction,
@@ -9,6 +9,8 @@ import {
   ownerLine,
   reactionNotice,
   stanceOf,
+  staffLeaves,
+  staffLeftNotice,
   type ExtractionLevel,
   type Knows,
   type OwnerAct,
@@ -48,6 +50,7 @@ export function keeperView(row: KeeperRow) {
 }
 
 const COLUMNS = "slug, name, extraction, keeper_loyalty, keeper_trust, keeper_threat, keeper_knows";
+const REACT_COLUMNS = `${COLUMNS}, staff_turnover`;
 
 /** Rollen gör något med föreståndaren. Svarar med föreståndarens nya läge, eller varför hen sa nej. */
 export async function keeperAct(db: SupabaseClient, characterId: string, slug: string, act: OwnerAct) {
@@ -87,8 +90,8 @@ export async function keeperAct(db: SupabaseClient, characterId: string, slug: s
 
 /** Kapitelskiftet: varje föreståndare gör det hens läge säger, en gång per kapitel. */
 export async function keepersReact(db: SupabaseClient, characterId: string): Promise<void> {
-  const { data } = await db.from("business").select(COLUMNS).eq("owner_character_id", characterId);
-  for (const row of (data ?? []) as KeeperRow[]) {
+  const { data } = await db.from("business").select(REACT_COLUMNS).eq("owner_character_id", characterId);
+  for (const row of (data ?? []) as (KeeperRow & { staff_turnover: number })[]) {
     const p = keeperOf(row);
     const r = chapterReaction(p);
     const name = businessBySlug(row.slug)?.keeper.name ?? "Föreståndaren";
@@ -98,6 +101,17 @@ export async function keepersReact(db: SupabaseClient, characterId: string): Pro
       p_kind: r.kind,
       p_text: reactionNotice(name, row.name, r.kind) ?? "",
       p_deed: r.deed ?? null,
+    });
+    // Personalen: går med föreståndaren, eller går när uttaget är hårt och föreståndaren inte håller.
+    const now = staffOf(row.slug, row.staff_turnover);
+    const next = staffOf(row.slug, row.staff_turnover + 1);
+    if (!now || !next) continue;
+    const left = staffLeaves(p, row.extraction, r.kind === "slutar");
+    await db.rpc("business_staff_react", {
+      p_character: characterId,
+      p_slug: row.slug,
+      p_left: left,
+      p_text: left ? staffLeftNotice(now.name, next.name, row.name) : "",
     });
   }
 }

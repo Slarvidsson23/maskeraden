@@ -1523,7 +1523,9 @@ async function closeSoloSeason(
     .from("scenario")
     .select("slug, status, outcome:outcome_id (key)")
     .eq("season_id", se.id)
-    .eq("kind", "main");
+    .eq("kind", "main")
+    // Säsongens sista akt ger epilogen (Tiondet efter Budgivningen).
+    .order("ended_at", { ascending: false, nullsFirst: false });
   if (
     !mains?.length ||
     mains.some((m) => ["draft", "planned", "active", "resolution"].includes(m.status as string))

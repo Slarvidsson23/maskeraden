@@ -532,6 +532,7 @@ export function render(o: Observation): Line {
           : `Folk på ${s(p.name)} har börjat prata om att någon står bakom. Ännu nämns inget namn.`,
       };
     case "business.keeper":
+    case "business.staff":
       return { kind: "notice", text: s(p.text) };
     case "inner.conviction":
       return { kind: "notice", text: s(p.text) };

@@ -351,6 +351,26 @@ export function reckoning(i: EndingInput): Reckoning {
   };
 }
 
+/** Hur tiondet slutade, som staden berättar det (säsong II, akt 2). */
+const TITHE: Readonly<Record<string, string>> = {
+  court:
+    "Arrendet är sålt och tiondet går genom Carl Holms bok, som det alltid har gjort. En container per kvartal lämnar hamnen utan fraktsedel, och ingen frågar.",
+  player:
+    "Arrendet är sålt, och tiondet har en ny fogde med en egen bok. Seneschalen hälsar fortfarande. Han hälsar lite för artigt.",
+  hamnen:
+    "Arrendet är sålt, och det första tiondet betalade tre familjer i hamnen det de skulle ha fått 2009. Hovet har inte glömt vem som föreslog det.",
+};
+
+/** Hur sändebudet slutade (säsong III). */
+const ENVOY: Readonly<Record<string, string>> = {
+  court:
+    "Arkonten reste med furstinnans svar. Agnes Wrede sitter kvar i trappan, och hon har börjat se på sin seneschal som man ser på väder.",
+  player:
+    "Arkonten reste med ett namn i sin bok som inte var furstinnans. Från och med nu frågar Stockholm efter dig när Vinterhamn ska svara för något.",
+  arkonten:
+    "Camarillan har satt en förvaltare över Vinterhamn. Trappan står tom om nätterna, och Carl Holm står där han alltid har stått, bredvid den som sitter.",
+};
+
 /**
  * Säsongens epilog i en egen stad, när säsongens huvudfrågor är avgjorda. Säsong I avslutas med hur frågan om kaj 4
  * gick. Det rollen själv gjorde står i redovisningen; epilogen är stadens version.
@@ -362,6 +382,15 @@ export function seasonEpilogue(season: number, outcome: string | null): string {
       "Vinterhamn går in i en ny vinter. Hamnens arrende ska säljas, och alla som har något att förlora har börjat räkna.",
     ].join(" ");
   if (season === 2)
-    return "Arrendet är sålt, och någon har gått i borgen. Camarillan har hört talas om Vinterhamn.";
-  return "Staden har fått svar på frågan om vem som äger natten. Det är inte ett svar alla tycker om.";
+    return [
+      TITHE[outcome ?? ""] ?? "Arrendet är sålt, och någon har gått i borgen.",
+      "Camarillan har hört talas om Vinterhamn, och i Stockholm har någon börjat läsa protokollen.",
+    ].join(" ");
+  if (season === 3)
+    return [
+      ENVOY[outcome ?? ""] ??
+        "Staden har fått svar på frågan om vem som äger natten. Det är inte ett svar alla tycker om.",
+      "Isen har lagt sig över sundet igen. Vinterhamn går in i sin fjärde vinter med de svar den har fått, och med frågorna som ingen har ställt än.",
+    ].join(" ");
+  return "Ännu en vinter har gått i Vinterhamn.";
 }

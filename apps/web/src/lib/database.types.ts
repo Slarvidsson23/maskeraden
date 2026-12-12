@@ -323,14 +323,14 @@ isOneToOne: false
                   ]
                 },"business": {
                   Row: {
-                    "acquired_at": string | null,"area_id": string,"blood": number,"chronicle_id": string,"clans": (string)[],"extraction": string,"extraction_chapters": number,"hunt": number,"hunted_night": string | null,"id": string,"keeper_contact": string | null,"keeper_knows": string,"keeper_loyalty": number,"keeper_raised": string | null,"keeper_reacted": string | null,"keeper_threat": number,"keeper_trust": number,"kind": string,"level": number,"name": string,"owner_character_id": string | null,"owner_persona_id": string | null,"rumored_level": number,"slug": string,"starved_chapter": string | null,"tended_chapter": string | null,"visibility": number
+                    "acquired_at": string | null,"area_id": string,"blood": number,"chronicle_id": string,"clans": (string)[],"extraction": string,"extraction_chapters": number,"hunt": number,"hunted_night": string | null,"id": string,"keeper_contact": string | null,"keeper_knows": string,"keeper_loyalty": number,"keeper_raised": string | null,"keeper_reacted": string | null,"keeper_threat": number,"keeper_trust": number,"kind": string,"level": number,"name": string,"owner_character_id": string | null,"owner_persona_id": string | null,"rumored_level": number,"slug": string,"staff_reacted": string | null,"staff_turnover": number,"starved_chapter": string | null,"tended_chapter": string | null,"visibility": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "acquired_at"?: string | null,"area_id": string,"blood"?: number,"chronicle_id": string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"hunt"?: number,"hunted_night"?: string | null,"id"?: string,"keeper_contact"?: string | null,"keeper_knows"?: string,"keeper_loyalty"?: number,"keeper_raised"?: string | null,"keeper_reacted"?: string | null,"keeper_threat"?: number,"keeper_trust"?: number,"kind": string,"level": number,"name": string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug": string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
+                    "acquired_at"?: string | null,"area_id": string,"blood"?: number,"chronicle_id": string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"hunt"?: number,"hunted_night"?: string | null,"id"?: string,"keeper_contact"?: string | null,"keeper_knows"?: string,"keeper_loyalty"?: number,"keeper_raised"?: string | null,"keeper_reacted"?: string | null,"keeper_threat"?: number,"keeper_trust"?: number,"kind": string,"level": number,"name": string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug": string,"staff_reacted"?: string | null,"staff_turnover"?: number,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
                   }
                   Update: {
-                    "acquired_at"?: string | null,"area_id"?: string,"blood"?: number,"chronicle_id"?: string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"hunt"?: number,"hunted_night"?: string | null,"id"?: string,"keeper_contact"?: string | null,"keeper_knows"?: string,"keeper_loyalty"?: number,"keeper_raised"?: string | null,"keeper_reacted"?: string | null,"keeper_threat"?: number,"keeper_trust"?: number,"kind"?: string,"level"?: number,"name"?: string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug"?: string,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
+                    "acquired_at"?: string | null,"area_id"?: string,"blood"?: number,"chronicle_id"?: string,"clans"?: (string)[],"extraction"?: string,"extraction_chapters"?: number,"hunt"?: number,"hunted_night"?: string | null,"id"?: string,"keeper_contact"?: string | null,"keeper_knows"?: string,"keeper_loyalty"?: number,"keeper_raised"?: string | null,"keeper_reacted"?: string | null,"keeper_threat"?: number,"keeper_trust"?: number,"kind"?: string,"level"?: number,"name"?: string,"owner_character_id"?: string | null,"owner_persona_id"?: string | null,"rumored_level"?: number,"slug"?: string,"staff_reacted"?: string | null,"staff_turnover"?: number,"starved_chapter"?: string | null,"tended_chapter"?: string | null,"visibility"?: number
                   }
                   Relationships: [
                     {
@@ -3531,6 +3531,9 @@ isOneToOne: false
                            },
 "business_set_extraction":
 { Args: { "p_character": string,"p_level": string,"p_slug": string }; Returns: string
+                           },
+"business_staff_react":
+{ Args: { "p_character": string,"p_left": boolean,"p_slug": string,"p_text": string }; Returns: undefined
                            },
 "business_story_effect":
 { Args: { "p_capital": number,"p_character": string,"p_level": number,"p_loyalty": number,"p_note": string,"p_slug": string,"p_visibility": number }; Returns: boolean

@@ -138,7 +138,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
   }, [client]);
   const report: CreationReport = useMemo(
     () => validateCreation(draft, { ...DEFAULT_CREATION_RULES, openClans: openClans ?? undefined }),
-    [draft],
+    [draft, openClans],
   );
   const clan = CLANS[draft.clan];
   const maxTrait = report.derived.maxTrait;
