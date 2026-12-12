@@ -29,6 +29,7 @@ const MINE = [
   "salon.invited",
   "hunt.clue",
   "story.promise_kept",
+  "story.promise_renegotiated",
   "request.received",
   "request.answered",
   "request.expired",

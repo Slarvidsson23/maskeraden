@@ -738,7 +738,7 @@ function Game(props: { session: SessionState }) {
           signum={account?.signum ?? null}
           onDeleted={() => void client.auth.signOut()}
         />
-        <PromisesCard client={client} characterId={active.id} refresh={pilotTick} />
+        <PromisesCard client={client} characterId={active.id} refresh={pilotTick} onGo={goTo} />
         <PersonasPanel
           client={client}
           characterId={active.id}

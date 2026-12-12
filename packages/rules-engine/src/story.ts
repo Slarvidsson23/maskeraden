@@ -179,7 +179,15 @@ export type Effect =
    * Bara först i en fördröjd följd: följden uteblir om flaggan är satt när den förfaller. Så blir ett löfte med
    * deadline: `promise` är det rollen lovade, och står bland hennes löften tills det hålls eller bryts.
    */
-  | { type: "unless"; flag: string; promise: string }
+  | {
+      type: "unless";
+      flag: string;
+      promise: string;
+      /** Flaggan som säger att löftet omförhandlades i förväg: då uteblir följden, och löftet står som omförhandlat. */
+      renegotiated?: string;
+      /** Scenen där löftet hålls, så att löfteslistan kan leda dit. */
+      scene?: string;
+    }
   /**
    * Något händer med en rörelse rollen äger: föreståndarens lojalitet, synligheten, nivån, och vad det kostar ägaren
    * i kapital (hundradelar, negativt). Verkställs bara om rollen fortfarande äger den.
@@ -1281,14 +1289,36 @@ export function promise(opts: {
   nights: number;
   broken: readonly Effect[];
   note: string;
+  /** Flagga som sätts när rollen omförhandlar i förväg (korrigeringsplanen 12 dec). */
+  renegotiated?: string;
+  /** Scenen där löftet hålls. */
+  scene?: string;
 }): Effect {
   return {
     type: "later",
     nights: opts.nights,
     note: opts.note,
-    effects: [{ type: "unless", flag: opts.kept, promise: opts.text }, ...opts.broken],
+    effects: [
+      {
+        type: "unless",
+        flag: opts.kept,
+        promise: opts.text,
+        ...(opts.renegotiated ? { renegotiated: opts.renegotiated } : {}),
+        ...(opts.scene ? { scene: opts.scene } : {}),
+      },
+      ...opts.broken,
+    ],
   };
 }
+
+/** Ett löftes läge, i ord: "brutet", "hållet" och "väntar" ska gå att läsa utan färg. */
+export type PromiseStatus = "vantar" | "hallet" | "brutet" | "omforhandlat";
+export const PROMISE_STATUS_LABEL: Record<PromiseStatus, string> = {
+  vantar: "Väntar",
+  hallet: "Hållet",
+  brutet: "Brutet",
+  omforhandlat: "Omförhandlat",
+};
 
 /* ---------------------------------------------------------------------------------------------------------------
  * Uppdragsväven. Sidouppdrag som leder till varandra: inga återvändsgränder, inga upprepade scener.

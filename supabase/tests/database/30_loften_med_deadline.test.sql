@@ -33,7 +33,9 @@ insert into public.character_flag (character_id, key, value) values ('00000000-0
 -- R1 i omtestet: ett hållet löfte avgörs genast, inte först när fristen går ut.
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000030aa';
-select is(jsonb_array_length(public.my_promises('00000000-0000-7000-8000-00000000a030')), 1,
+-- Sedan korrigeringsplanen 12 dec står det hållna löftet kvar en vecka, med läget i ord.
+select is((select count(*)::int from jsonb_array_elements(public.my_promises('00000000-0000-7000-8000-00000000a030')) x
+            where x ->> 'status' = 'vantar'), 1,
           'det hållna löftet står inte längre bland de kommande');
 select ok(not exists (select 1 from jsonb_array_elements(public.night_compass('00000000-0000-7000-8000-00000000a030') -> 'next') x
                        where x ->> 'kind' = 'promise' and x ->> 'text' = 'Du lovade att komma.'),

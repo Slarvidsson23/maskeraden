@@ -1,5 +1,7 @@
 import {
   AMBITIONS,
+  PROMISE_STATUS_LABEL,
+  type PromiseStatus,
   EARNED_TRAITS,
   TRAIT_PREFIX,
   type EarnedTraitKey,
@@ -248,10 +250,34 @@ interface PromiseRow {
   due_at: string;
   title: string;
   kept: boolean;
+  /** Läget i ord. Äldre svar saknar fältet och räknas som väntande eller hållna. */
+  status?: PromiseStatus;
+  /** Scenen där löftet hålls. */
+  scene?: string | null;
 }
 
-/** Löften med deadline: det rollen har lovat någon, och hur länge hon har på sig. Bara de egna. */
-export function PromisesCard(props: { client: SupabaseClient; characterId: string; refresh?: unknown }) {
+/** Löftets läge, också för svar från en äldre server. */
+export function promiseStatus(r: Pick<PromiseRow, "kept" | "status">): PromiseStatus {
+  return r.status ?? (r.kept ? "hallet" : "vantar");
+}
+
+/** Förfaller löftet innan nästa kväll? */
+export function dueTonight(dueAt: string, now: Date = new Date()): boolean {
+  const ms = new Date(dueAt).getTime() - now.getTime();
+  return ms >= 0 && ms < 24 * 3600 * 1000;
+}
+
+/**
+ * Löften med deadline: det rollen har lovat någon, och hur länge hon har på sig. Bara de egna. Det som har avgjorts
+ * den senaste veckan står kvar med sitt läge i ord, så att "brutet", "hållet" och "omförhandlat" går att läsa utan
+ * färg (korrigeringsplanen 12 dec), och ett väntande löfte leder till scenen där det hålls.
+ */
+export function PromisesCard(props: {
+  client: SupabaseClient;
+  characterId: string;
+  refresh?: unknown;
+  onGo?: (target: string) => void;
+}) {
   const [rows, setRows] = useState<PromiseRow[]>([]);
   // Läses om efter varje handling, så att ett hållet löfte syns som hållet direkt efter kvittot (NG4).
   useEffect(() => {
@@ -272,17 +298,38 @@ export function PromisesCard(props: { client: SupabaseClient; characterId: strin
       <p className="t-ui-caption muted" style={{ margin: 0 }}>
         Datumet är en frist, inte en bokad tid: du kan hålla löftet vilken natt som helst före dess.
       </p>
-      <ul className="mk-col" style={{ gap: 6, listStyle: "none", padding: 0, margin: 0 }}>
-        {rows.map((r, i) => (
-          <li key={i} className="t-prose-small">
-            {r.text}{" "}
-            <span className="t-ui-caption muted">
-              {r.kept
-                ? "Du har hållit det."
-                : `Senast ${new Date(r.due_at).toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" })}.`}
-            </span>
-          </li>
-        ))}
+      <ul className="mk-col" style={{ gap: 8, listStyle: "none", padding: 0, margin: 0 }}>
+        {rows.map((r, i) => {
+          const status = promiseStatus(r);
+          const tonight = status === "vantar" && dueTonight(r.due_at);
+          return (
+            <li key={i} className={`t-prose-small promise promise-${status}`}>
+              <span className={`chip promise-chip promise-chip-${status}`}>
+                {tonight ? "Förfaller i natt" : PROMISE_STATUS_LABEL[status]}
+              </span>{" "}
+              {r.text}{" "}
+              {status === "vantar" && (
+                <span className="t-ui-caption muted">
+                  Senast{" "}
+                  {new Date(r.due_at).toLocaleDateString("sv-SE", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                  })}
+                  .
+                </span>
+              )}
+              {status === "vantar" && r.scene && props.onGo && (
+                <>
+                  {" "}
+                  <button className="btn btn-quiet" onClick={() => props.onGo!(`view:map#story-${r.scene}`)}>
+                    Till scenen
+                  </button>
+                </>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
