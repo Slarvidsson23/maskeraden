@@ -16,7 +16,7 @@ const VIKTOR: readonly Effect[] = [
     type: "knowledge",
     key: "fn.viktor-ingang",
     title: "Viktor Ed vid reservporten",
-    text: "Viktor Ed gick nattskiftet vid kaj 4 natten för skotten. Nu är han sjukskriven, men han sitter vid reservporten om nätterna.",
+    text: "Viktor Ed gick nattskiftet vid kaj 4 natten för skottet. Nu är han sjukskriven, men han sitter vid reservporten om nätterna.",
     certainty: "säker",
   },
   { type: "flag", key: "fn.ingang", value: true },
@@ -43,7 +43,7 @@ export const IN_VENTRUE: Story = {
   nodes: {
     start: {
       id: "start",
-      text: "Rederiets kontor ligger på tredje våningen i ett stenhus i Gamla stan. Nycklarna är fortfarande dina, fast ingen i familjen förstår varför du bara kommer på nätterna. På skrivbordet ligger lånet från Holm & Söner till Hamnbolaget, med din fars namnteckning. Ovanpå det ligger en kopia av nattskiftets lista för kaj 4, natten för skotten. Ett namn är överstruket med rött: Viktor Ed, reservporten. I marginalen står: ”Sjukskriven. Sitter kvar vid porten om nätterna ändå.”",
+      text: "Rederiets kontor ligger på tredje våningen i ett stenhus i Gamla stan. Nycklarna är fortfarande dina, fast ingen i familjen förstår varför du bara kommer på nätterna. På skrivbordet ligger lånet från Holm & Söner till Hamnbolaget, med din fars namnteckning. Ovanpå det ligger en kopia av nattskiftets lista för kaj 4, natten för skottet. Ett namn är överstruket med rött: Viktor Ed, reservporten. I marginalen står: ”Sjukskriven. Sitter kvar vid porten om nätterna ändå.”",
       choices: [
         {
           id: "audiens",
@@ -73,13 +73,13 @@ export const IN_VENTRUE: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "Lånet förföll natten efter skotten. Det betalades samma morgon, kontant, genom ett ombud vars namn ingen har skrivit ned. Någon hade bråttom att bli av med en skuld till Hamnbolaget, och ännu mer bråttom att inte synas göra det.",
+              text: "Lånet förföll natten efter skottet. Det betalades samma morgon, kontant, genom ett ombud vars namn ingen har skrivit ned. Någon hade bråttom att bli av med en skuld till Hamnbolaget, och ännu mer bråttom att inte synas göra det.",
               effects: [
                 {
                   type: "knowledge",
                   key: "in.lanet",
                   title: "Lånet som betalades kontant",
-                  text: "Lånet från Holm & Söner till Hamnbolaget betalades kontant morgonen efter skotten vid kaj 4, genom ett ombud utan namn.",
+                  text: "Lånet från Holm & Söner till Hamnbolaget betalades kontant morgonen efter skottet vid kaj 4, genom ett ombud utan namn.",
                   certainty: "säker",
                 },
                 ...VIKTOR,
@@ -259,7 +259,7 @@ export const IN_TOREADOR: Story = {
                   type: "knowledge",
                   key: "in.bladet",
                   title: "Bladet ur Toves bok",
-                  text: "Tove Svartes svarta bok visste att Viktor Ed var vid reservporten klockan 02.40 natten för skotten. Bladet ligger i din kappficka.",
+                  text: "Tove Svartes svarta bok visste att Viktor Ed var vid reservporten klockan 02.40 natten för skottet. Bladet ligger i din kappficka.",
                   certainty: "säker",
                 },
                 ...VIKTOR,

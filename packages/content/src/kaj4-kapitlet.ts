@@ -1182,6 +1182,12 @@ export const KAP_ATERBESOK_VIKTOR: Story = {
     start: {
       id: "start",
       text: "Viktor sitter på bänken vid reservporten med två muggar kaffe. När han ser dig räcker han dig den ena, utan att säga något. Det är varmt i handen.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "kap.domen" }],
+          text: "Han vet att du var i trapphallen när domen lästes. Han frågar inte hur det var. Han vill att du ska veta att han inte frågar.",
+        },
+      ],
       variants: [
         {
           when: [{ type: "npc", npc: "viktor", mark: "forradd" }],
