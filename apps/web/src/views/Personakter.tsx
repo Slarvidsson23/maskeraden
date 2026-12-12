@@ -3,6 +3,7 @@
  * akt fylls i rad för rad: fråga runt (en timme) eller skugga (två timmar), en gång per person och natt. En hemlighet
  * kan hon pressa personen med, eller sälja vidare. Båda går att göra en gång, och båda kan slå tillbaka.
  */
+import { TIME_SLOT_LABEL, TIME_STATUS_LABEL, type TimeEntry } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { ThreadView, type Contact } from "./Telefonen.tsx";
@@ -79,6 +80,51 @@ export interface Person {
   stage: number;
   stages: string[];
   arc: string[];
+  /** För vampyrer: hovets räkning av åldern och tidslinjen av det rollen har belägg för. */
+  time?: {
+    tier: { tier: string; label: string; meaning: string } | null;
+    entries: TimeEntry[];
+  } | null;
+}
+
+/**
+ * Ålder och tid hos en vampyr i akten (Perspektiv och vampyrålder, 12 dec). Hovets räkning står för sig; tidslinjen
+ * visar bara belägg, med källa och säkerhet, och säger rakt ut när något är okänt eller omstritt.
+ */
+export function TimeSection(props: { name: string; time: NonNullable<Person["time"]> }) {
+  const { tier, entries } = props.time;
+  return (
+    <section className="akt-tid" aria-label={`${props.name.split(" ")[0]} i tiden`}>
+      <div className="t-ui-caption muted">Ålder och tid</div>
+      <dl className="dossier-facts t-prose-small">
+        {tier && (
+          <div>
+            <dt className="t-ui-caption muted">Hovet räknar hen som</dt>
+            <dd>
+              {tier.label}. <span className="muted">{tier.meaning}</span>
+            </dd>
+          </div>
+        )}
+        {entries.map((e) => (
+          <div key={e.slot}>
+            <dt className="t-ui-caption muted">{TIME_SLOT_LABEL[e.slot]}</dt>
+            <dd>
+              <span className={`chip tid-chip tid-${e.status}`}>{TIME_STATUS_LABEL[e.status]}</span>
+              {e.claims.map((c, i) => (
+                <span key={i} className="tid-belagg">
+                  {" "}
+                  {c.text}{" "}
+                  <span className="t-ui-caption muted">
+                    ({c.certainty}, {c.source})
+                  </span>
+                </span>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
 }
 
 const DIM: Record<keyof Person["rel"], string> = {
@@ -250,6 +296,7 @@ export function PeopleSection(props: {
                     </p>
                   </section>
                 )}
+                {n.time && <TimeSection name={n.name} time={n.time} />}
                 {n.beliefs.length > 0 && (
                   <p className="t-ui-caption">Hen tror att du är: {n.beliefs.join(", ")}.</p>
                 )}

@@ -23,6 +23,11 @@ export interface Premade {
   /** Det som är lätt och det som är svårt, som på korten i Förvaltningen. */
   plus: string;
   minus: string;
+  /**
+   * När förvandlingen skedde och vad rollen minns av den, skilt från hennes liv i Vinterhamn och från hur hovet
+   * behandlar henne (Perspektiv och vampyrålder, 12 dec).
+   */
+  time: { embraced: string; city: string };
 }
 
 export const PREMADE: readonly Premade[] = [
@@ -43,6 +48,11 @@ export const PREMADE: readonly Premade[] = [
     },
     plus: "Hovet tar dig på allvar. Du har papper, pengar och en väg in till fursten.",
     minus: "Du dricker bara av en sorts människor, och gatan litar inte på dig.",
+    time: {
+      embraced:
+        "I slutet av oktober. Du minns en middag i styrelserummet och en bil som inte körde dig hem. Sedan ingenting förrän du vaknade.",
+      city: "Du har levt hela ditt liv i Vinterhamn, i rederiets värld. Som vampyr är du några veckor gammal.",
+    },
   },
   {
     clan: "brujah",
@@ -60,6 +70,11 @@ export const PREMADE: readonly Premade[] = [
     },
     plus: "Hamnen och gatan känner dig. Ruth och Nadja vet vem du är.",
     minus: "Hovet ser en bråkstake. Ilskan sitter nära ytan.",
+    time: {
+      embraced:
+        "I höstas. Du gick ett nattskift på kaj 4 och vaknade någon annanstans. Natten däremellan saknas.",
+      city: "Du har bott i Söderport hela livet och stått på kajerna i elva år. Som vampyr är du ny här.",
+    },
   },
   {
     clan: "toreador",
@@ -78,6 +93,11 @@ export const PREMADE: readonly Premade[] = [
     },
     plus: "Elysium är ditt hem. Du läser rummet och människorna i det.",
     minus: "Skönhet kan fånga dig mitt i ett beslut, och avund följer dig.",
+    time: {
+      embraced:
+        "Någon gång i november. Du minns en sal på museet med släckt ljus och en röst som sa att du såg rätt. Resten saknas.",
+      city: "Du har städat Stadsmuseets salar i åtta år. Som vampyr har du ännu inte setts där.",
+    },
   },
   {
     clan: "nosferatu",
@@ -95,6 +115,11 @@ export const PREMADE: readonly Premade[] = [
     },
     plus: "Du hör allt och tar reda på det mesta. Kulvertarna och arkiven är dina.",
     minus: "Människor flyr ditt ansikte. Ett misstag med Maskeraden kostar mer för dig.",
+    time: {
+      embraced:
+        "I september, efter ett pass på Nattkliniken. Du minns smärtan och spegeln efteråt, inte vem som gjorde det.",
+      city: "Du har läst medicin här och gått nattpass på kliniken. Som vampyr har du levt i kulvertarna sedan dess.",
+    },
   },
 ];
 

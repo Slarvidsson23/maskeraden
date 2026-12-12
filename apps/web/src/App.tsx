@@ -1,4 +1,5 @@
 import { AmbitionCard, HumanityCard, PromisesCard, VowsCard } from "./views/Manniskan.tsx";
+import { TimeCard } from "./views/DinTid.tsx";
 import { PhoneDock, PhoneView } from "./views/Telefonen.tsx";
 import { RestartCard, RestButton } from "./views/Vila.tsx";
 import { ModeContext, useGameModeLoader } from "./lib/mode.ts";
@@ -723,6 +724,15 @@ function Game(props: { session: SessionState }) {
           onChanged={refresh}
         />
         <FeatsCard client={client} characterId={active.id} />
+        {active.kind === "vampire" && (
+          <TimeCard
+            clan={active.true_clan}
+            concept={active.concept}
+            name={persona.display_name}
+            ageTier={active.age_tier}
+            standing={active.court_standing}
+          />
+        )}
         {mode === "solo" && (
           <RestartCard
             client={client}

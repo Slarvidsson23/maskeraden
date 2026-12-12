@@ -36,6 +36,7 @@ export * from "./provspel.ts";
 export * from "./natten.ts";
 export * from "./tjanare.ts";
 export * from "./klanstart.ts";
+export * from "./alder.ts";
 export * from "./fortjanat.ts";
 export * from "./tid.ts";
 export * from "./moral.ts";

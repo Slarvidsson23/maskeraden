@@ -705,3 +705,15 @@
   border-color: var(--brass);
   color: var(--brass);
 }
+/* Ålder och tid i akten: läget står i ord i chippen (Perspektiv och vampyrålder, 12 dec). */
+.tid-chip {
+  font-size: 13px;
+}
+.tid-omstritt {
+  border-color: var(--blood);
+  color: var(--blood-text);
+}
+.tid-belagt {
+  border-color: var(--brass);
+  color: var(--brass);
+}
