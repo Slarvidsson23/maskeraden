@@ -45,6 +45,7 @@ import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shar
 import { touchNight } from "../_shared/night.ts";
 import { earnTraits } from "../_shared/fortjanat.ts";
 import { resolveIntrigue } from "../_shared/intrig.ts";
+import { statusIdsOf } from "../_shared/rykte.ts";
 import { type CharacterRow, type SheetRow, toSheet } from "../_shared/sheet.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
@@ -67,6 +68,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     { data: openClans },
     { data: vows },
     { data: broken },
+    statusIds,
   ] = await Promise.all([
     db
       .from("character")
@@ -89,6 +91,8 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     // Löftena från första natten som ännu håller: valen visar när de bryter ett.
     db.from("vow").select("key").eq("character_id", characterId).is("broken_at", null),
     db.from("vow").select("key").eq("character_id", characterId).not("broken_at", "is", null),
+    // Statusarna ändrar hur rummet tar emot rollen (rykte-biblioteket).
+    statusIdsOf(db, characterId).catch(() => [] as string[]),
   ]);
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;
@@ -124,6 +128,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       insights: (insights ?? []).map((i) => i.key as string),
       vows: (vows ?? []).map((v) => v.key as string),
       brokenVows: (broken ?? []).map((v) => v.key as string),
+      statuses: statusIds,
       // Det inre livet: naturen och livet innan färgar rösterna.
       nature: (s.nature as string | null) ?? null,
       concept: (c.concept as string | null) ?? null,

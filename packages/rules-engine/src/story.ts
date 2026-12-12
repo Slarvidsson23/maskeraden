@@ -109,6 +109,8 @@ export type Condition =
   | { type: "concept"; concepts: readonly string[] }
   /** Vilja kvar just nu, för val som kostar Vilja. */
   | { type: "willpower"; min: number }
+  /** En status rollen har eller inte har (rykte.ts): i-onad, favorit, utfryst:hovet … */
+  | { type: "status"; statuses: readonly string[]; value?: boolean }
   /** Hungerns nivå 0–10 (10 är mätt), som en andel av blodpoolen. */
   | { type: "hunger"; min?: number; max?: number }
   /** Minst ett av villkoren: flera vägar in till samma scen (tredje omtestet). */
@@ -493,6 +495,11 @@ export interface StoryContext {
   /** Rollens natur och konceptet hon skapades ur, för det inre livet. */
   nature?: string | null;
   concept?: string | null;
+  /**
+   * Rollens statusar just nu (rykte.ts), som spelservern räknar dem: id:n, och för utfryst och favorit också
+   * `utfryst:<krets>` och `favorit:<namn>`.
+   */
+  statuses?: readonly string[];
   /** Det rollen fortfarande tror på, och hur det står till med det (overtygelser.ts). */
   convictions?: readonly { key: string; state: "lever" | "sviktar" | "brusten" }[];
 }
@@ -613,6 +620,8 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       return !!ctx.concept && c.concepts.includes(ctx.concept);
     case "willpower":
       return ctx.sheet.willpowerCur >= c.min;
+    case "status":
+      return c.statuses.some((x) => (ctx.statuses ?? []).includes(x)) === (c.value ?? true);
     case "hunger": {
       const lvl = hungerLevel(
         ctx.sheet.bloodCur,
@@ -816,9 +825,13 @@ export function viewNode(
     text: nodeText(node, ctx),
     choices,
     present: [...(node.present ?? [])],
-    notices: (node.notices ?? [])
-      .filter((n) => n.when.every((w) => meets(ctx, w)))
-      .map((n) => personalize(n.text, ctx.tie)),
+    notices: [
+      ...(node.notices ?? [])
+        .filter((n) => n.when.every((w) => meets(ctx, w)))
+        .map((n) => personalize(n.text, ctx.tie)),
+      // Statusarna syns i hur rummet tar emot rollen, första gången i varje scen.
+      ...(nodeId === story.entry ? statusNotices(ctx, story) : []),
+    ],
   };
 }
 
@@ -1474,4 +1487,53 @@ export function webProblems(stories: readonly Story[]): string[] {
     }
   }
   return out;
+}
+
+/** Hur rummet tar emot rollen efter hennes statusar (Björn, 12 december: statusarna ska ändra beteenden). */
+const STATUS_NOTICES: Readonly<Record<"court" | "street", readonly { status: string; text: string }[]>> = {
+  court: [
+    {
+      status: "i-onad",
+      text: "Ingen ger dig ordet först. När du talar ser harpyorna på varandra i stället för på dig.",
+    },
+    {
+      status: "utfryst:hovet",
+      text: "Det blir tomt omkring dig när du ställer dig. Ingen säger något. Det behövs inte.",
+    },
+    {
+      status: "favorit",
+      text: "Någon flyttar sig så att du får plats längre fram. Det har inte gått obemärkt förbi.",
+    },
+    { status: "misstankt", text: "Ruth står så att hon ser dig hela tiden. Hon gör ingen hemlighet av det." },
+    {
+      status: "i-ropet",
+      text: "Folk vänder sig om när du kommer in. Det du säger i kväll kommer att återberättas.",
+    },
+    {
+      status: "skuldsatt",
+      text: "Den du står i skuld till nickar åt dig från andra sidan rummet. Det är en påminnelse.",
+    },
+  ],
+  street: [
+    { status: "utfryst:gatan", text: "Den som brukar nicka åt dig tittar åt ett annat håll i kväll." },
+    {
+      status: "i-ropet",
+      text: "Någon på andra sidan gatan säger ditt namn till någon annan. Du har blivit någon man pratar om.",
+    },
+    {
+      status: "misstankt",
+      text: "En bil har stått med motorn igång vid hörnet sedan du kom. Den är kvar när du går.",
+    },
+  ],
+};
+
+function statusNotices(ctx: StoryContext, story: Story): string[] {
+  const register = story.register ?? (story.type === "personal" ? "private" : "street");
+  const reg = register === "court" ? "court" : register === "street" ? "street" : null;
+  if (!reg) return [];
+  const st = ctx.statuses ?? [];
+  return STATUS_NOTICES[reg]
+    .filter((n) => (n.status === "favorit" ? st.some((x) => x.startsWith("favorit")) : st.includes(n.status)))
+    .slice(0, 2)
+    .map((n) => n.text);
 }
