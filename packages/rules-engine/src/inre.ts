@@ -10,6 +10,7 @@
 import { generationLimits } from "./generation.ts";
 import { innerVoice as generalVoice } from "./roster.ts";
 import { personalize } from "./manniskan.ts";
+import { CONVICTIONS } from "./overtygelser.ts";
 import { isHungry, meets, type Condition, type StoryContext } from "./story.ts";
 
 /* ---------------------------------------------------------------------------------------------------------------
@@ -389,6 +390,18 @@ export function innerCandidates(
     const s = HUNGER_STAGES[level]!;
     for (const line of s.lines)
       out.push({ id: "hungern", name: "Hungern", line, tier: "kontroll", authored: false });
+  }
+  // 2. Det rollen tror på: en övertygelse som sviktar talar före allt utom kontrollen.
+  for (const c of ctx.convictions ?? []) {
+    const info = CONVICTIONS[c.key];
+    if (!info || c.state !== "sviktar") continue;
+    out.push({
+      id: `overtygelse:${c.key}`,
+      name: "Samvetet",
+      line: `Du sa en gång: ”${personalize(info.text, ctx.tie)}” Säger du det fortfarande?`,
+      tier: "lofte",
+      authored: false,
+    });
   }
   // 3. Bandet, när det är hotat eller oroligt.
   if (ctx.tie && (ctx.tie.state === "hotat" || ctx.tie.state === "oroligt"))

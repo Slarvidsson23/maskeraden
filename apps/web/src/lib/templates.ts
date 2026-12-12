@@ -533,6 +533,8 @@ export function render(o: Observation): Line {
       };
     case "business.keeper":
       return { kind: "notice", text: s(p.text) };
+    case "inner.conviction":
+      return { kind: "notice", text: s(p.text) };
     case "social.epithet":
       return { kind: "notice", text: s(p.text) };
     case "business.broke":

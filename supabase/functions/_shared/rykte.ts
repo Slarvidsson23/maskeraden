@@ -2,6 +2,8 @@
 // här läses loggen och rollens läge, och epitetens nya läge sparas när rollen går till vila.
 import {
   circleLine,
+  convictionStep,
+  type Conviction,
   CIRCLES,
   EPITHETS,
   epithetNotice,
@@ -144,6 +146,7 @@ export async function socialOf(db: SupabaseClient, characterId: string) {
 /** Vid vilan: epiteten viskas, fäster, bleknar eller förloras. Ett hovepitet som har fäst blir personans. */
 export async function socialWork(db: SupabaseClient, characterId: string): Promise<void> {
   const g = await ground(db, characterId);
+  await convictionsWork(db, characterId, g);
   const { records, events } = epithetStep(g.records, g.log, g.now, {
     clan: g.clan,
     gender: g.gender,
@@ -176,5 +179,37 @@ export async function socialWork(db: SupabaseClient, characterId: string): Promi
     p_events: events.map((e) => ({ kind: e.kind, epithet: e.id, text: epithetNotice(e) })),
     p_persona_epithet: courtText && courtText !== g.personaEpithet ? courtText : null,
     p_clear_epithet: lost ?? null,
+  });
+}
+
+/** Det rollen fortfarande tror på prövas mot det hon har gjort sedan senast (overtygelser.ts). */
+async function convictionsWork(db: SupabaseClient, characterId: string, g: Ground): Promise<void> {
+  const { data: c } = await db
+    .from("character")
+    .select("convictions, tie_name")
+    .eq("id", characterId)
+    .single();
+  const raw = ((c as { convictions?: unknown } | null)?.convictions ?? []) as {
+    key: string;
+    state: Conviction["state"];
+    checked?: string;
+  }[];
+  if (!Array.isArray(raw) || raw.length === 0) return;
+  const tieName = (c as { tie_name?: string | null } | null)?.tie_name ?? null;
+  const before: Conviction[] = raw.map((x) => ({
+    key: x.key,
+    state: x.state,
+    checked: x.checked ? nightOf(x.checked) : g.now - 1,
+  }));
+  const step = convictionStep(before, g.log, g.now, (t) =>
+    t.replaceAll("{band}", tieName ?? "den du älskar"),
+  );
+  const same = step.events.length === 0 && step.convictions.every((x, i) => x.state === before[i]!.state);
+  if (same && raw.every((x) => x.checked === dateOf(g.now))) return;
+  await db.rpc("convictions_save", {
+    p_character: characterId,
+    p_convictions: step.convictions.map((x) => ({ key: x.key, state: x.state, checked: dateOf(x.checked) })),
+    p_events: step.events.map((e) => ({ key: e.key, kind: e.kind, text: e.text })),
+    p_willpower: step.willpower,
   });
 }
