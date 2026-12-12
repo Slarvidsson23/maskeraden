@@ -701,3 +701,8 @@ select o.id, pe.character_id, pe.id
   join public.persona pe on pe.id = n.persona_id
  where o.kind = 'primogen' and o.chronicle_id = '01938000-0000-7000-8000-000000000001'
    and not exists (select 1 from public.mandate m where m.office_id = o.id and m.revoked_at is null);
+
+-- Budgivningen avgörs av furstinnan själv om ingen annan går i borgen (Björn, 12 december: säsongerna ska gå att
+-- spela till slut i en egen stad).
+update public.scenario set fallback_outcome = 'court'
+ where id = '01938000-0000-7000-8000-000000000741' and fallback_outcome is null;
