@@ -110,7 +110,7 @@ const TIPS: Partial<Record<ViewId, string>> = {
   contacts: "Det du vet om andra samlas här. Ju mer du vet, desto mer kan du göra med det.",
   court: "Hovet kostar ingen tid. Ett ärende med bevis väger tyngre än ett utan.",
   haven: "Tillhållet skyddar dig om dagen. Säkerheten kostar underhåll varje kapitel.",
-  businesses: "Dina tillgångar står överst. Skötsel och utbyggnad kostar kapital, inte tid.",
+  businesses: "Pengar, rörelser och domäner på en sida. Skötsel och utbyggnad kostar kapital, inte tid.",
   sheet: "Bedrifterna samlar det du har vunnit. Erfarenhet spenderar du här.",
 };
 

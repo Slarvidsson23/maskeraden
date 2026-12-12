@@ -514,6 +514,8 @@ export function DomainsTab(props: {
   economy: LedgerRow[];
   contacts: Contact[];
   onChanged: () => void;
+  /** Kapitalet står redan överst bland tillgångarna. */
+  hidePurse?: boolean;
 }) {
   const [fraga, fragaRuta] = useFraga();
   const { call, msg, setMsg } = useCall(props.client, props.characterId, props.onChanged);
@@ -538,17 +540,19 @@ export function DomainsTab(props: {
       )}
       {p && (
         <section className="mk-card mk-col">
-          <div className="mk-row" style={{ gap: 12, flexWrap: "wrap" }}>
-            <span className="chip chip-brass">Kapital {money(p.capital)} K</span>
-            <span className="chip">Underrättelser {money(p.intel)} U</span>
-            {Object.entries(p.influence)
-              .filter(([, v]) => v > 0)
-              .map(([k, v]) => (
-                <span key={k} className="chip">
-                  {SPHERE_LABEL[k as Sphere] ?? k} {money(v)} I
-                </span>
-              ))}
-          </div>
+          {!props.hidePurse && (
+            <div className="mk-row" style={{ gap: 12, flexWrap: "wrap" }}>
+              <span className="chip chip-brass">Kapital {money(p.capital)} K</span>
+              <span className="chip">Underrättelser {money(p.intel)} U</span>
+              {Object.entries(p.influence)
+                .filter(([, v]) => v > 0)
+                .map(([k, v]) => (
+                  <span key={k} className="chip">
+                    {SPHERE_LABEL[k as Sphere] ?? k} {money(v)} I
+                  </span>
+                ))}
+            </div>
+          )}
           {p.upkeep_warned && (
             <p className="t-blood">
               Underhållet räckte inte förra kapitlet. Nästa gång förfaller förvaltningen.

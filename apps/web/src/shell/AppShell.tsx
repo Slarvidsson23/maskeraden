@@ -46,7 +46,7 @@ export const PARTS: { id: string; label: string; pages: { view: ViewId; label: s
     pages: [
       { view: "sheet", label: "Rollformuläret" },
       { view: "haven", label: "Tillhållet" },
-      { view: "businesses", label: "Rörelserna" },
+      { view: "businesses", label: "Tillgångar" },
     ],
   },
 ];

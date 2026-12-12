@@ -132,7 +132,7 @@ const PAGES: Record<string, { part: string; page?: string }> = {
   Inkorg: { part: "Människorna", page: "Brev och kalender" },
   Rollformulär: { part: "Du", page: "Rollformuläret" },
   Tillhåll: { part: "Du", page: "Tillhållet" },
-  Rörelser: { part: "Du", page: "Rörelserna" },
+  Rörelser: { part: "Du", page: "Tillgångar" },
   Personal: { part: "Du", page: "Personal" },
 };
 

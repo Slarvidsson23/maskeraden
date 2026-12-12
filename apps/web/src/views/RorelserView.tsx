@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { BUSINESSES, businessBySlug, type Business } from "@maskeraden/content/verksamheter";
 import {
   ASSETS,
@@ -482,7 +483,11 @@ function CityBusiness(props: {
  * Rörelser: verksamheterna du äger i hemlighet, det du vet om andras och resten av staden. Ägarskap är aldrig
  * synligt för andra; de vet bara det de har hört eller sett.
  */
-export function RorelserView(props: { client: SupabaseClient; characterId: string }) {
+/**
+ * Tillgångarna: pengarna, rörelserna och domänerna på en sida (genomspelningarna 12 dec: två system för samma sak,
+ * på två ställen). Rörelserna ger kapital, domänerna jakträtt och inflytande; båda avräknas vid kapitelskiftet.
+ */
+export function RorelserView(props: { client: SupabaseClient; characterId: string; domains?: ReactNode }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [empire, setEmpire] = useState<Empire | null>(null);
   const load = useCallback(async () => {
@@ -510,8 +515,21 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
     <div className="mk-col" style={{ gap: 16 }}>
       <header className="mk-col" style={{ gap: 6 }}>
         <h1 className="t-title" style={{ margin: 0 }}>
-          Rörelser
+          Tillgångar
         </h1>
+        <nav className="snabbrad" aria-label="På sidan">
+          <button type="button" className="btn btn-quiet" onClick={() => jumpTo("mina-rorelser")}>
+            Rörelser
+          </button>
+          {props.domains && (
+            <button type="button" className="btn btn-quiet" onClick={() => jumpTo("mal-domaner")}>
+              Domäner och mark
+            </button>
+          )}
+          <button type="button" className="btn btn-quiet" onClick={() => jumpTo("stadens-rorelser")}>
+            Staden
+          </button>
+        </nav>
         <p className="t-prose-small muted" style={{ margin: 0, maxWidth: 640 }}>
           Människornas verksamheter, och den hand du har över några av dem. Du ser bara de du har varit nära
           eller hört talas om; fler hittar du när du rör dig i staden. Ingen vet vad du äger om du inte
@@ -530,7 +548,7 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
 
       <section className="mk-col" style={{ gap: 10 }} aria-labelledby="mina-rorelser">
         <h2 id="mina-rorelser" className="t-ui-label">
-          Dina
+          Dina rörelser
         </h2>
         {mine.length === 0 ? (
           <p className="t-ui-caption muted">
@@ -582,6 +600,25 @@ export function RorelserView(props: { client: SupabaseClient; characterId: strin
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {props.domains && (
+        <section
+          id="mal-domaner"
+          tabIndex={-1}
+          className="mk-col"
+          style={{ gap: 6 }}
+          aria-labelledby="domaner-h"
+        >
+          <h2 id="domaner-h" className="t-ui-label">
+            Domäner och mark
+          </h2>
+          <p className="t-ui-caption muted" style={{ margin: 0, maxWidth: 640 }}>
+            Var du har rätt att jaga, och vad marken ger i inflytande. En domän söker du hos fursten; den
+            avgörs vid nästa hov.
+          </p>
+          {props.domains}
         </section>
       )}
 
@@ -701,4 +738,13 @@ function Assets(props: { client: SupabaseClient; characterId: string; owned: num
       </p>
     </section>
   );
+}
+
+/** Till ett avsnitt på sidan utan att ändra adressen (appen använder #/vy). */
+function jumpTo(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ block: "start" });
+  if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+  el.focus({ preventScroll: true });
 }
