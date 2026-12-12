@@ -1387,9 +1387,38 @@ export const FN_BANKEN: Story = {
           when: [{ type: "flag", key: "fn.gav-viktor" }],
           text: "Reservporten är ett hål i staketet runt containerhamnen. Bredvid den står en bänk under en lampa som surrar. Mannen i reflexjackan flyger upp när han ser dig komma, så att kaffet välter. ”Är du också från dem? Det var en kvinna här i går natt. Hon visste vad jag hette. Hon visste var jag bodde.” Han backar mot grinden. Det var du som gav dem hans namn.",
         },
+        // Bänken minns vägen dit (genomspelningarna 12 dec): rösten i telefonen och ansiktet som inte stämmer med den,
+        // journalen som saknas, uppsägningen i rollens ficka, och den som har stått på samma kaj.
+        {
+          when: [
+            { type: "clan", clans: ["nosferatu"] },
+            { type: "npc", npc: "viktor", min: 1 },
+          ],
+          text: "Reservporten är ett hål i staketet runt containerhamnen. Bredvid den står en bänk under en lampa som surrar. ”Det var du som ringde”, säger mannen i reflexjackan innan du hunnit fram. Sedan kommer du in i lampans ljus, och han ser ditt ansikte. Han säger ingenting på en lång stund. Händerna mellan knäna slutar inte darra, men han flyttar inte på sig. ”Rösten var snällare än jag trodde att du skulle se ut”, säger han till sist. ”Förlåt. Sätt dig.”",
+        },
+        {
+          when: [{ type: "clan", clans: ["nosferatu"] }],
+          text: "Reservporten är ett hål i staketet runt containerhamnen. Bredvid den står en bänk under en lampa som surrar. Mannen i reflexjackan tittar upp när du kommer, och sedan tittar han inte bort. Kaffekoppen i hans hand stannar halvvägs. Han har sett något vid kaj 4 som inte borde finnas, och nu står det ännu en sådan sak framför honom. Han reser sig inte. Kanske orkar han inte längre.",
+        },
         {
           when: [{ type: "npc", npc: "viktor", min: 1 }],
           text: "Reservporten är ett hål i staketet runt containerhamnen. Bredvid den står en bänk under en lampa som surrar. Mannen i reflexjackan känner igen dig innan du hunnit fram. ”Det var du som ringde”, säger han, och för första gången på länge ser han lättad ut. Han skjuter den orörda kaffekoppen mot dig.",
+        },
+        {
+          when: [{ type: "flag", key: "in.journalen" }],
+          text: "Reservporten är ett hål i staketet runt containerhamnen. Bredvid den står en bänk under en lampa som surrar. Mannen i reflexjackan sitter med telefonen i handen. ”De säger att min journal är borta”, säger han, mest för sig själv, när du sätter dig. ”Den fanns i arkivet i måndags. Vem tar en journal?” Du har den i innerfickan.",
+        },
+        {
+          when: [{ type: "knows", key: "in.uppsagningen" }],
+          text: "Reservporten är ett hål i staketet runt containerhamnen. Bredvid den står en bänk under en lampa som surrar. Mannen i reflexjackan ser kuvertet i din hand innan han ser dig. Han känner igen hamnbolagets logga. ”Så det är så de gör det nu”, säger han. ”De skickar någon.” Du är inte den han tror.",
+        },
+        {
+          // Den som stod på kaj 4 (Brujahs färdiga roll, som Bo känner sedan förut) har gått samma skift som Viktor.
+          when: [
+            { type: "clan", clans: ["brujah"] },
+            { type: "npc", npc: "bo-vik", mark: "känner sedan förut" },
+          ],
+          text: "Reservporten är ett hål i staketet runt containerhamnen. Bredvid den står en bänk under en lampa som surrar. Mannen i reflexjackan tittar upp, och sedan tittar han igen. ”Du? Från kaj 4?” Ni har gått samma skift i åratal och växlat kanske hundra ord. ”Du slutade komma i höstas. Folk sa att du var sjuk.” Han flyttar på den orörda kaffekoppen så att du får plats.",
         },
       ],
       choices: [

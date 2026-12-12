@@ -575,3 +575,48 @@ describe("tredje omtestet: flera vägar in till kaj 4", () => {
     expect(take.requires).toContainEqual({ type: "npc", npc: "nadja", met: true });
   });
 });
+
+describe("Kaj 4-kedjan: bänken minns vägen dit (genomspelningarna 12 dec)", () => {
+  const banken = FORSTA_NATTEN.find((s) => s.id === "fn-banken")!;
+  const start = banken.nodes["start"]!;
+  const base = nodeText(start, ctx({ clan: "ventrue" }));
+
+  it("journalen i fickan, uppsägningen och ansiktet ger var sin början", () => {
+    const journal = nodeText(start, ctx({ clan: "ventrue", flags: { "in.journalen": true } }));
+    const brev = nodeText(
+      start,
+      ctx({ clan: "ventrue", world: { ...EMPTY_WORLD, knowledge: ["in.uppsagningen"] } }),
+    );
+    const nos = nodeText(start, ctx({ clan: "nosferatu" }));
+    expect(journal).toContain("journal");
+    expect(brev).toContain("kuvertet");
+    expect(nos).toContain("ännu en sådan sak");
+    expect(new Set([base, journal, brev, nos]).size).toBe(4);
+  });
+
+  it("det Viktor redan vet går före vägen dit", () => {
+    const told = nodeText(start, ctx({ clan: "nosferatu", flags: { "fn.gav-viktor": true } }));
+    expect(told).toContain("Det var du som gav dem hans namn");
+  });
+
+  it("kopian i salen kostar pengar, och journalen märks av", () => {
+    const kopian =
+      STORIES.find((s) => s.id === "kopian-i-salen") ?? STORIES.find((s) => s.title === "Kopian i salen")!;
+    const kop = Object.values(kopian.nodes)
+      .flatMap((n) => n.choices)
+      .find((c) => c.id === "kop")!;
+    expect(kop.outcomes.auto!.effects).toContainEqual({
+      type: "capital",
+      amount: -200,
+      note: "Du köpte kopian av Saga",
+    });
+    const journalen = INGANGAR.flatMap((s) => Object.values(s.nodes))
+      .flatMap((n) => n.choices)
+      .find((c) => c.id === "journalen")!;
+    expect(journalen.outcomes.auto!.effects).toContainEqual({
+      type: "flag",
+      key: "in.journalen",
+      value: true,
+    });
+  });
+});

@@ -208,17 +208,18 @@ export const KOPIAN_I_SALEN: Story = {
         {
           id: "kop",
           label: "Köp kopian innan någon annan gör det.",
-          intent: "Ta bort det som drar henne dit.",
+          intent: "Ta bort det som drar henne dit. Det kostar 2 K.",
           outcomes: {
             auto: {
               next: "END",
-              text: "Hon begär för lite, och du betalar för mycket. Utan kopian har hon inget att ta med sig efter midnatt. Det kanske räcker. Det kanske bara skjuter upp det. Tavlan hänger i ditt tillhåll nu: is, sjuttonhundratal, och små svarta människor som går över den.",
+              text: "Hon begär för lite, och du betalar för mycket. Utan kopian har hon inget att ta med sig efter midnatt. Det kanske räcker. Det kanske bara skjuter upp det. Du tar tavlan med dig: is, sjuttonhundratal, och små svarta människor som går över den.",
               effects: [
+                { type: "capital", amount: -200, note: "Du köpte kopian av Saga" },
                 {
                   type: "insight",
                   key: "plats.kopian",
                   title: "Kopian",
-                  text: "Jag köpte en kopia för att en flicka inte skulle ha något att ta med sig till den som ville ha henne. Den hänger hos mig nu. Isen på den har aldrig smält.",
+                  text: "Jag köpte en kopia för att en flicka inte skulle ha något att ta med sig till den som ville ha henne. Jag har den kvar. Isen på den har aldrig smält.",
                 },
               ],
             },

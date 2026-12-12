@@ -193,6 +193,11 @@ export type Effect =
       capital?: number;
       note: string;
     }
+  /**
+   * Något i berättelsen kostar pengar: en kopia som köps, en muta, en biljett. Kapital i hundradelar, alltid negativt.
+   * Har rollen mindre dras det hon har (genomspelningarna 12 dec: prosan köpte utan att något drogs).
+   */
+  | { type: "capital"; amount: number; note: string }
   /* Effekter som når ut i staden. Se effektkatalogen (EFFECTS) för vem som ser dem och hur de bokförs. */
   /** Något rollen nu vet. Kan berättas vidare, med lägre säkerhet. */
   | {
@@ -1029,6 +1034,10 @@ export function effectProblem(e: Effect): string | null {
     case "intrigue_clue":
     case "intrigue_accuse":
       return ["seller", "holder", "liar"].includes(e.role) ? null : "intrigen har bara tre frågor.";
+    case "capital":
+      if (e.amount >= 0) return "en berättelse kan kosta kapital men inte ge det.";
+      if (e.amount < -2000) return "en berättelse kostar högst 20 K.";
+      return e.note.trim() ? null : "en kostnad behöver en rad.";
     case "business": {
       const p: string[] = [];
       if (Math.abs(e.loyalty ?? 0) > 2 || Math.abs(e.visibility ?? 0) > 2)
@@ -1163,6 +1172,9 @@ export function effectNotes(
       case "business":
         add(e.note);
         break;
+      case "capital":
+        add(`${e.note} (${Math.round(-e.amount / 100)} K)`);
+        break;
       case "news":
         add("Det här kan hamna i tidningen.");
         break;
@@ -1194,6 +1206,8 @@ export type AppliedEffect = Effect & {
   result?: "original" | "copy" | "new" | "known" | "started" | "unchanged";
   applied?: number;
   copyTitle?: string;
+  /** Det en kostnad faktiskt drog, i hundradelar. */
+  paid?: number;
 };
 
 /**
@@ -1211,6 +1225,11 @@ export function resultNotes(
       if (a.applied === 0 && a.amount > 0)
         notes.push(a.type === "blood" ? "Du kan inte ta emot mer blod." : "Din Vilja är redan full.");
       else effects.push({ ...a, amount: a.applied });
+      continue;
+    }
+    if (a.type === "capital" && a.paid !== undefined) {
+      if (a.paid === 0) notes.push("Du hade inga pengar att betala med.");
+      else effects.push({ ...a, amount: -a.paid });
       continue;
     }
     if (a.type === "evidence" && a.result === "copy") {
