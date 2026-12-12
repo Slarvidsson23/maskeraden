@@ -103,7 +103,7 @@ export const PERSON_ARCS: readonly PersonArc[] = [
   {
     slug: "agnes-wrede",
     official: "Hålla Vinterhamn stilla och under sitt beskydd.",
-    personal: "Få veta vad som hände på isen vintern 1987.",
+    personal: "Få veta vad som hände på isen vintern 1911.",
     worry: "Att någon vet mer om hennes sire än hon själv.",
     arc: [
       "Furstinnan. Ung, orörlig, uttråkad på ett sätt som är en form av makt.",

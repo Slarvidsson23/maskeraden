@@ -143,7 +143,7 @@ export const CLAN_LINES: readonly [string, string, ClanLines][] = [
     "lampan-i-kranen",
     "start",
     {
-      ventrue: "Rederiet som ägde varvet gick i konkurs vintern 1987. Det står i familjens böcker.",
+      ventrue: "Rederiet som ägde varvet gick i konkurs vintern 1911. Det står i familjens böcker.",
       brujah: "Hänglåset är uppbrutet med ett verktyg, inte med kraft. Någon hade nyckeln en gång.",
       toreador:
         "Lampan i hytten har en skärm av grönt glas. Någon har burit upp den fyrtio meter för att den är vacker.",
@@ -166,7 +166,7 @@ export const CLAN_LINES: readonly [string, string, ClanLines][] = [
     "start",
     {
       ventrue:
-        "Rederiet Wrede finns kvar i registret, vilande sedan 1987. Ägaren är formellt saknad, inte död.",
+        "Rederiet Wrede finns kvar i registret, vilande sedan 1911. Ägaren är formellt saknad, inte död.",
       brujah:
         "Hamnarbetarna som gick ut på isen den vintern fick aldrig ersättning. Det står i en notis längst ner.",
       toreador: "Fotot av Agnes på tidningssidan är taget bakifrån. Hon vände sig inte om för kameran.",

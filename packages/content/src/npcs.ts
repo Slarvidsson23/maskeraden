@@ -23,4 +23,9 @@ export const NPCS: readonly NpcInfo[] = [
   { slug: "elin-strand", name: "Elin Strand", kind: "human" },
   { slug: "alva-hed", name: "Alva Hed", kind: "vampire" },
   { slug: "tove-svarte", name: "Tove Svarte", kind: "vampire" },
+  // Harpyorna (Björn, 12 december): två Toreador, en ung Ventrue och en Malkavian som säger sig vara Toreador.
+  { slug: "henrietta-lowe", name: "Henrietta Löwe", kind: "vampire" },
+  { slug: "felix-ahlgren", name: "Felix Ahlgren", kind: "vampire" },
+  { slug: "oscar-rehn", name: "Oscar Rehn", kind: "vampire" },
+  { slug: "margit-sjoo", name: "Margit Sjöö", kind: "vampire" },
 ];
