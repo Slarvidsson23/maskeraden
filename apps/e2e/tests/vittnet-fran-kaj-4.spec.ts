@@ -499,8 +499,8 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await card(pTor, ".staff-item", "Bo Ek").getByRole("button", { name: "Erkänn", exact: true }).click();
     await expect(card(pTor, ".staff-item", "Bo Ek")).toHaveCount(0);
 
-    await reloadTo(pBo, "Hov");
-    await tab(pBo, "Domäner").click();
+    // Domänerna står bland tillgångarna (genomspelningarna 12 dec).
+    await reloadTo(pBo, "Rörelser");
     await card(pBo, "tr", "Kajerna").getByRole("button", { name: "Sök erkännande", exact: true }).click();
     // Ansökan är ett formulär i spelet, med villkoren, i stället för webbläsarens dialogruta.
     const ansokan = pBo.getByRole("dialog", { name: "Sök erkännande för Kajerna" });
@@ -517,8 +517,8 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await expect(card(pTor, ".staff-item", "Bo Ek")).toHaveCount(0);
 
     // Samma jakträtt i domänregistret, på kartan och i jaktmarkerna.
-    await reloadTo(pBo, "Hov");
-    await tab(pBo, "Domäner").click();
+    // Domänerna står bland tillgångarna (genomspelningarna 12 dec).
+    await reloadTo(pBo, "Rörelser");
     await expect(card(pBo, "tr", "Kajerna")).toContainText("du");
     await go(pBo, "Karta");
     const boGrounds = pBo
@@ -691,11 +691,11 @@ async function play(browser: Browser, pages: [string, Page][]) {
 
   await test.step("En rundtur genom resten av vyerna, för tillgänglighetens skull", async () => {
     await reloadTo(pBo, "Hov");
-    for (const t of ["Hovet", "Ställning", "Tjänster", "Domäner"]) {
+    for (const t of ["Hovet", "Ställning", "Tjänster"]) {
       await tab(pBo, t).click();
       await a11y(pBo, `Hov: ${t}`, issues);
     }
-    for (const v of ["Tillhåll", "Rollformulär"]) {
+    for (const v of ["Tillhåll", "Rollformulär", "Rörelser"]) {
       await go(pBo, v);
       await a11y(pBo, v, issues);
     }

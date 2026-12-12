@@ -251,7 +251,11 @@ function Game(props: { session: SessionState }) {
       : null,
     `${tick}-${viewSeq}`,
   );
-  const social = useStanding(supabase, view === "court" ? (active?.id ?? null) : null, pilotTick);
+  const social = useStanding(
+    supabase,
+    view === "court" || view === "businesses" ? (active?.id ?? null) : null,
+    pilotTick,
+  );
   const scenarios = useScenarios(supabase, view === "tonight" ? (active?.id ?? null) : null, pilotTick);
   const messages = useMessages(supabase, view === "inbox" ? (active?.id ?? null) : null, pilotTick);
   const knowledge = useKnowledge(supabase, view === "contacts" ? (active?.id ?? null) : null, pilotTick);
@@ -315,6 +319,8 @@ function Game(props: { session: SessionState }) {
   };
   const openAttention = (i: AttentionItem) => {
     if (i.view === "inbox" && i.tab) setInboxTab(i.tab as InboxTab);
+    // Domänerna står bland tillgångarna nu.
+    if (i.view === "court" && i.tab === "domains") return goTo("view:businesses#mal-domaner");
     if (i.view === "court" && i.tab) setCourtTab(i.tab as typeof courtTab);
     setView(i.view);
   };
@@ -771,7 +777,6 @@ function Game(props: { session: SessionState }) {
               ["court", "Hovet"],
               ["standing", "Ställning"],
               ["boons", "Tjänster"],
-              ["domains", "Domäner"],
               ...(sheriff.desk ? ([["sheriff", "Sheriff"]] as const) : []),
             ] as const
           ).map(([id, label]) => (
@@ -795,7 +800,8 @@ function Game(props: { session: SessionState }) {
               path={stories.court}
               onChanged={refresh}
               onGo={(to) => {
-                if (to.startsWith("tab:")) setCourtTab(to.slice(4) as typeof courtTab);
+                if (to === "tab:domains") goTo("view:businesses#mal-domaner");
+                else if (to.startsWith("tab:")) setCourtTab(to.slice(4) as typeof courtTab);
                 else if (to.startsWith("view:")) {
                   // view:map#story-x: gå till vyn och sedan till ett ställe i den.
                   const [v, anchor] = to.slice(5).split("#");
@@ -871,7 +877,17 @@ function Game(props: { session: SessionState }) {
             onChanged={refresh}
           />
         )}
-        {courtTab === "domains" && (
+      </>
+    );
+  else if (view === "staff" && staffRoles.length > 0) content = <StaffView client={client} places={places} />;
+  else if (view === "businesses" && active)
+    content = (
+      <RorelserView
+        key={active.id}
+        client={client}
+        characterId={active.id}
+        domains={
+          // Rörelser och domäner är samma sak för spelaren: det hon äger och vad det ger (genomspelningarna 12 dec).
           <DomainsTab
             client={client}
             characterId={active.id}
@@ -880,13 +896,11 @@ function Game(props: { session: SessionState }) {
             economy={social.economy}
             contacts={contacts ?? []}
             onChanged={refresh}
+            hidePurse
           />
-        )}
-      </>
+        }
+      />
     );
-  else if (view === "staff" && staffRoles.length > 0) content = <StaffView client={client} places={places} />;
-  else if (view === "businesses" && active)
-    content = <RorelserView key={active.id} client={client} characterId={active.id} />;
   else if (view === "phone" && active)
     content = (
       <PhoneView

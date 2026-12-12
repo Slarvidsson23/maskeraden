@@ -93,7 +93,7 @@ export function MaktKort(props: {
       )}
       <div className="mk-row" style={{ gap: 6, flexWrap: "wrap" }}>
         <button type="button" className="btn btn-quiet" onClick={() => props.onGo("view:businesses")}>
-          Rörelserna
+          Tillgångar
         </button>
         <button
           type="button"
