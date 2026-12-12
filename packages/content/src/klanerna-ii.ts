@@ -93,7 +93,7 @@ export const VARGARNA_VID_FARJELAGET: Story = {
 
 export const KVINNAN_I_VANTSALEN: Story = {
   id: "kvinnan-i-vantsalen",
-  version: 1,
+  version: 2,
   title: "Kvinnan i väntsalen",
   teaser:
     "Hon som förutsade olyckan sover på samma bänk i Centralstationen varje natt. Hon har sparat en plats åt dig.",
@@ -117,7 +117,7 @@ export const KVINNAN_I_VANTSALEN: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "Hon pratar om tåg och om sin dotter och om en kyrka med fönster som har klistrats igen. Mitt i allt säger hon något om Trapphallen som bara den som har varit där kan veta. Sedan ser hon på dig, helt klar, och säger: ”Säg till fursten att Edith hälsar.”",
+              text: "Hon pratar om tåg och om sin dotter och om en kyrka med fönster som har klistrats igen. Mitt i allt säger hon något om Trapphallen som bara den som har varit där kan veta. Sedan ser hon på dig, helt klar. ”Min dotter bor på Söderport. Hon tror att jag dog i olyckan, och det gjorde jag. Säg till fursten att Edith hälsar. Och om du går förbi Söderport: säg till Maria att jag fortfarande kommer ihåg hennes skor.”",
               effects: [
                 {
                   type: "insight",
@@ -137,7 +137,7 @@ export const KVINNAN_I_VANTSALEN: Story = {
         {
           id: "madness",
           label: "Svara henne i samma ton.",
-          intent: "Möta hennes vansinne med ditt eget.",
+          intent: "Följa hennes logik i stället för din egen.",
           requires: [{ type: "trait", ref: "disciplines.dementation", min: 1 }],
           outcomes: {
             auto: {
