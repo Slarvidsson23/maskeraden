@@ -171,6 +171,11 @@ export interface JournalEntry {
   lines: string[];
 }
 
+/** Har rollen gjort färdigt sin första scen? Nej så länge listan inte har kommit. */
+export function firstSceneDone(stories: readonly Pick<StoryListItem, "status">[] | null): boolean {
+  return !!stories && stories.some((s) => s.status === "resting");
+}
+
 /** Nästa steg i en tråd som väntar på spelaren: det öppna steget med lägst nummer. */
 export function nextThreadStep(stories: StoryListItem[] | null): StoryListItem | null {
   return threadSteps(stories)[0] ?? null;
