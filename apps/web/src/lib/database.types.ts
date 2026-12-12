@@ -2547,14 +2547,14 @@ isOneToOne: false
                   ]
                 },"scenario": {
                   Row: {
-                    "chapters_run": number,"chronicle_id": string,"created_at": string,"end_proposal": string | null,"ended_at": string | null,"fallback_outcome": string | null,"id": string,"is_public": boolean,"kind": string,"max_chapters": number,"outcome_id": string | null,"phase": number,"premise": string,"public_summary": string,"question": string,"resolution_text": string | null,"season_id": string | null,"slug": string,"started_at": string | null,"status": string,"title": string,"updated_at": string
+                    "chapters_run": number,"chronicle_id": string,"created_at": string,"end_proposal": string | null,"ended_at": string | null,"fallback_outcome": string | null,"follows": string | null,"id": string,"is_public": boolean,"kind": string,"max_chapters": number,"outcome_id": string | null,"phase": number,"premise": string,"public_summary": string,"question": string,"resolution_text": string | null,"season_id": string | null,"slug": string,"started_at": string | null,"status": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "chapters_run"?: number,"chronicle_id": string,"created_at"?: string,"end_proposal"?: string | null,"ended_at"?: string | null,"fallback_outcome"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: string,"max_chapters"?: number,"outcome_id"?: string | null,"phase"?: number,"premise"?: string,"public_summary"?: string,"question"?: string,"resolution_text"?: string | null,"season_id"?: string | null,"slug": string,"started_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string
+                    "chapters_run"?: number,"chronicle_id": string,"created_at"?: string,"end_proposal"?: string | null,"ended_at"?: string | null,"fallback_outcome"?: string | null,"follows"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: string,"max_chapters"?: number,"outcome_id"?: string | null,"phase"?: number,"premise"?: string,"public_summary"?: string,"question"?: string,"resolution_text"?: string | null,"season_id"?: string | null,"slug": string,"started_at"?: string | null,"status"?: string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "chapters_run"?: number,"chronicle_id"?: string,"created_at"?: string,"end_proposal"?: string | null,"ended_at"?: string | null,"fallback_outcome"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: string,"max_chapters"?: number,"outcome_id"?: string | null,"phase"?: number,"premise"?: string,"public_summary"?: string,"question"?: string,"resolution_text"?: string | null,"season_id"?: string | null,"slug"?: string,"started_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
+                    "chapters_run"?: number,"chronicle_id"?: string,"created_at"?: string,"end_proposal"?: string | null,"ended_at"?: string | null,"fallback_outcome"?: string | null,"follows"?: string | null,"id"?: string,"is_public"?: boolean,"kind"?: string,"max_chapters"?: number,"outcome_id"?: string | null,"phase"?: number,"premise"?: string,"public_summary"?: string,"question"?: string,"resolution_text"?: string | null,"season_id"?: string | null,"slug"?: string,"started_at"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -4329,6 +4329,9 @@ isOneToOne: false
 "scenario_chapter_tick":
 { Args: { "p_chronicle": string }; Returns: undefined
                            },
+"scenario_follow_on":
+{ Args: { "p_chronicle": string }; Returns: number
+                           },
 "scenario_resolve":
 { Args: { "p_label": string,"p_outcome": string,"p_scenario": string,"p_text": string }; Returns: Json
                            },
@@ -4355,6 +4358,9 @@ isOneToOne: false
                            },
 "season_legacy":
 { Args: { "p_season": string }; Returns: Json
+                           },
+"seed_later_acts":
+{ Args: { "p_chronicle": string }; Returns: boolean
                            },
 "seed_rumor":
 { Args: { "p_chronicle": string,"p_claim": string,"p_reach": number,"p_skip": string,"p_teller": string }; Returns: number
