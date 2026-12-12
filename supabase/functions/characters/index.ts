@@ -108,6 +108,7 @@ import {
   factionLevel,
   absenceLine,
   storyById,
+  npcTime,
 } from "../../../packages/content/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { earnTraits, insightKeys } from "../_shared/fortjanat.ts";
@@ -633,23 +634,31 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
     });
   }
   if (path === "/people") {
-    const [{ data: mem }, { data: facts }, { data: runs }, { data: c }] = await Promise.all([
-      db
-        .from("npc_memory")
-        .select(
-          "attitude, trust, respect, loyalty, marks, beliefs, history, looked_into, updated_at, npc:npc_id (id, slug, name, short_desc, kind)",
-        )
-        .eq("character_id", characterId)
-        .order("updated_at", { ascending: false }),
-      db
-        .from("npc_dossier_fact")
-        .select("npc_id, field, secret_key, body, value, gives, used, learned_at")
-        .eq("character_id", characterId)
-        .order("learned_at"),
-      db.from("story_run").select("story_id").eq("character_id", characterId).eq("status", "done"),
-      db.rpc("character_date", { p_character: characterId }),
-    ]);
+    const [{ data: mem }, { data: facts }, { data: runs }, { data: c }, { data: known }, { data: lore }] =
+      await Promise.all([
+        db
+          .from("npc_memory")
+          .select(
+            "attitude, trust, respect, loyalty, marks, beliefs, history, looked_into, updated_at, npc:npc_id (id, slug, name, short_desc, kind)",
+          )
+          .eq("character_id", characterId)
+          .order("updated_at", { ascending: false }),
+        db
+          .from("npc_dossier_fact")
+          .select("npc_id, field, secret_key, body, value, gives, used, learned_at")
+          .eq("character_id", characterId)
+          .order("learned_at"),
+        db.from("story_run").select("story_id").eq("character_id", characterId).eq("status", "done"),
+        db.rpc("character_date", { p_character: characterId }),
+        // Belägg för vampyrernas tid: bara rollens egna kunskaper och arkivfynd (Perspektiv och vampyrålder, 12 dec).
+        db.from("knowledge_item").select("key, certainty, source_label").eq("character_id", characterId),
+        db.from("lore_fragment").select("lore_id, title").eq("character_id", characterId),
+      ]);
     const done = (runs ?? []).map((r) => r.story_id as string);
+    const evidence = {
+      knowledge: (known ?? []) as { key: string; certainty: string | null; source_label: string | null }[],
+      lore: (lore ?? []) as { lore_id: string; title: string }[],
+    };
     return json({
       people: (mem ?? []).map((m) => {
         const n = m.npc as unknown as {
@@ -706,6 +715,8 @@ async function personas(req: Request, path: string, b: Record<string, unknown>):
           stage,
           stages: ARC_STAGES,
           arc: arc ? arc.arc.slice(0, stage) : [],
+          // Klan, ålder och ämbete hålls isär: ålder i staden är hovets räkning, tiden visas bara med belägg.
+          time: n.kind === "vampire" ? npcTime(n.slug, evidence) : null,
         };
       }),
     });

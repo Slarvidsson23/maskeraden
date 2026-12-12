@@ -35,6 +35,10 @@ export interface MyCharacter {
   true_generation: number | null;
   /** Hovets syn på rollen: ny, gäst, erkänd eller nekad. */
   court_standing?: "newcomer" | "guest" | "recognized" | "denied";
+  /** Hur hovet räknar rollens ålder; inte blodets. */
+  age_tier?: "fledgling" | "neonate" | "ancilla" | "elder";
+  /** Den färdiga rollpersonens begrepp, eller det spelaren skrev. */
+  concept?: string | null;
   /** Det rollen vill, och människan hon inte vill förlora. Väljs en gång, första natten. */
   ambition?: string | null;
   tie_name?: string | null;
