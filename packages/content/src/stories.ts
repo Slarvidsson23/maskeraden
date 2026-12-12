@@ -25,6 +25,7 @@ import { FORSTA_NATTEN } from "./forsta-natten.ts";
 import { SIDOUPPDRAG_PLATSER } from "./sidouppdrag-platser.ts";
 import { ATERBESOK } from "./aterbesok.ts";
 import { DOMEN_OCH_EPILOGER } from "./domen-och-epiloger.ts";
+import { SASONG_II } from "./sasong-ii.ts";
 import { withFollowups } from "./foljder.ts";
 import { UPPRATTELSER } from "./upprattelse.ts";
 import { HARPYORNA } from "./harpyorna.ts";
@@ -500,6 +501,7 @@ const ALL_STORIES: readonly Story[] = [
   ...SIDOUPPDRAG_PLATSER,
   ...ATERBESOK,
   ...DOMEN_OCH_EPILOGER,
+  ...SASONG_II,
   ...UPPRATTELSER,
   ...HARPYORNA,
 ];

@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-123 berättelser, 553 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+129 berättelser, 571 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1070,7 +1070,7 @@ Inga.
 | start | Böj huvudet med de andra. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.domen | – | val |
 | start | Gå fram till Ruth efteråt, inför alla. | ruth, Agnes Wrede, furste, Carl Holm, seneschal, Ruth, Tove Svarte, hovet | Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.domen | – | val |
 | start | Säg högt att domen är fel. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Ingen säger emot furstinnan i hennes eget hov utan att det kostar. | kap.domen | – | val |
-| start | Leta efter mannen i grå rock i folkmassan. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.domen, fortsattning.graa-rocken | varen-i-vinterhamn | val |
+| start | Leta efter mannen i grå rock i folkmassan. | Agnes Wrede, furste, Carl Holm, seneschal, Ruth, Tove Svarte, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att skydda både sitt mandat och en människa vars vittnesmål kan kosta henne det. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | kap.domen, fortsattning.graa-rocken | budg-kajbolaget, varen-i-vinterhamn | val |
 
 ## Epilog: Hovet (epilog-hovet)
 
@@ -1078,7 +1078,7 @@ Inga.
 |---|---|---|---|---|---|---|---|
 | start | Säg till Carl Holm att du vill ha ett ämbete innan nästa vinter. | – | – | – | fortsattning.hovet.ambete | varen-i-vinterhamn | val |
 | start | Be honom skriva så lite om dig som möjligt. | – | – | – | fortsattning.hovet.skugga | varen-i-vinterhamn | val |
-| start | Fråga vem i hovet som har förlorat mest den här vintern. | – | – | – | fortsattning.hovet.allians | varen-i-vinterhamn | val |
+| start | Fråga vem i hovet som har förlorat mest den här vintern. | – | – | – | fortsattning.hovet.allians | budg-norrstrom, varen-i-vinterhamn | val |
 
 ## Epilog: Den du bryr dig om (epilog-bandet)
 
@@ -1111,6 +1111,54 @@ Inga.
 |---|---|---|---|---|---|---|---|
 | start | Gå till hovet och hör vad som sägs om anbuden. | – | – | – | – | – | val |
 | start | Stanna vid kajen en stund till. | – | – | – | – | – | val |
+
+## Anbuden (budg-anbuden)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lyssna på vad som sägs efteråt, i grupperna som bildas. | hovets härold, Carl Holm, seneschal, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | budg.anbuden, budg.tre-anbud | budg-garanten, budg-kajbolaget, budg-kooperativet, budg-norrstrom | val |
+| start | Fråga härolden vem som har lämnat in Kajbolagets anbud. | hovets härold, Carl Holm, seneschal, Tove Svarte, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | budg.anbuden, budg.tre-anbud | budg-garanten, budg-kajbolaget, budg-kooperativet, budg-norrstrom | val |
+
+## Kooperativet (budg-kooperativet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Lova att stå för kooperativet vid hovet. | bo-vik, nadja, Bo Vik, Nadja Ryd | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | Ett löfte vid hovet håller man, eller så kostar det. | budg.kooperativet.lofte | – | val |
+| start | Fråga Nadja vad hon själv får ut av det. | Bo Vik, Nadja Ryd | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | budg.nadjas-skal | – | slag |
+| start | Säg att du inte kan stå för något som inte har pengar bakom sig. | bo-vik, Bo Vik, Nadja Ryd | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. Att Sista Skiftet får vara i fred, och att ingen ny dör första natten. | – | – | – | val |
+
+## Norrströms anbud (budg-norrstrom)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Sätt dig bredvid henne. | tove-svarte, Tove Svarte | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | Den som sitter bredvid en primogen sitter inte längre fritt. | budg.norrstrom.plats | – | val |
+| start | Fråga vad som händer med dem som arbetar i hamnen om Norrström vinner. | Tove Svarte | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | budg.norrstrom-villkor | – | val |
+| start | Tacka, och sätt dig någon annanstans. | Tove Svarte | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | – | – | val |
+
+## Kajbolaget (budg-kajbolaget)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Ta kuvertet. | – | – | Den som tar betalt har sålt något. Det vet han, och snart fler. | budg.kajbolaget.pengar | – | val |
+| start | Fråga honom vad Carl Holm får för pengarna. | – | – | – | budg.holm-bakom | budg-garanten | slag |
+| start | Gå därifrån utan att svara. | – | – | – | – | – | val |
+
+## Garanten (budg-garanten)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Gå i borgen för Hamnkooperativet. | bo-vik, Agnes Wrede, furste, Carl Holm, seneschal, Tove Svarte, mannen i grå rock, hovet | Att lönerna som utlovades betalas, och att kaj 4 får sitt namn tillbaka. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | Kooperativet har inga pengar. Om det sviker är det du som svarar. | budg.garant.kooperativet | budg-arrendet | val |
+| start | Gå i borgen för Rederiet Norrström, och sätt dig bredvid Tove Svarte. | tove-svarte, Agnes Wrede, furste, Carl Holm, seneschal, Tove Svarte, mannen i grå rock, hovet | Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | – | budg.garant.norrstrom | budg-arrendet | val |
+| start | Gå i borgen för Kajbolaget AB. | Agnes Wrede, furste, Carl Holm, seneschal, Tove Svarte, mannen i grå rock, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | – | budg.garant.kajbolaget | budg-arrendet | val |
+| start | Säg högt vem som står bakom Kajbolaget, och vad hovet skrev under 2009. | carl-holm, Agnes Wrede, furste, Carl Holm, seneschal, Tove Svarte, mannen i grå rock, hovet | Att hamnen förblir tyst och att mötet går lugnt. Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | Seneschalen glömmer aldrig. | budg.garant.fursten | budg-arrendet | val |
+| start | Säg att furstinnan själv bör gå i borgen. | Agnes Wrede, furste, Carl Holm, seneschal, Tove Svarte, mannen i grå rock, hovet | Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911. Att hamnen förblir tyst och att mötet går lugnt. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. Att filmen från kaj 4 aldrig når hovet, och att ingen minns hans ansikte. | – | budg.garant.fursten | budg-arrendet | val |
+
+## Den nya arrendatorn (budg-arrendet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Stanna vid grinden en stund och se vem som kommer till skiftet. | – | – | – | budg.arrendet | – | val |
+| start | Gå vidare. Hamnen är någon annans nu. | – | – | – | – | – | val |
 
 ## Det du är skyldig Hassan (upprattelse-hassan-svek)
 
