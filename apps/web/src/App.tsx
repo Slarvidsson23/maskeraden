@@ -666,6 +666,8 @@ function Game(props: { session: SessionState }) {
             onGo={goTo}
             vowsPending={active.kind === "vampire" && !active.vows_chosen_at}
             onFinale={setFinale}
+            finaleItem={item}
+            onFinaleRoute={(id) => setItem(id ? `slut-${id}` : undefined)}
           />
         )}
       </>

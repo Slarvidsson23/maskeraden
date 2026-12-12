@@ -82,3 +82,13 @@ describe("NG1 fokus vid Tillbaka", () => {
     expect((window.history.state as NavOrigin).y).toBe(640);
   });
 });
+
+describe("scenens sista sida har en egen adress (genomspelningarna 12 dec)", () => {
+  it("slut-<id> står i adressen och läses tillbaka", () => {
+    expect(toHash("map", undefined, "slut-kaffe-at-nattvakten")).toBe("#/karta/slut-kaffe-at-nattvakten");
+    expect(fromHash("#/karta/slut-kaffe-at-nattvakten")).toEqual({
+      view: "map",
+      item: "slut-kaffe-at-nattvakten",
+    });
+  });
+});
