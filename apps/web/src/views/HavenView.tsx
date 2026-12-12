@@ -143,10 +143,11 @@ export function HavenView(props: {
       )}
 
       {props.haven && <OfficialHaven haven={props.haven} grounds={props.grounds} busy={busy} call={call} />}
-      {props.sparring}
-      <Train training={props.training} hoursLeft={props.hoursLeft} busy={busy} call={call} />
-      <Routines routines={props.routines} grounds={props.grounds} busy={busy} call={call} />
+      {/* Människorna som arbetar för rollen kommer före övningsrummet: de är en del av motorn (genomspelningen 12 dec). */}
       <RetainersPanel client={props.client} characterId={props.characterId} onChanged={props.onChanged} />
+      <Routines routines={props.routines} grounds={props.grounds} busy={busy} call={call} />
+      <Train training={props.training} hoursLeft={props.hoursLeft} busy={busy} call={call} />
+      {props.sparring}
 
       {props.lore.length > 0 && (
         <>

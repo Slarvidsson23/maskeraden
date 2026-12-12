@@ -10,6 +10,7 @@ import { AppShell, type ViewId } from "./shell/AppShell.tsx";
 import { Toast, type ToastMessage } from "./shell/Toast.tsx";
 import { Lotsen, lotsSeen, markLotsSeen, type TourId } from "./shell/Lotsen.tsx";
 import { NextMoves, nextMoves } from "./views/NastaDrag.tsx";
+import { MaktKort } from "./views/Makten.tsx";
 import { Provstrid } from "./views/Provstrid.tsx";
 import { callFn } from "./lib/api.ts";
 import {
@@ -434,6 +435,18 @@ function Game(props: { session: SessionState }) {
             onGo={goTo}
             syncing={syncing !== null || !compassFresh}
           />
+        }
+        power={
+          active && (
+            <MaktKort
+              client={client}
+              characterId={active.id}
+              capital={capital}
+              nightsLeft={compass ? compass.chapter.nights - compass.chapter.night : null}
+              refresh={tick}
+              onGo={goTo}
+            />
+          )
         }
         preparing={syncing === "night"}
         rest={

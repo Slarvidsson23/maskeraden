@@ -3,6 +3,7 @@
  * som kan börja arbeta för henne. En ghoul behöver blod minst en gång i veckan.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { GHOUL_HUNGER_NIGHTS } from "@maskeraden/rules-engine";
 import { Icon } from "@maskeraden/ui";
 import { useEffect, useState } from "react";
 import { callFn } from "../lib/api.ts";
@@ -46,6 +47,25 @@ const SKILL: Record<Task, string> = { spana: "spana", tjana: "pengar", vakta: "v
 
 function loyaltyWord(l: number): string {
   return l >= 4 ? "trogen" : l >= 3 ? "lojal" : l === 2 ? "tveksam" : l === 1 ? "på väg bort" : "borta";
+}
+
+/** Vad uppdraget ger när det lyckas, så att spelaren vet det innan hon väljer. */
+const TASK_EFFECT: Record<Task | "", string> = {
+  "": "Utan uppdrag väntar hen på besked.",
+  spana: "Lyckas det står något nytt i akten om den du väljer.",
+  tjana: "Lyckas det får du 1 K när du vaknar.",
+  vakta: "Håller undan den som vill slå tillbaka medan du sover.",
+  blod: "Lyckas det har du 2 blod till när du vaknar.",
+};
+
+/** Hur länge en ghoul klarar sig utan blod, i nätter. */
+export function ghoulDeadline(name: string, unfedNights: number): string {
+  const first = name.split(" ")[0];
+  const left = GHOUL_HUNGER_NIGHTS - unfedNights;
+  if (left <= 0)
+    return `${first} har inte fått blod på en vecka. Lojaliteten sjunker varje natt tills hen får.`;
+  if (left === 1) return `${first} behöver blod senast i natt.`;
+  return `${first} behöver blod inom ${left} nätter.`;
 }
 
 export function RetainersPanel(props: {
@@ -101,6 +121,7 @@ export function RetainersPanel(props: {
   return (
     <section aria-labelledby="retainers-heading" style={{ marginTop: 32 }}>
       <h2 id="retainers-heading" className="t-ui-heading">
+        <span id="mal-manniskor" tabIndex={-1} />
         <Icon name="people" className="heading-icon" />
         Dina människor
       </h2>
@@ -126,10 +147,16 @@ export function RetainersPanel(props: {
           <p className="t-prose-small" style={{ margin: "4px 0" }}>
             {r.who}
           </p>
-          {r.last_report && <p className="t-prose-small wait-event">{r.last_report}</p>}
-          {r.kind === "ghoul" && (r.unfed_nights ?? 0) >= 5 && (
-            <p className="t-ui-caption" role="status">
-              {r.name.split(" ")[0]} har inte fått blod på {r.unfed_nights} nätter.
+          {r.last_report && (
+            <p className="t-prose-small wait-event">
+              <span className="t-ui-caption muted">Senast: </span>
+              {r.last_report}
+            </p>
+          )}
+          {/* En ghoul behöver blod inom en vecka; fristen står alltid här, i spelets nätter (genomspelningen 12 dec). */}
+          {r.kind === "ghoul" && (
+            <p className="t-ui-caption" role={(r.unfed_nights ?? 0) >= 5 ? "status" : undefined}>
+              {ghoulDeadline(r.name, r.unfed_nights ?? 0)}
             </p>
           )}
           <div className="mk-row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
@@ -154,6 +181,7 @@ export function RetainersPanel(props: {
                 ))}
               </select>
             </label>
+            <span className="t-ui-caption muted">{TASK_EFFECT[(r.task ?? "") as Task | ""]}</span>
             {r.task === "spana" && (
               <label className="t-ui-caption">
                 på{" "}
@@ -205,59 +233,63 @@ export function RetainersPanel(props: {
         </button>
       )}
       {hiring &&
-        candidates.map((c) => (
-          <article key={c.key} className="mk-card">
-            <div className="t-ui-label">{c.name}</div>
-            <p className="t-prose-small" style={{ margin: "4px 0" }}>
-              {c.who}
-            </p>
-            <div className="t-ui-caption muted">
-              Spana {c.skills.spana} · pengar {c.skills.tjana} · vakta {c.skills.vakta} · blod {c.skills.blod}
-            </div>
-            <div className="mk-row" style={{ gap: 8, flexWrap: "wrap", marginTop: 6 }}>
-              <button
-                type="button"
-                className="btn"
-                disabled={busy}
-                onClick={() =>
-                  void call("recruit", { key: c.key, kind: "servant" }, (d) =>
-                    String(d.yes ?? "Hen tackar ja."),
-                  )
-                }
-              >
-                Anställ · {c.wageK} K, 1 h
-              </button>
-              <button
-                type="button"
-                className="btn btn-quiet"
-                disabled={busy}
-                onClick={() =>
-                  void call(
-                    "recruit",
-                    { key: c.key, kind: "ghoul", approved: true },
-                    (d) => `${String(d.yes ?? "")} Seneschalen skriver in hen. Du står i skuld till honom.`,
-                  )
-                }
-              >
-                Gör till ghoul, med hovets godkännande · 1 blod, en tjänst
-              </button>
-              <button
-                type="button"
-                className="btn btn-quiet"
-                disabled={busy}
-                onClick={() =>
-                  void call(
-                    "recruit",
-                    { key: c.key, kind: "ghoul", approved: false },
-                    (d) => `${String(d.yes ?? "")} Ingen vid hovet vet om det. Än.`,
-                  )
-                }
-              >
-                Gör till ghoul i hemlighet · 1 blod
-              </button>
-            </div>
-          </article>
-        ))}
+        // Den som redan arbetar för rollen står inte kvar bland dem som kan börja.
+        candidates
+          .filter((c) => !active.some((r) => r.name === c.name))
+          .map((c) => (
+            <article key={c.key} className="mk-card">
+              <div className="t-ui-label">{c.name}</div>
+              <p className="t-prose-small" style={{ margin: "4px 0" }}>
+                {c.who}
+              </p>
+              <div className="t-ui-caption muted">
+                Spana {c.skills.spana} · pengar {c.skills.tjana} · vakta {c.skills.vakta} · blod{" "}
+                {c.skills.blod}
+              </div>
+              <div className="mk-row" style={{ gap: 8, flexWrap: "wrap", marginTop: 6 }}>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={busy}
+                  onClick={() =>
+                    void call("recruit", { key: c.key, kind: "servant" }, (d) =>
+                      String(d.yes ?? "Hen tackar ja."),
+                    )
+                  }
+                >
+                  Anställ · {c.wageK} K, 1 h
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  disabled={busy}
+                  onClick={() =>
+                    void call(
+                      "recruit",
+                      { key: c.key, kind: "ghoul", approved: true },
+                      (d) => `${String(d.yes ?? "")} Seneschalen skriver in hen. Du står i skuld till honom.`,
+                    )
+                  }
+                >
+                  Gör till ghoul, med hovets godkännande · 1 blod, en tjänst
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  disabled={busy}
+                  onClick={() =>
+                    void call(
+                      "recruit",
+                      { key: c.key, kind: "ghoul", approved: false },
+                      (d) => `${String(d.yes ?? "")} Ingen vid hovet vet om det. Än.`,
+                    )
+                  }
+                >
+                  Gör till ghoul i hemlighet · 1 blod
+                </button>
+              </div>
+            </article>
+          ))}
     </section>
   );
 }

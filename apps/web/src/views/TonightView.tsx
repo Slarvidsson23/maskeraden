@@ -47,6 +47,8 @@ export function TonightView(props: {
   chapter?: React.ReactNode;
   /** Höger marginal: bandet, löftena och människan. Kalendern och vilan läggs till under. */
   margin?: React.ReactNode;
+  /** Makten: rörelserna, kapitalet och människorna som arbetar för rollen. */
+  power?: React.ReactNode;
   /** Kapitlets natt, för överrubriken. */
   chapterNight?: { night: number; nights: number } | null;
   /** Säsongen som pågår. Utan säsong visas bara kapitlet. */
@@ -150,6 +152,7 @@ export function TonightView(props: {
           </aside>
           <aside className="natt-marginal" aria-label="Marginalen">
             {props.margin}
+            {props.power}
             {calendar}
             <NewsFeed news={props.paper ?? []} />
             {props.rest && (

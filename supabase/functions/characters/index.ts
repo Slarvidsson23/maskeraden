@@ -1188,6 +1188,9 @@ async function retainersWork(db: ReturnType<typeof serviceClient>, characterId: 
         }
       }
     }
+    // Det uppdraget gav står i rapporten, så att saldot går att följa (genomspelningarna 12 dec).
+    if (capitalK > 0) text += ` (+${capitalK} K)`;
+    if (blood > 0) text += ` (+${blood} blod)`;
     if (out.lost) text = `${r.name} har slutat arbeta för dig. Hen lämnade nyckeln på bordet.`;
     await db.rpc("retainer_report", {
       p_character: characterId,
