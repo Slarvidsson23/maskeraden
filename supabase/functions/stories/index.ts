@@ -28,7 +28,8 @@ import {
   EMPTY_WORLD,
   meets,
   generationLimits,
-  innerVoice,
+  innerVoices,
+  aftermathLine,
   isDenied,
   personalize,
   resultNotes,
@@ -70,7 +71,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     db
       .from("character")
       .select(
-        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat",
+        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat, concept",
       )
       .eq("id", characterId)
       .single(),
@@ -123,6 +124,9 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       insights: (insights ?? []).map((i) => i.key as string),
       vows: (vows ?? []).map((v) => v.key as string),
       brokenVows: (broken ?? []).map((v) => v.key as string),
+      // Det inre livet: naturen och livet innan färgar rösterna.
+      nature: (s.nature as string | null) ?? null,
+      concept: (c.concept as string | null) ?? null,
     },
     bloodMax: generationLimits(c.temp_generation ?? c.true_generation ?? 13).maxBlood,
     chronicleId: c.chronicle_id,
@@ -228,8 +232,22 @@ Deno.serve(async (req) => {
       perspective: story.perspective ?? null,
       // Underlaget står kvar tills första repliken är sagd.
       brief: log.length === 0 ? (story.brief ?? null) : null,
-      // En inre röst tar ordet. Samma steg ger samma röst, också efter en omladdning.
-      voice: innerVoice(ctx, `${run.id}:${run.node_id}`),
+      // De inre rösterna i underlagets ordning: oftast en, ibland två mot varandra. Samma steg ger samma röster,
+      // också efter en omladdning, och det som sades i scenens tidigare steg sägs inte igen.
+      ...(() => {
+        const recent = log
+          .map((l) => l.from)
+          .filter((f): f is string => !!f)
+          .flatMap((f) =>
+            innerVoices(ctx, { node: story.nodes[f], seed: `${run.id}:${f}` }).map((v) => v.line),
+          );
+        const voices = innerVoices(ctx, {
+          node: story.nodes[run.node_id],
+          seed: `${run.id}:${run.node_id}`,
+          recent,
+        });
+        return { voice: voices[0] ?? null, voices };
+      })(),
       ...view,
     };
   };
@@ -775,6 +793,14 @@ Deno.serve(async (req) => {
           ...step.effects.flatMap((e) => (e.type === "business" ? [e.note] : [])),
         ],
         conscience: step.conscience ? step.conscience.result : null,
+        // Efteråt: den som skadade någon får en rad om det, också när samvetet inte prövades (det inre livet).
+        after: (() => {
+          if (r.replay || (step.conscience && step.conscience.result !== "held")) return null;
+          const hurt = step.effects.find((e) => e.type === "affected" && e.kind === "skada");
+          if (!hurt || hurt.type !== "affected") return null;
+          const v = aftermathLine(after?.ctx ?? L!.ctx, hurt.person, step.conscience?.result === "held");
+          return { name: v.name, line: v.line };
+        })(),
         beast: step.beast,
         current: !r.done && after && run ? viewOf(run as Run, after.ctx) : null,
         opened,

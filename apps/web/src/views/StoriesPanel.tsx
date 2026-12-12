@@ -21,6 +21,8 @@ const RESULT_TEXT: Record<string, string> = {
   botch: "Det går riktigt illa.",
 };
 
+/** Rösterna som drar mot blodet får en egen, mörkare ton (designsystemets blod). */
+const HUNGER_VOICES = new Set(["Hungern", "Odjuret"]);
 /** Stories i staden och den som pågår. Följderna blir verkliga: blod, spår, Exponering och rykten. */
 export function StoriesPanel(props: {
   client: SupabaseClient;
@@ -75,6 +77,7 @@ export function StoriesPanel(props: {
   const [error, setError] = useState<string | null>(null);
   const [echo, setEcho] = useState<string | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
+  const [afterLine, setAfterLine] = useState<{ name: string; line: string } | null>(null);
   // Berättelserna som var öppna när den förra slutade: det som har tillkommit sedan är vägen vidare.
   const [before, setBefore] = useState<Set<string> | null>(null);
   // Vägarna vidare som servern sa att valet öppnade. Saknas de (ett äldre svar) jämförs listan före och efter.
@@ -108,6 +111,8 @@ export function StoriesPanel(props: {
       setFinale(false);
       setEcho(null);
       setNotes([]);
+      setAfterLine(null);
+      setAfterLine(null);
       setBefore(null);
       setOpened(null);
     }
@@ -171,6 +176,7 @@ export function StoriesPanel(props: {
     setError(null);
     setEcho(null);
     setNotes([]);
+    setAfterLine(null);
     setBefore(null);
     setOpened(null);
     const r = await callFn<{ current: StoryView }>(
@@ -206,6 +212,8 @@ export function StoriesPanel(props: {
       text: string | null;
       done: boolean;
       notes?: string[];
+      /** Efteråt: en rad om den rollen skadade, också när samvetet inte prövades. */
+      after?: { name: string; line: string } | null;
       current: StoryView | null;
       /** Det som valet öppnade, enligt servern. */
       opened?: StoryListItem[];
@@ -230,6 +238,7 @@ export function StoriesPanel(props: {
       : null;
     setEcho([roll, r.data.text].filter(Boolean).join(" ") || null);
     setNotes(r.data.notes ?? []);
+    setAfterLine(r.data.after ?? null);
     if (r.data.done) {
       setBefore(new Set((props.stories ?? []).filter((s) => s.status === "open").map((s) => s.id)));
       setOpened(r.data.opened ?? null);
@@ -274,6 +283,7 @@ export function StoriesPanel(props: {
     if (!r.ok) return setError(r.error.detail);
     setEcho(null);
     setNotes([]);
+    setAfterLine(null);
     props.setCurrent(r.data.current);
   }
 
@@ -296,6 +306,7 @@ export function StoriesPanel(props: {
       "Du går därifrån. Det som redan har hänt står kvar. Du kan fortsätta där du slutade utan att betala timmarna igen.",
     );
     setNotes([]);
+    setAfterLine(null);
     props.setCurrent(null);
     props.onDone();
   }
@@ -325,6 +336,7 @@ export function StoriesPanel(props: {
   function closeResult() {
     setEcho(null);
     setNotes([]);
+    setAfterLine(null);
     setBefore(null);
     setOpened(null);
     if (finale) {
@@ -334,7 +346,7 @@ export function StoriesPanel(props: {
     }
     setFinale(false);
   }
-  const resultCard = (echo || notes.length > 0) && (
+  const resultCard = (echo || notes.length > 0 || afterLine) && (
     <div
       ref={result}
       id={finale && finaleId ? `slut-${finaleId}` : undefined}
@@ -352,6 +364,11 @@ export function StoriesPanel(props: {
       {echo && (
         <p className="t-prose" style={{ margin: "6px 0" }}>
           <PeopleText text={echo} people={people} onOpen={(slug) => props.onGo?.(`person:${slug}`)} />
+        </p>
+      )}
+      {afterLine && (
+        <p className="inner-voice voice-efterat t-prose-small" style={{ maxWidth: "65ch" }}>
+          <span className="t-ui-label">{afterLine.name}:</span> <i>{afterLine.line}</i>
         </p>
       )}
       {notes.length > 0 && (
@@ -461,11 +478,15 @@ export function StoriesPanel(props: {
                 ))}
               </aside>
             )}
-            {c.voice && (
-              <p className={`inner-voice voice-${c.voice.id} t-prose-small`} style={{ maxWidth: "65ch" }}>
-                <span className="t-ui-label">{c.voice.name}:</span> <i>{c.voice.line}</i>
+            {(c.voices ?? (c.voice ? [c.voice] : [])).map((v) => (
+              <p
+                key={`${v.id}:${v.line}`}
+                className={`inner-voice voice-${v.id.replace(/[^a-z-]/g, "-")}${HUNGER_VOICES.has(v.name) ? " inner-hunger" : ""} t-prose-small`}
+                style={{ maxWidth: "65ch" }}
+              >
+                <span className="t-ui-label">{v.name}:</span> <i>{v.line}</i>
               </p>
-            )}
+            ))}
             <ol
               className="mk-col scen-val"
               style={{ gap: 10, padding: 0, listStyle: "none" }}

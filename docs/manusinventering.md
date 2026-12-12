@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-116 berättelser, 519 val. 26 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+117 berättelser, 532 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -759,11 +759,21 @@ Inga.
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
 | start | Sätt dig långt fram och se ut genom fönstret. | – | – | Misslyckas du tar Odjuret över. | nattbussen.lat-honom-sova | – | slag |
-| start | Sätt dig bredvid honom och drick lite, försiktigt, medan han sover. | Mannen på nattbussen | Att komma hem efter passet. | Vaknar han måste du välja igen. Synd 7: Att ta från någon som sover och inte kan säga nej | nattbussen.sov | – | samvete |
+| start | Bestäm dig för att inte röra honom, och håll fast vid det vad det än kostar. | – | – | Kostar 1 Vilja. Det håller, men du är lika hungrig efteråt. | nattbussen.viljan | – | val |
+| start | Gå fram och prata med Aron om operan. | – | – | Går samtalet trögt hamnar du där bak igen. | nattbussen.operan | – | slag |
+| start | Väck honom och fråga om han behöver hjälp. | Mannen på nattbussen | Att komma hem efter passet. | Du kommer nära. | nattbussen.vackt | – | slag |
+| start | Sätt dig bredvid honom och drick lite, försiktigt, medan han sover. | Mannen på nattbussen | Att komma hem efter passet. | Vaknar han måste du välja igen. Synd 7: Att ta från någon som sover och inte kan säga nej | nattbussen.sov, nattbussen.aron-fragar | operan-pa-linje-9 | samvete |
 | start | Kliv av vid nästa hållplats och gå hem hungrig. | – | – | – | – | – | val |
+| near | Res dig och gå längst fram. Håll fast vid det. | – | – | Kostar 1 Vilja. | nattbussen.viljan | – | val |
+| near | Drick lite, försiktigt, medan han sover. | Mannen på nattbussen | Att komma hem efter passet. | Vaknar han måste du välja igen. Synd 7: Att ta från någon som sover och inte kan säga nej | nattbussen.sov, nattbussen.aron-fragar | operan-pa-linje-9 | samvete |
+| near | Kliv av vid nästa hållplats. | – | – | – | – | – | val |
+| woke | Stanna hos honom tills han är lugn, och se till att han kommer hem. | Mannen på nattbussen | Att komma hem efter passet. | Aron ser dig, och han kommer att minnas ditt ansikte. | nattbussen.stannade-kvar | – | val |
+| woke | Berätta så mycket av sanningen som du vågar: att du är sjuk och inte ville honom illa. | – | – | Han kan förstå mer än du vill. | nattbussen.sanningen | – | slag |
 | woke | Säg att han svimmade och att du hjälpte honom. | – | – | – | – | – | slag |
+| woke | Se honom i ögonen och säg åt honom att glömma. | – | – | Du tar något från honom igen. | – | – | slag |
+| woke | Kliv av vid nästa hållplats och försvinn. | – | – | – | – | – | val |
 | woke | Håll för hans mun tills han slutar kämpa emot. | Mannen på nattbussen | Att komma hem efter passet. | Synd 6: Att nästan kväva någon som var försvarslös | nattbussen.tystad | – | samvete |
-| frenzy | Riv dig loss och spring mot dörren. | – | – | – | – | – | slag |
+| frenzy | Riv dig loss och spring mot dörren. | – | – | – | nattbussen.aron-fragar | operan-pa-linje-9 | slag |
 | after | Ring 112 från hans telefon och stanna tills ambulansen kommer. | – | – | Någon kommer att se dig. | nattbussen.stannade | – | val |
 | after | Gå av och lämna honom där. Någon hittar honom. | Mannen på nattbussen | Att komma hem efter passet. | Synd 6: Att tömma ett byte och lämna det | nattbussen.lamnad | – | samvete |
 
@@ -1044,6 +1054,14 @@ Inga.
 | start | Ställ dig bredvid kvinnan med gafflarna och hjälp till. | Kenneth | Att maten når dem den är till för, vad tullen än säger. | – | kenneth.avstand | – | val |
 | start | Fråga Kenneth om mannen som stod sist i kön. | Leif | Att bli frisk nog att stå i kön igen, utan att behöva tacka någon. | – | kenneth.leif | upprattelse-kenneth-kon | val |
 | start | Gå förbi utan att stanna. | – | – | – | – | – | val |
+
+## Operan på linje 9 (operan-pa-linje-9)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| start | Be Aron hälsa att du är ledsen för det som hände, och lämna ditt nummer. | Mannen på nattbussen | Att komma hem efter passet. | Ett nummer går att ringa. | nattbussen.ursakt | – | val |
+| start | Säg att han svimmade, och att du bara råkade sitta närmast. | – | – | – | – | – | slag |
+| start | Säg att du inte var med. | – | – | – | – | – | val |
 
 ## Det du är skyldig Hassan (upprattelse-hassan-svek)
 

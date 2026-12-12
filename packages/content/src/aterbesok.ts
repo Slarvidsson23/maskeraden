@@ -430,4 +430,111 @@ export const KENNETH_VID_LANDGANGEN: Story = {
   },
 };
 
-export const ATERBESOK: readonly Story[] = [DEN_ANDRA_MUGGEN, JONAS_PA_NATTSKIFTET, KENNETH_VID_LANDGANGEN];
+/**
+ * Två nätter efter nattbussen (underlaget om det inre livet, 12 december): föraren känner igen rollen, och mannen
+ * som blev dålig har frågat efter någon som vet. En liten scen som ger det som hände betydelse resten av kapitlet.
+ */
+export const OPERAN_PA_LINJE_9: Story = {
+  id: "operan-pa-linje-9",
+  version: 1,
+  title: "Operan på linje 9",
+  teaser: "Du hör operasången innan du ser bussen. Föraren känner igen dig.",
+  type: "street",
+  register: "street",
+  area: "soderport",
+  themes: [],
+  hours: 1,
+  cooldown: "once",
+  requires: [{ type: "flag", key: "nattbussen.aron-fragar" }],
+  entry: "start",
+  nodes: {
+    start: {
+      id: "start",
+      text: "Du hör operasången innan du ser bussen. Aron känner igen dig när du kliver på. ”Du var väl med häromnatten? Han som blev dålig har hört av sig till bolaget. Han undrade om någon visste vad som hände.” Föraren väntar på att du ska svara. Bakom honom sitter en kvinna och sover med huvudet mot rutan.",
+      variants: [
+        {
+          when: [{ type: "insight", key: "nattbussen.stannade-kvar" }],
+          text: "Du hör operasången innan du ser bussen. Aron känner igen dig när du kliver på och sänker radion. ”Det var du som stannade med honom. Han har hört av sig till bolaget. Han ville tacka den som följde honom hem, och fråga vad det var som hände.” Föraren väntar på att du ska svara.",
+        },
+      ],
+      inner: [
+        {
+          voice: "Minnet",
+          tier: "minne",
+          text: "Du minns ljudet han gjorde när han vaknade.",
+        },
+        {
+          voice: "Hungern",
+          tier: "kontroll",
+          when: [{ type: "hunger", max: 3 }],
+          text: "Kvinnan bakom honom sover. Precis som han gjorde.",
+        },
+      ],
+      choices: [
+        {
+          id: "sorry",
+          label: "Be Aron hälsa att du är ledsen för det som hände, och lämna ditt nummer.",
+          intent: "Låta honom veta att någon brydde sig, utan att säga vad du är.",
+          risk: "Ett nummer går att ringa.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Aron skriver numret på baksidan av en färdbiljett och stoppar den i bröstfickan. ”Jag säger det”, säger han, och sedan sjunger han samma rad igen, den han aldrig kommer förbi. Den här gången sjunger han den till slut.",
+              effects: [
+                {
+                  type: "affected",
+                  person: "Mannen på nattbussen",
+                  key: "nattbussen.ursakt",
+                  kind: "hjalp",
+                  place: "sodra-torget",
+                  note: "Han fick veta att någon brydde sig om hur det gick. Det var mer än han väntade sig.",
+                },
+                {
+                  type: "insight",
+                  key: "nattbussen.ursakt",
+                  title: "Någon frågade",
+                  text: "Han frågade efter den som visste. Du svarade så gott du kunde.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "lie",
+          label: "Säg att han svimmade, och att du bara råkade sitta närmast.",
+          intent: "Hålla fast vid det han redan tror.",
+          roll: { pool: ["attributes.manipulation", "abilities.subterfuge"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "”Det trodde jag också”, säger Aron. ”Han jobbar för mycket.” Han ser på dig en sekund för länge, och sedan på vägen igen.",
+            },
+            failure: {
+              next: "END",
+              text: "”Svimmade”, säger Aron. ”Ja.” Han säger inget mer på hela vägen, och han sjunger inte heller.",
+              effects: [{ type: "trace", kind: "witness", severity: 1 }],
+            },
+          },
+        },
+        {
+          id: "notme",
+          label: "Säg att du inte var med.",
+          intent: "Göra det till någon annans fråga.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Aron nickar långsamt. ”Då är det någon som är lik dig.” Du kliver av vid nästa hållplats, fast det inte är din.",
+            },
+          },
+        },
+      ],
+    },
+  },
+};
+
+export const ATERBESOK: readonly Story[] = [
+  DEN_ANDRA_MUGGEN,
+  JONAS_PA_NATTSKIFTET,
+  KENNETH_VID_LANDGANGEN,
+  OPERAN_PA_LINJE_9,
+];

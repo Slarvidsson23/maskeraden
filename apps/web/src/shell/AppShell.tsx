@@ -1,3 +1,4 @@
+import { hungerStage } from "@maskeraden/rules-engine";
 import { ClanMark, type Clan } from "@maskeraden/ui";
 import { BUILD_ID } from "../lib/bygg.ts";
 import type { ReactNode } from "react";
@@ -168,6 +169,10 @@ export function AppShell(props: {
             ●
           </span>{" "}
           Blod {character.blood.current} av {character.blood.max}
+          {/* Hungern i ord (det inre livet): bara när den märks, så att raden förblir lugn när rollen är mätt. */}
+          {hungerStage(character.blood.current, character.blood.max).level <= 7 && (
+            <span className="muted"> · {hungerStage(character.blood.current, character.blood.max).name}</span>
+          )}
         </span>
       )}
       {hours && <span>{hours}</span>}

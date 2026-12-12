@@ -1176,6 +1176,10 @@ button.mk-card:hover,
 .inner-voice i {
   font-family: var(--mk-font-prose, inherit);
 }
+/* Hungern och Odjuret: blodets färg på namnet, texten lika läsbar som de andra rösterna. */
+.inner-voice.inner-hunger .t-ui-label {
+  color: var(--blood-text);
+}
 
 /* Erbjudanden mellan spelare: villkoren citeras som de skrevs. */
 .offer-form summary {
