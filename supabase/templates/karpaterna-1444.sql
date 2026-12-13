@@ -46,3 +46,14 @@ values ('01938000-0000-7000-8001-000000000401', '01938000-0000-7000-8001-0000000
         '01938000-0000-7000-8001-000000000301', '01938000-0000-7000-8001-000000000303', 2, 'fot', 2,
         'vagen-till-borgen')
 on conflict do nothing;
+
+-- Akt II (G7): Lejonets värdshus, där konspiratörerna gömmer sig, och S:t Timoteus kloster, där Japheth och
+-- Cappadocius väntar. Båda är dolda tills berättelsen för rollen dit.
+insert into public.place (id, chronicle_id, slug, name, kind, visibility, mood, region_id) values
+  ('01938000-0000-7000-8001-000000000304', '01938000-0000-7000-8001-000000000001', 'lejonet',
+   'Lejonets värdshus', 'permanent', 'hidden', 'Små talgljus, nya halmstrån på golvet och en värd som inte ser upp.',
+   '01938000-0000-7000-8001-000000000201'),
+  ('01938000-0000-7000-8001-000000000305', '01938000-0000-7000-8001-000000000001', 'klostret',
+   'S:t Timoteus kloster', 'permanent', 'hidden', 'Örter, silvervita blommor i månskenet och mässande röster.',
+   '01938000-0000-7000-8001-000000000201')
+on conflict do nothing;

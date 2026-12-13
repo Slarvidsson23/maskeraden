@@ -8,6 +8,7 @@
  */
 import type { Story } from "../../../rules-engine/src/index.ts";
 import { MIDDAGEN } from "./middagen.ts";
+import { BORGEN, LEJONET } from "./borgen.ts";
 
 /** Resescenen mellan värdshuset och borgen. Startas av vägen, och slutar med att rollen är framme eller vänder. */
 export const VAGEN_TILL_BORGEN: Story = {
@@ -137,7 +138,7 @@ export const VAGEN_TILL_BORGEN: Story = {
   },
 };
 
-export const KARPATERNA_STORIES: readonly Story[] = [VAGEN_TILL_BORGEN, MIDDAGEN];
+export const KARPATERNA_STORIES: readonly Story[] = [VAGEN_TILL_BORGEN, MIDDAGEN, BORGEN, LEJONET];
 
 /** Platserna i Karpaterna 1444, med samma slug som i mallen (supabase/templates/karpaterna-1444.sql). */
 export const KARPATERNA_PLACES: Readonly<
@@ -151,4 +152,16 @@ export const KARPATERNA_PLACES: Readonly<
   },
   herresatet: { slug: "herresatet", name: "Herresätet", area: "karpaterna", where: "tre timmar in i skogen" },
   borgen: { slug: "borgen", name: "Borgen ovanför passet", area: "karpaterna", where: "ovanför passet" },
+  lejonet: {
+    slug: "lejonet",
+    name: "Lejonets värdshus",
+    area: "karpaterna",
+    where: "en natts färd från borgen",
+  },
+  klostret: {
+    slug: "klostret",
+    name: "S:t Timoteus kloster",
+    area: "karpaterna",
+    where: "bland trädgårdarna i dalen",
+  },
 };

@@ -7,6 +7,24 @@ import { NPCS } from "./npcs.ts";
 
 export const WANTS: Readonly<Record<string, string>> = {
   // Giovannikrönikan, del I (G4).
+  Hardestadt: "Att de fredlösa brinner, och att äran för det blir hans och ingen annans.",
+  "Mästarinnan Fanchon":
+    "Att inget som går att använda slösas bort, och att det som används binds till henne.",
+  "Josef von Bauren": "Att Grundarnas förbund håller, och att ingen ser för noga på hur.",
+  "Rafael de Corazón": "Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet.",
+  "Milov Petrenkov": "Att förrädare dör, fort, innan de hinner förråda igen.",
+  Camilla: "Att kvällen inte blir tråkig.",
+  "Adana de Sforza": "Att se åt vilket håll de andra lutar innan hon säger något.",
+  "Durga Syn": "Att de tretton får spela den roll hon har sett i blodet, vad den än är.",
+  "en gammal kvinna": "Att de tretton får spela den roll hon har sett i blodet, vad den än är.",
+  Roderigo: "Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar.",
+  "Claudius Giovanni": "Att Cappadocius själ blir hans, och att ingen hinner hejda honom.",
+  Lothar: "Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida.",
+  "din skapare": "Att barnet hen gjorde i panik inte blir ett hot.",
+  Japheth: "Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta.",
+  Cappadocius: "Att få veta vad döden är, också om det kostar honom livet.",
+  Stråtrövaren:
+    "Att få gå hem med livet i behåll, och att aldrig mer ta betalt av en man med ärr i ansiktet.",
   "Jadvigas tjänare":
     "Att överleva kvällen utan att bli den som piskas, och att någon minns att han hette något.",
   "Agnes Wrede": "Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911.",
