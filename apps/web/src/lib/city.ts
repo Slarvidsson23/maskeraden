@@ -286,21 +286,26 @@ export function useStories(client: SupabaseClient | null, characterId: string | 
   const reload = useCallback(async () => {
     if (!client || !characterId) return;
     const mine = ++seq.current;
-    const [l, c] = await Promise.all([
-      callFn<{ stories: StoryListItem[]; receipt?: ChapterReceipt | null; court?: CourtPath }>(
-        client,
-        "stories/list",
-        {},
-        { characterId },
-      ),
-      callFn<{ current: StoryView | null }>(client, "stories/current", {}, { characterId }),
-    ]);
+    // Listan bär den pågående storyn, så ett anrop räcker: servern läser rollens läge en gång i stället för två.
+    const l = await callFn<{
+      stories: StoryListItem[];
+      receipt?: ChapterReceipt | null;
+      court?: CourtPath;
+      current?: StoryView | null;
+    }>(client, "stories/list", {}, { characterId });
     if (mine !== seq.current) return;
     if (l.ok) {
       setStories(l.data.stories);
       setReceipt(l.data.receipt ?? null);
       setCourt(l.data.court ?? null);
     }
+    if (l.ok && l.data.current !== undefined) {
+      setCurrent(l.data.current);
+      return;
+    }
+    // En server som ännu inte skickar med den pågående storyn (under en driftsättning) frågas för sig.
+    const c = await callFn<{ current: StoryView | null }>(client, "stories/current", {}, { characterId });
+    if (mine !== seq.current) return;
     if (c.ok) setCurrent(c.data.current);
   }, [client, characterId]);
   useEffect(() => {
