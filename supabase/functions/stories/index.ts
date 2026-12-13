@@ -1,5 +1,5 @@
 // Stories: korta berättelser som kostar nattens timmar och lämnar verkliga följder i staden.
-//   POST /stories/list     Alla stories rollpersonen kan se, med läge (öppen, vilar, pågår)
+//   POST /stories/list     Alla stories rollpersonen kan se, med läge (öppen, vilar, pågår), och den pågående storyn
 //   POST /stories/current  Den pågående storyn, med nodens text och val
 //   POST /stories/start    { storyId }    Ett samtal går bara att börja där bifiguren står
 //   POST /stories/choose   { runId, choiceId, revision, key }   key gör valet idempotent
@@ -204,21 +204,35 @@ Deno.serve(async (req) => {
     return new Response("ok", { headers: corsHeaders });
   }
   if (req.method !== "POST") return problem("BAD_REQUEST", "Bara POST.");
+  // Varje svar bär sin tidtagning (Server-Timing): behörigheten och läsningen före det vägen själv gör.
+  const clock = timer();
+  const path = subpath(req, "stories");
+  const res = await handle(req, path, clock);
+  clock.done(`stories${path}`);
+  return clock.withTiming(res, "append");
+});
+
+async function handle(req: Request, path: string, clock: ReturnType<typeof timer>): Promise<Response> {
   const characterId = await requireOwnCharacter(req);
   if (!characterId) return problem("NOT_FOUND", "Rollpersonen finns inte.");
   const b = await readJson(req);
   if (!b) return problem("BAD_REQUEST", "Ogiltig JSON.");
+  clock.mark("behorighet");
   const db = serviceClient();
-  const path = subpath(req, "stories");
-  let L = await load(db, characterId);
+  // Rollens läge, hennes stories och områdenas namn beror inte av varandra och hämtas samtidigt.
+  const [loaded, { data: runs }, { data: areaRows }] = await Promise.all([
+    load(db, characterId),
+    db
+      .from("story_run")
+      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
+      .eq("character_id", characterId)
+      .order("started_at", { ascending: false })
+      .limit(100),
+    db.from("area").select("slug, name"),
+  ]);
+  let L = loaded;
   if (!L) return problem("NOT_FOUND", "Rollpersonen finns inte.");
-
-  const { data: runs } = await db
-    .from("story_run")
-    .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
-    .eq("character_id", characterId)
-    .order("started_at", { ascending: false })
-    .limit(100);
+  clock.mark("lasning");
   const active = runs?.find((r) => r.status === "active") ?? null;
 
   type Run = NonNullable<typeof runs>[number];
@@ -270,7 +284,6 @@ Deno.serve(async (req) => {
   };
   const currentView = () => (active ? viewOf(active, L!.ctx) : null);
 
-  const { data: areaRows } = await db.from("area").select("slug, name");
   const areaName = new Map((areaRows ?? []).map((a) => [a.slug as string, a.name as string]));
   /** En berättelse som spelaren ser den i listan och bland vägarna vidare. */
   const listItem = (
@@ -331,6 +344,8 @@ Deno.serve(async (req) => {
       hereNow(db, characterId),
     ]);
     return json({
+      // Den pågående storyn följer med, så att en laddning av sidan räcker med ett anrop (och en läsning).
+      current: currentView(),
       // Kapitlets kvitto, när kaj 4 är avgjort och rollen hade en avsikt med det.
       receipt: kaj4Receipt(L.ctx),
       // Vägen in i hovet: Toves bok och Alvas presentation. Den formella presentationen läses ur rollen.
@@ -840,7 +855,7 @@ Deno.serve(async (req) => {
   }
 
   return problem("NOT_FOUND", "Okänd väg.");
-});
+}
 
 /**
  * Tidtagning för ett anrop: varje del får sitt mått. Svaret bär måtten i Server-Timing, och ett anrop som tar mer än
@@ -864,14 +879,18 @@ function timer() {
           `långsamt: ${label} ${Math.round(total)} ms (${parts.map((p) => `${p.name} ${Math.round(p.ms)}`).join(", ")})`,
         );
     },
-    withTiming(res: Response): Response {
+    /** "append" lägger måtten efter dem som redan finns, så att ett inre mått (valets delar) står kvar. */
+    withTiming(res: Response, how: "set" | "append" = "set"): Response {
       const total = performance.now() - start;
-      res.headers.set(
-        "Server-Timing",
-        [...parts.map((p) => `${slug(p.name)};dur=${p.ms.toFixed(0)}`), `total;dur=${total.toFixed(0)}`].join(
-          ", ",
-        ),
-      );
+      const value = [
+        ...parts.map((p) => `${slug(p.name)};dur=${p.ms.toFixed(0)}`),
+        `${how === "append" ? "hela" : "total"};dur=${total.toFixed(0)}`,
+      ].join(", ");
+      try {
+        res.headers[how]("Server-Timing", value);
+      } catch {
+        // Ett svar med låsta rubriker (till exempel ett omdirigerat) får gå utan mått.
+      }
       return res;
     },
   };
