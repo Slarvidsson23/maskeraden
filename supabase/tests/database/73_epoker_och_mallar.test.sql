@@ -3,14 +3,14 @@
 begin;
 select plan(22);
 
-select is((select count(*)::int from public.era), 4, 'fyra epoker');
+select is((select count(*)::int from public.era), 5, 'fem epoker');
 select ok(not exists (select 1 from public.chronicle ch where not exists
             (select 1 from public.rule_profile rp where rp.chronicle_id = ch.id)), 'varje krönika har en regelprofil');
 select is((select era from public.chronicle where slug = 'vinterhamn'), 'nutid', 'Vinterhamn är nutid');
 select is(public.chronicle_modules('01938000-0000-7000-8000-000000000001'),
           '{"phone": true, "news": "tidning", "currency": "K", "businesses": true, "court": true, "hunting": true, "calendar": "veckor"}'::jsonb,
           'och har alla moduler på');
-select is((select array_agg(slug order by slug) from public.world_template), array['europa-1666', 'karpaterna-1444', 'viktoriansk-1848', 'vinterhamn'],
+select is((select array_agg(slug order by slug) from public.world_template), array['boston-1929', 'europa-1666', 'karpaterna-1444', 'viktoriansk-1848', 'vinterhamn'],
           'tre mallar med namn');
 
 -- Den tomma Karpaterna-mallen.

@@ -6,6 +6,37 @@
 import { NPCS } from "./npcs.ts";
 
 export const WANTS: Readonly<Record<string, string>> = {
+  // Giovannikrönikan, del IV: Boston 1929–1999.
+  "Nora Ferraro":
+    "Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans.",
+  "Doktor Abbott": "Att någon skriver under, så att han kan gå hem före gryningen.",
+  "Andreas Giovanni":
+    "Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd.",
+  "Stephano Giovanni": "Att familjen i Boston blir hans, med respekt från dem som står under honom.",
+  "Hank Rothenstein":
+    "Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland.",
+  "Charles Solomon": "Att behålla sin klubb och sin son, och att ingen italienare tar det han har byggt.",
+  "Effie Feng": "Att ingen av hennes egna hittar henne, och att den nya staden står i skuld till henne.",
+  "Tommy Doyle": "Att komma levande ur ringen och betala hyran.",
+  "Francis Milliner": "Pengar, och att Kennedys aldrig får det som borde ha varit hans.",
+  "Peter Solomon": "Att bli något större än sin far, och att herrarna på Beacon Hill håller vad de lovade.",
+  "Teresa Powers": "Att skriva den sanna historien om maffian i New England, och att någon vill höra den.",
+  "Jason Milliner": "Makt inom familjen, mer än hans farbror bryr sig om.",
+  "Micky Patriarca": "Att vinna matchen och komma hem till Providence.",
+  "William Halbert": "Att döma familjen Giovanni, vad det än kostar honom.",
+  "Terrance Monk":
+    "Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara.",
+  Genevra: "Att sälja det hon vet dyrt, och överleva familjen en gång till.",
+  Lillian: "Att döden ska bli en dörr, och att hennes barn väntar på andra sidan.",
+  Kevin: "Att höra till något, och att hans mor slutar gråta.",
+  "Danny Russo": "Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv.",
+  "Paul DiCarlo": "Att alla kommer hem i kväll, också de han inte tycker om.",
+  "Familjens tjänare":
+    "Att komma levande ur kyrkan, och att någon säger dem vad de är skyldiga och till vem.",
+  Polisteknikern: "Att få betalt för ett fingeravtryck och sedan glömma bort det.",
+  "Max Lowell": "Boston, åt Sabbat och åt honom själv.",
+  "Quentin King": "Att Rundabordet håller, och att ingen ser att kungen är rädd.",
+  Bostonborna: "Att komma hem i natt, utan att veta vad som gick förbi dem på gatan.",
   // Giovannikrönikan, del I: källardörren (redaktionella genomgången 13 december).
   "Matrosen Dick": "Att komma hem till Dover levande, och att någon tror på det han hörde.",
   Anna: "Att få veta var hennes mor är, och att slippa bli nästa på torget.",

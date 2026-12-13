@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-173 berättelser, 1262 val. 40 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+184 berättelser, 1354 val. 42 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -2136,4 +2136,151 @@ Inga.
 | blodet | Låt Rosaura ta sin skål, som ni kom överens om. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | val |
 | blodet | Möt Rossellini i trappan. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | slag |
 | blodet | Lämna blodet där det står, och gå. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | val |
+
+## Ett gammalt namn (sjukhuset)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| avdelningen | Säg att hon är din släkt, och skriv under. | Nora Ferraro, Doktor Abbott | Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. Att någon skriver under, så att han kan gå hem före gryningen. | – | boston.nora-slakt, boston.nora-sjukhuset | – | val |
+| avdelningen | Fråga vem som skrev in henne. | Nora Ferraro, Doktor Abbott | Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. Att någon skriver under, så att han kan gå hem före gryningen. | – | boston.vet-om-massan | – | slag |
+| avdelningen | Låt någon annan undersöka henne, någon som inte hör till sjukhuset. | Nora Ferraro, Doktor Abbott | Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. Att någon skriver under, så att han kan gå hem före gryningen. | – | boston.skuld-effie | genevra | val |
+| vaknar | Säg åt henne att inte gå till mässan. | Nora Ferraro | Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. | – | boston.nora-varnad, boston.sjukhuset | massan | val |
+| vaknar | Säg vem porträttet föreställer, och vad du är. | Nora Ferraro | Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. | – | boston.nora-vet, boston.sjukhuset | massan | slag |
+| vaknar | Be att få behålla medaljongen. | Nora Ferraro | Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. | – | boston.sjukhuset | massan | val |
+
+## Midnattsmässan (massan)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| kyrkan | Kliv fram i mittgången och säg att kvinnan i främsta bänken står under ditt beskydd. | Andreas Giovanni, Stephano Giovanni, Hank Rothenstein, Nora Ferraro | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. | – | boston.nora-fri, boston.andreas-vet, boston.nora-ghoul | banken, hamnen, kyrkan, rattegangen, roda-mattan | slag |
+| kyrkan | Ta dig fram osedd och byt ut vinet innan kalken når henne. | Andreas Giovanni, Stephano Giovanni, Hank Rothenstein, Nora Ferraro | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. | – | boston.nora-fri, boston.nora-ghoul, boston.andreas-vet | banken, hamnen, kyrkan, rattegangen, roda-mattan | slag |
+| kyrkan | Stå kvar i skuggan och se vad blodet gör med dem som dricker. | Andreas Giovanni, Stephano Giovanni, Hank Rothenstein, Nora Ferraro | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. | – | boston.nora-ghoul | banken, hamnen, kyrkan, rattegangen, roda-mattan | slag |
+| kyrkan | Gå upp på körläktaren och tala med anden i den gamla hatten. | Andreas Giovanni, Stephano Giovanni, Hank Rothenstein, Nora Ferraro | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. | – | boston.nora-ghoul, boston.reginald | banken, genevra, hamnen, kyrkan, rattegangen, roda-mattan | val |
+| trappan | Säg att Nora är din, och att löftet från 1528 gäller henne också. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.nora-ansprak | roda-mattan | val |
+| trappan | Fråga vad han vill ha för att lämna henne i fred. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.avtal-andreas | roda-mattan, trettio-ar | val |
+| trappan | Säg ingenting om henne. Fråga om Marianna. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.vet-om-marianna | roda-mattan | slag |
+
+## Röda mattan (roda-mattan)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| klubben | Sätt dig hos King Solomon och varna honom för vad som kommer. | Charles Solomon, Effie Feng | Att behålla sin klubb och sin son, och att ingen italienare tar det han har byggt. Att ingen av hennes egna hittar henne, och att den nya staden står i skuld till henne. | – | boston.king-varnad | – | slag |
+| klubben | Gå ner i källaren och stoppa matchen innan någon dör. | Tommy Doyle, Charles Solomon, Effie Feng | Att komma levande ur ringen och betala hyran. Att behålla sin klubb och sin son, och att ingen italienare tar det han har byggt. Att ingen av hennes egna hittar henne, och att den nya staden står i skuld till henne. | – | boston.doyle | – | slag |
+| klubben | Gå till kvinnan i svart siden som säger att hon är galen. | Charles Solomon, Effie Feng | Att behålla sin klubb och sin son, och att ingen italienare tar det han har byggt. Att ingen av hennes egna hittar henne, och att den nya staden står i skuld till henne. | – | boston.effie-kontakt | genevra | val |
+| klubben | Gå till Nora vid baren. | Charles Solomon, Effie Feng | Att behålla sin klubb och sin son, och att ingen italienare tar det han har byggt. Att ingen av hennes egna hittar henne, och att den nya staden står i skuld till henne. | – | boston.sag-nora-bunden | – | val |
+| razzian | Få ut gästerna genom köket innan det smäller. | Charles Solomon, Hank Rothenstein | Att behålla sin klubb och sin son, och att ingen italienare tar det han har byggt. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.roda-mattan | banken | val |
+| razzian | Ställ dig bredvid King Solomon, så att poliserna ser vem som står där. | Charles Solomon, Hank Rothenstein | Att behålla sin klubb och sin son, och att ingen italienare tar det han har byggt. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.roda-mattan, boston.slog-mot-familjen | banken | slag |
+| razzian | Säg åt Kings livvakter att lägga ner vapnen. Låt familjen ta klubben utan blod. | Charles Solomon, Hank Rothenstein | Att behålla sin klubb och sin son, och att ingen italienare tar det han har byggt. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.roda-mattan, boston.hjalpte-familjen | banken | slag |
+
+## Mötet på Columbia Trust (banken)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| natten | Gå till Beacon Hill och varna prinsen, innan han skickar sina tjänare i döden. | Francis Milliner, Peter Solomon | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att bli något större än sin far, och att herrarna på Beacon Hill håller vad de lovade. | – | boston.peter-raddad, boston.prinsen-skuld, boston.motet-sker | – | slag |
+| natten | Hitta Peter Solomon i natt och få honom att stanna hemma. | Peter Solomon, Francis Milliner | Att bli något större än sin far, och att herrarna på Beacon Hill håller vad de lovade. Pengar, och att Kennedys aldrig får det som borde ha varit hans. | – | boston.peter-raddad, boston.peter, boston.motet-sker | – | slag |
+| natten | Gå till Francis Milliner, som arbetar sent, och köp Nearys liv. | Francis Milliner, Peter Solomon | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att bli något större än sin far, och att herrarna på Beacon Hill håller vad de lovade. | – | boston.motet-sker, boston.neary-lever, boston.andreas-vet | massan | slag |
+| natten | Låt det ske. Det är prinsens strid, och dagen hör inte till dig. | Francis Milliner, Peter Solomon | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att bli något större än sin far, och att herrarna på Beacon Hill håller vad de lovade. | – | boston.motet-sker | – | val |
+| kvallen | Gå dit, och se vad familjen gör med sina tjänare. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.akt1, boston.banken | trettio-ar | val |
+| kvallen | Gå till Nora i stället, medan Andreas är upptagen. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.akt1, boston.banken, boston.nora-band-brutet | rattegangen, trettio-ar | slag |
+| kvallen | Gå till King Solomon och berätta vad som hände hans son. | Charles Solomon, Andreas Giovanni, Hank Rothenstein | Att behålla sin klubb och sin son, och att ingen italienare tar det han har byggt. Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.akt1, boston.banken, boston.king-sanningen | trettio-ar | val |
+| kvallen | Res bort från Boston ett tag, och låt staden glömma ditt ansikte. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.akt1, boston.banken | trettio-ar | val |
+
+## Trettio år (trettio-ar)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| aren | Res tillbaka till Boston. | – | – | – | – | – | val |
+| teresa | Berätta för henne vad familjen gör, men inte vad du är. | Teresa Powers, Jason Milliner | Att skriva den sanna historien om maffian i New England, och att någon vill höra den. Makt inom familjen, mer än hans farbror bryr sig om. | – | boston.teresa-vet | rattegangen | slag |
+| teresa | Få henne att lämna staden innan Jason Milliner hittar henne. | Teresa Powers, Jason Milliner | Att skriva den sanna historien om maffian i New England, och att någon vill höra den. Makt inom familjen, mer än hans farbror bryr sig om. | – | boston.teresa-skyddad, boston.teresa, boston.teresa-vet | rattegangen | slag |
+| teresa | Säg till Jason Milliner att du håller henne tyst, mot att han berättar vad familjen väntar på. | Teresa Powers, Jason Milliner | Att skriva den sanna historien om maffian i New England, och att någon vill höra den. Makt inom familjen, mer än hans farbror bryr sig om. | – | boston.jason-avtal, boston.teresa-vet, boston.andreas-vet | massan, rattegangen | slag |
+| kriget | Få Micky Patriarca ut ur staden innan matchen. | Micky Patriarca | Att vinna matchen och komma hem till Providence. | – | boston.trettio-ar, boston.micky | hamnen | slag |
+| kriget | Ring numret i Chelsea och tala med Max Lowell. | Micky Patriarca | Att vinna matchen och komma hem till Providence. | – | boston.trettio-ar, boston.max-kontakt | hamnen | val |
+| kriget | Låt kriget ha sin gång, och se vem familjen offrar. | Micky Patriarca | Att vinna matchen och komma hem till Providence. | – | boston.trettio-ar | hamnen | val |
+| kriget | Gå till matchen och se Micky boxas, och se vilka som väntar på honom. | Micky Patriarca | Att vinna matchen och komma hem till Providence. | – | boston.trettio-ar, boston.micky | hamnen | slag |
+
+## Lådan från Alexandria (hamnen)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| kajen | Ta lådan innan lastbilen kör. | Nora Ferraro, Hank Rothenstein | Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.tavlan-din, boston.tavlan-familjen | kulten | slag |
+| kajen | Gå fram till Nora och be henne skriva fel siffra på sin skrivbräda. | Nora Ferraro, Hank Rothenstein | Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.tavlan-din, boston.nora-riskerade, boston.tavlan-familjen, boston.andreas-vet | kulten, massan | slag |
+| kajen | Skicka bud till Marianna. Hon har jagat det här i fem hundra år. | Nora Ferraro, Hank Rothenstein | Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.tavlan-marianna | – | val |
+| kajen | Låt familjen ta den, och följ lastbilen. | Nora Ferraro, Hank Rothenstein | Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.tavlan-familjen, boston.vet-om-valvet | kulten | slag |
+| efter | Läs tavlan. | Andreas Giovanni, Jason Milliner | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Makt inom familjen, mer än hans farbror bryr sig om. | – | boston.akt2, boston.laste-tavlan | rattegangen | slag |
+| efter | Gräv ner lådan där ingen ande kan hitta den. | Andreas Giovanni, Jason Milliner | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Makt inom familjen, mer än hans farbror bryr sig om. | – | boston.akt2, boston.tavlan-i-ladan | kulten, rattegangen | val |
+| efter | Gå till prinsen och kräv att familjen lämnar ut det som var adresserat till dig. | Andreas Giovanni, Jason Milliner | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Makt inom familjen, mer än hans farbror bryr sig om. | – | boston.akt2, boston.andreas-lovade-prinsen | rattegangen | slag |
+| efter | Vänta. De gamla har tid, och familjen har mer att förlora. | Andreas Giovanni, Jason Milliner | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Makt inom familjen, mer än hans farbror bryr sig om. | – | boston.akt2 | rattegangen | val |
+| efter | Följ Mariannas kort, och fråga henne vart hon tog den. | Andreas Giovanni, Jason Milliner | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Makt inom familjen, mer än hans farbror bryr sig om. | – | boston.akt2, boston.tavlan-i-ladan | kulten, rattegangen | val |
+
+## Trons prövning (rattegangen)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| aren | Ge FBI det du har samlat på dig om familjen i fyrtio år. | William Halbert, Terrance Monk | Att döma familjen Giovanni, vad det än kostar honom. Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | boston.lackte, boston.andreas-vet | massan | slag |
+| aren | Låt Teresa Powers ge dem det. Hennes namn håller i en domstol. | Teresa Powers, William Halbert, Terrance Monk | Att skriva den sanna historien om maffian i New England, och att någon vill höra den. Att döma familjen Giovanni, vad det än kostar honom. Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | boston.teresa-vittnar, boston.teresa-vittnet | – | val |
+| aren | Håll dig utanför. Människornas domstolar har aldrig dömt en Giovanni. | William Halbert, Terrance Monk | Att döma familjen Giovanni, vad det än kostar honom. Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | – | – | val |
+| ladan | Förhör dem utan att röra deras sinnen, och låt dem gå tillbaka till familjen efteråt. | Terrance Monk | Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | boston.ladan-klar, boston.vittnena-skonade | kyrkan | slag |
+| ladan | Låt dem köpa sin frihet från familjen med det enda familjen vill ha: Marianna. | Marianna, Terrance Monk | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | boston.ladan-klar, boston.salde-marianna, boston.marianna-sald | kyrkan | val |
+| ladan | Erbjud den som vill ditt blod, för att bryta Andreas band. | Terrance Monk | Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | boston.ladan-klar, boston.brot-banden-1972 | kyrkan | slag |
+| ladan | Säg till agenterna att köra dem tillbaka, utan en enda fråga. | Terrance Monk | Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | boston.ladan-klar | kyrkan | val |
+
+## Mariannas sista natt (kyrkan)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| trappan | Gå in. | Paul DiCarlo, Marianna | Att alla kommer hem i kväll, också de han inte tycker om. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| kyrkan | Slåss på Mariannas sida mot Andreas. | Andreas Giovanni, Stephano Giovanni, Marianna, William Halbert | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att döma familjen Giovanni, vad det än kostar honom. | Synd 3: Förintade Andreas Giovanni i S:t Leonards kyrka. | boston.andreas-dod | – | samvete |
+| kyrkan | Slåss på Andreas sida mot Marianna. | Marianna, Andreas Giovanni, Stephano Giovanni, William Halbert | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att döma familjen Giovanni, vad det än kostar honom. | Synd 3: Hjälpte Andreas Giovanni att förinta Marianna. | boston.hjalpte-andreas-1972, boston.marianna-dod | – | samvete |
+| kyrkan | Tala med henne i mörkret, och be henne gå medan hon kan. | Andreas Giovanni, Stephano Giovanni, Marianna, William Halbert | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att döma familjen Giovanni, vad det än kostar honom. | – | boston.mariannas-ritual | – | slag |
+| kyrkan | Gå till de levande vid dopfunten och få ut dem genom sakristian. | Familjens tjänare, Andreas Giovanni, Stephano Giovanni, Marianna, William Halbert | Att komma levande ur kyrkan, och att någon säger dem vad de är skyldiga och till vem. Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att döma familjen Giovanni, vad det än kostar honom. | – | boston.fick-ut-de-levande, boston.tjanarna-1972 | – | slag |
+| kyssen | Bär Nora till Marianna. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3, boston.nora-mariannas-barn | genevra, kulten | val |
+| kyssen | Håll hennes hand tills det är över. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3, boston.holl-mariannas-hand | genevra | val |
+| kyssen | Fråga henne vad hon vet om Cappadocius, medan hon kan svara. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3, boston.mariannas-ritual | genevra | slag |
+| kyssen | Vänd dig bort och vänta på gryningen vid väggen. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3 | genevra | val |
+
+## Mordet på Genevra (genevra)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| aren | Gå till hotellrummet och be de döda visa dig vad som hände. | Genevra | Att sälja det hon vet dyrt, och överleva familjen en gång till. | – | boston.vet-om-mordet | – | val |
+| aren | Fråga Effie Feng. Hon har sålt hemligheter i den här staden i sjuttio år. | Genevra | Att sälja det hon vet dyrt, och överleva familjen en gång till. | – | boston.vet-om-mordet, boston.effie-betald | – | val |
+| aren | Gå igenom hotellrummet själv, innan familjen städar det. | Genevra | Att sälja det hon vet dyrt, och överleva familjen en gång till. | – | boston.vet-om-mordet | – | slag |
+| aren | Låt familjen sköta sina egna döda. | Genevra | Att sälja det hon vet dyrt, och överleva familjen en gång till. | – | – | – | val |
+| sanningen | Berätta för Mariannas sista barn vem det var. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.berattade-om-milliner | kulten | val |
+| sanningen | Gå till Francis Milliner och låt honom veta att du vet. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.milliner-i-handen | kulten | slag |
+| sanningen | Ge hemligheten till prinsen på Beacon Hill. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.prinsen-vet-om-mordet | kulten | val |
+| sanningen | Behåll den för dig själv. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra | kulten | val |
+
+## Den nya sjukan (kulten)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| tunneln | Ta med dig pojken därifrån innan predikan är slut. | Kevin, Lillian | Att höra till något, och att hans mor slutar gråta. Att döden ska bli en dörr, och att hennes barn väntar på andra sidan. | – | boston.kevin | – | slag |
+| tunneln | Tala med Lillian efteråt, och få veta vad mästaren har lovat. | Lillian | Att döden ska bli en dörr, och att hennes barn väntar på andra sidan. | – | boston.vet-vad-cappadocius-vill | – | slag |
+| tunneln | Se rakt på gestalten i mörkret. | Lillian | Att döden ska bli en dörr, och att hennes barn väntar på andra sidan. | – | boston.sag-cappadocius | – | slag |
+| planen | Sätt dit Mariannas sista barn hos familjen, tills det inte har någon annan att vända sig till. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.satte-dit | – | slag |
+| planen | Gå själv och be om hjälp, öppet, utan något att pressa med. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.bad-direkt | – | slag |
+| planen | Erbjud tavlan, eller det du vet om den, som betalning. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.erbjod-tavlan | – | val |
+| planen | Gör det utan dem. De gamla har klarat sig utan Giovanni förr. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.utan-nekromantiker | – | val |
+| lagerhuset | Säg som det är: utan en nekromantiker dör ni alla, och familjen först. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.kulten, boston.nekromantiker-med | till-var-och-en-som-segrar | val |
+| lagerhuset | Lova att rentvå hen hos familjen när det är över, och ge namnet på den som förfalskade avtrycket. | Polisteknikern, Danny Russo | Att få betalt för ett fingeravtryck och sedan glömma bort det. Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.kulten, boston.nekromantiker-med, boston.teknikern | till-var-och-en-som-segrar | val |
+| lagerhuset | Lägg medaljongen på lastpallen mellan er. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.kulten, boston.nekromantiker-med, boston.nora-forsonad | till-var-och-en-som-segrar | val |
+| lagerhuset | Säg att ni klarar er utan, och låt hen gå. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.kulten, boston.nekromantiker-med | till-var-och-en-som-segrar | val |
+
+## Till var och en som segrar (till-var-och-en-som-segrar)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| kriget | Gå till Beacon Hill och stå med prinsen och hans riddare. | Max Lowell, Quentin King, Hank Rothenstein | Boston, åt Sabbat och åt honom själv. Att Rundabordet håller, och att ingen ser att kungen är rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.stod-med-prinsen | – | val |
+| kriget | Gå till Max Lowell och visa honom vägen in i North End. | Max Lowell, Quentin King, Hank Rothenstein | Boston, åt Sabbat och åt honom själv. Att Rundabordet håller, och att ingen ser att kungen är rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.ledde-max | – | val |
+| kriget | Skicka bud till Hank Rothenstein om var anfallen kommer. | Max Lowell, Quentin King, Hank Rothenstein | Boston, åt Sabbat och åt honom själv. Att Rundabordet håller, och att ingen ser att kungen är rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.varnade-familjen | – | val |
+| kriget | Gå ut på gatorna och skydda de människor som står i vägen för alla tre. | Bostonborna, Max Lowell, Quentin King, Hank Rothenstein | Att komma hem i natt, utan att veta vad som gick förbi dem på gatan. Boston, åt Sabbat och åt honom själv. Att Rundabordet håller, och att ingen ser att kungen är rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.skyddade-folket, boston.folket-1999 | – | val |
+| ritualen | Var fjättran själv. | Cappadocius, Danny Russo | Att få veta vad döden är, också om det kostar honom livet. Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.cappadocius-vilar | – | slag |
+| ritualen | Låt Mariannas barn vara fjättran. Det är hennes ritual, och hennes blod. | Cappadocius, Danny Russo | Att få veta vad döden är, också om det kostar honom livet. Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.cappadocius-vilar, boston.barnet-bar-fjattran | – | val |
+| ritualen | Låt en av de andra gamla vara fjättran. | Cappadocius, Danny Russo | Att få veta vad döden är, också om det kostar honom livet. Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.cappadocius-vilar | – | val |
+| ritualen | Låt andan som ger fjättran ta den själv, om den vill. | Cappadocius, Danny Russo | Att få veta vad döden är, också om det kostar honom livet. Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.cappadocius-vilar | – | slag |
+| slutet | Stanna i Boston, och håll ett öga på familjen. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | – | val |
+| slutet | Lägg dig i jorden, och låt seklet gå utan dig. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | – | val |
+| slutet | Gå till familjen, och föreslå att fem hundra år av krig får ta slut. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | – | slag |
+| slutet | Res till Karpaterna, där det började. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | – | val |
 

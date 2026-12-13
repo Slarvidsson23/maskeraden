@@ -94,6 +94,39 @@ export const ERA_WEAPONS: Readonly<Record<EraId, Readonly<Record<string, EraWeap
       reloadTrained: 2,
     },
   },
+  // 1929: förbudstidens vapen. Kulsprutepistolen sprejar en gata på ett ögonblick, pistolen ryms i en kavaj och
+  // hagelgeväret är bondens och poliskårens. Senare i seklet blir vapnen lättare men inte snällare.
+  "1929": {
+    pistol: {
+      name: "en pistol",
+      kind: "firearm",
+      damage: 4,
+      bonusIsStrength: false,
+      type: "lethal",
+      range: 20,
+      reloadTrained: 1,
+      reloadUntrained: 1,
+    },
+    kulsprutepistol: {
+      name: "en kulsprutepistol",
+      kind: "firearm",
+      damage: 5,
+      bonusIsStrength: false,
+      type: "lethal",
+      range: 50,
+      reloadTrained: 1,
+    },
+    hagelgevar: {
+      name: "ett hagelgevär",
+      kind: "firearm",
+      damage: 8,
+      bonusIsStrength: false,
+      type: "lethal",
+      range: 20,
+      reloadTrained: 1,
+      reloadUntrained: 2,
+    },
+  },
 };
 
 /** Skjutvapnen som finns i epoken. 1444 har inga krutvapen. */

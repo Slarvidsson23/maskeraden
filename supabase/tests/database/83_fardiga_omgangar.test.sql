@@ -1,5 +1,5 @@
--- Startsidan (granskningen 13 december): en omgång som har spelat del III till slut är färdig och räknas inte mot
--- gränsen på tre pågående omgångar. Spelarna själva kan inte fråga om andras omgångar.
+-- Startsidan (granskningen 13 december): en omgång som har spelat del IV, krönikans sista del, till slut är färdig
+-- och räknas inte mot gränsen på tre pågående omgångar. Den som har spelat del III till slut kan gå vidare. Spelarna själva kan inte fråga om andras omgångar.
 begin;
 select plan(4);
 
@@ -14,11 +14,14 @@ values
   ('00000000-0000-7000-8000-00000000a832', (select id from v), '00000000-0000-0000-0000-0000000083aa', 'vampire',
    'active', 'brujah', 7, false, 'elder');
 select public.apply_story_effects('00000000-0000-7000-8000-00000000a831',
+  '[{"type": "legacy", "key": "giovanni-4:del-iv-slut"}, {"type": "legacy_seal", "part": 4}]',
+  null, 10, 'Till var och en som segrar', 'slutet');
+select public.apply_story_effects('00000000-0000-7000-8000-00000000a832',
   '[{"type": "legacy", "key": "giovanni-3:del-iii-slut"}, {"type": "legacy_seal", "part": 3}]',
   null, 10, 'Lasarus grav', 'blodet');
 
-select is(public.round_open('00000000-0000-7000-8000-00000000a831'), false, 'del III spelad till slut: färdig');
-select is(public.round_open('00000000-0000-7000-8000-00000000a832'), true, 'del III pågår: räknas');
+select is(public.round_open('00000000-0000-7000-8000-00000000a831'), false, 'del IV spelad till slut: färdig');
+select is(public.round_open('00000000-0000-7000-8000-00000000a832'), true, 'del III spelad till slut: kan gå vidare');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000083aa"}', true);

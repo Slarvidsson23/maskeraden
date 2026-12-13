@@ -475,7 +475,7 @@ export function Mellanspel(props: {
           )}
           <div className="mk-row" style={{ gap: 12 }}>
             <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void submit()}>
-              {interlude.to === 2 ? "Res till Rom" : "Res"}
+              {interlude.to === 2 ? "Res till Rom" : interlude.to === 4 ? "Res till Boston" : "Res"}
             </button>
             <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => setStep("poang")}>
               Ändra poängen

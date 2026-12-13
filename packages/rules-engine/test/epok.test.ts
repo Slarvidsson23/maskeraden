@@ -88,11 +88,16 @@ describe("epoker", () => {
     const patched = (later.match(/slug in \(([^)]+)\)/)![1]!.match(/'([^']+)'/g) ?? []).map((x) =>
       x.slice(1, -1),
     );
-    // Del III lade till 1848 i en egen migration.
-    const del3 = readFileSync(
-      new URL("../../../supabase/migrations/20261231270000_del_iii.sql", import.meta.url),
-      "utf8",
-    );
+    // Del III och del IV lade till 1848 och 1929 i egna migrationer.
+    const del3 =
+      readFileSync(
+        new URL("../../../supabase/migrations/20261231270000_del_iii.sql", import.meta.url),
+        "utf8",
+      ) +
+      readFileSync(
+        new URL("../../../supabase/migrations/20261231300000_del_iv.sql", import.meta.url),
+        "utf8",
+      );
     for (const era of ERA_IDS) {
       const m = (sql + del3).match(new RegExp(`\\('${era}', '[^']+', \\d+,\\s*'(\\{[^']+\\})'\\)`));
       expect(m, era).toBeTruthy();

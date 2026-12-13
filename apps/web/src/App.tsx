@@ -147,7 +147,7 @@ function Game(props: { session: SessionState }) {
     setChosenRaw(id);
   }, []);
   // En ny spelomgång i ett spel: skaparen visas, och den nya rollpersonen väljs när den finns.
-  const [newGame, setNewGame] = useState<GameId | "giovanni-2" | "giovanni-3" | null>(null);
+  const [newGame, setNewGame] = useState<GameId | "giovanni-2" | "giovanni-3" | "giovanni-4" | null>(null);
   // Mellanspelet (G8): rollpersonen som går vidare till nästa del.
   const [carrying, setCarrying] = useState<string | null>(null);
   // Hur långt varje Giovanni-rollperson har spelat (my_part_done), för startsidan.
@@ -472,7 +472,9 @@ function Game(props: { session: SessionState }) {
                 text:
                   nextInterlude.to === 2
                     ? `${fromName} är i Rom. Det är februari 1666.`
-                    : `${fromName} är en äldste nu. Det är hösten 1848.`,
+                    : nextInterlude.to === 4
+                      ? `${fromName} är i Boston. Det är april 1929.`
+                      : `${fromName} är en äldste nu. Det är hösten 1848.`,
               });
             }}
             onCancel={() => setCarrying(null)}
@@ -480,12 +482,12 @@ function Game(props: { session: SessionState }) {
         </main>
       );
   }
-  if (newGame === "giovanni-2" || newGame === "giovanni-3")
+  if (newGame === "giovanni-2" || newGame === "giovanni-3" || newGame === "giovanni-4")
     return (
       <main className="page">
         <Mellanspel
           client={supabase}
-          mode={{ kind: "new", guest: !!account?.is_guest, part: newGame === "giovanni-2" ? 2 : 3 }}
+          mode={{ kind: "new", guest: !!account?.is_guest, part: Number(newGame.slice(-1)) }}
           onDone={() => {
             setNewGame(null);
             setPendingGame("giovanni");
@@ -503,7 +505,7 @@ function Game(props: { session: SessionState }) {
           client={supabase}
           limits={{}}
           guest={!!account?.is_guest}
-          onPart={(part) => setNewGame(part === 2 ? "giovanni-2" : "giovanni-3")}
+          onPart={(part) => setNewGame(`giovanni-${part}`)}
           onCreated={() => {
             setNewGame(null);
             setPendingGame("giovanni");

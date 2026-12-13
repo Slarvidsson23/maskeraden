@@ -18,6 +18,7 @@ const PART_LABEL: Record<string, string> = {
   "1444": "Del I, 1444",
   "1666": "Del II, 1666",
   "1848": "Del III, 1848",
+  "1929": "Del IV, 1929",
 };
 
 /** Vad som står när en del är spelad till slut: hur lång tid som väntar, eller att nästa del inte finns än. */
@@ -32,7 +33,12 @@ const AFTER_PART: Record<string, { part: number; line: string; next?: string }> 
     line: "Del II är slut. Ett hundra åttiotvå år väntar innan del III.",
     next: "Gå vidare till del III",
   },
-  "1848": { part: 3, line: "Del III är slut. Del IV kommer senare." },
+  "1848": {
+    part: 3,
+    line: "Del III är slut. Fyrtiosju år väntar innan del IV.",
+    next: "Gå vidare till del IV",
+  },
+  "1929": { part: 4, line: "Del IV är slut, och krönikan med den." },
 };
 
 export function Startsida(props: {

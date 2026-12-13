@@ -209,7 +209,7 @@ Deno.serve(async (req) => {
     }
     const g = b.giovanni as Record<string, unknown>;
     // Del II med en ny rollperson (G8): någon av de tretton klanerna, med 25 extra fripoäng.
-    if (g.part === 2 || g.part === 3)
+    if (g.part === 2 || g.part === 3 || g.part === 4)
       return await createInPart(serviceClient(), accountId, g, gender, lim, guest);
     return await createGiovanni(serviceClient(), accountId, g, gender, lim, guest);
   }
