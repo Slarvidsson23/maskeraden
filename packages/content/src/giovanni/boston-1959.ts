@@ -29,7 +29,7 @@ export const TRETTIO_AR: Story = {
   type: "personal",
   register: "street",
   area: "boston",
-  themes: ["violence"],
+  themes: ["violence", "torture"],
   hours: 0,
   cooldown: "once",
   requires: [
@@ -376,6 +376,80 @@ export const TRETTIO_AR: Story = {
             failure: {
               next: "END",
               text: "Han vinner, och sedan är han borta i folkmassan, och de två unga männen i dyra kostymer också. Du hittar dem inte i natt.",
+              effects: [{ type: "flag", key: "boston.trettio-ar", value: true }, { type: "release" }],
+            },
+          },
+        },
+        {
+          id: "kallaren",
+          label:
+            "Gå ner i källaren under begravningsbyrån, där Andreas har sagt att han vill visa dig något.",
+          intent: "Se vad familjen gör med Providence män, och vad den vill att du ska göra.",
+          outcomes: {
+            auto: {
+              next: "kallaren",
+              text: "Hank öppnar en dörr bakom kistlagret. Trappan luktar formalin och någonting sötare.",
+            },
+          },
+        },
+      ],
+    },
+    kallaren: {
+      id: "kallaren",
+      present: ["Andreas Giovanni"],
+      text: "På ett zinkbord under en lampa ligger en av Patriarcas män, naken, fastspänd med läderremmar. Han har fått behålla ansiktet. Resten har Andreas arbetat med i två nätter, med verktyg från en firma på Beacon Hill som syr åt honom på beställning. Mannen lever. Han vänder huvudet mot dig och försöker säga något. Andreas torkar händerna på en handduk och ser inte ut som en torterare. Han ser ut som en pojke som har tagit isär en klocka och blivit förvånad över hur mycket som finns inuti. ”Han har inte sagt något på hela tiden”, säger han, nästan stolt. ”Är du hungrig?”",
+      choices: [
+        {
+          id: "dricka",
+          label: "Drick, som han erbjuder.",
+          intent: "Ta det som finns kvar av mannen, och låta Andreas se att du är en av dem.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han är varm och han smakar rädsla. Medan du dricker slutar han försöka säga något. Andreas ser på dig hela tiden, med huvudet på sned, och när du reser dig nickar han som en lärare. Nu vet han något om dig.",
+              effects: [
+                { type: "blood", amount: 4 },
+                { type: "legacy", key: "giovanni-4:drack-i-andreas-kallare" },
+                { type: "flag", key: "boston.trettio-ar", value: true },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
+          id: "slut",
+          label: "Bryt nacken på honom, snabbt, innan Andreas hinner säga något.",
+          intent: "Ge mannen det enda som går att ge honom nu.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Det går fort. Andreas står stilla en stund. Sedan skrattar han till och säger att du har förstört två nätters arbete, och att han kommer att minnas det. Han låter dig gå. Han låter dig alltid gå.",
+              effects: [
+                { type: "legacy", key: "giovanni-4:gav-fangen-doden" },
+                { type: "flag", key: "boston.trettio-ar", value: true },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
+          id: "fraga",
+          label: "Fråga mannen själv vad han vill att du ska göra, och lyssna.",
+          intent: "Låta honom vara en människa en sista gång, inte en sak på ett bord.",
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Han säger ett namn, en gata i Providence och ordet ”mamma”. Du lovar honom. Andreas lyssnar och säger ingenting, och när du har gått skickar han kroppen hem till adressen, hel och tvättad. Det är det närmaste nåd han kan, och han gör det för att se vad du gör sedan.",
+              effects: [
+                { type: "legacy", key: "giovanni-4:lyssnade-pa-fangen" },
+                { type: "flag", key: "boston.trettio-ar", value: true },
+                { type: "release" },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Han kan inte prata längre. Han försöker, och det som kommer är bara luft. Andreas lägger en hand på din axel och säger att han förstår. Han förstår ingenting.",
               effects: [{ type: "flag", key: "boston.trettio-ar", value: true }, { type: "release" }],
             },
           },

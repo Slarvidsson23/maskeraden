@@ -47,6 +47,10 @@ export const GENEVRA: Story = {
       text: "Tjugosju år går. Muren i Berlin faller, och människor börjar tala med varandra genom datorer. Familjen i Boston har lärt sig att vara försiktig. I fjol, säger andarna, kom något upp ur stormens botten i de dödas värld, något som har legat där sedan bomben föll 1945: en ande så gammal och så arg att de andra flyr när den går förbi. I februari 1999 kommer en av familjens äldre till staden, en kvinna som heter Genevra, med falska ögonfransar och ett rykte om att ha skickat fler Giovanni i döden än någon fiende. Hon besöker dig, av alla. Hon säger att hon vet vem du är och att hon har något att sälja. Tre nätter senare finns bara aska kvar av henne, i ett hotellrum på Copley Square.",
       notices: [
         {
+          when: [],
+          text: "Genevra dog dagen efter en fest i familjens galleri i Back Bay, där ingen utomstående kommer in och där tavlorna föreställer det man inte hänger någon annanstans. Vid sådana fester är mittpunkten alltid en människa som inte kommer att gå hem. Den kvällen var det två, och den ena fick välja mellan att skada den andra eller själv bli mittpunkten. Genevra skrattade högst av alla, säger de som var där. Det var hennes sista fest.",
+        },
+        {
           when: [{ type: "legacy", key: "giovanni-2:ansiktet-pa-gobelangen" }],
           text: "Det hon vill sälja ligger i ett kuvert på hotellets nattduksbord: ett fotografi av en väv från ett valv under Lombard Street. En bankett, tretton gäster och ett ansikte som är ditt, vävt hundratals år innan du föddes. Hon säger att Claudius lät väva det för att han visste vem som skulle komma till hans bord. Hon vill ha betalt för att säga vem som berättade det för honom. Tre nätter senare är fotografiet borta, och hon också.",
         },

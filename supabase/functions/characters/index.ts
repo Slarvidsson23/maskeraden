@@ -136,7 +136,14 @@ import { storyLock } from "../_shared/las.ts";
 import { createGiovanni } from "../_shared/giovanni.ts";
 import { carryToNextPart, createInPart } from "../_shared/mellanspel.ts";
 
-const CONTENT_THEMES = ["compulsion", "blood_bond", "body_horror", "torture"] as const;
+const CONTENT_THEMES = [
+  "compulsion",
+  "blood_bond",
+  "body_horror",
+  "torture",
+  "sexual",
+  "harassment",
+] as const;
 const CONTENT_LEVELS = ["ok", "fade", "no"] as const;
 
 function str(v: unknown, min: number, max: number): string | null {

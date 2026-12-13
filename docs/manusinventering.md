@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-184 berättelser, 1419 val. 42 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+184 berättelser, 1430 val. 42 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1439,6 +1439,7 @@ Inga.
 | violetta-spegeln | Slit dig loss och spring. | – | – | – | – | – | val |
 | wenceslas | Visa honom vad du kan. | – | – | – | – | – | slag |
 | wenceslas | Säg att du inte är någon konstnär. | – | – | – | – | – | val |
+| wenceslas | Han viskar att det finns ett rum en trappa upp. Säg nej, och mena det. | – | – | – | – | – | slag |
 | wenceslas-glaset | Fortsätt, med blodet i händerna. | – | – | – | – | – | val |
 | wenceslas-glaset | Lägg ifrån dig verket. | – | – | – | – | – | val |
 | casmir | Säg att du söker kunskapen. | – | – | – | – | – | val |
@@ -1633,6 +1634,7 @@ Inga.
 | alfonse-doden | Gå innan vakten kommer. | Sigismundo | Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | – | – | val |
 | lejonen | Slå dig ner hos honom och beställ in en kanna. | Tomas Frascatore, Toby Entwhistle | Sin femtedel av varje anställning, och lugn i krogen. Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | – | – | val |
 | lejonen | Stå vid disken och lyssna på vad knektarna säger. | Tomas Frascatore, Toby Entwhistle | Sin femtedel av varje anställning, och lugn i krogen. Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | europa.spar-bernini | – | slag |
+| lejonen | Följ kvinnan som har sett på dig från trappan hela kvällen. | Tomas Frascatore, Toby Entwhistle | Sin femtedel av varje anställning, och lugn i krogen. Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | – | – | val |
 | toby | Erbjud honom ett eget jobb: följ med norrut, till dubbel lön. | Toby Entwhistle | Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | europa.spar-basel, europa.spar-bernini, europa.spar-mal, europa.toby | – | val |
 | toby | Fråga om ringen. Vad stod det på den? | Toby Entwhistle | Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | europa.spar-basel, europa.spar-bernini | – | slag |
 | toby | Tacka för historien och gå. | Toby Entwhistle | Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | europa.spar-basel, europa.spar-bernini | – | val |
@@ -1651,9 +1653,13 @@ Inga.
 | mario-kartan | Ta kartan, och säg att han får kräva en tjänst av dig i gengäld. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | europa.karta, europa.mario-tjanst | – | val |
 | mario-kartan | Ta kartan men lämna guldet. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | europa.karta | – | val |
 | mario-kartan | Tacka nej till allt. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | – | – | val |
+| lucinda | Fråga vem kunden är, och säg att hon inte behöver svara. | Lucinda | Att överleva Rom ett år till utan att någon märker att hon har börjat hata det hon gör. | – | europa.lucinda-berattade | – | slag |
+| lucinda | Ta henne som Rom tar henne: betala, och dricka. | Lucinda | Att överleva Rom ett år till utan att någon märker att hon har börjat hata det hon gör. | – | – | – | val |
+| lucinda | Lägg pengar på handfatet och gå. | Lucinda | Att överleva Rom ett år till utan att någon märker att hon har börjat hata det hon gör. | – | – | – | val |
 | bernini | Låt honom förstå att du kan ge honom det han vill ha. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | val |
 | bernini | Fråga rakt ut om Basel och Ambrogino. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | val |
 | bernini | Se honom i ögonen och säg åt honom att berätta vart vagnen gick. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | slag |
+| bernini | Säg Lucindas namn till honom, lågt, så att bara han hör. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | europa.lucinda-utsatt | – | slag |
 | bernini-skryt | Lova honom förvandlingen. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | europa.spar-basel, europa.spar-mal | – | val |
 | bernini-skryt | Säg att du aldrig skulle ge honom något. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | val |
 | bernini-svek | Fly innan det blir ett slagsmål på öppen gata. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | slag |
@@ -2146,6 +2152,7 @@ Inga.
 | schacket | Läs Sobeks nästa drag i hans händer innan han gör det. | Sobek, Rosaura Rossellini | Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. | – | – | – | slag |
 | duat | Kliv upp i den tomma skålen. | Alexei | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. | – | – | – | slag |
 | duat | Föreslå Alexei ett avtal i stället: din hjälp med graven, mot att slippa vågen. | Alexei | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. | En Tzimisce glömmer inte ett avtal, och han tolkar det själv. | viktoria.alexei-avtal | lasarus-grav | val |
+| duat | Stanna vid kistan och lägg handen på locket. | Alexei | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. | – | viktoria.trostade-slaven | – | val |
 | priset | Kräv Marianna, och rätten att gå till graven. | Marianna, Sobek, Neferu | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att allt som är gammalt i Egypten förblir Sets, och att främlingarna lär sig det. | – | viktoria.eldhovet, viktoria.marianna-fri | lasarus-grav | val |
 | priset | Ta guldet, och lämna Marianna där hon är. | Sobek, Neferu, Marianna | Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att allt som är gammalt i Egypten förblir Sets, och att främlingarna lär sig det. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.eldhovet, viktoria.marianna-fri | lasarus-grav | val |
 | priset | Lämna Marianna i buren. Kunskapen räcker. | Marianna, Sobek, Neferu | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att allt som är gammalt i Egypten förblir Sets, och att främlingarna lär sig det. | – | viktoria.eldhovet, viktoria.marianna-buren | lasarus-grav | val |
@@ -2244,6 +2251,10 @@ Inga.
 | kriget | Ring numret i Chelsea och tala med Max Lowell. | Micky Patriarca | Att vinna matchen och komma hem till Providence. | – | boston.trettio-ar, boston.max-kontakt | hamnen | val |
 | kriget | Låt kriget ha sin gång, och se vem familjen offrar. | Micky Patriarca | Att vinna matchen och komma hem till Providence. | – | boston.trettio-ar | hamnen | val |
 | kriget | Gå till matchen och se Micky boxas, och se vilka som väntar på honom. | Micky Patriarca | Att vinna matchen och komma hem till Providence. | – | boston.trettio-ar, boston.micky | hamnen | slag |
+| kriget | Gå ner i källaren under begravningsbyrån, där Andreas har sagt att han vill visa dig något. | Micky Patriarca | Att vinna matchen och komma hem till Providence. | – | – | – | val |
+| kallaren | Drick, som han erbjuder. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.trettio-ar | hamnen | val |
+| kallaren | Bryt nacken på honom, snabbt, innan Andreas hinner säga något. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.trettio-ar | hamnen | val |
+| kallaren | Fråga mannen själv vad han vill att du ska göra, och lyssna. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.trettio-ar | hamnen | slag |
 
 ## Lådan från Alexandria (hamnen)
 

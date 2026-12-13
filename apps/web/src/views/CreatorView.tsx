@@ -56,6 +56,8 @@ const CONTENT_THEMES: [string, string][] = [
   ["blood_bond", "Blodsband"],
   ["body_horror", "Kroppsskräck"],
   ["torture", "Tortyr"],
+  ["sexual", "Sex och tvång"],
+  ["harassment", "Trakasserier"],
 ];
 
 /** Punkter som rad med knappar. Tangentbord: pil vänster och höger. */

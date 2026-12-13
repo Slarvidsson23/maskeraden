@@ -5,8 +5,8 @@
  * håller till, Andre Mallottes hus på Strand med en bur i källaren, en natt på vakt utanför hans hus, och Valerius
  * utbrända fristad där någon som kallar sig Ambrogino väntar.
  *
- * Texten är skriven på nytt nära boken. Strykningar: Hittebarnet Catherine är en ung kvinna, inte ett barn, och
- * mordet på Gangrelbarnet är ett mord utan skändning. Den döda i Roses bur är en vuxen fånge, inte ett barn.
+ * Texten är skriven på nytt nära boken. Mordet på Gangrelbarnet skildras med skändningen. Catherine är en ung
+ * kvinna och den döda i Roses bur är en vuxen fånge: inga barn som offer.
  */
 import type { Condition, Story } from "../../../rules-engine/src/index.ts";
 
@@ -939,7 +939,7 @@ export const LONDON: Story = {
           outcomes: {
             success: {
               next: "skarabeen",
-              text: "Han babblar osammanhängande om Englands fall, om ormens ögon, om Gangrelflickan han älskade och som Hittebarnen mördade. Han får kramper. Blod och vitt skum rinner ur munnen.",
+              text: "Han babblar osammanhängande om Englands fall, om ormens ögon, om Gangrelflickan han älskade och som Hittebarnen mördade: de hittade hennes kropp i Themsen utan huvud, och när huvudet flöt upp en vecka senare var håret rakat och ögonen utstuckna. Han får kramper. Blod och vitt skum rinner ur munnen.",
             },
             failure: {
               next: "skarabeen",

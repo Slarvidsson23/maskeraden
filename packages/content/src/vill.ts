@@ -87,6 +87,7 @@ export const WANTS: Readonly<Record<string, string>> = {
   "Slavarna i Eldhovet": "Att stå kvar på brädet när partiet är slut.",
   // Giovannikrönikan, del II (G9).
   Bernini: "Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det.",
+  Lucinda: "Att överleva Rom ett år till utan att någon märker att hon har börjat hata det hon gör.",
   "Alfonse D'Sarcina":
     "Att sälja det förbjudna till de mäktiga och ha dem i fickan, utan att någon av dem kommer för nära.",
   Sigismundo: "Att farbror Alfonse inte blir arg, och att ljuden i huset slutar.",

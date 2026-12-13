@@ -4,9 +4,8 @@
  * Adonijah i judiska kvarteret, tiggerskan som kallar sig madame Kloak, huset Giovanni och lagret vid Tibern där
  * faktorn Bernini arbetar hela natten. När hon vet vart tjuven har tagit vägen och vem han är kan hon lämna Rom.
  *
- * Texten är skriven på nytt nära boken. Strykningar: flickan på värdshusets övervåning finns inte med, och Berninis
- * skryt om det han gjort mot barn och kvinnor är borta. Det som återstår av honom är en ghoul som vill bli
- * förvandlad, som har plågat män till döds åt sin herre och skickat sina vänner i döden som vakter.
+ * Texten är skriven på nytt nära boken. Kvinnan på värdshusets övervåning, Lucinda, är med, och det Bernini gör mot
+ * henne berättas av henne själv utan att skildras. Inga barn som offer: hans skryt om barn finns inte med.
  */
 import type { Condition, Story } from "../../../rules-engine/src/index.ts";
 import { FOES } from "../../../rules-engine/src/index.ts";
@@ -292,6 +291,17 @@ export const SPARET: Story = {
             failure: {
               next: "staden",
               text: "Det är för mycket väsen. Du hör om en duell, ett skepp och en kvinna som stack en kapten. Inget om det du söker.",
+            },
+          },
+        },
+        {
+          id: "trappan",
+          label: "Följ kvinnan som har sett på dig från trappan hela kvällen.",
+          intent: "Ta det värdshuset erbjuder, eller höra vad hon har att säga.",
+          outcomes: {
+            auto: {
+              next: "lucinda",
+              text: "Hon heter Lucinda. Hon tar dig i handen och leder dig förbi en dörr där det hörs skratt och ett torrt smäll, som av en rem mot hud, till ett rum längst bort i gången.",
             },
           },
         },
@@ -673,10 +683,69 @@ export const SPARET: Story = {
       ],
     },
 
+    lucinda: {
+      id: "lucinda",
+      present: ["Lucinda"],
+      text: "Rummet har ett ljus, en säng och ett handfat. Lucinda drar av sig klänningen utan att vänta och ställer sig i ljuset, och det är då du ser märkena: blåmärken i form av fingrar runt överarmarna och på halsen två ärr efter tänder som inte var skarpa nog att göra det fort. Hon ser var du tittar och vänder sig halvt bort. ”Det är inget”, säger hon. ”En kund som tycker om att bita.”",
+      choices: [
+        {
+          id: "fraga",
+          label: "Fråga vem kunden är, och säg att hon inte behöver svara.",
+          intent: "Låta henne berätta om hon vill, utan att köpa det.",
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "staden",
+              text: "Hon sätter sig på sängkanten med klänningen i knät och berättar, länge och utan att se på dig. Han heter Bernini och sköter Giovannis lager vid floden. Han betalar för en natt och tar henne med våld, och när hon blöder dricker han det som en hund dricker ur en vattenpöl. Han har lovat att slå ihjäl henne om hon säger något. Hon säger det ändå, för att du frågade på rätt sätt. Sedan ber hon dig att inte göra något dumt, för det är hon som får betala för det.",
+              effects: [
+                { type: "flag", key: "europa.lucinda-berattade", value: true },
+                { type: "legacy", key: "giovanni-2:horde-lucinda" },
+              ],
+            },
+            failure: {
+              next: "staden",
+              text: "Hon skakar på huvudet och skrattar, för fort. Kunder har inga namn, säger hon. Du betalar för natten ändå, och hon sover med ryggen mot väggen.",
+            },
+          },
+        },
+        {
+          id: "dricka",
+          label: "Ta henne som Rom tar henne: betala, och dricka.",
+          intent: "Mätta Hungern, och låtsas att hennes ärr inte angår dig.",
+          outcomes: {
+            auto: {
+              next: "staden",
+              text: "Hon ligger stilla medan du dricker, med ansiktet mot väggen. Hon har lärt sig att ligga stilla. När du går lägger du pengarna på handfatet, och hon räknar dem innan dörren har stängts.",
+              effects: [
+                { type: "blood", amount: 3 },
+                { type: "legacy", key: "giovanni-2:drack-av-lucinda" },
+              ],
+            },
+          },
+        },
+        {
+          id: "ga",
+          label: "Lägg pengar på handfatet och gå.",
+          intent: "Inte vara ännu en som tar något av henne i natt.",
+          outcomes: {
+            auto: {
+              next: "staden",
+              text: "Hon ser på pengarna och sedan på dig, och för ett ögonblick ser hon nästan rädd ut, som om vänlighet var ett trick hon inte känner igen. ”Akta dig för lagret vid floden”, säger hon när du står i dörren. Mer säger hon inte.",
+            },
+          },
+        },
+      ],
+    },
     bernini: {
       id: "bernini",
       present: ["Bernini"],
       text: "Giovannis lager är det enda i Rom där männen arbetar hela natten. Bernini står uppe på ett lass med lådor märkta med kryddornas namn och vrålar order. Han är kort men kraftig, svartskäggig med genomträngande blå ögon, i svart och rött och tungt beväpnad med både pistoler och klingor. Runt honom svettas och svär ett dussin karlar, och lådorna flyger så nära varandra att det borde gå åt skogen, men gör det aldrig. Han märker dig inte. Sedan märker han att din andedräkt inte ångar i den kalla luften, och han vet vad det betyder.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "europa.lucinda-berattade" }],
+          text: "Du vet vad han gör med Lucinda. Han vet inte att du vet. Han skrattar åt något en av karlarna säger, och du ser hans tänder: trubbiga, gula, en mans tänder som har lärt sig att bita.",
+        },
+      ],
       choices: [
         {
           id: "lova",
@@ -724,6 +793,25 @@ export const SPARET: Story = {
                 { type: "blood", amount: -1 },
                 { type: "blood", amount: -1 },
               ],
+            },
+          },
+        },
+        {
+          id: "lucinda",
+          label: "Säg Lucindas namn till honom, lågt, så att bara han hör.",
+          intent: "Låta honom veta att någon vet, och se om han blir rädd eller farlig.",
+          requires: [{ type: "flag", key: "europa.lucinda-berattade" }],
+          roll: { pool: ["attributes.manipulation", "abilities.intimidation"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "staden",
+              text: "Han blir blek under skägget. Du säger inget mer; du behöver inte. Han svarar på dina frågor om vagnen och lådorna som en man svarar inför en domare, och när du går ser han efter dig tills du är utom synhåll. Han kommer inte att röra henne igen så länge han tror att du är i Rom.",
+              effects: [{ type: "legacy", key: "giovanni-2:skramde-bernini" }],
+            },
+            failure: {
+              next: "staden",
+              text: "Han ler. ”Horor pratar”, säger han, ”och sedan slutar de prata.” Han säger det högt, så att karlarna hör, och de skrattar. Du har gjort det farligare för henne, inte för honom.",
+              effects: [{ type: "flag", key: "europa.lucinda-utsatt", value: true }],
             },
           },
         },
@@ -868,6 +956,12 @@ export const SPARET: Story = {
         {
           when: [{ type: "flag", key: "europa.toby" }],
           text: "Toby har hittat en vagn och en kusk som inte frågar varför herrskapet bara reser om natten. Han sitter på kuskbocken med pistolerna i bältet och tittar inte in. Vägen norrut går över Alperna, och det är februari.",
+        },
+      ],
+      notices: [
+        {
+          when: [{ type: "flag", key: "europa.lucinda-utsatt" }],
+          text: "Natten innan du lämnar Rom hittar de en kvinna i floden nedanför lagret. Ingen frågar vem hon var. Du vet det.",
         },
       ],
       choices: [
