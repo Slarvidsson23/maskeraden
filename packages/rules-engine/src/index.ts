@@ -45,3 +45,4 @@ export * from "./overtygelser.ts";
 export * from "./fortjanat.ts";
 export * from "./tid.ts";
 export * from "./moral.ts";
+export * from "./epok.ts";
