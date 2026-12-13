@@ -587,9 +587,14 @@ export function StoriesPanel(props: {
                   ← Backa
                 </button>
               )}
-              <button className="btn btn-quiet" disabled={busy} onClick={leave}>
-                Gå därifrån och fortsätt senare
-              </button>
+              {c.locked ? (
+                // En låst berättelse (G4): rollen kan inte gå, och det är berättelsen som håller henne, inte ett fel.
+                <span className="t-ui-caption">Du kan inte gå härifrån. Inte än.</span>
+              ) : (
+                <button className="btn btn-quiet" disabled={busy} onClick={leave}>
+                  Gå därifrån och fortsätt senare
+                </button>
+              )}
             </div>
           </article>
           {scope === "city" && (

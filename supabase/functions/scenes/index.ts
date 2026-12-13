@@ -42,6 +42,7 @@ import {
   isDeclaration,
   type ConflictGoal,
 } from "../../../packages/rules-engine/src/index.ts";
+import { storyLock } from "../_shared/las.ts";
 
 const MODES = ["say", "emote", "whisper", "introduce"] as const;
 const isId = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
@@ -66,6 +67,9 @@ Deno.serve(async (req) => {
 
   switch (subpath(req, "scenes")) {
     case "/join": {
+      // I en låst berättelse byter ingen plats (G4).
+      const locked = await storyLock(serviceClient(), characterId);
+      if (locked) return locked;
       if (!isId(b.placeId)) return problem("BAD_REQUEST", "placeId saknas.");
       // Människorna på platsen kommer in först, så att de redan är där när rollen kliver in.
       await populatePlace(db, b.placeId);

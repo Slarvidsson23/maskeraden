@@ -12,6 +12,7 @@
 import {
   ENDING_GROUPS,
   ENDINGS,
+  ENSEMBLE_CAST,
   kaj4Receipt,
   NPCS,
   PLACES,
@@ -43,6 +44,7 @@ import {
   type StoryContext,
   type StoryWorld,
   type ItemState,
+  type CharacterCondition,
   viewNode,
 } from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
@@ -76,6 +78,8 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     inner,
     { data: legacy },
     { data: items },
+    { data: conditions },
+    { data: ensemble },
   ] = await Promise.all([
     db
       .from("character")
@@ -105,6 +109,13 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     // Arvet från tidigare delar och föremålen rollen har (G6).
     db.rpc("legacy_for", { p_character: characterId }),
     db.from("item").select("key, state, wear").eq("holder_character_id", characterId),
+    // Tillstånden rollen är i, och ensemblerna så som hon har uppfattat dem (G4).
+    db
+      .from("character_condition")
+      .select("kind, by_label")
+      .eq("character_id", characterId)
+      .is("ended_at", null),
+    db.rpc("ensemble_for", { p_character: characterId }),
   ]);
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;
@@ -164,6 +175,12 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
         state: i.state as ItemState,
         wear: Number(i.wear),
       })),
+      conditions: (conditions ?? []).map((x) => ({
+        kind: x.kind as CharacterCondition,
+        by: (x.by_label as string | null) ?? null,
+      })),
+      ensemble: (ensemble ?? {}) as StoryContext["ensemble"],
+      ensembleCast: ENSEMBLE_CAST,
     },
     bloodMax: generationLimits(c.temp_generation ?? c.true_generation ?? 13).maxBlood,
     chronicleId: c.chronicle_id,
@@ -245,7 +262,7 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
     load(db, characterId),
     db
       .from("story_run")
-      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
+      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision, locked")
       .eq("character_id", characterId)
       .order("started_at", { ascending: false })
       .limit(100),
@@ -281,6 +298,8 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
       lastText: log.length ? log[log.length - 1]!.text : null,
       // En perspektivscen: spelaren är någon annan i natt.
       perspective: story.perspective ?? null,
+      // En låst berättelse (G4): Gå därifrån, kartan och vilan finns inte förrän låset släpper.
+      locked: !!(story.locked && (run as { locked?: boolean }).locked),
       // Underlaget står kvar tills första repliken är sagd.
       brief: log.length === 0 ? (story.brief ?? null) : null,
       // De inre rösterna i underlagets ordning: oftast en, ibland två mot varandra. Samma steg ger samma röster,
@@ -419,7 +438,7 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
     L = (await load(db, characterId)) ?? L;
     const { data: run } = await db
       .from("story_run")
-      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
+      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision, locked")
       .eq("id", runId)
       .single();
     return json({ current: run ? viewOf(run as Run, L.ctx) : null }, 201);
@@ -629,7 +648,7 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
     if (error) return dbError(error);
     const { data: run } = await db
       .from("story_run")
-      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
+      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision, locked")
       .eq("id", active.id)
       .single();
     return json({ current: run ? viewOf(run, L.ctx) : null });
@@ -640,6 +659,8 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
     if (!active || b.runId !== active.id) {
       return problem("NOT_FOUND", "Ingen pågående story.");
     }
+    if ((active as { locked?: boolean }).locked)
+      return problem("DENIED", "Du kan inte gå härifrån. Inte än.", { reason: "LOCKED" });
     const { error } = await db
       .from("story_run")
       .update({ status: "paused" })
@@ -690,6 +711,12 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
       p_cooldown: story.cooldown,
     });
     if (error) return dbError(error);
+    // En låst berättelse äger tiden från första stund (G4).
+    if (story.locked && !resuming)
+      await db
+        .from("story_run")
+        .update({ locked: true })
+        .eq("id", data as string);
     // Den som är i ett område ser rörelserna där.
     await db.rpc("discover_area_slug", {
       p_character: characterId,
@@ -700,7 +727,7 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
     L = (await load(db, characterId)) ?? L;
     const { data: run } = await db
       .from("story_run")
-      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
+      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision, locked")
       .eq("id", data as string)
       .single();
     return json({ current: run ? viewOf(run as Run, L.ctx) : null }, 201);
@@ -840,7 +867,7 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
       load(db, characterId),
       db
         .from("story_run")
-        .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
+        .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision, locked")
         .eq("id", active.id)
         .single(),
       wantOpened

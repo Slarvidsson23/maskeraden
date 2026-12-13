@@ -44,3 +44,5 @@ export * from "./inre-livet.ts";
 export * from "./ruth-och-annika.ts";
 export * from "./tiondet.ts";
 export * from "./sandebudet.ts";
+export * from "./giovanni/prolog.ts";
+export { HARROWING, MIDDAGEN } from "./giovanni/middagen.ts";

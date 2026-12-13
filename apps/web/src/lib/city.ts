@@ -236,6 +236,8 @@ export interface CourtBrief {
 }
 
 export interface StoryView {
+  /** En låst berättelse (G4): Gå därifrån finns inte förrän låset släpper. */
+  locked?: boolean;
   /** En perspektivscen: spelaren är en bifigur i natt. */
   perspective?: { npc: string; name: string } | null;
   /** Mötesunderlaget, tills första repliken är sagd. */
