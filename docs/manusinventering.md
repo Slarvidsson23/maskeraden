@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-149 berättelser, 719 val. 28 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+151 berättelser, 744 val. 29 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1395,7 +1395,7 @@ Inga.
 | paul | Säg att du inte känner herren och inte kan lova något. | – | – | – | – | – | val |
 | clement | Fråga vad han menar med ondskans boning. | – | – | – | karpaterna.clements-varning | – | val |
 | clement | Säg åt honom att låta dig äta i fred. | – | – | – | – | – | val |
-| synovea | Fråga vad hon ser. | – | – | – | karpaterna.synoveas-blommor | – | val |
+| synovea | Fråga vad hon ser. | – | – | – | karpaterna.synoveas-blommor | borgen | val |
 | lothar | Ställ dig mellan soldaterna och munken. | – | – | – | – | – | val |
 | lothar | Tala för Paul medan Lothar är här. | – | – | – | karpaterna.paul-anstalld | – | val |
 | lothar | Sitt kvar och se på. | – | – | – | – | – | val |
@@ -1468,9 +1468,44 @@ Inga.
 | forvandlingen | Svälj. | – | – | – | – | – | val |
 | paul-i-striden | Se dig om efter Paul. | – | – | – | – | – | val |
 | paul-i-striden | Se dig om efter Paul. | – | – | – | – | – | val |
-| striden | Slåss. | – | – | – | karpaterna.anfallet | – | slag |
+| striden | Slåss. | – | – | – | karpaterna.anfallet | borgen | slag |
 | striden | Lägg ner händerna och be Roderigo om nåd. | – | – | – | – | – | val |
-| striden | Spring mot källartrappan. | – | – | – | karpaterna.anfallet | – | slag |
-| vadjan | Be att de andra gästerna skonas också. | – | – | – | karpaterna.anfallet | – | val |
-| vadjan | Säg ingenting mer. | – | – | – | karpaterna.anfallet | – | val |
+| striden | Spring mot källartrappan. | – | – | – | karpaterna.anfallet | borgen | slag |
+| vadjan | Be att de andra gästerna skonas också. | – | – | – | karpaterna.anfallet | borgen | val |
+| vadjan | Säg ingenting mer. | – | – | – | karpaterna.anfallet | borgen | val |
+
+## I de dödas salar (borgen)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| vagnen | Fråga soldaterna vem de tjänar. | – | – | – | – | – | val |
+| vagnen | Var tyst och lyssna på hjulen. | – | – | – | – | – | val |
+| cellen | Håll blicken på strålen. | – | – | – | – | – | slag |
+| forhoret | Säg att du inte vet något om någon sammansvärjning. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | val |
+| forhoret | Berätta allt du såg på herresätet: vem som satt var, och vad de sa. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | slag |
+| durga | Vänta på vad hon säger. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza, en gammal kvinna | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
+| radslaget | Säg att ni kan vara till nytta, och att ni inte valde det som gjordes med er. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza, Durga Syn | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | slag |
+| radslaget | Tig. De som bestämmer här lyssnar inte på kedjade. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza, Durga Syn | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
+| agget | Kyss ägget när det kommer till dig. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza, Durga Syn | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
+| anatema | Vänta i kedjorna. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza, Durga Syn | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
+| roderigo | Fråga om allt: solen, elden, pålen, blodet och vad du kan. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | karpaterna.akt2-borgen | lejonet | val |
+| roderigo | Säg ingenting. Låt honom tala. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | karpaterna.akt2-borgen | lejonet | val |
+
+## Hundarna (lejonet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| ordern | Säg att ni gör som han säger. | Hardestadt, Rafael de Corazón, Roderigo | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | val |
+| ordern | Fråga varför Grundarna inte tar dem själva. | Hardestadt, Rafael de Corazón, Roderigo | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | val |
+| jadviga-hemligheten | Nicka. | Hardestadt | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. | – | – | – | val |
+| stratrovarna | Kliv ut och möt dem. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | slag |
+| fangen | Låt honom gå. | – | – | – | – | – | val |
+| fangen | Drick av honom. | Stråtrövaren | Att få gå hem med livet i behåll, och att aldrig mer ta betalt av en man med ärr i ansiktet. | Synd 7: Drack av en tillfångatagen stråtrövare. | karpaterna.stratrovaren | – | samvete |
+| lejonet | Sätt dig vid det tomma bordet och vänta. | – | – | – | – | – | val |
+| konspiratorerna | Säg att ni rymde och tog Roderigo, och att han nu lyder er. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | – | – | slag |
+| konspiratorerna | Säg som det är: att Grundarna skickade er. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | – | – | val |
+| planen | Ta emot budet. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | – | – | val |
+| bakhallet | Ta dig ut genom elden. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | slag |
+| klostret | Framför Claudius bud. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | – | val |
+| klostret | Varna honom: Claudius kommer inte för att be om förlåtelse. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | – | val |
 

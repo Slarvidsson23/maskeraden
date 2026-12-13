@@ -5,6 +5,7 @@ import {
   type Effect,
   isDenied,
   type Sheet,
+  type Story,
   type StoryContext,
   validateStory,
   vignetteProblems,
@@ -12,6 +13,7 @@ import {
 } from "../../rules-engine/src/index.ts";
 import { ENSEMBLE_CAST, GUESTS, KARPATERNA_OPEN_CLANS, KARPATERNA_PROLOGUE } from "../src/giovanni/prolog.ts";
 import { HARROWING, MIDDAGEN, SIRES } from "../src/giovanni/middagen.ts";
+import { BORGEN, LEJONET } from "../src/giovanni/borgen.ts";
 
 const sheet = (): Sheet =>
   ({
@@ -39,7 +41,12 @@ const sheet = (): Sheet =>
 /** Standardvägen: följer med till herresätet, utan att försvara munken eller smyga ut på natten. */
 const calm = (_n: string, ids: string[]) => ids.find((id) => id !== "forsvara" && id !== "smyga") ?? ids[0]!;
 
-function play(clan: string, pick: (node: string, ids: string[]) => string = calm) {
+function play(
+  clan: string,
+  pick: (node: string, ids: string[]) => string = calm,
+  story: Story = MIDDAGEN,
+  start: Partial<StoryContext> = {},
+) {
   let ctx: StoryContext = {
     sheet: sheet(),
     clan,
@@ -47,17 +54,18 @@ function play(clan: string, pick: (node: string, ids: string[]) => string = calm
     flags: {},
     era: "1444",
     ensembleCast: ENSEMBLE_CAST,
+    ...start,
   };
   const visited: string[] = [];
   const at: Record<string, StoryContext> = {};
   const effects: Effect[] = [];
-  let node = MIDDAGEN.entry;
+  let node = story.entry;
   for (let i = 0; i < 60 && node !== "END"; i++) {
     visited.push(node);
     at[node] = ctx;
-    const view = viewNode(MIDDAGEN, node, ctx)!;
+    const view = viewNode(story, node, ctx)!;
     const ids = view.choices.filter((c) => c.available).map((c) => c.id);
-    const step = choose(MIDDAGEN, node, pick(node, ids), ctx, { d10: () => 8 });
+    const step = choose(story, node, pick(node, ids), ctx, { d10: () => 8 });
     if (isDenied(step)) throw new Error(`${node}: ${step.reason}`);
     effects.push(...step.effects);
     const flags = { ...ctx.flags };
@@ -213,5 +221,30 @@ describe("akt I till slut (G7)", () => {
     const run = play("brujah", (node, ids) => (node === "vardshuset" ? "gasterna" : calm(node, ids)));
     const named = Object.entries(run.at.lothar!.ensemble!.middagen!).filter(([, m]) => m.named);
     expect(named.map(([id]) => id).sort()).toEqual([...GUESTS].sort());
+  });
+});
+
+describe("akt II (G7)", () => {
+  it("borgen hänger ihop och slutar med att Roderigo förklarar och disciplinerna låses upp", () => {
+    expect(validateStory(BORGEN)).toEqual([]);
+    const run = play("tremere", calm, BORGEN, { flags: { "karpaterna.anfallet": true } });
+    expect(run.ended).toBe(true);
+    expect(run.visited).toContain("radslaget");
+    expect(run.effects).toContainEqual({ type: "unlock_disciplines" });
+    expect(run.effects.some((e) => e.type === "release")).toBe(true);
+  });
+
+  it("den som piskade tjänaren möter honom igen vid förhöret", () => {
+    const ctx = { flags: { "karpaterna.anfallet": true }, legacy: ["giovanni-1:piskade-tjanaren"] };
+    const run = play("ventrue", calm, BORGEN, ctx);
+    expect(viewNode(BORGEN, "forhoret", run.at.forhoret!)!.text).toContain("tjänaren du piskade");
+  });
+
+  it("Lejonet: från Hardestadts order till klostret, med budet till Cappadocius", () => {
+    expect(validateStory(LEJONET)).toEqual([]);
+    const run = play("brujah", calm, LEJONET, { flags: { "karpaterna.akt2-borgen": true } });
+    expect(run.ended).toBe(true);
+    expect(run.effects).toContainEqual(expect.objectContaining({ type: "move", place: "klostret" }));
+    expect(run.effects).toContainEqual({ type: "flag", key: "karpaterna.akt2-klostret", value: true });
   });
 });
