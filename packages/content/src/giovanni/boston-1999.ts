@@ -47,6 +47,10 @@ export const GENEVRA: Story = {
       text: "Tjugosju år går. Muren i Berlin faller, och människor börjar tala med varandra genom datorer. Familjen i Boston har lärt sig att vara försiktig. I fjol, säger andarna, kom något upp ur stormens botten i de dödas värld, något som har legat där sedan bomben föll 1945: en ande så gammal och så arg att de andra flyr när den går förbi. I februari 1999 kommer en av familjens äldre till staden, en kvinna som heter Genevra, med falska ögonfransar och ett rykte om att ha skickat fler Giovanni i döden än någon fiende. Hon besöker dig, av alla. Hon säger att hon vet vem du är och att hon har något att sälja. Tre nätter senare finns bara aska kvar av henne, i ett hotellrum på Copley Square.",
       notices: [
         {
+          when: [{ type: "legacy", key: "giovanni-2:ansiktet-pa-gobelangen" }],
+          text: "Det hon vill sälja ligger i ett kuvert på hotellets nattduksbord: ett fotografi av en väv från ett valv under Lombard Street. En bankett, tretton gäster och ett ansikte som är ditt, vävt hundratals år innan du föddes. Hon säger att Claudius lät väva det för att han visste vem som skulle komma till hans bord. Hon vill ha betalt för att säga vem som berättade det för honom. Tre nätter senare är fotografiet borta, och hon också.",
+        },
+        {
           when: [{ type: "flag", key: "boston.fick-ut-de-levande" }],
           text: "De du fick ut genom sakristian 1972 är gamla nu, eller döda, eller fortfarande familjens tjänare. En av dem driver en restaurang på Hanover Street, och du äter aldrig där, men han skickar en flaska vin till ditt bord ändå om du går förbi.",
         },
@@ -182,6 +186,19 @@ export const GENEVRA: Story = {
                 { type: "blood", amount: -1 },
                 { type: "willpower", amount: -1 },
               ],
+            },
+          },
+        },
+        {
+          id: "vavnaden",
+          label: "Gå till hotellet och leta efter det hon ville sälja.",
+          intent: "Hitta fotografiet av väven innan familjen gör det.",
+          requires: [{ type: "legacy", key: "giovanni-2:ansiktet-pa-gobelangen" }],
+          outcomes: {
+            auto: {
+              next: "sanningen",
+              text: "Kuvertet är borta, men i lampskärmen har hon stoppat in ett hörn av fotografiet, som om hon visste att någon skulle leta. Det är ditt ansikte, i ylle, och under det en rad i Claudius handstil: Den sista gästen kommer själv. Du förstår inte vad det betyder. Någon dödade henne för att du inte skulle förstå det.",
+              effects: [{ type: "legacy", key: "giovanni-4:hittade-vavnadens-horn" }],
             },
           },
         },
