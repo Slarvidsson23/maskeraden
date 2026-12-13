@@ -35,6 +35,26 @@ export const WANTS: Readonly<Record<string, string>> = {
   "Lord Mendel": "Att få studera fritt, och att få sällskap av någon som läser.",
   "Mateusz Gryzbowsky": "Att veta mer än alla andra i huset, och att få betalt för det.",
   "Sångaren från Basel": "Att få gå hem till Basel, och att få sjunga igen.",
+  "Kapten Burr": "Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade.",
+  "Lester Vance":
+    "Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå.",
+  "Charles Robin": "Delägare till sitt värdshus, och att herrskapet trivs.",
+  "Joseph Gaiman": "Att Vance kommer fram, och att Rose klarar sig.",
+  "Prins Mithras": "Fred i sin stad, Maskeraden hel och Tremere under kontroll.",
+  Valerius: "Prinsens förtroende, och smuts på hertigparet Amber.",
+  "Geoffrey Leigh": "En rak jakt, Violetta och vildmarken.",
+  Violetta: "Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den.",
+  Rose: "Att häxjägaren får betala för hennes far.",
+  "Dr Hopkins": "Nya syndare att hänga, och pengarna som kommer med dem.",
+  Gillespi: "Att Ambrogino lämnar London, och att hans egna affärer överlever det.",
+  Catherine: "Att aldrig bli lämnad igen, och att ingen får veta vad de gjorde.",
+  "Tobias Leveler": "Att hans vänner klarar sig, och att tyrannerna får betala.",
+  Snee: "Att mardrömmarna slutar, och att England är som det var.",
+  "Andre Mallotte":
+    "Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom.",
+  Freia: "En jakt som slutar med ett skrik.",
+  Frigga: "En jakt som slutar med ett skrik.",
+  "Greve Jocalo": "Skrifterna, eller den som håller dem.",
   // Giovannikrönikan, del I (G4).
   Hardestadt: "Att de fredlösa brinner, och att äran för det blir hans och ingen annans.",
   "Mästarinnan Fanchon":

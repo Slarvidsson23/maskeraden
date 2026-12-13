@@ -77,6 +77,9 @@ export function Startsida(props: {
                               Del I är slut. Två hundra tjugotvå år väntar innan del II.
                             </div>
                           )}
+                          {c.chronicle?.era === "1666" && (props.partDone?.[c.id] ?? 0) >= 2 && (
+                            <div className="t-ui-caption">Del II är slut. Del III kommer senare.</div>
+                          )}
                         </div>
                         {done(c) && props.onCarry ? (
                           <button
