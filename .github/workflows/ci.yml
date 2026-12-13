@@ -90,10 +90,13 @@ jobs:
       - name: Starta Edge Functions
         run: |
           supabase functions serve > functions.log 2>&1 &
-          for i in $(seq 1 60); do
-            curl -sf http://127.0.0.1:54321/functions/v1/health && break
+          # Hälsokontrollen kan svara från den funktionsmiljö som supabase start startade, innan serve har ersatt
+          # den. Vänta därför tills serve själv säger att funktionerna är uppe, och sedan på ett svar.
+          for i in $(seq 1 120); do
+            grep -q "Serving functions" functions.log && curl -sf http://127.0.0.1:54321/functions/v1/health && break
             sleep 2
           done
+          grep -q "Serving functions" functions.log || { echo "::warning::Edge Functions säger inte att de är uppe"; tail -n 50 functions.log; }
       - name: Röktest
         run: |
           set -a
@@ -123,10 +126,13 @@ jobs:
       - name: Starta Edge Functions
         run: |
           supabase functions serve > functions.log 2>&1 &
-          for i in $(seq 1 60); do
-            curl -sf http://127.0.0.1:54321/functions/v1/health && break
+          # Hälsokontrollen kan svara från den funktionsmiljö som supabase start startade, innan serve har ersatt
+          # den. Vänta därför tills serve själv säger att funktionerna är uppe, och sedan på ett svar.
+          for i in $(seq 1 120); do
+            grep -q "Serving functions" functions.log && curl -sf http://127.0.0.1:54321/functions/v1/health && break
             sleep 2
           done
+          grep -q "Serving functions" functions.log || { echo "::warning::Edge Functions säger inte att de är uppe"; tail -n 50 functions.log; }
       - name: Bygg och starta appen mot den lokala Supabase
         run: |
           set -a
