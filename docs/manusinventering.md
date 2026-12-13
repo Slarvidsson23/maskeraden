@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-153 berättelser, 795 val. 32 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+156 berättelser, 942 val. 34 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1568,5 +1568,167 @@ Inga.
 | fanchon | Tänk ja, så att hon hör det. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | val |
 | fanchon | Tänk nej, och håll tyst om det. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | val |
 | fanchon | Säg högt vad hon just bad dig om. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | slag |
-| camilla | Gå upp i natten. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | europa.kallelsen | – | val |
+| camilla | Gå upp i natten. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | europa.kallelsen | spaaret-i-rom | val |
+
+## Spåret i Rom (spaaret-i-rom)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| staden | Gå till bokhandeln på Via Frattina. | – | – | – | europa.r-bok | – | val |
+| staden | Gå till värdshuset De tre lejonen, där legoknektar hyrs. | – | – | – | europa.r-lejonen | – | val |
+| staden | Sök upp den lärde i judiska kvarteret som sägs kunna de gamla skrifterna. | – | – | – | europa.r-adonijah | – | val |
+| staden | Gå längs gatorna och se vem som söker upp dig. | – | – | – | europa.r-cloaca | – | val |
+| staden | Gå uppför kullen till huset Giovanni. | – | – | – | europa.r-mario | – | val |
+| staden | Gå ner till Giovannis lager vid Tibern och leta upp faktorn Bernini. | – | – | – | europa.r-bernini | – | val |
+| staden | Skicka bud till Casa Hardestadt och be om hjälp. | – | – | – | europa.spar-basel, europa.spar-mal | – | val |
+| staden | Lämna Rom. Du vet tillräckligt. | – | – | – | – | – | val |
+| alfonse | Fråga vidare, artigt och med pengar på disken. | Alfonse D'Sarcina, Sigismundo | Att sälja det förbjudna till de mäktiga och ha dem i fickan, utan att någon av dem kommer för nära. Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | – | – | slag |
+| alfonse | Luta dig över disken och låt honom förstå vad som händer om han ljuger. | Alfonse D'Sarcina, Sigismundo | Att sälja det förbjudna till de mäktiga och ha dem i fickan, utan att någon av dem kommer för nära. Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | – | – | slag |
+| alfonse | Se honom i ögonen och befall honom att berätta allt. | Alfonse D'Sarcina, Sigismundo | Att sälja det förbjudna till de mäktiga och ha dem i fickan, utan att någon av dem kommer för nära. Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | – | – | val |
+| alfonse | Låt honom vilja berätta, för din skull. | Alfonse D'Sarcina, Sigismundo | Att sälja det förbjudna till de mäktiga och ha dem i fickan, utan att någon av dem kommer för nära. Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | – | – | val |
+| alfonse-doden | Leta igenom disken innan vakten kommer. | Sigismundo | Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | europa.spar-mal | – | slag |
+| alfonse-doden | Gå innan vakten kommer. | Sigismundo | Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | – | – | val |
+| lejonen | Slå dig ner hos honom och beställ in en kanna. | Tomas Frascatore, Toby Entwhistle | Sin femtedel av varje anställning, och lugn i krogen. Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | – | – | val |
+| lejonen | Stå vid disken och lyssna på vad knektarna säger. | Tomas Frascatore, Toby Entwhistle | Sin femtedel av varje anställning, och lugn i krogen. Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | europa.spar-bernini | – | slag |
+| toby | Erbjud honom ett eget jobb: följ med norrut, till dubbel lön. | Toby Entwhistle | Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | europa.spar-basel, europa.spar-bernini, europa.spar-mal, europa.toby | – | val |
+| toby | Fråga om ringen. Vad stod det på den? | Toby Entwhistle | Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | europa.spar-basel, europa.spar-bernini | – | slag |
+| toby | Tacka för historien och gå. | Toby Entwhistle | Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | europa.spar-basel, europa.spar-bernini | – | val |
+| adonijah | Låt honom räkna på ditt namn, som han erbjuder. | Adonijah ben Reuven | Att golemen blir klar innan den behövs, och att de dödas barn hjälper till mot ormen. | – | – | – | val |
+| adonijah | Fråga om leran under hans naglar. | Adonijah ben Reuven | Att golemen blir klar innan den behövs, och att de dödas barn hjälper till mot ormen. | – | – | – | val |
+| adonijah-leran | Fråga vad han bytte bort, och med vem. | Adonijah ben Reuven | Att golemen blir klar innan den behövs, och att de dödas barn hjälper till mot ormen. | – | europa.spar-bernini | – | val |
+| adonijah-leran | Befall honom att säga allt. | Adonijah ben Reuven | Att golemen blir klar innan den behövs, och att de dödas barn hjälper till mot ormen. | – | europa.spar-bernini | – | slag |
+| cloaca | Lägg en ordentlig hög mynt på gatstenen och säg högt att du betalar för upplysningar. | Madame Kloak | Att veta mer än alla andra, och att få se de fina herrarna be. | – | – | – | val |
+| cloaca | Stå emot handen som rör sig mot börsen. | Madame Kloak | Att veta mer än alla andra, och att få se de fina herrarna be. | – | – | – | slag |
+| cloaca-saljer | Tacka och gå. | Madame Kloak | Att veta mer än alla andra, och att få se de fina herrarna be. | – | europa.spar-basel, europa.spar-bernini, europa.spar-mal | – | val |
+| cloaca-saljer | Be henne visa vägen till Bernini. | Madame Kloak | Att veta mer än alla andra, och att få se de fina herrarna be. | – | europa.spar-basel, europa.spar-bernini, europa.spar-mal | – | val |
+| mario | Låt honom berätta om kusinen. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | europa.spar-basel, europa.spar-mal | – | val |
+| mario | Se på honom med andra ögon medan han talar. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | europa.spar-basel, europa.spar-mal | – | slag |
+| mario-kartan | Ta kartan och guldet. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | europa.karta | – | val |
+| mario-kartan | Ta kartan men lämna guldet. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | europa.karta | – | val |
+| mario-kartan | Tacka nej till allt. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | – | – | val |
+| bernini | Låt honom förstå att du kan ge honom det han vill ha. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | val |
+| bernini | Fråga rakt ut om Basel och Ambrogino. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | val |
+| bernini-skryt | Lova honom förvandlingen. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | europa.spar-basel, europa.spar-mal | – | val |
+| bernini-skryt | Säg att du aldrig skulle ge honom något. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | val |
+| bernini-svek | Fly innan det blir ett slagsmål på öppen gata. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | slag |
+| bernini-svek | Döda honom, här och nu. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | Synd 4: Dödade Bernini vid Giovannis lager. | europa.bernini | – | samvete |
+| avresan | Följ Marios karta. | – | – | – | europa.akt1-slut | vagen-till-klostret | val |
+| avresan | Res den väg du själv väljer. | – | – | – | europa.akt1-slut | vagen-till-klostret | val |
+
+## Vägen till Svarta klostret (vagen-till-klostret)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| basel | Fråga efter bokhandlare och antikvitetshandlare. | – | – | – | europa.b-dieter | – | val |
+| basel | Gå till krogen Svarta tuppen och presentera dig för prinsen. | – | – | – | europa.b-manfred | – | val |
+| basel | Res vidare mot bergen i natt. | – | – | – | – | – | val |
+| dieter | Var artig, och fråga om någon har sökt efter kaldeiska. | Dieter Frankel | Att få vara i fred med sina språk, och att ingen drar in honom i det som händer på berget. | – | – | – | val |
+| dieter | Fråga honom rakt ut om Svarta klostret. | Dieter Frankel | Att få vara i fred med sina språk, och att ingen drar in honom i det som händer på berget. | – | – | – | val |
+| manfred | Presentera dig ordentligt, med namn och klan. | Manfred von Schorr | Att hålla tolv vampyrer vid liv i en stad som bränner häxor, och vargarna utanför murarna. | – | – | – | val |
+| manfred | Säg att du bara reser igenom och inte har tid. | Manfred von Schorr | Att hålla tolv vampyrer vid liv i en stad som bränner häxor, och vargarna utanför murarna. | – | – | – | val |
+| byn | Stanna nära bålet och se. | – | – | – | – | – | slag |
+| byn | Säg högt att de är oskyldiga. | – | – | – | – | – | slag |
+| byn | Res vidare utan att stanna. | – | – | – | – | – | val |
+| kappan | Tränga dig igenom folkmassan efter henne. | – | – | – | – | – | val |
+| kappan | Låt henne gå. | – | – | – | – | – | val |
+| vagen | Se på ryttaren med andra ögon. | – | – | – | – | – | val |
+| vagen | Vänta och lyssna. | – | – | – | – | – | val |
+| ryttarna | Res vidare uppför berget. | – | – | – | – | – | val |
+| ankomsten | Presentera dig först. | Lady Meridie de Chancie | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | europa.akt2-ankomst | svarta-klostret | val |
+| ankomsten | Fråga genast efter Ambrogino Giovanni. | Lady Meridie de Chancie | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | europa.akt2-ankomst | svarta-klostret | val |
+
+## Svarta klostret (svarta-klostret)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| salen | Låt dem tala. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | – | – | val |
+| salen | Kräv att få leta igenom huset efter Ambrogino Giovanni. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | – | – | val |
+| bytet | Ta emot bytet. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | – | – | val |
+| bytet | Vägra, och se vad de gör. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | – | – | val |
+| reglerna | Droppa ditt blod i skålen och drick. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | – | – | val |
+| reglerna | Låt skålen gå förbi. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | – | – | val |
+| veckan | Låt en av de äldste ta dig avsides. | – | – | – | europa.k-provning | – | val |
+| veckan | Ta emot Meridies inbjudan till trädgården. | – | – | – | europa.k-tradgard | – | val |
+| veckan | Leta upp biblioteket. | – | – | – | europa.k-bibliotek | – | val |
+| veckan | Gå ut i de mörka, oanvända delarna av klostret. | – | – | – | europa.k-gangar | – | val |
+| veckan | Gå ner i källarna. | – | – | – | europa.k-kallare | – | val |
+| veckan | Berätta för en av de äldste vad du såg genom nyckelhålet. | – | – | – | europa.k-dom | – | val |
+| veckan | Ta reda på vem som var Master Fraziers gäst. | – | – | – | europa.k-frazier | – | val |
+| veckan | Köpslå med Nosferatun Mateusz om det han vet. | – | – | – | europa.k-mateusz | – | val |
+| veckan | Svara på frågan de alla har ställt: om du vill stanna. | – | – | – | europa.k-svar | – | val |
+| veckan | Res mot London. | – | – | – | – | – | val |
+| veckan | Fråga Meridie rakt ut vad hon vet om kaldeiska. | – | – | – | europa.mallotte | – | val |
+| provningen | Master Frazier bjuder dig på falkjakt. | – | – | – | – | – | val |
+| provningen | Lady Melisande bjuder in dig till sina rum. | – | – | – | – | – | val |
+| provningen | Lord Mendel ber dig gå en sväng med honom. | – | – | – | – | – | val |
+| provningen | Julian Sanders knackar dig på axeln och viskar att du ser lika uttråkad ut som han. | – | – | – | – | – | val |
+| provningen | Intisar frågar dig om vad du tror på. | – | – | – | – | – | val |
+| provningen | Theron sätter sig mittemot dig och ler. | – | – | – | – | – | val |
+| provningen | Haakon klappar dig på axeln. ”Kom. Vi lämnar det fina pratet åt de svaga.” | – | – | – | – | – | val |
+| provningen | Någon står bakom dig. | – | – | – | – | – | val |
+| provningen | Du hittar Vadislava i benhuset, bland munkarnas skallar. | – | – | – | – | – | val |
+| provningen | Mateusz tar på sig ett lånat ansikte och hälsar dig som en broder. | – | – | – | – | – | val |
+| provningen | Lord Alexandre föreslår ett parti schack. | – | – | – | – | – | val |
+| alexandre | Låt det ske, och se vad han gör. | Lord Alexandre | Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. | – | – | – | val |
+| alexandre | Dra undan handen. | Lord Alexandre | Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. | – | europa.provad | – | val |
+| alexandre-handleden | Drick en klunk av honom. | Lord Alexandre | Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. | – | europa.provad | – | val |
+| alexandre-handleden | Tacka nej. | Lord Alexandre | Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. | – | europa.provad | – | val |
+| frazier-falkarna | Fråga honom om du borde gå över. | Master Frazier | Att hans handelshus vinner, vilken sekt som än gör det. | – | europa.provad | – | val |
+| frazier-falkarna | Tala med honom om heder: vad man är skyldig dem man gjort affärer med. | Master Frazier | Att hans handelshus vinner, vilken sekt som än gör det. | – | europa.provad | – | val |
+| melisande | Ta sångaren ifrån henne. | Sångaren från Basel, Lady Melisande | Att få gå hem till Basel, och att få sjunga igen. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. | – | europa.provad, europa.sangaren | – | slag |
+| melisande | Svara henne, och se vad hon gör. | Sångaren från Basel, Lady Melisande | Att få gå hem till Basel, och att få sjunga igen. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. | Synd 5: Såg på när Lady Melisande drack en sångare till döds. | europa.provad, europa.sangaren | – | samvete |
+| melisande | Res dig och gå. | Lady Melisande | Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. | – | europa.provad | – | val |
+| korpen | Säg att lydnaden har ett värde han inte ser. | Lord Mendel | Att få studera fritt, och att få sällskap av någon som läser. | – | europa.provad | – | val |
+| korpen | Berätta vad du ogillar, ärligt. | Lord Mendel | Att få studera fritt, och att få sällskap av någon som läser. | – | europa.provad | – | val |
+| julian | Följ med på jakten. | Julian Sanders | Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. | – | europa.provad | – | slag |
+| julian | Säg att det är dumdristigt att reta vargarna. | Julian Sanders | Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. | – | – | – | val |
+| julian-tjutet | Spring tillbaka mot klostret. | Julian Sanders | Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. | – | europa.provad | – | slag |
+| julian-tjutet | Vänd på det och jaga Julian i stället. | Julian Sanders | Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. | – | europa.provad | – | slag |
+| intisar-samtal | Se efter vart hon går när hon lämnar dig. | Intisar | Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. | – | europa.provad, europa.k-kallare | – | val |
+| intisar-samtal | Låt henne gå. | Intisar | Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. | – | europa.provad | – | val |
+| theron | Följ med honom ut i natten. | Theron | Att galenskapen får vara fri, och att någon förstår innan natten kommer. | – | europa.provad | – | val |
+| theron | Vänd hans ord mot honom. | Theron | Att galenskapen får vara fri, och att någon förstår innan natten kommer. | – | europa.provad | – | slag |
+| haakon | Föreslå att ni spårar en räv, bara för att hitta den. | Haakon | Frid med Besten, som vargen har, och någon att springa i skogen med. | – | europa.provad | – | val |
+| haakon | Säg att du är hungrig, och jaga. | Haakon | Frid med Besten, som vargen har, och någon att springa i skogen med. | – | europa.provad | – | val |
+| veradis | Du hörde henne komma. | Veradis | Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. | – | – | – | slag |
+| veradis-larare | Slå tillbaka. | Veradis | Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. | – | europa.provad | – | slag |
+| veradis-larare | Svara henne med ord i stället. | Veradis | Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. | – | europa.provad | – | val |
+| vadislava | Säg att du vill behålla dem: de påminner dig om att det hände. | Vadislava | Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. | – | europa.provad | – | val |
+| vadislava | Låt henne ta bort dem. | Vadislava | Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. | – | europa.provad | – | val |
+| vadislava-skallen | Lägg handen på den och se vem som höll den. | – | – | – | europa.spar-frazier | – | val |
+| vadislava-skallen | Gå därifrån. | – | – | – | – | – | val |
+| mateusz-provning | Byt det du vet om skrifterna mot det han vet om Giovanni. | Mateusz Gryzbowsky | Att veta mer än alla andra i huset, och att få betalt för det. | – | europa.provad, europa.k-mateusz | – | slag |
+| mateusz | Betala för ett möte med den andra. | Mateusz Gryzbowsky | Att veta mer än alla andra i huset, och att få betalt för det. | – | – | – | val |
+| mateusz | Säg att du inte betalar för skvaller. | Mateusz Gryzbowsky | Att veta mer än alla andra i huset, och att få betalt för det. | – | – | – | val |
+| marianna | Berätta din historia, hela, och övertyga henne om att du inte tjänar Giovanni. | Marianna, Mateusz Gryzbowsky | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att veta mer än alla andra i huset, och att få betalt för det. | – | – | – | slag |
+| marianna | Säg att du är här på Grundarnas uppdrag. | Marianna, Mateusz Gryzbowsky | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att veta mer än alla andra i huset, och att få betalt för det. | – | – | – | val |
+| marianna | Säg att Giovanni har betalat dig väl, och att skrifterna är deras. | Marianna, Mateusz Gryzbowsky | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att veta mer än alla andra i huset, och att få betalt för det. | – | – | – | val |
+| marianna-historia | Föreslå att ni följer spåret tillsammans. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.mallotte | – | val |
+| marianna-historia | Säg att ni gör det bäst var för sig. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.mallotte | – | val |
+| tradgarden | Ja. | Lady Meridie de Chancie | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | europa.provad | – | val |
+| tradgarden | Säg att du har ett uppdrag att slutföra. | Lady Meridie de Chancie | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | europa.provad | – | val |
+| tradgarden | Nej. | Lady Meridie de Chancie | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | europa.provad | – | val |
+| biblioteket | Tala med honom som med en lärd äldre, om böcker. | Lord Mendel | Att få studera fritt, och att få sällskap av någon som läser. | – | europa.mallotte | – | val |
+| biblioteket | Påminn honom om vad Tremere i Wien skulle säga om honom. | Lord Mendel | Att få studera fritt, och att få sällskap av någon som läser. | – | – | – | val |
+| gangarna | Gå vidare. | – | – | – | – | – | val |
+| gangarna | Gå i stället ner mot vinkällaren, dit ingen verkar gå. | – | – | – | – | – | val |
+| veradis-skuggan | Säg att hon inte äger de här gångarna. | Veradis | Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. | – | – | – | val |
+| veradis-skuggan | Vänd om. | Veradis | Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. | – | – | – | val |
+| tjansteflickan | Be Meridie om lov att fråga ut henne ordentligt. | – | – | – | europa.spar-frazier | – | val |
+| tjansteflickan | Se henne i ögonen och ta minnet själv. | – | – | – | europa.spar-frazier | – | val |
+| tjansteflickan | Låt henne gå. | – | – | – | – | – | val |
+| kallaren | Titta genom nyckelhålet. | – | – | – | – | – | slag |
+| kallaren | Gå därifrån. | – | – | – | – | – | val |
+| intisar-hemlighet | Smyg därifrån, ljudlöst. | – | – | – | europa.intisar-sedd | – | slag |
+| intisar-hemlighet | Gå till Vadislava i den första kammaren och berätta. | – | – | – | europa.intisar-sedd | – | val |
+| intisar-strid | Berätta vad du såg och hörde. | Intisar | Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. | – | europa.intisar-sedd, europa.k-dom | – | val |
+| domen | Tala för en snabb död. | Lord Alexandre, Lady Meridie de Chancie, Vadislava, Intisar, Master Frazier | Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att hans handelshus vinner, vilken sekt som än gör det. | – | europa.mallotte | – | val |
+| domen | Säg ingenting. Det är deras hus och deras sak. | Lord Alexandre, Lady Meridie de Chancie, Vadislava, Intisar, Master Frazier | Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att hans handelshus vinner, vilken sekt som än gör det. | – | europa.mallotte | – | val |
+| stallet | Gå till Lord Alexandre och be om lov att fråga ut hans dräng. | Lord Alexandre, Master Frazier | Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. | – | – | – | val |
+| stallet | Leta i drängens minne själv. | Lord Alexandre, Master Frazier | Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. | – | – | – | val |
+| frazier-bekannelse | Utmana honom för det han kostade dig. | Master Frazier, Lord Alexandre, Lady Meridie de Chancie | Att hans handelshus vinner, vilken sekt som än gör det. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | – | – | val |
+| frazier-bekannelse | Låt de äldste döma honom. | Master Frazier, Lord Alexandre, Lady Meridie de Chancie | Att hans handelshus vinner, vilken sekt som än gör det. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | – | – | val |
+| stanna | Stanna. Ta skapelseriterna och gå över till Sabbat. | – | – | – | – | – | val |
+| stanna | Tacka nej. Du är den du är. | – | – | – | – | – | val |
+| avfarden | Res mot Calais. | – | – | – | europa.akt2-slut | – | val |
 

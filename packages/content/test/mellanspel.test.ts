@@ -18,6 +18,9 @@ import {
   NY_I_DEL_II,
 } from "../src/giovanni/mellanspel.ts";
 import { KALLELSEN } from "../src/giovanni/rom.ts";
+import { SPARET } from "../src/giovanni/spaaret.ts";
+import { KLOSTRET } from "../src/giovanni/klostret.ts";
+import { VAGEN_TILL_KLOSTRET } from "../src/giovanni/basel.ts";
 
 const sheet = (): SheetPoints => ({
   attributes: {
@@ -124,5 +127,71 @@ describe("Kallelsen", () => {
     const end = KALLELSEN.nodes.camilla!.choices[0]!.outcomes.auto!.effects!;
     expect(end).toContainEqual({ type: "release" });
     expect(end).toContainEqual({ type: "flag", key: "europa.kallelsen", value: true });
+  });
+});
+
+describe("Spåret i Rom", () => {
+  it("navet har alltid en väg ut, och avresan slutar akt I i Basel", () => {
+    const hub = SPARET.nodes.staden!;
+    expect(hub.choices.some((c) => !c.requires?.length)).toBe(true);
+    const lamna = hub.choices.find((c) => c.id === "lamna")!;
+    expect(lamna.requires).toEqual([
+      { type: "flag", key: "europa.spar-basel" },
+      { type: "flag", key: "europa.spar-mal" },
+    ]);
+    for (const c of SPARET.nodes.avresan!.choices) {
+      const fx = c.outcomes.auto!.effects!;
+      expect(fx).toContainEqual(expect.objectContaining({ type: "move", place: "basel" }));
+      expect(fx).toContainEqual({ type: "release" });
+    }
+  });
+
+  it("varje plats rollen kan besöka går att besöka en gång", () => {
+    for (const c of SPARET.nodes.staden!.choices.filter((x) => !["lamna", "grundarna"].includes(x.id)))
+      expect(
+        (c.requires ?? []).some(
+          (r) => r.type === "flag" && r.key.startsWith("europa.r-") && r.value === false,
+        ),
+        c.id,
+      ).toBe(true);
+  });
+});
+
+describe("Svarta klostret", () => {
+  it("varje klan prövas av sin äldste, och de utan en egen av Lord Alexandre", () => {
+    const node = KLOSTRET.nodes.provningen!;
+    expect(node.exclusive).toBe(true);
+    const last = node.choices.at(-1)!;
+    expect(last.id).toBe("alexandre");
+    expect(last.requires ?? []).toEqual([]);
+    const byClan = (clan: string) =>
+      node.choices.find((c) =>
+        (c.requires ?? []).every((r) => r.type === "clan" && (r.clans as readonly string[]).includes(clan)),
+      )!.id;
+    expect(byClan("ventrue")).toBe("frazier");
+    expect(byClan("lasombra")).toBe("alexandre");
+    expect(byClan("giovanni")).toBe("vadislava");
+    for (const c of EUROPA_OPEN_CLANS) expect(byClan(c), c).toBeTruthy();
+  });
+
+  it("vägen till London öppnas av namnet Mallotte, och det namnet går alltid att få", () => {
+    const hub = KLOSTRET.nodes.veckan!;
+    expect(hub.choices.find((c) => c.id === "london")!.requires).toEqual([
+      { type: "flag", key: "europa.mallotte" },
+    ]);
+    const fraga = hub.choices.find((c) => c.id === "fraga")!;
+    expect(fraga.requires ?? []).toEqual([]);
+    expect(fraga.outcomes.auto!.effects).toContainEqual({
+      type: "flag",
+      key: "europa.mallotte",
+      value: true,
+    });
+  });
+
+  it("Basel leder alltid upp till klostret", () => {
+    for (const c of VAGEN_TILL_KLOSTRET.nodes.ankomsten!.choices)
+      expect(c.outcomes.auto!.effects).toContainEqual(
+        expect.objectContaining({ type: "move", place: "svarta-klostret" }),
+      );
   });
 });

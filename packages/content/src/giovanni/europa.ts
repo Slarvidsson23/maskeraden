@@ -4,8 +4,11 @@
  */
 import type { Story } from "../../../rules-engine/src/index.ts";
 import { KALLELSEN } from "./rom.ts";
+import { SPARET } from "./spaaret.ts";
+import { VAGEN_TILL_KLOSTRET } from "./basel.ts";
+import { KLOSTRET } from "./klostret.ts";
 
-export const EUROPA_STORIES: readonly Story[] = [KALLELSEN];
+export const EUROPA_STORIES: readonly Story[] = [KALLELSEN, SPARET, VAGEN_TILL_KLOSTRET, KLOSTRET];
 
 export const EUROPA_PLACES: Readonly<
   Record<string, { slug: string; name: string; area: string; where: string }>

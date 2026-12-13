@@ -6,6 +6,35 @@
 import { NPCS } from "./npcs.ts";
 
 export const WANTS: Readonly<Record<string, string>> = {
+  // Giovannikrönikan, del II (G9).
+  Bernini: "Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det.",
+  "Alfonse D'Sarcina":
+    "Att sälja det förbjudna till de mäktiga och ha dem i fickan, utan att någon av dem kommer för nära.",
+  Sigismundo: "Att farbror Alfonse inte blir arg, och att ljuden i huset slutar.",
+  "Toby Entwhistle": "Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom.",
+  "Tomas Frascatore": "Sin femtedel av varje anställning, och lugn i krogen.",
+  "Adonijah ben Reuven":
+    "Att golemen blir klar innan den behövs, och att de dödas barn hjälper till mot ormen.",
+  "Madame Kloak": "Att veta mer än alla andra, och att få se de fina herrarna be.",
+  "Mario Giovanni": "Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst.",
+  "Dieter Frankel":
+    "Att få vara i fred med sina språk, och att ingen drar in honom i det som händer på berget.",
+  "Manfred von Schorr":
+    "Att hålla tolv vampyrer vid liv i en stad som bränner häxor, och vargarna utanför murarna.",
+  "Lady Meridie de Chancie":
+    "Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt.",
+  "Lord Alexandre": "Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja.",
+  "Master Frazier": "Att hans handelshus vinner, vilken sekt som än gör det.",
+  "Lady Melisande": "Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont.",
+  Intisar: "Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det.",
+  Veradis: "Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får.",
+  Theron: "Att galenskapen får vara fri, och att någon förstår innan natten kommer.",
+  "Julian Sanders": "Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka.",
+  Vadislava: "Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala.",
+  Haakon: "Frid med Besten, som vargen har, och någon att springa i skogen med.",
+  "Lord Mendel": "Att få studera fritt, och att få sällskap av någon som läser.",
+  "Mateusz Gryzbowsky": "Att veta mer än alla andra i huset, och att få betalt för det.",
+  "Sångaren från Basel": "Att få gå hem till Basel, och att få sjunga igen.",
   // Giovannikrönikan, del I (G4).
   Hardestadt: "Att de fredlösa brinner, och att äran för det blir hans och ingen annans.",
   "Mästarinnan Fanchon":
