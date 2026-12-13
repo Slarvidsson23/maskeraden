@@ -120,6 +120,27 @@ export const ELDHOVET: Story = {
             },
           },
         },
+        {
+          id: "spilla",
+          label: "Häll ut bägaren vid statyns fötter, som ett offer åt guden och inte åt värden.",
+          intent: "Avböja gästfriheten utan att förolämpa guden, och se om värden förstår skillnaden.",
+          roll: { pool: ["attributes.wits", "abilities.occult"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "schacket",
+              text: "Blodet rinner ner över schakalens fötter och in i en ränna du inte hade sett. Slaven stelnar, och sedan bugar han, djupare än förut. När Sobek senare hälsar på dig vet han redan vad du gjorde, och han kallar dig en gäst som förstår hus.",
+              effects: [{ type: "legacy", key: "giovanni-3:offrade-eldhovets-blod" }],
+            },
+            failure: {
+              next: "schacket",
+              text: "Blodet rinner ner över golvet, och slaven ser på det som på en förolämpning han inte vågar säga högt. Hungern sitter i dig resten av natten.",
+              effects: [
+                { type: "willpower", amount: -1 },
+                { type: "legacy", key: "giovanni-3:spillde-eldhovets-blod" },
+              ],
+            },
+          },
+        },
       ],
     },
     schacket: {

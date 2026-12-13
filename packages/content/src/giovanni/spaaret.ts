@@ -489,6 +489,39 @@ export const SPARET: Story = {
           },
         },
         {
+          id: "handelsboken",
+          label: "Ta hennes uppgift och kontrollera den mot hamnens handelsbok.",
+          intent: "Kunna bevisa vilken vagn som gick norrut, och under vems namn.",
+          roll: { pool: ["attributes.perception", "abilities.investigation"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "staden",
+              text: "Tullskrivaren vid Ripa Grande sover över sina böcker, och han vaknar inte. Tre resor till Basel på ett halvår, alla med samma vagn och samma last: böcker, förtullade som kryddor. Alla tre är skrivna på ett namn som inte är Pietros och inte är Marios: A. Giovanni, för egen räkning. Du har det svart på vitt.",
+              effects: [
+                spar("basel"),
+                { type: "legacy", key: "giovanni-2:spar-klostret" },
+                spar("bernini"),
+                spar("mal"),
+                { type: "legacy", key: "giovanni-2:spar-ambrogino" },
+                { type: "flag", key: "europa.vagnens-namn", value: true },
+                { type: "legacy", key: "giovanni-2:bevisade-vagnen" },
+              ],
+            },
+            failure: {
+              next: "staden",
+              text: "Handelsboken är full av luckor, och den som skrev den visste vad han gjorde. Madame Kloak hittar dig vid hamnen före gryningen och lånar dig en uppgift till: vilket lager vagnen lastades vid. Hon säger att ni är kvitt senare.",
+              effects: [
+                spar("basel"),
+                { type: "legacy", key: "giovanni-2:spar-klostret" },
+                spar("bernini"),
+                spar("mal"),
+                { type: "legacy", key: "giovanni-2:spar-ambrogino" },
+                { type: "legacy", key: "giovanni-2:skuld-till-kloak" },
+              ],
+            },
+          },
+        },
+        {
           id: "folja",
           label: "Be henne visa vägen till Bernini.",
           intent: "Spara tid, även om priset är okänt.",
@@ -586,6 +619,26 @@ export const SPARET: Story = {
               effects: [
                 { type: "flag", key: "europa.karta", value: true },
                 { type: "legacy", key: "giovanni-2:marios-mynt" },
+              ],
+            },
+          },
+        },
+        {
+          id: "tjanst",
+          label: "Ta kartan, och säg att han får kräva en tjänst av dig i gengäld.",
+          intent: "Få en snabb väg och färdigt skydd, och ge honom rätt att be om något senare.",
+          binding: {
+            confirm: "Lova honom en tjänst",
+            witnesses: "Mario och hans tjänare hör löftet, och Mario vet när du väntas fram.",
+          },
+          outcomes: {
+            auto: {
+              next: "staden",
+              text: "Mario ler för första gången som om han menade det. Han skriver in en tid i kartans hörn: när du bör vara i Basel, så att hans vänner där kan ta emot dig. Den tjänst han kommer att be om, säger han, är liten. Han kanske ber dig lämna kusinen åt familjen. Mer än så säger han inte.",
+              effects: [
+                { type: "flag", key: "europa.karta", value: true },
+                { type: "flag", key: "europa.mario-tjanst", value: true },
+                { type: "legacy", key: "giovanni-2:lovade-mario-en-tjanst" },
               ],
             },
           },

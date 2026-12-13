@@ -52,6 +52,21 @@ export const VAGEN_TILL_BORGEN: Story = {
           },
         },
         {
+          id: "varna",
+          label: "Gå tillbaka till värdshuset och väck dem som ska samma väg.",
+          intent: "Ge de andra ett försprång, även om din egen väg blir längre.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Sigismund öppnar i nattskjortan och svär, men han väcker dem. Två köpmän bestämmer sig för att vänta på dagsljus och en eskort från staden. Du går ensam tillbaka mot passet i gryningsgrått och hinner inte höra vad de sa till varandra. När du kommer fram står kärran kvar, men ingen sitter bakom granarna längre. Någon har varnat dem också.",
+              effects: [
+                { type: "arrive", back: true },
+                { type: "legacy", key: "giovanni-1:varnade-vardshuset" },
+              ],
+            },
+          },
+        },
+        {
           id: "vand",
           label: "Vänd om. Borgen finns kvar i morgon.",
           intent: "Inte gå in i något du inte ser slutet på.",
@@ -107,6 +122,28 @@ export const VAGEN_TILL_BORGEN: Story = {
               next: "END",
               text: "Du kommer fram till slut, utan börs och med en skåra över handen. Portvakten ser på dig länge innan han öppnar.",
               effects: [{ type: "arrive" }, { type: "capital", amount: -2, note: "Börsen i passet." }],
+            },
+          },
+        },
+        {
+          id: "forhandla",
+          label: "Förhandla om fri väg, och fråga vem som betalar dem för att stå här.",
+          intent: "Komma förbi utan blod, och få veta vem som vill att vägen ska vara stängd.",
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Den vänlige hör att du förstår vad det är att vara utan sold. Han låter dig gå, och han följer med en bit. Det var en adelsman med ärr längs högra kinden som betalade dem, säger han, för att ingen skulle komma upp till borgen utan att han fick veta det. Han ville ha namnen. Inte börserna.",
+              effects: [{ type: "arrive" }, { type: "legacy", key: "giovanni-1:passet-namngav-lothar" }],
+            },
+            failure: {
+              next: "END",
+              text: "Ni kommer överens till slut, men inte om allt. Han får hälften av din börs och ett löfte om en tjänst längre fram, och han skriver upp ditt ansikte i minnet. Du har en skuld i passet nu.",
+              effects: [
+                { type: "arrive" },
+                { type: "capital", amount: -1, note: "Halva tullen i passet." },
+                { type: "legacy", key: "giovanni-1:skuld-i-passet" },
+              ],
             },
           },
         },

@@ -85,6 +85,21 @@ export const STJARNKARTAN: Story = {
             },
           },
         },
+        {
+          id: "kyrkvaktaren",
+          label: "Betala kyrkvaktaren för en natt med nyckeln och inga frågor.",
+          intent: "Komma ner utan att stå i skuld till Camarillan, och utan att smyga.",
+          outcomes: {
+            auto: {
+              next: "kartan",
+              text: "Han tar pengarna och tittar bort. Det har han gjort förut, säger han; folk vill se gravarna. Nyckeln är tung och kall, och han vill ha den tillbaka före klockan fem.",
+              effects: [
+                { type: "legacy", key: "giovanni-3:mutade-kyrkvaktaren" },
+                { type: "capital", amount: -1, note: "Kyrkvaktaren i Wandsworth." },
+              ],
+            },
+          },
+        },
       ],
     },
     kartan: {
@@ -405,6 +420,23 @@ export const KAIRO: Story = {
             },
           },
         },
+        {
+          id: "vakta",
+          label: "Vänta i gränden en natt och se vem som går in och ut.",
+          intent: "Veta vilka som finns i huset innan du går in, och ge dem en natt till.",
+          roll: { pool: ["attributes.perception", "abilities.alertness"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "rossellini",
+              text: "Före midnatt kommer en holländare med en läkarväska och går igen efter en timme, blek. Efter honom två män i fez med en kista som de bär tung in och lätt ut. Det är inte bara ett hus för njutning. Någon här köper och säljer folk, och holländaren vet om det.",
+              effects: [{ type: "legacy", key: "giovanni-3:vaktade-huset-i-kairo" }],
+            },
+            failure: {
+              next: "rossellini",
+              text: "Ingen kommer och ingen går, och mot gryningen måste du in eller iväg. Du går in.",
+            },
+          },
+        },
       ],
     },
     rossellini: {
@@ -527,6 +559,43 @@ export const KAIRO: Story = {
                   place: "alexandria",
                   reason: "travel",
                   note: "Du tog tåget tillbaka till Alexandria före romarna.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "lamna",
+          label: "Gå därifrån utan att säga något, och följ dem senare.",
+          intent: "Låta dem tro att du inte bryr dig, och se vart de tar vägen.",
+          roll: { pool: ["attributes.wits", "abilities.stealth"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Du går, och de låter dig gå. Två timmar senare sitter du i samma tågvagn som Stahl, med hatten nerdragen, och hör honom berätta för Baldesar att Marianna sågs i Alexandria. Han säger också något han inte borde: att Setiterna har betalat för deras resa.",
+              effects: [
+                { type: "flag", key: "viktoria.kairo", value: true },
+                { type: "legacy", key: "giovanni-3:skuggade-rossellini" },
+                { type: "release" },
+                {
+                  type: "move",
+                  place: "alexandria",
+                  reason: "travel",
+                  note: "Du tog samma tåg som romarna till Alexandria, och de visste inte att du satt där.",
+                },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Rosaura ser dig på perrongen och lyfter handen, nästan vänligt. Ni åker med samma tåg, i olika vagnar, och ingen av er sover.",
+              effects: [
+                { type: "flag", key: "viktoria.kairo", value: true },
+                { type: "release" },
+                {
+                  type: "move",
+                  place: "alexandria",
+                  reason: "travel",
+                  note: "Du tog samma tåg som romarna till Alexandria, och de såg dig.",
                 },
               ],
             },
@@ -864,6 +933,21 @@ export const VAGEN_TILL_LUXOR: Story = {
             auto: {
               next: "luxor",
               text: "Sanden tar emot dig som jorden gör. Du hör dem gräva ovanför, och sedan sluta, och sedan gå. Kamelerna hör du inte mer.",
+            },
+          },
+        },
+        {
+          id: "kamelerna",
+          label: "Släpp kamelerna åt dem, och gå vidare till fots medan de äter.",
+          intent: "Köpa natten med packningen, och komma fram utan den.",
+          outcomes: {
+            auto: {
+              next: "luxor",
+              text: "Du skär av repen och driver djuren mot dynerna. Lupinerna tar dem. Du hör det länge efteråt. Du kommer fram till Luxor utan packning, utan proviant och utan att ha slagits.",
+              effects: [
+                { type: "legacy", key: "giovanni-3:offrade-kamelerna" },
+                { type: "capital", amount: -1, note: "Packningen i öknen." },
+              ],
             },
           },
         },

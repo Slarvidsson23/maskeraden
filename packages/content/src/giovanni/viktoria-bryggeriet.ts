@@ -153,6 +153,21 @@ export const BRYGGERIET: Story = {
             },
           },
         },
+        {
+          id: "varna",
+          label: "Säg åt henne att gå hem i kväll, och inte komma tillbaka.",
+          intent: "Skydda henne innan du vet vad hon vet, och lämna arkivet orört.",
+          outcomes: {
+            auto: {
+              next: "tradgarden",
+              text: "Hon ser på dig länge, och sedan tar hon sin kappa. Hon frågar inte varför. Hon säger bara att herr Dunsirn har ett hus i Camberwell, om du skulle vilja tala med honom själv, och att hon inte vill vara här när du gör det.",
+              effects: [
+                { type: "flag", key: "viktoria.catherine-skyddad", value: true },
+                { type: "legacy", key: "giovanni-3:skickade-hem-catherine" },
+              ],
+            },
+          },
+        },
       ],
     },
     tradgarden: {
@@ -174,6 +189,23 @@ export const BRYGGERIET: Story = {
             auto: {
               next: "retratten",
               text: "Du vänder ryggen åt ljusen. Bakom dig slocknar de ett efter ett, som om någon blev besviken.",
+            },
+          },
+        },
+        {
+          id: "kalla",
+          label: "Stanna på gången och säg högt att du vet vem som bär ljusen.",
+          intent: "Tvinga henne att visa sig på dina villkor, och inte på hennes.",
+          roll: { pool: ["attributes.charisma", "virtues.courage"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "alskaren",
+              text: "Ljusen stannar. En stund är det bara häckarna och vinden. Sedan skrattar någon bakom statyerna, och hon kommer fram, inte som en jägare utan som en värdinna som har blivit avslöjad. Du står där du står, och hon får komma till dig.",
+              effects: [{ type: "legacy", key: "giovanni-3:kallade-fram-lucretia" }],
+            },
+            failure: {
+              next: "alskaren",
+              text: "Ljusen slocknar, och när du vänder dig om står hon redan bakom dig.",
             },
           },
         },

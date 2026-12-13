@@ -33,6 +33,16 @@ export const VAGEN_TILL_KLOSTRET: Story = {
     basel: {
       id: "basel",
       text: "Basel ligger där Frankrike och de tyska länderna möts, med Rhen rakt genom staden och Jurabergen som ett staket runt den. Kullersten, korsvirkeshus, lyktor här och där; de rika har lyktbärare som går före dem. Staden tillverkar strumpor, sidenband, tobak och snus, och den har ett universitet där Erasmus undervisade. Den har också bränt fler häxor än de flesta. En gång brände man en tupp som hade värpt ett ägg, eftersom sådana ägg kläcker basilisker. Häxbålen svalnade för fyra år sedan. Det övernaturliga har flytt eller brunnit, och det finns bara tolv av ditt slag kvar här.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "europa.mario-tjanst" }],
+          text: "En man i rött och svart väntar vid stadsporten, på minuten när Marios karta sa att du skulle komma. Han har ett rum åt dig och ett meddelande: Mario minns tjänsten.",
+        },
+        {
+          when: [{ type: "flag", key: "europa.vagnens-namn" }],
+          text: "Du har avskriften ur handelsboken i fickan: tre resor hit, alla på A. Giovanni för egen räkning. Om någon här har sett den vagnen kan du visa dem vems den var.",
+        },
+      ],
       choices: [
         {
           id: "bokhandeln",
@@ -358,6 +368,18 @@ export const VAGEN_TILL_KLOSTRET: Story = {
             failure: {
               next: "ryttarna",
               text: "Skogen är för mörk, och han har sprungit för länge. Du hittar honom inte. När du kommer tillbaka till vagnen hör du jakthornet igen, närmare.",
+            },
+          },
+        },
+        {
+          id: "kappan",
+          label: "Kasta din kappa till mannen genom fönstret medan vagnen rullar förbi.",
+          intent: "Ge honom något att gömma sig i, utan att lämna vagnen.",
+          outcomes: {
+            auto: {
+              next: "ryttarna",
+              text: "Han fångar den i farten och försvinner in bland träden med den om axlarna, mörk mot mörkret. Kusken svär. Du har ingen kappa längre, och någon i skogen har din.",
+              effects: [{ type: "legacy", key: "giovanni-2:gav-bort-kappan" }],
             },
           },
         },

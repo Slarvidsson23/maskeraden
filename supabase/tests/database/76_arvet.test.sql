@@ -4,6 +4,7 @@ begin;
 select plan(22);
 
 create temp table k on commit drop as select public.build_world('karpaterna-1444') as id;
+create temp table e on commit drop as select public.build_world('europa-1666') as id;
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000076aa', 'a76@example.com'),
   ('00000000-0000-0000-0000-0000000076bb', 'b76@example.com');
@@ -16,6 +17,8 @@ select v.id, (select id from k), v.acc, 'vampire', v.st, 13
                ('00000000-0000-7000-8000-00000000a763'::uuid, '00000000-0000-0000-0000-0000000076aa'::uuid, 'retired'),
                ('00000000-0000-7000-8000-00000000a764'::uuid, '00000000-0000-0000-0000-0000000076aa'::uuid, 'active'),
                ('00000000-0000-7000-8000-00000000b761'::uuid, '00000000-0000-0000-0000-0000000076bb'::uuid, 'active')) v(id, acc, st);
+-- Rollpersonen för del II spelar i Europa 1666: arvet från andra försök gäller bara delar före hennes egen.
+update public.character set chronicle_id = (select id from e) where id = '00000000-0000-7000-8000-00000000a764';
 
 -- Första försöket: valde Grundarnas sida och bar svepningen. Delen tar slut.
 select public.apply_story_effects('00000000-0000-7000-8000-00000000a761',
@@ -50,15 +53,15 @@ select is((public.apply_story_effects('00000000-0000-7000-8000-00000000a764', '[
 select public.apply_story_effects('00000000-0000-7000-8000-00000000a764',
   '[{"type": "item", "key": "svepningen", "name": "Svepningen", "description": "Linne, gulnat.", "state": "dormant"}]',
   null, 10, 'X', 'x');
-select is((select holder_character_id from public.item where key = 'svepningen' and chronicle_id = (select id from k)),
+select is((select holder_character_id from public.item where key = 'svepningen' and chronicle_id = (select id from e)),
           '00000000-0000-7000-8000-00000000a764'::uuid, 'rollen har svepningen');
 select public.apply_story_effects('00000000-0000-7000-8000-00000000a764',
   '[{"type": "item", "key": "svepningen", "state": "active", "wear": 6}]', null, 10, 'X', 'x');
-select is((select state || ':' || wear from public.item where key = 'svepningen' and chronicle_id = (select id from k)),
+select is((select state || ':' || wear from public.item where key = 'svepningen' and chronicle_id = (select id from e)),
           'active:6', 'den vaknar och slits');
 select public.apply_story_effects('00000000-0000-7000-8000-00000000a764',
   '[{"type": "item", "key": "svepningen", "wear": 6}]', null, 10, 'X', 'x');
-select is((select state || ':' || wear from public.item where key = 'svepningen' and chronicle_id = (select id from k)),
+select is((select state || ':' || wear from public.item where key = 'svepningen' and chronicle_id = (select id from e)),
           'destroyed:10', 'sliten till tio är den förstörd');
 select is((public.apply_story_effects('00000000-0000-7000-8000-00000000a764', '[{"type": "item", "key": "x", "state": "trasig"}]',
            null, 10, 'X', 'x') -> 0 ->> 'result'), 'unchanged', 'ett okänt tillstånd ändrar ingenting');

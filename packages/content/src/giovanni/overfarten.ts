@@ -241,6 +241,27 @@ export const OVERFARTEN: Story = {
             },
           },
         },
+        {
+          id: "ansprak",
+          label: "Gör anspråk på kapten Norge som din fånge, innan Burr tar honom.",
+          intent: "Ha kontroll över fången och det han vet, och stå i skuld till Burr för det.",
+          audience: "public",
+          roll: { pool: ["attributes.manipulation", "abilities.intimidation"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "dover",
+              text: "Burr ser på dig, sedan på besättningen som såg vem som stod främst, och ger efter. Norge är din. Men Burr säger det inför alla: det kostar dig hans andel av vinsten, och den andelen ska du betala tillbaka i London.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:tog-norge-som-fange" },
+                { type: "legacy", key: "giovanni-2:skuld-till-burr" },
+              ],
+            },
+            failure: {
+              next: "dover",
+              text: "Burr skrattar. Fångar är kaptenens sak, säger han, inte passagerarens. Besättningen hörde dig fråga, och de hörde honom svara.",
+            },
+          },
+        },
       ],
     },
     dover: {
