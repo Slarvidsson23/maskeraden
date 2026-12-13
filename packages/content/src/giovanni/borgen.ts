@@ -44,6 +44,16 @@ export const BORGEN: Story = {
     vagnen: {
       id: "vagnen",
       text: "Samma slags vagn som förde dig till herresätet, men nu är luckorna stängda och fastspikade. Det kommer inte in en strimma ljus. ”Jag ber om ursäkt för att den här resan inte blir lika bekväm som den förra”, säger Roderigo innan dörren slås igen. Med dig i mörkret sitter tre soldater med blicken långt borta och långa järnstänger med knivar i ändarna. De tappar dig på blod, lite i taget, och sparar det i krus med kork i.",
+      notices: [
+        {
+          when: [{ type: "legacy", key: "giovanni-1:holl-dorren-for-paul" }],
+          text: "En av soldaterna var i källartrappan. Han nickar kort åt dig när ingen ser. Han har inte sagt något om dörren, och han tänker inte göra det.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:visade-roderigo-vagen" }],
+          text: "Du är inte ensam i mörkret. Några av de andra gästerna sitter med dig, i kedjor men vid liv, för att du visade Roderigo var de var.",
+        },
+      ],
       variants: [
         {
           when: [{ type: "legacy", key: "giovanni-1:gav-upp" }],
@@ -109,6 +119,23 @@ export const BORGEN: Story = {
         },
       ],
       choices: [
+        {
+          id: "sigillet",
+          label: "Lägg Giovannis sigillstamp på golvet framför honom.",
+          intent: "Visa vem som höll i middagen, med något han inte kan avfärda.",
+          requires: [{ type: "item", key: "giovannis-sigill" }],
+          outcomes: {
+            auto: {
+              next: "durga",
+              text: "Han tystnar. Han tar upp stampen och vänder den i handen, och de sex bakom honom ser på den. Vaxet i skårorna är färskt. Hardestadt slår dig inte. Han frågar i stället, en gång, och lyssnar på svaret. Fanchon skriver. Sigillet behåller han.",
+              effects: [
+                { type: "item", key: "giovannis-sigill", drop: true },
+                { type: "legacy", key: "giovanni-1:visade-sigillet" },
+                { type: "legacy", key: "giovanni-1:berattade-for-grundarna" },
+              ],
+            },
+          },
+        },
         {
           id: "oskyldig",
           label: "Säg att du inte vet något om någon sammansvärjning.",
