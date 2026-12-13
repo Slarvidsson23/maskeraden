@@ -2,8 +2,8 @@
 -- epok: 1444
 -- prefix: 01938000-0000-7000-8001-
 --
--- Giovannikrönikan, del I: Karpaterna 1444. Mallen är tom än så länge: krönikan och dess första akt. Platser,
--- bifigurer och berättelser kommer i G3, G4 och G7 i utvecklingsplanen.
+-- Giovannikrönikan, del I: Karpaterna 1444. Krönikan, dess första akt, landskapet med värdshuset, herresätet och
+-- borgen, och vägen genom passet (G3). Bifigurer, gästerna och middagen kommer i G4 och G7 i utvecklingsplanen.
 --
 -- Mallen körs bara av build_world('karpaterna-1444'), aldrig som startdata. Varje id börjar med prefixet ovan och
 -- krönikans id slutar på 000000000001; build_world byter prefixet och slugget 'karpaterna-1444' mot nya.
@@ -20,4 +20,29 @@ values (
   1, 'Inbjudan',
   now(), 'infinity'
 )
+on conflict do nothing;
+
+-- Landskapet: värdshuset där gästerna väntar, herresätet dit de förs, och borgen på andra sidan passet (G3).
+insert into public.region (id, chronicle_id, slug, name, kind, description)
+values ('01938000-0000-7000-8001-000000000201', '01938000-0000-7000-8001-000000000001', 'karpaterna', 'Karpaterna',
+        'landscape', 'Granskog, pass och borgar, några dagsresor från Brassó.')
+on conflict do nothing;
+
+insert into public.place (id, chronicle_id, slug, name, kind, visibility, mood, region_id) values
+  ('01938000-0000-7000-8001-000000000301', '01938000-0000-7000-8001-000000000001', 'roda-lammet',
+   'Värdshuset Röda lammet', 'permanent', 'public', 'Rök, för mycket ved i spisen och tolv främlingar som väntar.',
+   '01938000-0000-7000-8001-000000000201'),
+  ('01938000-0000-7000-8001-000000000302', '01938000-0000-7000-8001-000000000001', 'herresatet',
+   'Herresätet', 'permanent', 'hidden', 'Stengolv, fuktiga väggar och ljus som någon har tänt i förväg.',
+   '01938000-0000-7000-8001-000000000201'),
+  ('01938000-0000-7000-8001-000000000303', '01938000-0000-7000-8001-000000000001', 'borgen',
+   'Borgen ovanför passet', 'permanent', 'public', 'Höga murar, få fönster och en portvakt som inte frågar två gånger.',
+   '01938000-0000-7000-8001-000000000201')
+on conflict do nothing;
+
+-- Vägen genom passet spelas som en resescen (packages/content/src/giovanni/karpaterna.ts).
+insert into public.route (id, chronicle_id, slug, from_place_id, to_place_id, hours, transport, danger, travel_story)
+values ('01938000-0000-7000-8001-000000000401', '01938000-0000-7000-8001-000000000001', 'passet',
+        '01938000-0000-7000-8001-000000000301', '01938000-0000-7000-8001-000000000303', 2, 'fot', 2,
+        'vagen-till-borgen')
 on conflict do nothing;

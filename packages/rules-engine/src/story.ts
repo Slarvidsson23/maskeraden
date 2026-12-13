@@ -15,7 +15,7 @@ import type { Rng } from "./rng.ts";
 import type { Attribute, Sheet } from "./sheet.ts";
 import { physicalBonus } from "./physical.ts";
 import { TRAIT_LABEL } from "./catalog.ts";
-import { type Estate, LANGUAGE_LABEL } from "./epok.ts";
+import { type EraId, type Estate, LANGUAGE_LABEL } from "./epok.ts";
 import {
   conscienceCheck,
   personalize,
@@ -175,6 +175,9 @@ export const EMPTY_WORLD: StoryWorld = {
   offices: {},
 };
 
+/** Varför rollen flyttades. travel: hon reste själv. */
+export type MoveReason = "travel" | "kidnapped" | "unconscious" | "dominated" | "summoned" | "moved";
+
 export type Effect =
   | { type: "blood"; amount: number }
   | { type: "willpower"; amount: number }
@@ -311,6 +314,13 @@ export type Effect =
    */
   | { type: "propose"; scenario: string; outcome: string }
   /**
+   * Berättelsen flyttar rollen till en plats (platsens slug i krönikan). Skälet avgör raden i Sedan sist:
+   * kidnappad, medvetslös, dominerad eller kallad vaknar på platsen utan att ha valt det (G3).
+   */
+  | { type: "move"; place: string; reason?: MoveReason; note?: string }
+  /** Resescenens slut: framme, eller (`back`) tillbaka dit resan började. */
+  | { type: "arrive"; back?: boolean; note?: string }
+  /**
    * En tjänst med en bifigur, överenskommen i berättelsen. `npc_owes`: bifiguren står i skuld till rollen.
    * `owes_npc`: rollen står i skuld till bifiguren. Gäller direkt och syns under Hov, Tjänster.
    */
@@ -434,6 +444,10 @@ export interface Story {
   id: string;
   version: number;
   title: string;
+  /** Epoken berättelsen hör till. Saknas den: nutid (Vinterhamn). En berättelse erbjuds bara i sin egen epok. */
+  era?: EraId;
+  /** En resescen: startas bara av en resa längs en väg (route.travel_story) och visas aldrig i listan. */
+  travel?: boolean;
   /** Kort lockrad i listan. */
   teaser: string;
   type: "street" | "job" | "personal" | "lore";
@@ -532,6 +546,8 @@ export interface StoryContext {
   literate?: boolean;
   /** Rollens stånd i äldre epoker. Null i nutid. */
   estate?: Estate | null;
+  /** Krönikans epok. Saknas den: nutid. */
+  era?: EraId;
 }
 
 /** Får spelaren möta valet med sina innehållsgränser? "Tonas ned" tillåter, "Inte alls" döljer. */
@@ -681,6 +697,7 @@ const world = (ctx: StoryContext): StoryWorld => ctx.world ?? EMPTY_WORLD;
 
 /** Erbjuds storyn rollen just nu? Ett scenario måste pågå, och storyns villkor måste vara uppfyllda. */
 export function storyAvailable(story: Story, ctx: StoryContext): boolean {
+  if ((story.era ?? "nutid") !== (ctx.era ?? "nutid")) return false;
   if (
     story.scenario &&
     !meets(ctx, { type: "scenario", scenario: story.scenario, status: ["active", "resolution"] })

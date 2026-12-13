@@ -833,14 +833,14 @@ isOneToOne: false
                   ]
                 },"district": {
                   Row: {
-                    "chronicle_id": string,"description": string,"id": string,"name": string,"slug": string
+                    "chronicle_id": string,"description": string,"id": string,"name": string,"region_id": string | null,"slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "chronicle_id": string,"description"?: string,"id"?: string,"name": string,"slug": string
+                    "chronicle_id": string,"description"?: string,"id"?: string,"name": string,"region_id"?: string | null,"slug": string
                   }
                   Update: {
-                    "chronicle_id"?: string,"description"?: string,"id"?: string,"name"?: string,"slug"?: string
+                    "chronicle_id"?: string,"description"?: string,"id"?: string,"name"?: string,"region_id"?: string | null,"slug"?: string
                   }
                   Relationships: [
                     {
@@ -848,6 +848,12 @@ isOneToOne: false
       columns: ["chronicle_id"]
 isOneToOne: false
       referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "district_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "region"
       referencedColumns: ["id"]
     }
                   ]
@@ -1959,14 +1965,14 @@ isOneToOne: false
                   ]
                 },"place": {
                   Row: {
-                    "area_id": string | null,"chronicle_id": string,"closes_at": string | null,"created_at": string,"description": string,"host_character_id": string | null,"id": string,"is_elysium": boolean,"kind": string,"map_x": number | null,"map_y": number | null,"mood": string,"name": string,"rules": NonNullable<Json>,"slug": string,"visibility": string,"witness_sensitivity": number
+                    "area_id": string | null,"chronicle_id": string,"closes_at": string | null,"created_at": string,"description": string,"host_character_id": string | null,"id": string,"is_elysium": boolean,"kind": string,"map_x": number | null,"map_y": number | null,"mood": string,"name": string,"region_id": string | null,"rules": NonNullable<Json>,"slug": string,"visibility": string,"witness_sensitivity": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "area_id"?: string | null,"chronicle_id": string,"closes_at"?: string | null,"created_at"?: string,"description"?: string,"host_character_id"?: string | null,"id"?: string,"is_elysium"?: boolean,"kind": string,"map_x"?: number | null,"map_y"?: number | null,"mood"?: string,"name": string,"rules"?: NonNullable<Json>,"slug": string,"visibility"?: string,"witness_sensitivity"?: number
+                    "area_id"?: string | null,"chronicle_id": string,"closes_at"?: string | null,"created_at"?: string,"description"?: string,"host_character_id"?: string | null,"id"?: string,"is_elysium"?: boolean,"kind": string,"map_x"?: number | null,"map_y"?: number | null,"mood"?: string,"name": string,"region_id"?: string | null,"rules"?: NonNullable<Json>,"slug": string,"visibility"?: string,"witness_sensitivity"?: number
                   }
                   Update: {
-                    "area_id"?: string | null,"chronicle_id"?: string,"closes_at"?: string | null,"created_at"?: string,"description"?: string,"host_character_id"?: string | null,"id"?: string,"is_elysium"?: boolean,"kind"?: string,"map_x"?: number | null,"map_y"?: number | null,"mood"?: string,"name"?: string,"rules"?: NonNullable<Json>,"slug"?: string,"visibility"?: string,"witness_sensitivity"?: number
+                    "area_id"?: string | null,"chronicle_id"?: string,"closes_at"?: string | null,"created_at"?: string,"description"?: string,"host_character_id"?: string | null,"id"?: string,"is_elysium"?: boolean,"kind"?: string,"map_x"?: number | null,"map_y"?: number | null,"mood"?: string,"name"?: string,"region_id"?: string | null,"rules"?: NonNullable<Json>,"slug"?: string,"visibility"?: string,"witness_sensitivity"?: number
                   }
                   Relationships: [
                     {
@@ -1986,6 +1992,12 @@ isOneToOne: false
       columns: ["host_character_id"]
 isOneToOne: false
       referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "place_region_id_fkey"
+      columns: ["region_id"]
+isOneToOne: false
+      referencedRelation: "region"
       referencedColumns: ["id"]
     }
                   ]
@@ -2209,6 +2221,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"region": {
+                  Row: {
+                    "chronicle_id": string,"description": string,"id": string,"kind": string,"name": string,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"description"?: string,"id"?: string,"kind": string,"name": string,"slug": string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"description"?: string,"id"?: string,"kind"?: string,"name"?: string,"slug"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "region_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"report": {
                   Row: {
                     "created_at": string,"id": string,"note": string | null,"observation_id": string,"reason": string,"reporter_account_id": string,"resolved_at": string | null,"status": string
@@ -2348,6 +2380,38 @@ isOneToOne: false
                     {
       foreignKeyName: "room_place_id_fkey"
       columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"route": {
+                  Row: {
+                    "both_ways": boolean,"chronicle_id": string,"danger": number,"from_place_id": string,"hours": number,"id": string,"knowledge_key": string | null,"nights": number,"slug": string,"to_place_id": string,"transport": string,"travel_story": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "both_ways"?: boolean,"chronicle_id": string,"danger"?: number,"from_place_id": string,"hours"?: number,"id"?: string,"knowledge_key"?: string | null,"nights"?: number,"slug": string,"to_place_id": string,"transport"?: string,"travel_story"?: string | null
+                  }
+                  Update: {
+                    "both_ways"?: boolean,"chronicle_id"?: string,"danger"?: number,"from_place_id"?: string,"hours"?: number,"id"?: string,"knowledge_key"?: string | null,"nights"?: number,"slug"?: string,"to_place_id"?: string,"transport"?: string,"travel_story"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "route_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "route_from_place_id_fkey"
+      columns: ["from_place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "route_to_place_id_fkey"
+      columns: ["to_place_id"]
 isOneToOne: false
       referencedRelation: "place"
       referencedColumns: ["id"]
@@ -3329,6 +3393,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"travel_run": {
+                  Row: {
+                    "character_id": string,"ended_at": string | null,"from_place_id": string,"id": string,"outcome": string | null,"route_id": string,"started_at": string,"to_place_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"ended_at"?: string | null,"from_place_id": string,"id"?: string,"outcome"?: string | null,"route_id": string,"started_at"?: string,"to_place_id": string
+                  }
+                  Update: {
+                    "character_id"?: string,"ended_at"?: string | null,"from_place_id"?: string,"id"?: string,"outcome"?: string | null,"route_id"?: string,"started_at"?: string,"to_place_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "travel_run_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "travel_run_from_place_id_fkey"
+      columns: ["from_place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "travel_run_route_id_fkey"
+      columns: ["route_id"]
+isOneToOne: false
+      referencedRelation: "route"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "travel_run_to_place_id_fkey"
+      columns: ["to_place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"usage_view": {
                   Row: {
                     "at": string,"id": number,"solo": boolean,"view": string
@@ -3495,6 +3597,9 @@ isOneToOne: false
 { Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
                            },
 "apply_story_effects_base":
+{ Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
+                           },
+"apply_story_effects_fore_resor":
 { Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
                            },
 "apply_world_effects":
@@ -3945,6 +4050,9 @@ isOneToOne: false
 "mark_read_ids":
 { Args: { "p_character": string,"p_ids": (string)[] }; Returns: number
                            },
+"move_character":
+{ Args: { "p_character": string,"p_note"?: string,"p_place": string,"p_reason": string }; Returns: string
+                           },
 "my_attention":
 { Args: { "p_character": string }; Returns: {
               "detail": string,"due_at": string,"key": string,"kind": string,"ref": string,"tab": string,"title": string,"view": string
@@ -4035,6 +4143,9 @@ isOneToOne: false
 { Args: { "p_character": string }; Returns: Json
                            },
 "my_retainers":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_routes":
 { Args: { "p_character": string }; Returns: Json
                            },
 "my_rule_profile":
@@ -4187,6 +4298,9 @@ isOneToOne: false
                            },
 "place_hound":
 { Args: { "p_district": string,"p_remove": boolean,"p_sheriff": string }; Returns: number
+                           },
+"place_of":
+{ Args: { "p_character": string }; Returns: string
                            },
 "place_register":
 { Args: { "p_place": string,"p_sheriff": string }; Returns: {
@@ -4527,6 +4641,9 @@ isOneToOne: false
                            },
 "touch_night":
 { Args: { "p_character": string }; Returns: Json
+                           },
+"travel":
+{ Args: { "p_character": string,"p_entry"?: string,"p_route": string,"p_story_hours"?: number,"p_story_version"?: number }; Returns: Json
                            },
 "unread_counts":
 { Args: { "p_character": string }; Returns: Json

@@ -70,6 +70,18 @@ const CHALLENGE_LOST: Record<string, string> = {
 export function render(o: Observation): Line {
   const p = o.params;
   switch (o.template) {
+    case "travel.moved": {
+      // Hur rollen kom till platsen (G3). Den som fördes dit vaknar där utan att ha valt det.
+      const how: Record<string, string> = {
+        travel: `Du är framme vid ${s(p.place)}.`,
+        kidnapped: `Du vaknar på ${s(p.place)}. Någon har fört dig hit.`,
+        unconscious: `Du vaknar på ${s(p.place)} och vet inte hur du kom hit.`,
+        dominated: `Du står på ${s(p.place)}. Du minns att du gick hit, men inte varför.`,
+        summoned: `Du har kallats till ${s(p.place)}, och du kom.`,
+        moved: `Du är på ${s(p.place)}.`,
+      };
+      return { kind: "notice", text: `${how[s(p.reason)] ?? how.moved} ${s(p.note)}`.trim() };
+    }
     case "scene.you_entered":
       return { kind: "system", text: `Du kommer in på ${s(p.place)}. ${s(p.mood)}` };
     case "scene.arrived":

@@ -23,7 +23,8 @@ select is((select title from public.chapter where chronicle_id = (select id from
 select ok(exists (select 1 from public.rule_profile where chronicle_id = (select id from k)), 'den fick en regelprofil');
 select is(public.chronicle_modules((select id from k)) ->> 'phone', 'false', 'utan telefon');
 select is(public.chronicle_modules((select id from k)) ->> 'currency', 'dukater', 'med dukater');
-select is((select count(*)::int from public.place where chronicle_id = (select id from k)), 0, 'och utan Vinterhamns platser');
+select is((select count(*)::int from public.place where chronicle_id = (select id from k)), 3,
+          'med landskapets tre platser och inga av Vinterhamns');
 select isnt(public.build_world('karpaterna-1444'), (select id from k), 'två byggen ger två krönikor');
 select throws_ok($$ select public.build_world('finns-inte') $$, 'P0001', 'NO_TEMPLATE', 'okänd mall');
 select is(public.chronicle_for_new_character('finns-inte'), (select id from public.chronicle where slug = 'vinterhamn'),

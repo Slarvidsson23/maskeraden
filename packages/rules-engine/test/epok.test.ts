@@ -19,6 +19,7 @@ import {
   modulesFor,
   type Story,
   type StoryContext,
+  storyAvailable,
   storyEraProblems,
   TRAIT_LABEL,
   TRAIT_V20,
@@ -186,5 +187,18 @@ describe("språk, läskunnighet och stånd", () => {
 
   it("ståndets namn finns för alla stånd", () => {
     for (const e of ESTATES) expect(ESTATE_LABEL[e]).toBeTruthy();
+  });
+});
+
+describe("berättelser hör till sin epok (G3)", () => {
+  const base = { sheet: {}, clan: "", selfControl: 3, flags: {} } as unknown as StoryContext;
+  const story = (era?: "1444") =>
+    ({ id: "s", title: "S", entry: "a", nodes: {}, ...(era ? { era } : {}) }) as unknown as Story;
+
+  it("en berättelse från 1444 erbjuds inte i Vinterhamn, och Vinterhamns inte i Karpaterna", () => {
+    expect(storyAvailable(story("1444"), base)).toBe(false);
+    expect(storyAvailable(story("1444"), { ...base, era: "1444" })).toBe(true);
+    expect(storyAvailable(story(), base)).toBe(true);
+    expect(storyAvailable(story(), { ...base, era: "1444" })).toBe(false);
   });
 });
