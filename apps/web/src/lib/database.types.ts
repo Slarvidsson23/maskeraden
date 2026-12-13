@@ -4085,6 +4085,9 @@ isOneToOne: false
 "game_mode":
 { Args: { "p_character"?: string }; Returns: string
                            },
+"game_of":
+{ Args: { "p_chronicle": string }; Returns: string
+                           },
 "generate_news":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
