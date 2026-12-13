@@ -77,59 +77,31 @@ interface Loaded {
 }
 
 async function load(db: SupabaseClient, characterId: string): Promise<Loaded | null> {
-  const [
-    { data: c },
-    { data: s },
-    { data: flags },
-    { data: world },
-    { data: insights },
-    { data: owned },
-    { data: openClans },
-    { data: vows },
-    { data: broken },
-    statusIds,
-    inner,
-    { data: legacy },
-    { data: items },
-    { data: conditions },
-    { data: ensemble },
-  ] = await Promise.all([
-    db
-      .from("character")
-      .select(
-        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, disciplines_locked, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat, concept, convictions, languages, literate, estate, chronicle:chronicle_id (era)",
-      )
-      .eq("id", characterId)
-      .single(),
-    db.from("character_sheet").select("*").eq("character_id", characterId).single(),
-    db.rpc("my_flags", { p_character: characterId }),
-    // Stadens läge: kunskap, bevis, bifigurernas minne, scenarier, områden och ämbeten. Stannar på servern.
-    db.rpc("story_world", { p_character: characterId }),
-    db.from("insight").select("key").eq("character_id", characterId),
-    db
-      .from("business")
-      .select("slug, level, keeper_loyalty, extraction")
-      .eq("owner_character_id", characterId),
-    // Klanerna som har kommit till staden (säsong II öppnar en per kapitel).
-    db.rpc("open_clans", { p_character: characterId }),
-    // Löftena från första natten som ännu håller: valen visar när de bryter ett.
-    db.from("vow").select("key").eq("character_id", characterId).is("broken_at", null),
-    db.from("vow").select("key").eq("character_id", characterId).not("broken_at", "is", null),
-    // Statusarna ändrar hur rummet tar emot rollen (rykte-biblioteket).
+  // Svarstiderna (granskningen 13 december): rollens läge i ett anrop i stället för sjutton, och statusarna och det
+  // inre livet samtidigt.
+  const [{ data: bundle }, statusIds, inner] = await Promise.all([
+    db.rpc("story_load", { p_character: characterId }),
     statusIdsOf(db, characterId).catch(() => [] as string[]),
-    // Det inre livet: det som kommer tillbaka, och det Odjuret har lärt sig.
     innerTracesOf(db, characterId).catch(() => ({ traces: [], deedCounts: {} })),
-    // Arvet från tidigare delar och föremålen rollen har (G6).
-    db.rpc("legacy_for", { p_character: characterId }),
-    db.from("item").select("key, state, wear").eq("holder_character_id", characterId),
-    // Tillstånden rollen är i, och ensemblerna så som hon har uppfattat dem (G4).
-    db
-      .from("character_condition")
-      .select("kind, by_label")
-      .eq("character_id", characterId)
-      .is("ended_at", null),
-    db.rpc("ensemble_for", { p_character: characterId }),
   ]);
+  const b = (bundle ?? {}) as Record<string, unknown>;
+  // Raderna kommer som JSON ur databasen, precis som de kom ur select tidigare.
+  // deno-lint-ignore no-explicit-any
+  const c = b.character as any;
+  // deno-lint-ignore no-explicit-any
+  const s = b.sheet as any;
+  const flags = b.flags;
+  const world = b.world;
+  const insights = b.insights as { key: string }[] | null;
+  const owned = b.owned as
+    { slug: string; level: number; keeper_loyalty: number; extraction: string }[] | null;
+  const openClans = b.open_clans;
+  const vows = b.vows as { key: string }[] | null;
+  const broken = b.broken as { key: string }[] | null;
+  const legacy = b.legacy;
+  const items = b.items as { key: string; state: string; wear: number }[] | null;
+  const conditions = b.conditions as { kind: string; by_label: string | null }[] | null;
+  const ensemble = b.ensemble;
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;
   return {
