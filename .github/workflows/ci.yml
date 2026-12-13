@@ -87,6 +87,11 @@ jobs:
           version: 3.5.0
       # Ibland är en port upptagen på löparen när containrarna startar. Då försöker vi en gång till.
       - run: supabase start || (supabase stop --no-backup || true; sleep 10; supabase start)
+      # Världsmallarna (Karpaterna 1444, Europa 1666) läggs in med startdatan vid driftsättning, så de ska finnas här också.
+      - name: Startdatan med världsmallarna
+        run: |
+          scripts/seed-som-en-sats.sh /tmp/seed.sql
+          supabase db query -f /tmp/seed.sql
       - name: Starta Edge Functions
         run: |
           supabase functions serve > functions.log 2>&1 &

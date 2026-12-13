@@ -9,6 +9,7 @@
  * Texten är skriven på nytt nära boken. Det mörka kommer av valen.
  */
 import type { Condition, Story } from "../../../rules-engine/src/index.ts";
+import { FOES } from "../../../rules-engine/src/index.ts";
 
 const GRUNDARNA = [
   "Hardestadt",
@@ -131,7 +132,10 @@ export const KALLELSEN: Story = {
             auto: {
               next: "katakomberna",
               text: "Det är det bästa du har druckit på två hundra år, eller någonsin. ”Den vars blod det är lever inte längre”, säger tjänaren när han ser din min. ”Ingen här skulle vara så ohövlig att servera blodet av någon som kunde binda er.” Han menar det. Det hjälper inte riktigt.",
-              effects: [{ type: "legacy", key: "giovanni-2:drack-grundarnas-blod" }],
+              effects: [
+                { type: "blood", amount: 3 },
+                { type: "legacy", key: "giovanni-2:drack-grundarnas-blod" },
+              ],
             },
           },
         },
@@ -198,6 +202,25 @@ export const KALLELSEN: Story = {
       id: "anden",
       text: "Något slungar dig mot väggen. Något drar förbi dig med lukten av färskt, varmt blod, så nära att Besten vaknar, och är borta. Osynliga fingrar känner på dig, som om de prövade hur hårt själen sitter fast. De döda bor här, och de har inte haft något att leka med på länge.",
       choices: [
+        {
+          id: "sla",
+          label: "Se dem, och slå mot den närmaste.",
+          intent: "Visa de döda att du inte är deras leksak.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: FOES.ande.seenWith! }],
+          roll: { pool: ["attributes.wits", "abilities.brawl"], difficulty: FOES.ande.difficulty },
+          outcomes: {
+            success: {
+              next: "gravkammaren",
+              text: "Du ser dem nu: dussintals, i gamla kläder och inga kläder, med ansikten som rinner. Du slår mot den som håller i dig, och den är borta som rök. De andra drar sig undan. När ghoulen med lågan hittar dig står du ensam och väntar.",
+              effects: [{ type: "legacy", key: "giovanni-2:drev-bort-andarna" }],
+            },
+            failure: {
+              next: "gravkammaren",
+              text: "Du ser dem, och slaget går igenom. De skrattar, om det är det det är. En ghoul i svart dyker upp med en låga i handen och de skingras för honom, inte för dig.",
+              effects: [{ type: "legacy", key: "giovanni-2:flydde-andarna" }],
+            },
+          },
+        },
         {
           id: "vanta",
           label: "Stå still och vänta.",

@@ -254,10 +254,11 @@ export const VAGEN_TILL_KLOSTRET: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Hon nickar, som om du klarat ett första prov, och leder in dig.",
+              text: "Hon nickar, som om du klarat ett första prov, och leder in dig. En ghoul bär fram ett lerkrus med blod där en ört flyter. Det smakar inte unket.",
               effects: [
                 { type: "flag", key: "europa.akt2-ankomst", value: true },
                 { type: "legacy", key: "giovanni-2:presenterade-sig-for-meridie" },
+                { type: "blood", amount: 2 },
                 {
                   type: "move",
                   place: "svarta-klostret",

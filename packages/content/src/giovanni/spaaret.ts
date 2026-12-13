@@ -9,6 +9,14 @@
  * förvandlad, som har plågat män till döds åt sin herre och skickat sina vänner i döden som vakter.
  */
 import type { Condition, Story } from "../../../rules-engine/src/index.ts";
+import { FOES } from "../../../rules-engine/src/index.ts";
+
+/**
+ * Rivalen (G9): någon har redan förhört vittnena, i egen takt. Hon tar en plats per plats rollen besöker, i den här
+ * ordningen, och bokhandeln var hon på redan i går. Har rollen besökt så många platser att rivalen hunnit hit
+ * först, säger vittnet att någon frågade samma sak.
+ */
+const RIVALEN_FORE = (plats: number): Condition => ({ type: "count", prefix: "europa.r-", min: plats + 1 });
 
 const vet = (key: string): Condition => ({ type: "flag", key: `europa.spar-${key}` });
 const ejVarit = (key: string): Condition => ({ type: "flag", key: `europa.r-${key}`, value: false });
@@ -212,6 +220,25 @@ export const SPARET: Story = {
           },
         },
         {
+          id: "se",
+          label: "Se in i rummet med andra ögon.",
+          intent: "Se det som dödade honom.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: FOES.ande.seenWith! }],
+          roll: { pool: ["attributes.wits", "abilities.brawl"], difficulty: FOES.ande.difficulty },
+          outcomes: {
+            success: {
+              next: "staden",
+              text: "Det är kallt i rummet. Två gestalter står vid pressen, en gammal man och en yngre med strupen sönderskuren. När du slår mot den gamle försvinner de båda, som rök i ett drag. Andar, satta att vakta någons tystnad. Någon som kan befalla de döda.",
+              effects: [{ type: "legacy", key: "giovanni-2:sag-andarna-i-bokhandeln" }],
+            },
+            failure: {
+              next: "staden",
+              text: "Det är kallt i rummet, och du ser dem: två gestalter vid pressen. Slaget går rakt igenom. De ser på dig, och sedan ser de på pojken, och du går innan de bestämmer sig.",
+              effects: [{ type: "legacy", key: "giovanni-2:sag-andarna-i-bokhandeln" }],
+            },
+          },
+        },
+        {
           id: "ga",
           label: "Gå innan vakten kommer.",
           intent: "Inte bli funnen bredvid en död man.",
@@ -263,6 +290,12 @@ export const SPARET: Story = {
     toby: {
       id: "toby",
       present: ["Toby Entwhistle"],
+      variants: [
+        {
+          when: [RIVALEN_FORE(1)],
+          text: "När Schweizjobbet kommer på tal ryser Toby och ser hoppfullt ner i muggen. ”Konstigt”, säger han, ”du är den andra som frågar. En ung kvinna satt här i förrgår och bjöd mig på precis samma sätt. Hon frågade inte om jobbet. Hon frågade om mannen som anställde.” När du fyller muggen berättar han. En faktor anställde vakter till en ”mjölkrunda” till Basel: hög lön, nattresor, en last av böcker, och ägaren själv med. Toby har sett samma faktor anställa folk två gånger förut i år och aldrig sett någon av dem igen. Faktorn är kort och mörk, i rött och svart, med blå ögon, svart skägg, värja och en tjock silverring där vigselringen borde sitta. Han talar norditalienska med utmärkt franska.",
+        },
+      ],
       text: "När Schweizjobbet kommer på tal ryser Toby och ser hoppfullt ner i muggen. När du fyller den berättar han. En faktor anställde vakter till en ”mjölkrunda” till Basel. Lönen var löjligt hög, men villkoren var konstiga: man reste bara om natten, lasten var böcker, och ägaren skulle själv åka med. Faktorn log på ett sätt som fick huden att krypa när han talade om honom. Toby har sett samma faktor anställa folk till samma resa förut, två gånger det här året, och han har aldrig sett någon av dem igen. Faktorn är kort och mörk, klädd i rött och svart, med blå ögon, svart skägg, värja vid höften och en tjock silverring på vänster hand där vigselringen borde sitta. Han talar norditalienska med utmärkt franska.",
       choices: [
         {
@@ -345,6 +378,12 @@ export const SPARET: Story = {
     "adonijah-leran": {
       id: "adonijah-leran",
       present: ["Adonijah ben Reuven"],
+      variants: [
+        {
+          when: [RIVALEN_FORE(2)],
+          text: "Han ser trotsigt på dig. Ja, han bygger en golem, efter rabbi Loew i Prag, för att sådana tider kommer igen. I källaren ligger den på ett stenbord, åtta fot hög och ännu bara lera. ”Och du är inte den första som kommer hit och frågar efter vad jag bytte bort”, säger han. ”En ung kvinna var här före dig, med en blick som en hök. Hon var artigare.”",
+        },
+      ],
       text: "Han ser trotsigt på dig. Ja, han bygger en golem, och det har kostat honom dyrt. Rabbi Loew i Prag byggde en som räddade judarna där från dem som anklagade dem för att använda barns blod i sina riter. Sådana tider kommer igen, fruktar han, och han tänker göra för Rom vad Loew gjorde för Prag. I källaren ligger den på ett stenbord: åtta fot hög, med ett ansikte som bara är en antydan. Den kan inte väckas än. Men det är inte golemen du behöver höra om. Det är det han bytte bort för att få Loews anteckningar.",
       choices: [
         {
@@ -464,6 +503,12 @@ export const SPARET: Story = {
     mario: {
       id: "mario",
       present: ["Mario Giovanni"],
+      variants: [
+        {
+          when: [RIVALEN_FORE(4)],
+          text: "Huset Giovanni ligger högre upp på samma kulle som Grundarnas, större och mörkare, utan grind. En knubbig tjänare i rött och svart bjuder in dig i Mario Giovannis namn. Mario är ung till utseendet, svarthårig, med svarta handskar. ”Ni är inte de första den här veckan som söker min kusin”, säger han roat. ”Det var en ung dam här i går kväll. Hon gick utan att säga sitt namn, vilket var oartigt, och utan att ta emot min gästfrihet, vilket var klokt.” Hans kusin Ambrogino är bortrest i affärer, i Basel, och jagar ryktena om Svarta klostret igen.",
+        },
+      ],
       text: "Huset Giovanni ligger högre upp på samma kulle som Grundarnas, större och mörkare. Det finns ingen grind. Flyglarna står ut som armar, och hela vägen fram till dörren känner du dig betraktad. Det är du. En knubbig, flintskallig tjänare i rött och svart livré bjuder in dig i sin herres namn: Mario Giovanni har väntat dig. Mario är ung till utseendet, svarthårig, slätrakad, med svarta handskar och kläder vars dyrhet syns i kvaliteten, inte i glansen. Han ber om ursäkt: hans kusin Ambrogino, vars plikt det är att ta emot släkt, är bortrest i affärer. Basel, säger han i förbigående. Jagar de där vilda ryktena om Svarta klostret igen.",
       choices: [
         {
@@ -658,6 +703,31 @@ export const SPARET: Story = {
           },
         },
         {
+          id: "pistolen",
+          label: "Dra pistolen och skjut i luften.",
+          intent: "Skrämma arbetarna på flykt utan att döda någon.",
+          requires: [{ type: "trait", ref: "abilities.firearms", min: 1 }],
+          roll: { pool: ["attributes.dexterity", "abilities.firearms"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "staden",
+              text: "Smällen ekar mellan lagren och krutröken lägger sig som dimma. Arbetarna kastar sig ner. Du hinner ladda om innan någon reser sig, men då är du redan borta. Bernini skriker efter dig.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:bernini-lever" },
+                { type: "exposure", amount: 1 },
+              ],
+            },
+            failure: {
+              next: "staden",
+              text: "Flintan slår gnistor men krutet tar inte. Det blir en lång sekund. Sedan springer du, och ett spett slår upp gnistor i stenen bredvid dig.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-2:bernini-lever" },
+              ],
+            },
+          },
+        },
+        {
           id: "doda",
           label: "Döda honom, här och nu.",
           intent: "Göra slut på det han gör mot andra.",
@@ -724,6 +794,8 @@ export const SPARET: Story = {
               effects: [
                 { type: "flag", key: "europa.akt1-slut", value: true },
                 { type: "legacy", key: "giovanni-2:foljde-marios-karta" },
+                // På värdshusen längs vägen finns det alltid någon som inte saknas.
+                { type: "blood", amount: 4 },
                 {
                   type: "move",
                   place: "basel",
@@ -742,7 +814,7 @@ export const SPARET: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Du sover i kyrkogårdskryptor och en natt i en lada under hö, med en bonde som aldrig får veta hur nära han var. Två gånger ser du facklor på vägen och väntar ut dem. Det är långsamt, men ingen vet var du är.",
+              text: "Du sover i kyrkogårdskryptor och en natt i en lada under hö, med en bonde som aldrig får veta hur nära han var. Du dricker nästan ingenting på hela vägen; det är priset för att ingen vet var du är. Två gånger ser du facklor på vägen och väntar ut dem. Det är långsamt, men ingen vet var du är.",
               effects: [
                 { type: "flag", key: "europa.akt1-slut", value: true },
                 { type: "legacy", key: "giovanni-2:egen-vag-norrut" },

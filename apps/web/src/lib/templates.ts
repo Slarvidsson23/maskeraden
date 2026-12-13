@@ -104,7 +104,7 @@ export function render(o: Observation): Line {
         text: `${cap(label(o, "author"))} presenterar sig.${s(p.body) ? ` ”${s(p.body)}”` : ""}`,
       };
     case "character.created":
-      return { kind: "notice", text: `${s(p.name)} har kommit till Vinterhamn.` };
+      return { kind: "notice", text: `${s(p.name)} har kommit till staden.` };
 
     case "discipline.dominate.took":
       return { kind: "power", text: `Du säger ”${s(p.text)}”. ${cap(firstLabel(o))} lyder.` };

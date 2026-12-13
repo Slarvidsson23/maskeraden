@@ -376,9 +376,11 @@ function ThreadStepCard(props: {
         {step.title}
       </div>
       <div className="t-ui-caption muted">
-        {step.area} · {hours} · {step.thread!.title}, del {step.thread!.step}
+        {step.thread ? `${step.area} · ${hours} · ${step.thread.title}, del ${step.thread.step}` : step.area}
       </div>
-      <p className="t-prose-small">{step.thread!.because ?? step.thread!.invitation}</p>
+      <p className="t-prose-small">
+        {step.thread ? (step.thread.because ?? step.thread.invitation) : step.teaser}
+      </p>
       {paused ? (
         <p className="t-prose-small muted">Du gick därifrån mitt i. Timmarna är redan betalda.</p>
       ) : tooLate ? (
@@ -397,7 +399,7 @@ function ThreadStepCard(props: {
           {props.busy ? "Öppnar scenen …" : paused ? "Fortsätt där du slutade" : "Starta"}
         </button>
       )}
-      {!paused && !tooLate && (
+      {!paused && !tooLate && step.hours > 0 && (
         <span className="t-ui-caption muted" style={{ marginLeft: 8 }}>
           Kostar {hours} av natten
         </span>

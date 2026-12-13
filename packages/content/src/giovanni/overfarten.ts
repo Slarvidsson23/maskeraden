@@ -32,6 +32,18 @@ export const OVERFARTEN: Story = {
       text: "I Calais väntar Havsmånen: en snabb, stadig karavell med tolv kanoner, tre blå trekantiga segel med vita kors och en galionsfigur i valben, en kvinna som sitter på en månskära. Kapten Burr är en jovialisk ghoul med grå ögon och ett skägg som börjar gråna, i mörkblå rock med silverkant. Han har din beskrivning innan du kommer, och order att ta dig över så fort och tyst det går. Nere i lastrummet finns tolv flaskor blod, och i nödfall får du dricka av honom. Du är inte den enda av ditt slag ombord. En mager ung man med jordgubbsblont hår, bleka fräknar och glasögon presenterar sig som Lester Vance, en lärd på väg till London i personliga ärenden. Han har alltid en bok i handen och klär sig bara i havets färger.",
       choices: [
         {
+          id: "flaskorna",
+          label: "Be Burr om en av flaskorna i lastrummet först.",
+          intent: "Inte gå ut på havet hungrig.",
+          outcomes: {
+            auto: {
+              next: "dimman",
+              text: "Han hämtar två, och han frågar inte varifrån de kommer. Vance läser medan du dricker, och ser inte upp.",
+              effects: [{ type: "blood", amount: 4 }],
+            },
+          },
+        },
+        {
           id: "tala",
           label: "Tala med Vance om poesi och filosofi.",
           intent: "Få veta vem han är.",
@@ -95,6 +107,25 @@ export const OVERFARTEN: Story = {
             failure: {
               next: "segern",
               text: "Dimman gör motstånd, som om någon annan håller i den. Det är en varning, men striden väntar inte. Vance och besättningen vinner den till slut.",
+            },
+          },
+        },
+        {
+          id: "pistolen",
+          label: "Ta en av Burrs flintlåspistoler och skjut mot dem som äntrar.",
+          intent: "Fälla äntrarna innan de når däcket.",
+          requires: [{ type: "trait", ref: "abilities.firearms", min: 1 }],
+          roll: { pool: ["attributes.dexterity", "abilities.firearms"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "segern",
+              text: "Ett skott, och mannen på relingen faller baklänges i vattnet. Du byter pistol medan Burr laddar om åt dig, och skjuter igen. Vance samlar besättningen och en vattenpelare klättrar uppför galeonens sida. Äntrarna blir de som flyr.",
+              effects: [{ type: "legacy", key: "giovanni-2:skot-pa-kanalen" }],
+            },
+            failure: {
+              next: "segern",
+              text: "Dimman tar skottet, och sedan finns ingen tid att ladda om. Du slåss med kolven i stället. Vance och besättningen vinner striden till slut.",
+              effects: [{ type: "blood", amount: -1 }],
             },
           },
         },
@@ -285,6 +316,7 @@ export const OVERFARTEN: Story = {
           outcomes: {
             auto: {
               next: "END",
+              text: "Rosewood ligger vid Piazza, rent och osmyckat. Dörren står öppen, fast det är mitt i natten.",
               effects: [
                 { type: "flag", key: "europa.akt3-london", value: true },
                 {

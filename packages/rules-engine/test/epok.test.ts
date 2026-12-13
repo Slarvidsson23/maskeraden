@@ -76,10 +76,23 @@ describe("epoker", () => {
       new URL("../../../supabase/migrations/20261231170000_epoker_och_mallar.sql", import.meta.url),
       "utf8",
     );
+    // Senare ändringar: provspelet 13 december stängde av jakten och hovet i Giovannikrönikans epoker.
+    const later = readFileSync(
+      new URL("../../../supabase/migrations/20261231260000_giovanni_utan_jakt.sql", import.meta.url),
+      "utf8",
+    );
+    const patch = JSON.parse(later.match(/default_modules \|\| '(\{[^']+\})'/)![1]!) as Record<
+      string,
+      unknown
+    >;
+    const patched = (later.match(/slug in \(([^)]+)\)/)![1]!.match(/'([^']+)'/g) ?? []).map((x) =>
+      x.slice(1, -1),
+    );
     for (const era of ERA_IDS) {
       const m = sql.match(new RegExp(`\\('${era}', '[^']+', \\d+,\\s*'(\\{[^']+\\})'\\)`));
       expect(m, era).toBeTruthy();
-      expect(JSON.parse(m![1]!)).toEqual(ERAS[era].modules);
+      const db = { ...JSON.parse(m![1]!), ...(patched.includes(era) ? patch : {}) };
+      expect(db).toEqual(ERAS[era].modules);
     }
   });
 });

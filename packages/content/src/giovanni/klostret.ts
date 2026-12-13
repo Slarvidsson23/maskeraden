@@ -10,6 +10,7 @@
  * inget i scenen är sexuellt. Intisars straff berättas utan tortyrens detaljer.
  */
 import type { Condition, Story } from "../../../rules-engine/src/index.ts";
+import { FOES } from "../../../rules-engine/src/index.ts";
 
 const AELDSTE = [
   "Lady Meridie de Chancie",
@@ -515,9 +516,10 @@ export const KLOSTRET: Story = {
       choices: [
         {
           id: "folja",
-          label: "Följ med på jakten.",
+          label: "Ta ett silverspjut och följ med på jakten.",
           intent: "Se vad han ser i det här.",
-          roll: { pool: ["attributes.dexterity", "abilities.melee"], difficulty: 7 },
+          // En Lupin (regelmotorn, FOES): svårighet 7, river aggraverat; silvret är vad som gör det möjligt.
+          roll: { pool: ["attributes.dexterity", "abilities.melee"], difficulty: FOES.lupin.difficulty },
           outcomes: {
             success: {
               next: tillbaka,
@@ -1388,7 +1390,9 @@ export const KLOSTRET: Story = {
           outcomes: {
             auto: {
               next: "END",
+              text: "Meridie låter packa två lerkrus åt dig inför resan. Vid porten ser du dig om en sista gång. Sedan går vägen nedför berget, mot Frankrike och havet.",
               effects: [
+                { type: "blood", amount: 3 },
                 { type: "flag", key: "europa.akt2-slut", value: true },
                 { type: "legacy", key: "giovanni-2:lamnade-klostret" },
                 { type: "release" },

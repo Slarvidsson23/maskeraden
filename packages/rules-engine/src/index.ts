@@ -54,3 +54,4 @@ export * from "./eld.ts";
 export * from "./vagar.ts";
 export * from "./forvandling.ts";
 export * from "./mellanspel.ts";
+export * from "./epokvapen.ts";

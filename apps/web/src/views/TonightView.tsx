@@ -8,6 +8,7 @@ import { NewsFeed } from "./Del2Panels.tsx";
 import { when, type Observation } from "../lib/templates.ts";
 import { roman, type Season } from "../lib/staden.ts";
 import { HOURS_PER_NIGHT, untilNextNightText } from "../lib/natten.ts";
+import { useProfile } from "../lib/moduler.ts";
 import type { ViewId } from "../shell/AppShell.tsx";
 
 /** Startvyn "I natt". Lugn och luftig, en primär knapp. */
@@ -64,6 +65,9 @@ export function TonightView(props: {
 }) {
   const { characters, error } = props;
   const active = characters?.find((c) => c.status === "active");
+  // Giovannikrönikan och andra epoker: ingen säsong i Vinterhamn, och nätterna räknas inte i kapitel.
+  const profile = useProfile();
+  const elsewhere = profile.era !== "nutid";
   const primary = active?.persona.find((p) => p.is_primary) ?? active?.persona[0];
   const calendar = props.events && props.events.length > 0 && (
     <section className="marginal-del" aria-labelledby="kalendern">
@@ -91,10 +95,14 @@ export function TonightView(props: {
       <div className="natt-sidan">
         <SanctionBanner sanctions={props.sanctions ?? []} />
         <div className="overline natt-overrubrik">
-          {props.season
-            ? `Säsong ${roman(props.season.number)} · ${props.season.title} · kapitel ${props.season.chapter}`
-            : "Vinterhamn"}
-          {props.chapterNight && ` · natt ${props.chapterNight.night} av ${props.chapterNight.nights}`}
+          {elsewhere
+            ? `Giovannikrönikan · ${profile.eraName}, ${profile.year}`
+            : props.season
+              ? `Säsong ${roman(props.season.number)} · ${props.season.title} · kapitel ${props.season.chapter}`
+              : "Vinterhamn"}
+          {!elsewhere &&
+            props.chapterNight &&
+            ` · natt ${props.chapterNight.night} av ${props.chapterNight.nights}`}
         </div>
         <h1 className="t-display-l natt-rubrik">
           {primary ? `God natt, ${primary.display_name.split(" ")[0]}.` : "God natt."}
