@@ -4802,6 +4802,9 @@ isOneToOne: false
 "story_back":
 { Args: { "p_character": string,"p_run": string }; Returns: string
                            },
+"story_load":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "story_locked":
 { Args: { "p_character": string }; Returns: boolean
                            },
