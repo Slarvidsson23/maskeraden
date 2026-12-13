@@ -20,6 +20,7 @@ import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 import { previewHunt, runHunt } from "../_shared/hunting.ts";
 import { touchNight } from "../_shared/night.ts";
+import { storyLock } from "../_shared/las.ts";
 
 const POWER_IDS: readonly disciplines.PowerId[] = [
   "dominate.command",
@@ -190,7 +191,12 @@ Deno.serve(async (req) => {
     if (e) return e;
   }
 
-  if (path === "/hunt") return await doHunt(req, characterId, body);
+  if (path === "/hunt") {
+    // I en låst berättelse jagar ingen (G4).
+    const locked = await storyLock(serviceClient(), characterId);
+    if (locked) return locked;
+    return await doHunt(req, characterId, body);
+  }
 
   if (path === "/preview" || path === "/") {
     const intent = parseIntent(body);

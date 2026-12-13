@@ -6,6 +6,9 @@
 import { NPCS } from "./npcs.ts";
 
 export const WANTS: Readonly<Record<string, string>> = {
+  // Giovannikrönikan, del I (G4).
+  "Jadvigas tjänare":
+    "Att överleva kvällen utan att bli den som piskas, och att någon minns att han hette något.",
   "Agnes Wrede": "Att hamnens nätter förblir hennes, och att ingen frågar vad hon hittade på isen 1911.",
   "Alva Hed": "Att bli härold, utan att förlora det hon fortfarande skapar.",
   "Annika Salo": "Att ingen vet att hon och Ruth känner varandra.",

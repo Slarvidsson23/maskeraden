@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-149 berättelser, 635 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+149 berättelser, 680 val. 28 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1382,11 +1382,56 @@ Inga.
 | bakhallet | Ge honom börsen men inte namnet. | – | – | – | – | – | val |
 | bakhallet | Spring tillbaka nerför vägen. | – | – | – | – | – | val |
 
-## Kvällen på Röda lammet (kvallen-pa-vardshuset)
+## Middagen (middagen)
 
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
-| vantan | Ta emot bägaren. Det vore oartigt att låta bli. | – | – | – | – | – | val |
-| vantan | Håll bägaren mot läpparna, och se vem som tittar. | – | – | – | karpaterna.sag-kusken | – | slag |
-| morkret | Låt mörkret ta dig. | – | – | – | karpaterna.bortford | – | val |
+| vardshuset | Sätt dig hos soldaten. | – | – | – | – | – | val |
+| vardshuset | Låt munken komma fram till dig. | – | – | – | – | – | val |
+| vardshuset | Gå till den gamla kvinnan och lägg ett mynt i hennes skål. | – | – | – | – | – | val |
+| paul | Lova att tala för honom. | – | – | – | karpaterna.paul-lofte | – | val |
+| paul | Säg att du inte känner herren och inte kan lova något. | – | – | – | – | – | val |
+| clement | Fråga vad han menar med ondskans boning. | – | – | – | karpaterna.clements-varning | – | val |
+| clement | Säg åt honom att låta dig äta i fred. | – | – | – | – | – | val |
+| synovea | Fråga vad hon ser. | – | – | – | karpaterna.synoveas-blommor | – | val |
+| lothar | Ställ dig mellan soldaterna och munken. | – | – | – | – | – | val |
+| lothar | Tala för Paul medan Lothar är här. | – | – | – | karpaterna.paul-anstalld | – | val |
+| lothar | Sitt kvar och se på. | – | – | – | – | – | val |
+| skalen | Gå upp och lägg dig. | – | – | – | – | – | val |
+| skalen | Smyg ut i natten och se efter vad som finns på andra sidan skogen. | – | – | – | – | – | val |
+| utan-inbjudan | Försök resa dig. | – | – | – | – | – | val |
+| vagnen | Håll blicken på skogen. | – | – | – | karpaterna.sag-korsen | – | slag |
+| vagnen | Prata med de andra gästerna. | – | – | – | – | – | val |
+| ankomsten | Gå in. | – | – | – | – | – | val |
+| vaknar-vid-bordet | Lyft huvudet från bordet. | – | – | – | – | – | val |
+| valkomnandet | Låt den rödskäggige mannen i läderrustning ta dig under armen. | – | – | – | – | – | val |
+| valkomnandet | Ta emot glaset som den storväxta damen i svart räcker dig. | – | – | – | – | – | val |
+| valkomnandet | Följ med den skallige mannen i sammetsrock som ler mot dig. | – | – | – | – | – | val |
+| marchettus | Säg att du har tänkt detsamma. | – | – | – | karpaterna.marchettus-samtal | – | val |
+| marchettus | Säg emot honom. | – | – | – | – | – | val |
+| skadegorelse | Ta nästa vas och släpp den mot stengolvet. | – | – | – | karpaterna.marchettus-respekt | – | slag |
+| skadegorelse | Vägra. Det är inte ditt hus att förstöra. | – | – | – | – | – | val |
+| anklagad | Be för ditt liv. | – | – | – | karpaterna.anklagad | – | val |
+| anklagad | Säg som det var, och se Marchettus i ögonen. | – | – | – | karpaterna.anklagad, karpaterna.marchettus-respekt | – | val |
+| jadviga | Hävda att du är född att befalla. | – | – | – | – | – | slag |
+| jadviga | Säg att du inte vet. | – | – | – | – | – | val |
+| piskan | Slå. | Jadvigas tjänare | Att överleva kvällen utan att bli den som piskas, och att någon minns att han hette något. | Synd 4: Piskade en tjänare blodig för att behaga Lady Jadviga. | karpaterna.tjanaren | – | samvete |
+| piskan | Släpp piskan. | – | – | – | karpaterna.slapp-piskan | – | val |
+| brodet | Doppa brödet. | – | – | – | – | – | val |
+| brodet | Lägg ner brödet. | – | – | – | – | – | val |
+| leopold | Följ med till bordet. | – | – | – | – | – | val |
+| middagen | Sitt kvar och lyssna. | – | – | – | – | – | val |
+| middagen | Res dig och gå mot dörren. | – | – | – | – | – | val |
+| talet | Ta yxan. | – | – | – | – | – | slag |
+| talet | Rör dig inte. | – | – | – | – | – | val |
+| bagaren | Drick ur bägaren. | – | – | – | – | – | val |
+| bagaren | Ställ ner bägaren. | – | – | – | – | – | val |
+| uppenbarelsen | Se bort. | – | – | – | – | – | val |
+| uppenbarelsen | Se på Marianna, så att hon vet att någon ser henne. | – | – | – | – | – | val |
+| paul-provet | Se på honom och vänta. | – | – | – | – | – | val |
+| paul-provet | Säg hans namn, lågt, som en påminnelse. | – | – | – | – | – | val |
+| tappningen | Uthärda. Spara krafterna. | – | – | – | – | – | val |
+| tappningen | Slit i kragen. | – | – | – | – | – | slag |
+| anfallet | Håll fast vid livet. | – | – | – | karpaterna.anfallet | – | val |
+| anfallet | Kasta dig undan medan alla skriker. | – | – | – | karpaterna.anfallet | – | val |
 

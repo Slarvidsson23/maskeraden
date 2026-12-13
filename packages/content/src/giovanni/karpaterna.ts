@@ -2,11 +2,12 @@
  * Giovannikrönikan, del I: Karpaterna 1444. Berättelserna här hör till epoken 1444 och erbjuds bara i en krönika
  * byggd ur mallen karpaterna-1444 (supabase/templates). Platsernas slug står i mallen.
  *
- * G3 bygger det som resorna behöver: resescenen till borgen och kvällen på värdshuset som slutar med att rollen
- * förs bort. Middagen, gästerna och vinjetterna kommer i G4. Texten är skriven på nytt i Maskeradens röst; inget
+ * G3 byggde resescenen till borgen. G4 bygger Middagen (middagen.ts): kvällen på värdshuset, vagnen, plågoscenen
+ * och anfallet, med förberättelsen och gästerna i prolog.ts. Texten är skriven på nytt i Maskeradens röst; inget
  * står ordagrant som i boken.
  */
 import type { Story } from "../../../rules-engine/src/index.ts";
+import { MIDDAGEN } from "./middagen.ts";
 
 /** Resescenen mellan värdshuset och borgen. Startas av vägen, och slutar med att rollen är framme eller vänder. */
 export const VAGEN_TILL_BORGEN: Story = {
@@ -136,92 +137,18 @@ export const VAGEN_TILL_BORGEN: Story = {
   },
 };
 
-/**
- * Kvällen på värdshuset: rollen väntar med de andra gästerna, och vinet smakar fel. Hur det än går vaknar hon någon
- * annanstans. Det fasta i händelsen döljs: det som spelaren påverkar är vad hon minns, och vem hon såg.
- */
-export const KVALLEN_PA_VARDSHUSET: Story = {
-  id: "kvallen-pa-vardshuset",
-  version: 1,
-  era: "1444",
-  title: "Kvällen på Röda lammet",
-  teaser: "Inbjudan sa att ni skulle hämtas efter mörkrets inbrott. Ingen har kommit.",
-  type: "personal",
-  register: "private",
-  area: "karpaterna",
-  themes: [],
-  hours: 1,
-  cooldown: "once",
-  requires: [{ type: "flag", key: "karpaterna.bortford", value: false }],
-  entry: "vantan",
-  nodes: {
-    vantan: {
-      id: "vantan",
-      text: "Elden i Röda lammets skänkrum brinner för högt för en så liten sal. Tolv främlingar väntar med dig, och alla har samma inbjudan i fickan, förseglad med samma lack. Värden bär in vin som ingen har beställt och säger att det är betalt. En köpman från Brassó skålar med dig utan att fråga vad du heter.",
-      choices: [
-        {
-          id: "dricka",
-          label: "Ta emot bägaren. Det vore oartigt att låta bli.",
-          intent: "Smälta in bland de andra gästerna.",
-          outcomes: {
-            auto: {
-              next: "morkret",
-              text: "Vinet är tungt och sött, med något bittert längst bak på tungan som du skyller på tunnan.",
-            },
-          },
-        },
-        {
-          id: "smaka",
-          label: "Håll bägaren mot läpparna, och se vem som tittar.",
-          intent: "Ta reda på vem som har ordnat kvällen.",
-          roll: { pool: ["attributes.perception", "abilities.empathy"], difficulty: 7 },
-          outcomes: {
-            success: {
-              next: "morkret",
-              text: "Värden tittar inte på gästerna. Han tittar på kannorna, och på en man i kusklivré vid dörren som räknar bägare. När kuskens blick möter din ler han, och du förstår att det inte spelar någon roll vad du dricker. Någon har redan lagt något i luften, i elden eller i brödet. Du minns hans ansikte.",
-              effects: [{ type: "flag", key: "karpaterna.sag-kusken", value: true }],
-            },
-            failure: {
-              next: "morkret",
-              text: "Ingen tittar på dig. Det är det sista du tänker innan rummet börjar luta.",
-            },
-          },
-        },
-      ],
-    },
-    morkret: {
-      id: "morkret",
-      variants: [
-        {
-          when: [{ type: "flag", key: "karpaterna.sag-kusken" }],
-          text: "Köpmannen från Brassó har somnat med huvudet på bordet. Elden låter som ett hav. Det är kusken som lyfter dig under armarna, och han nynnar. Det sista du ser av Röda lammet är skyltens lamm, rött i lyktskenet, och hans ansikte, som du lovar dig själv att komma ihåg.",
-        },
-      ],
-      text: "Köpmannen från Brassó har somnat med huvudet på bordet. Elden låter som ett hav. Någon lyfter dig under armarna, och det sista du ser av Röda lammet är skyltens lamm, rött i lyktskenet, som gungar fast det inte blåser.",
-      choices: [
-        {
-          id: "ge-efter",
-          label: "Låt mörkret ta dig.",
-          intent: "Det finns inget annat att göra.",
-          outcomes: {
-            auto: {
-              next: "END",
-              text: "Du vaknar på ett stengolv som är kallt på ett sätt som inget golv på ett värdshus är.",
-              effects: [
-                { type: "flag", key: "karpaterna.bortford", value: true },
-                {
-                  type: "move",
-                  place: "herresatet",
-                  reason: "kidnapped",
-                  note: "Du minns vinet, elden och skylten. Sedan ingenting.",
-                },
-              ],
-            },
-          },
-        },
-      ],
-    },
-  },
-};
+export const KARPATERNA_STORIES: readonly Story[] = [VAGEN_TILL_BORGEN, MIDDAGEN];
 
-export const KARPATERNA_STORIES: readonly Story[] = [VAGEN_TILL_BORGEN, KVALLEN_PA_VARDSHUSET];
+/** Platserna i Karpaterna 1444, med samma slug som i mallen (supabase/templates/karpaterna-1444.sql). */
+export const KARPATERNA_PLACES: Readonly<
+  Record<string, { slug: string; name: string; area: string; where: string }>
+> = {
+  "roda-lammet": {
+    slug: "roda-lammet",
+    name: "Värdshuset Röda lammet",
+    area: "karpaterna",
+    where: "nedanför passet",
+  },
+  herresatet: { slug: "herresatet", name: "Herresätet", area: "karpaterna", where: "tre timmar in i skogen" },
+  borgen: { slug: "borgen", name: "Borgen ovanför passet", area: "karpaterna", where: "ovanför passet" },
+};

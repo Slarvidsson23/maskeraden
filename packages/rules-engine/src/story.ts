@@ -128,6 +128,11 @@ export type Condition =
   | { type: "legacy"; key: string; value?: boolean }
   /** Rollen har föremålet, eventuellt i ett av tillstånden. Ett förstört föremål räknas inte som att ha det. */
   | { type: "item"; key: string; states?: readonly ItemState[]; value?: boolean }
+  /* Låsta scener och ensemble (G4). */
+  /** Rollen är i tillståndet just nu (dominerad, medvetslös, fastkedjad). */
+  | { type: "condition"; kind: CharacterCondition; value?: boolean }
+  /** En ensemblemedlem som rollen har uppfattat har ett av ödena. En medlem hon inte uppfattat uppfyller det aldrig. */
+  | { type: "fate"; ensemble: string; member: string; fates: readonly EnsembleFate[] }
   /** Minst ett av villkoren: flera vägar in till samma scen (tredje omtestet). */
   | { type: "any"; of: readonly Condition[] };
 
@@ -179,6 +184,11 @@ export const EMPTY_WORLD: StoryWorld = {
   areas: {},
   offices: {},
 };
+
+/** Ett tillstånd som tar kontrollen ifrån rollen en stund (G4). */
+export type CharacterCondition = "dominated" | "unconscious" | "chained";
+/** En ensemblemedlems öde. */
+export type EnsembleFate = "alive" | "dead" | "fled" | "missing";
 
 /** Ett föremåls tillstånd. */
 export type ItemState = "dormant" | "active" | "worn" | "destroyed";
@@ -351,6 +361,15 @@ export type Effect =
     }
   /** Rollens avkomma: ett nytt barn, eller ett nytt öde för ett som finns. */
   | { type: "progeny"; name: string; clan?: string; fate?: ProgenyFate; note?: string }
+  /* Låsta scener och ensemble (G4). */
+  /** Låset släpps: rollen kan gå därifrån igen, fast berättelsen fortsätter. */
+  | { type: "release" }
+  /** Ett tillstånd börjar (`on`, standard) eller slutar: dominerad, medvetslös eller fastkedjad. `by`: av vem. */
+  | { type: "condition"; kind: CharacterCondition; by?: string; on?: boolean }
+  /** En ensemblemedlems öde ändras. Det rollen ser av det avgör berättelsen; fältet är källdata. */
+  | { type: "fate"; ensemble: string; member: string; fate: EnsembleFate }
+  /** Rollen uppfattar en ensemblemedlem, och med `name` får hon veta vad hen heter. */
+  | { type: "meet"; ensemble: string; member: string; name?: boolean }
   /**
    * En tjänst med en bifigur, överenskommen i berättelsen. `npc_owes`: bifiguren står i skuld till rollen.
    * `owes_npc`: rollen står i skuld till bifiguren. Gäller direkt och syns under Hov, Tjänster.
@@ -461,6 +480,13 @@ export interface StoryNode {
   variants?: readonly { when: readonly Condition[]; text: string }[];
   /** Vilka som är närvarande, så att spelaren vet vem som hör det hon säger. */
   present?: readonly string[];
+  /** Ensemblen som är i rummet (G4): de medlemmar rollen har uppfattat och som lever läggs till i "Här är". */
+  ensemble?: string;
+  /**
+   * Bara det första valet vars villkor uppfylls erbjuds (G4, vinjettuppsättningar). Det sista valet ska sakna villkor,
+   * så att ett val alltid finns.
+   */
+  exclusive?: boolean;
   /**
    * Det bara den här rollen lägger märke till, efter vad hon vet och vilka hon känner. Alla som uppfylls visas, i
    * ordning, skilda från den gemensamma texten. Två spelare kan läsa samma rum olika.
@@ -479,6 +505,11 @@ export interface Story {
   era?: EraId;
   /** En resescen: startas bara av en resa längs en väg (route.travel_story) och visas aldrig i listan. */
   travel?: boolean;
+  /**
+   * En låst berättelse (G4): rollen kan inte gå därifrån, inte resa, jaga eller vila förrän berättelsen är slut eller
+   * effekten release släpper låset. Berättelsen äger tiden, inte nattens timmar.
+   */
+  locked?: boolean;
   /** Kort lockrad i listan. */
   teaser: string;
   type: "street" | "job" | "personal" | "lore";
@@ -583,6 +614,15 @@ export interface StoryContext {
   legacy?: readonly string[];
   /** Föremålen rollen har (G6). */
   items?: readonly { key: string; state: ItemState; wear: number }[];
+  /** Tillstånden rollen är i just nu (G4). */
+  conditions?: readonly { kind: CharacterCondition; by?: string | null }[];
+  /**
+   * Ensemblerna så som rollen har uppfattat dem (G4): per ensemble och medlem ödet och om hon vet vad hen heter.
+   * Medlemmar hon inte har uppfattat finns inte med.
+   */
+  ensemble?: Readonly<Record<string, Readonly<Record<string, { fate: EnsembleFate; named: boolean }>>>>;
+  /** Hur ensemblens medlemmar ser ut och heter, för "Här är" (innehållet sätter det). */
+  ensembleCast?: Readonly<Record<string, Readonly<Record<string, { name: string; desc: string }>>>>;
 }
 
 /** Får spelaren möta valet med sina innehållsgränser? "Tonas ned" tillåter, "Inte alls" döljer. */
@@ -628,6 +668,12 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       );
     case "legacy":
       return (ctx.legacy ?? []).includes(c.key) === (c.value ?? true);
+    case "condition":
+      return (ctx.conditions ?? []).some((x) => x.kind === c.kind) === (c.value ?? true);
+    case "fate": {
+      const m = ctx.ensemble?.[c.ensemble]?.[c.member];
+      return !!m && c.fates.includes(m.fate);
+    }
     case "item": {
       const it = (ctx.items ?? []).find((i) => i.key === c.key && i.state !== "destroyed");
       const has = !!it && (!c.states || c.states.includes(it.state));
@@ -732,6 +778,26 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
     case "any":
       return c.of.some((x) => meets(ctx, x));
   }
+}
+
+/** Det första valet rollen kan göra i noden, för noder där bara ett erbjuds. */
+function firstAvailable(node: StoryNode, ctx: StoryContext): Choice | undefined {
+  return node.choices.find(
+    (c) => themesAllowed(c.themes, ctx) && (c.requires ?? []).every((r) => meets(ctx, r)),
+  );
+}
+
+/**
+ * Ensemblens medlemmar i rummet, som rollen ser dem: de hon har uppfattat och som lever, med namn om hon vet det och
+ * annars hur de ser ut (G4).
+ */
+export function ensemblePresent(node: StoryNode, ctx: StoryContext): string[] {
+  if (!node.ensemble) return [];
+  const seen = ctx.ensemble?.[node.ensemble] ?? {};
+  const cast = ctx.ensembleCast?.[node.ensemble] ?? {};
+  return Object.entries(seen)
+    .filter(([, m]) => m.fate === "alive")
+    .map(([id, m]) => (m.named ? (cast[id]?.name ?? id) : (cast[id]?.desc ?? id)));
 }
 
 /** Villkoren platt, med varje väg i ett `any` för sig. För kontroller som letar efter vad som läses. */
@@ -862,6 +928,16 @@ function lockedHint(c: Choice, ctx: StoryContext): string | null {
       return unmet.value === false ? "Bara för den som inte kan läsa." : "Kräver att du kan läsa.";
     case "estate":
       return "Inte för någon av ditt stånd.";
+    case "condition":
+      if (unmet.value === false) {
+        const by = (ctx.conditions ?? []).find((x) => x.kind === unmet.kind)?.by;
+        return unmet.kind === "dominated"
+          ? `${by ? `${by} håller dig` : "Någon annans vilja håller dig"}. Du kan inte.`
+          : unmet.kind === "chained"
+            ? "Du är fastkedjad."
+            : "Du är inte vid medvetande.";
+      }
+      return "Inte möjligt just nu.";
     case "humanity":
       return unmet.min !== undefined && ctx.sheet.humanity < unmet.min
         ? "Du minns inte längre hur man gör."
@@ -879,7 +955,9 @@ export function viewNode(
   const node = story.nodes[nodeId];
   if (!node) return null;
   const choices: ChoiceView[] = [];
+  const only = node.exclusive ? firstAvailable(node, ctx) : null;
   for (const c of node.choices) {
+    if (only && c !== only) continue;
     if (!themesAllowed(c.themes, ctx)) continue;
     const ok = (c.requires ?? []).every((r) => meets(ctx, r));
     if (!ok && !c.showWhenUnavailable) continue;
@@ -933,7 +1011,7 @@ export function viewNode(
   return {
     text: nodeText(node, ctx),
     choices,
-    present: [...(node.present ?? [])],
+    present: [...(node.present ?? []), ...ensemblePresent(node, ctx)],
     notices: [
       ...(node.notices ?? [])
         .filter((n) => n.when.every((w) => meets(ctx, w)))
@@ -1015,6 +1093,8 @@ export function choose(
   if (!themesAllowed(c.themes, ctx) || !themesAllowed(story.themes, ctx))
     return deny("REQUIREMENT", "Det här valet innehåller något du har valt bort.");
   if (!(c.requires ?? []).every((r) => meets(ctx, r))) return deny("REQUIREMENT", "Det kan du inte göra.");
+  if (node.exclusive && firstAvailable(node, ctx)?.id !== c.id)
+    return deny("REQUIREMENT", "Det kan du inte göra.");
   let r: Roll | null = null;
   let key: StepResult["outcome"] = "auto";
   // Odjuret först: en hungrig roll slår Självbehärskning innan hon talar.
