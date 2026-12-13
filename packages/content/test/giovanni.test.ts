@@ -10,8 +10,8 @@ import {
   vignetteProblems,
   viewNode,
 } from "../../rules-engine/src/index.ts";
-import { ENSEMBLE_CAST, KARPATERNA_OPEN_CLANS, KARPATERNA_PROLOGUE } from "../src/giovanni/prolog.ts";
-import { HARROWING, MIDDAGEN } from "../src/giovanni/middagen.ts";
+import { ENSEMBLE_CAST, GUESTS, KARPATERNA_OPEN_CLANS, KARPATERNA_PROLOGUE } from "../src/giovanni/prolog.ts";
+import { HARROWING, MIDDAGEN, SIRES } from "../src/giovanni/middagen.ts";
 
 const sheet = (): Sheet =>
   ({
@@ -49,10 +49,12 @@ function play(clan: string, pick: (node: string, ids: string[]) => string = calm
     ensembleCast: ENSEMBLE_CAST,
   };
   const visited: string[] = [];
+  const at: Record<string, StoryContext> = {};
   const effects: Effect[] = [];
   let node = MIDDAGEN.entry;
   for (let i = 0; i < 60 && node !== "END"; i++) {
     visited.push(node);
+    at[node] = ctx;
     const view = viewNode(MIDDAGEN, node, ctx)!;
     const ids = view.choices.filter((c) => c.available).map((c) => c.id);
     const step = choose(MIDDAGEN, node, pick(node, ids), ctx, { d10: () => 8 });
@@ -78,7 +80,7 @@ function play(clan: string, pick: (node: string, ids: string[]) => string = calm
     ctx = { ...ctx, flags, conditions, ensemble: { middagen: seen } };
     node = step.next;
   }
-  return { visited, effects, ctx, ended: node === "END" };
+  return { visited, effects, ctx, at, ended: node === "END" };
 }
 
 describe("Giovannikrönikan, del I: Middagen (G4)", () => {
@@ -90,7 +92,7 @@ describe("Giovannikrönikan, del I: Middagen (G4)", () => {
   it("Brujah möter Marchettus, Ventrue Lady Jadviga och övriga klaner ersättningen", () => {
     expect(play("brujah").visited).toContain("marchettus");
     expect(play("ventrue").visited).toContain("jadviga");
-    const other = play("toreador");
+    const other = play("lasombra");
     expect(other.visited).toContain("leopold");
     expect(other.visited).not.toContain("marchettus");
   });
@@ -148,7 +150,7 @@ describe("Giovannikrönikan, del I: Middagen (G4)", () => {
 
   it("Här är: gästerna rollen har uppfattat, med namn när hon vet det", () => {
     const run = play("brujah");
-    const v = viewNode(MIDDAGEN, "middagen", run.ctx)!;
+    const v = viewNode(MIDDAGEN, "middagen", run.at.middagen!)!;
     expect(v.present).toContain("Paul");
     expect(v.present.some((p) => p.includes("ung kvinna"))).toBe(true);
   });
@@ -171,5 +173,45 @@ describe("förberättelsen kalibrerar klanen", () => {
     expect(
       calibrate(KARPATERNA_PROLOGUE, ["adel", "x", "makt", "namnet"], KARPATERNA_OPEN_CLANS).error,
     ).toContain("Okänt svar");
+  });
+});
+
+describe("akt I till slut (G7)", () => {
+  const VIGNETTE: Record<string, string> = {
+    brujah: "marchettus",
+    gangrel: "dimitra",
+    malkavian: "theophana",
+    nosferatu: "violetta",
+    toreador: "wenceslas",
+    tremere: "casmir",
+    ventrue: "jadviga",
+  };
+
+  it("alla sju Camarillaklaner får sin plågoscen och förvandlas av sin konspiratör, i generation 7", () => {
+    expect(KARPATERNA_OPEN_CLANS).toHaveLength(7);
+    for (const clan of KARPATERNA_OPEN_CLANS) {
+      const run = play(clan);
+      expect(run.visited, clan).toContain(VIGNETTE[clan]);
+      expect(run.effects, clan).toContainEqual({ type: "embrace", generation: 7, sire: SIRES[clan] });
+      expect(run.effects, clan).toContainEqual(expect.objectContaining({ type: "move", place: "borgen" }));
+      expect(run.ended, clan).toBe(true);
+    }
+  });
+
+  it("den som ger sig och ber för gästerna räddar dem; Marianna är borta hur det än går", () => {
+    const pick = (node: string, ids: string[]) =>
+      node === "striden" ? "ge-upp" : node === "vadjan" ? "be-for-gasterna" : calm(node, ids);
+    const run = play("toreador", pick);
+    const fates = run.effects.filter((e) => e.type === "fate" && e.member !== "paul");
+    expect(fates).toContainEqual({ type: "fate", ensemble: "middagen", member: "ilona", fate: "alive" });
+    expect(fates).toContainEqual({ type: "fate", ensemble: "middagen", member: "marianna", fate: "missing" });
+    expect(run.effects).toContainEqual({ type: "legacy", key: "giovanni-1:bad-for-gasterna" });
+  });
+
+  it("alla tolv gäster har namn, och presentationen på värdshuset låter rollen veta vad de heter", () => {
+    expect(GUESTS).toHaveLength(12);
+    const run = play("brujah", (node, ids) => (node === "vardshuset" ? "gasterna" : calm(node, ids)));
+    const named = Object.entries(run.at.lothar!.ensemble!.middagen!).filter(([, m]) => m.named);
+    expect(named.map(([id]) => id).sort()).toEqual([...GUESTS].sort());
   });
 });

@@ -19,6 +19,8 @@ export interface Vignette {
   label: string;
   /** Avsikten bakom valet, som alla val har (scenmallen M6). */
   intent: string;
+  /** Teman i vinjetten. En spelare som valt bort ett av dem får nästa vinjett som träffar, till sist ersättningen. */
+  themes?: readonly string[];
 }
 
 export interface VignetteSet {
@@ -59,6 +61,7 @@ export function vignetteChoices(set: VignetteSet): Choice[] {
       id: `vinjett-${v.id}`,
       label: v.label,
       intent: v.intent,
+      ...(v.themes?.length ? { themes: v.themes } : {}),
       ...(v.when.length ? { requires: v.when } : {}),
       outcomes: { auto: { next: v.node, ...(offscreen.length ? { effects: offscreen } : {}) } },
     } as Choice;

@@ -598,9 +598,15 @@ function Game(props: { session: SessionState }) {
         ambitionCard={
           // De permanenta valen kommer när de går att förstå: efter första mötet med Nadja (granskningens F5).
           // Fram till dess, och tills de är sparade, står de kvar här i I natt.
-          !firstMeetingDone ? null : active && active.kind === "vampire" && !active.ambition ? (
+          !firstMeetingDone ? null : active &&
+            active.kind === "vampire" &&
+            gameOf(active) === "vinterhamn" &&
+            !active.ambition ? (
             <AmbitionCard client={client} character={active} onDone={reloadCharacters} />
-          ) : active && active.kind === "vampire" && !active.vows_chosen_at ? (
+          ) : active &&
+            active.kind === "vampire" &&
+            gameOf(active) === "vinterhamn" &&
+            !active.vows_chosen_at ? (
             <VowsCard client={client} character={active} onDone={reloadCharacters} />
           ) : null
         }
@@ -753,7 +759,9 @@ function Game(props: { session: SessionState }) {
             setCurrent={stories.setCurrent}
             onDone={refresh}
             onGo={goTo}
-            vowsPending={active.kind === "vampire" && !active.vows_chosen_at}
+            vowsPending={
+              active.kind === "vampire" && gameOf(active) === "vinterhamn" && !active.vows_chosen_at
+            }
             onFinale={setFinale}
             finaleItem={item}
             onFinaleRoute={(id) => setItem(id ? `slut-${id}` : undefined)}
@@ -1093,7 +1101,9 @@ function Game(props: { session: SessionState }) {
             onDone={refresh}
             onGo={goTo}
             scope="here"
-            vowsPending={active.kind === "vampire" && !active.vows_chosen_at}
+            vowsPending={
+              active.kind === "vampire" && gameOf(active) === "vinterhamn" && !active.vows_chosen_at
+            }
           />
           <div className="scene-tools">
             <ObservePanel

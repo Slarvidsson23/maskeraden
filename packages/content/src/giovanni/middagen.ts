@@ -10,9 +10,75 @@
  * Strykningar enligt specifikationens tabell: inget sexuellt inslag hos Jadviga eller bland värdarna, ingen nakenhet
  * när Marianna förs fram, tjänaren är vuxen. Det obehagliga kommer av valen, inte av smärta för sin egen skull.
  */
-import { vignetteChoices, type Story, type VignetteSet } from "../../../rules-engine/src/index.ts";
+import {
+  type Effect,
+  vignetteChoices,
+  type Story,
+  type VignetteSet,
+} from "../../../rules-engine/src/index.ts";
+import { GUESTS, MIDDAGEN_CAST } from "./prolog.ts";
 
 const E = "middagen";
+
+/** Gästernas öden efter anfallet: Marianna är borta; de andra dör, eller tas till fånga om rollen ber för dem. */
+const guestFates = (spared: boolean): Effect[] =>
+  GUESTS.map((g) => ({
+    type: "fate" as const,
+    ensemble: E,
+    member: g,
+    fate:
+      g === "marianna"
+        ? ("missing" as const)
+        : spared && g !== "andras"
+          ? ("alive" as const)
+          : ("dead" as const),
+  }));
+
+/** Rollens skapare per klan: konspiratören som valde henne vid middagen. Alla är sjätte generationen. */
+export const SIRES: Readonly<Record<string, string>> = {
+  brujah: "Marchettus den djärve",
+  gangrel: "Lady Dimitra",
+  malkavian: "Lady Theophana",
+  nosferatu: "Matrona Violetta",
+  toreador: "Sir Wenceslas",
+  tremere: "Lord Casmir",
+  ventrue: "Lady Jadviga Almanov",
+};
+
+/** Förvandlingen: värden från rollens klan ger henne sitt blod (exklusiv nod, ett val per klan). */
+const embraceChoices = [
+  ...Object.entries(SIRES).map(([clan, sire]) => ({
+    id: `skapare-${clan}`,
+    label: "Svälj.",
+    intent: "Det finns inget annat sätt att leva.",
+    requires: [{ type: "clan" as const, clans: [clan] }],
+    outcomes: {
+      auto: {
+        next: "paul-i-striden",
+        text: `Det är ${sire}. Blodet är tjockt och bränner, och sedan blir allt kallt. Ditt hjärta slår en gång till, och inte mer. ”Slåss mot inkräktarna till döden”, säger ${sire}, och är borta.`,
+        effects: [
+          { type: "embrace" as const, generation: 7, sire },
+          { type: "legacy" as const, key: `giovanni-1:skapare:${clan}` },
+        ],
+      },
+    },
+  })),
+  {
+    id: "skapare-vard",
+    label: "Svälj.",
+    intent: "Det finns inget annat sätt att leva.",
+    outcomes: {
+      auto: {
+        next: "paul-i-striden",
+        text: "Din värd ger dig sitt blod. Det bränner, och sedan blir allt kallt. ”Slåss mot inkräktarna till döden”, säger han, och är borta.",
+        effects: [{ type: "embrace" as const, generation: 7, sire: "Lord Leopold Valdemar" }],
+      },
+    },
+  },
+];
+
+/** Hur gästerna presenterades på värdshuset, en rad var. */
+const PRESENTATION = GUESTS.map((g) => MIDDAGEN_CAST[g]!.name);
 
 /** Värdarna väljer sina favoriter: konspiratören från rollens klan väljer henne. */
 export const HARROWING: VignetteSet = {
@@ -31,6 +97,42 @@ export const HARROWING: VignetteSet = {
       node: "jadviga",
       label: "Ta emot glaset som den storväxta damen i svart räcker dig.",
       intent: "Inte stöta sig med någon som är van att bli åtlydd.",
+    },
+    {
+      id: "gangrel",
+      when: [{ type: "clan", clans: ["gangrel"] }],
+      node: "dimitra",
+      label: "Låt den långa kvinnan i reskappa och herrbyxor dra dig mot fönstret.",
+      intent: "Se vad hon vill visa dig.",
+    },
+    {
+      id: "malkavian",
+      when: [{ type: "clan", clans: ["malkavian"] }],
+      node: "theophana",
+      label: "Följ med den bleka kvinnan med vissnade blommor i håret.",
+      intent: "Ta reda på varför hon stirrar.",
+    },
+    {
+      id: "nosferatu",
+      when: [{ type: "clan", clans: ["nosferatu"] }],
+      node: "violetta",
+      label: "Gå med den beslöjade gestalten i den grå kappan.",
+      intent: "Inte vända ryggen åt någon som alla andra undviker.",
+      themes: ["body_horror"],
+    },
+    {
+      id: "toreador",
+      when: [{ type: "clan", clans: ["toreador"] }],
+      node: "wenceslas",
+      label: "Låt den gamle mannen i purpur och juveler visa dig sina tavlor.",
+      intent: "Tala om det vackra med någon som förstår det.",
+    },
+    {
+      id: "tremere",
+      when: [{ type: "clan", clans: ["tremere"] }],
+      node: "casmir",
+      label: "Möt blicken från den korpulente mannen med det vita skägget.",
+      intent: "Höra vad han viskar om.",
     },
     {
       id: "ovriga",
@@ -94,6 +196,17 @@ export const MIDDAGEN: Story = {
           },
         },
         {
+          id: "gasterna",
+          label: "Lyssna när Sigismund ropar upp gästerna en efter en.",
+          intent: "Veta vilka du ska sitta till bords med.",
+          outcomes: {
+            auto: {
+              next: "gasterna",
+              effects: GUESTS.map((g) => ({ type: "meet" as const, ensemble: E, member: g, name: true })),
+            },
+          },
+        },
+        {
           id: "kvinnan",
           label: "Gå till den gamla kvinnan och lägg ett mynt i hennes skål.",
           intent: "Göra något gott, eller se vad hon ser.",
@@ -107,6 +220,19 @@ export const MIDDAGEN: Story = {
               ],
             },
           },
+        },
+      ],
+    },
+    gasterna: {
+      id: "gasterna",
+      ensemble: E,
+      text: `Sigismund ropar upp er som vid ett bröllop, och var och en säger något om sig själv. Marianna reser med sin farbror, som blev sjuk i Brassó. Köpmannen Andras tror att herren vill köpa hans vin. Änkan Dorottya säger bara att hon har bett om ett tecken. Fader Benedek har ingen aning om varför en bypräst blir bjuden till en herre. Guldsmeden Jakob Grün har fått ett beställningsbrev han inte kan läsa ut. Vävardottern Ilona skrattar och säger att hon kom för maten. Hästhandlaren Mircea har sålt hästar till Giovanni förut och fått bra betalt. Riddaren Bolesław säger att han har tjänat kungar, och ingen tror honom. Barnmorskan Ottilie har förlöst en av Lothars pigor. Glasmålaren Lorenzo vill se om herrens kapell behöver fönster. Herden Sebestyén har aldrig sovit i en säng och vet inte vad han ska göra med händerna. Färgerskan Hedvig håller sina blå händer i knät. Ni är ${PRESENTATION.length + 1} med dig.`,
+      choices: [
+        {
+          id: "vidare",
+          label: "Säg vem du är.",
+          intent: "Bli en av dem.",
+          outcomes: { auto: { next: "lothar" } },
         },
       ],
     },
@@ -600,6 +726,285 @@ export const MIDDAGEN: Story = {
         },
       ],
     },
+    dimitra: {
+      id: "dimitra",
+      ensemble: E,
+      text: "Lady Dimitra luktar häst och tallkåda. ”Inget älskar jag mer än att galoppera genom en skog efter ett byte. Tycker du om jakten? Om att springa ikapp och fälla?” Hon pratar om spår i snö och om hur en hjort ser ut när den vet. Halvvägs genom en mening tystnar hon och ser upp i taket. ”De här trånga väggarna. Vad säger du om att vi klättrar upp på taket och ylar åt månen?”",
+      choices: [
+        {
+          id: "folj",
+          label: "Följ henne ut genom fönstret.",
+          intent: "Hellre taket än salen.",
+          roll: { pool: ["attributes.dexterity", "abilities.athletics"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "middagen",
+              text: "Hon jagar dig över de sluttande taken, morrande och skrattande, och du springer som du aldrig sprungit. När en tjänare sticker ut huvudet genom ett fönster och säger att maten är serverad flämtar hon och ser på dig med något som liknar respekt. ”Du springer som ett djur. Bra.”",
+              effects: [{ type: "legacy", key: "giovanni-1:dimitras-respekt" }],
+            },
+            failure: {
+              next: "middagen",
+              text: "Du halkar på ett tegel och hänger i takrännan. Hon tar dig i nackskinnet, som en katt tar sin unge, och sätter dig på rätt sida om kanten igen. ”Inte än”, säger hon. Hennes klor har lämnat märken i din axel.",
+            },
+          },
+        },
+        {
+          id: "vagra",
+          label: "Säg att du stannar inne.",
+          intent: "Inte låta en främling bestämma var du ska vara.",
+          outcomes: {
+            auto: {
+              next: "middagen",
+              text: "Hon lägger handen över din mun och lyfter dig som en säck. Uppe på taket släpper hon dig och slår till dig, inte hårt, tills du springer. Ju mer du flyr, desto gladare blir hon, och desto mindre gör det ont. Du förstår det först efteråt.",
+            },
+          },
+        },
+      ],
+    },
+    theophana: {
+      id: "theophana",
+      ensemble: E,
+      text: "Lady Theophana är lång och smal, med håret ner till midjan och vissnade blommor instuckna i det. Hennes klänning var vacker en gång. Hon drar dig åt sidan och ser in i dina ögon på så nära håll att du ser hennes pupiller vidga sig. ”Du är en bedragare, eller hur, min vän? En falsk, svarthjärtad skurk. Jag ser hur du låtsas vara äkta. Men mig lurar du inte.”",
+      choices: [
+        {
+          id: "sanning",
+          label: "Säg att hon har rätt. Alla bär en mask.",
+          intent: "Möta henne där hon står.",
+          outcomes: {
+            auto: {
+              next: "theophana-dromen",
+              text: "Hon skrattar, högt och länge, och det låter som glas som går sönder. ”Ja”, viskar hon. ”Ja. Då ska du få se vad som finns under.”",
+            },
+          },
+        },
+        {
+          id: "neka",
+          label: "Säg att hon misstar sig.",
+          intent: "Inte låta henne gå in i dig.",
+          roll: { pool: ["attributes.wits", "abilities.subterfuge"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "middagen",
+              text: "Hon blinkar, som om du hade sagt något i fel språk. Sedan tappar hon intresset och går bort mot fönstret och nynnar. När maten serveras sitter hon redan vid bordet och viskar till sin tallrik.",
+              effects: [{ type: "legacy", key: "giovanni-1:holl-theophana-ute" }],
+            },
+            failure: {
+              next: "theophana-dromen",
+              text: "Hennes blick tränger igenom dina ord som om de vore spindelväv.",
+            },
+          },
+        },
+      ],
+    },
+    "theophana-dromen": {
+      id: "theophana-dromen",
+      ensemble: E,
+      text: "Rummet försvinner. Du drömmer om blod, om döden och om ett liv efter den som aldrig tar slut och aldrig slutar göra ont. Någon skakar dig. En tjänare står över dig och säger att maten är serverad, och Lady Theophana skrattar fortfarande någonstans bakom dig.",
+      choices: [
+        {
+          id: "samla",
+          label: "Samla dig innan du går till bordet.",
+          intent: "Inte låta dem se vad hon gjorde.",
+          roll: { pool: ["virtues.self_control"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "middagen",
+              text: "Du får tillbaka andningen. Dina händer slutar skaka innan du sätter dig.",
+            },
+            failure: {
+              next: "middagen",
+              text: "Du sätter dig till bords med drömmen kvar i ögonen. Ibland, när ingen talar, hör du den igen.",
+              effects: [{ type: "legacy", key: "giovanni-1:theophanas-drom" }],
+            },
+          },
+        },
+      ],
+    },
+    violetta: {
+      id: "violetta",
+      ensemble: E,
+      text: "Matrona Violetta bär en tjock grå spetälskekappa och en mask av läder med trasiga hål för ögonen. Runt ögonhålen syns sårskorpor. ”Alla dessa vackra människor med sina vackra parfymer och vackra kläder”, säger hon. ”Deras skönhet är vidrig i mina ögon. De är förklädda, varenda en. Ingen av dem vågar visa sig som de är. Håller du inte med?”",
+      choices: [
+        {
+          id: "halla-med",
+          label: "Säg att du har tänkt detsamma.",
+          intent: "Hitta något gemensamt med henne.",
+          outcomes: {
+            auto: {
+              next: "violetta-spegeln",
+              text: "Hon tar din arm och leder dig bort från folket, till ett tomt rum.",
+            },
+          },
+        },
+        {
+          id: "invanda",
+          label: "Säg att du inte ser något vidrigt i ett vackert ansikte.",
+          intent: "Inte låtsas tycka som hon.",
+          outcomes: {
+            auto: {
+              next: "violetta-spegeln",
+              text: "Hon ser på dig genom hålen i masken, och dina fötter följer efter henne till ett tomt rum innan du har bestämt dig för att gå.",
+            },
+          },
+        },
+      ],
+    },
+    "violetta-spegeln": {
+      id: "violetta-spegeln",
+      ensemble: E,
+      text: "”Skönhet är en mask”, säger hon. ”En dödlig mask. Din själ kokar av fula sår. Varför gömma dem?” Hon tar ditt ansikte i sina händer. Där hon drar med handflatan smälter huden som vax och stelnar i nya, fel former. Sedan håller hon upp en spegel.",
+      choices: [
+        {
+          id: "stanna",
+          label: "Stå kvar och se dig själv.",
+          intent: "Inte ge henne nöjet att se dig fly.",
+          outcomes: {
+            auto: {
+              next: "middagen",
+              text: "Hon gör dig vacker, vackrare än du någonsin varit, och sedan vidrig igen, om och om, och ler varje gång. När tjänaren kommer drar hon handen över ditt ansikte en sista gång och ger dig ditt eget tillbaka. ”Nu förstår du hur flyktig skönheten är. Och hur värdelös.” Hon tar din arm och går med dig till bordet.",
+              effects: [{ type: "legacy", key: "giovanni-1:stod-kvar-hos-violetta" }],
+            },
+          },
+        },
+        {
+          id: "fly",
+          label: "Slit dig loss och spring.",
+          intent: "Komma bort från spegeln.",
+          outcomes: {
+            auto: {
+              next: "middagen",
+              text: "Hon låter dig springa. Du sitter vid bordet med det ansikte hon gav dig, och gästerna ser bort. Ingen säger något.",
+              effects: [{ type: "legacy", key: "giovanni-1:flydde-violetta" }],
+            },
+          },
+        },
+      ],
+    },
+    wenceslas: {
+      id: "wenceslas",
+      ensemble: E,
+      text: "Sir Wenceslas bär kunglig purpur, fjäderprydd mössa och så många juveler att han klirrar när han rör sig. Han pratar om konst som om han ägde den. ”Du har något”, säger han och tar ditt ansikte mellan händerna. ”Något som kallar på mig. Är du konstnär? Visa mig. Kom, bländ mig! Sjung för maten!” En tjänare bär redan fram en luta, pensel och duk, och mejsel och sten.",
+      choices: [
+        {
+          id: "visa",
+          label: "Visa honom vad du kan.",
+          intent: "Göra något vackert, här, nu.",
+          roll: { pool: ["attributes.charisma", "abilities.performance"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "wenceslas-glaset",
+              text: "Han tystnar en stund. Sedan: ”Inte illa. Men inte stort.”",
+            },
+            failure: {
+              next: "wenceslas-glaset",
+              text: "”Kallar du det där konst? Du har ingen rätt att kalla dig konstnär. Du är en skam inför muserna!”",
+            },
+          },
+        },
+        {
+          id: "vagra",
+          label: "Säg att du inte är någon konstnär.",
+          intent: "Inte uppträda för honom.",
+          outcomes: {
+            auto: {
+              next: "wenceslas-glaset",
+              text: "Han ler, och plötsligt vill du inget hellre än att visa honom. Du tar lutan innan du vet om det.",
+            },
+          },
+        },
+      ],
+    },
+    "wenceslas-glaset": {
+      id: "wenceslas-glaset",
+      ensemble: E,
+      text: "”Men jag kunde göra dig STOR”, viskar han. ”Börja om.” Medan du arbetar krossar han sitt vinglas i handen och strör skärvorna där du står, i handflatorna där du håller. ”Mer! Hängivelse och smärta! Det är det som gör konst! Jag kunde göra dig stor, men först måste jag göra ditt lidande ännu större!”",
+      choices: [
+        {
+          id: "fortsatt",
+          label: "Fortsätt, med blodet i händerna.",
+          intent: "Inte ge upp verket för smärtans skull.",
+          outcomes: {
+            auto: {
+              next: "middagen",
+              text: "Han ser på dig med ny respekt. När tjänarna kallar till bords lindar de dina händer utan att se på dem. Du är blek resten av kvällen.",
+              effects: [{ type: "legacy", key: "giovanni-1:wenceslas-respekt" }],
+            },
+          },
+        },
+        {
+          id: "sluta",
+          label: "Lägg ifrån dig verket.",
+          intent: "Det finns en gräns.",
+          outcomes: {
+            auto: {
+              next: "middagen",
+              text: "Han ler, och dina händer tar upp verket igen av sig själva. Det blir inte bättre av att du inte vill. När tjänarna kallar till bords lindar de dina händer utan att se på dem.",
+              effects: [{ type: "condition", kind: "dominated", by: "Sir Wenceslas" }],
+            },
+          },
+        },
+      ],
+    },
+    casmir: {
+      id: "casmir",
+      ensemble: E,
+      text: "Lord Casmir har ett stort vitt skägg och en svart dräkt med silver, och han stirrar in i dina ögon. ”Är du vetande? Är du vis i den andra världens vägar? Följer du den vänstra handens väg?” Han förklarar, långsamt, som för ett barn. ”Känner du till magin? Söker du kunskap om de förbjudna konsterna? Jag kan visa dig vägen …”",
+      choices: [
+        {
+          id: "ja",
+          label: "Säg att du söker kunskapen.",
+          intent: "Ta chansen att lära.",
+          outcomes: {
+            auto: {
+              next: "casmir-avsatsen",
+              text: "”De svarta konsterna är förvrängda och fördärvande. Jag ska visa dig. Gå över rummet och sväng vänster.” Du svänger höger. Det var inte du som valde. Sedan håller han fram en skål med vatten. ”Doppa inte huvudet i den här.” Du doppar huvudet, och håller det under tills det svartnar, och han drar upp dig i sista stund.",
+            },
+          },
+        },
+        {
+          id: "nej",
+          label: "Säg att du inte vet något om sådant.",
+          intent: "Hålla dig borta från det han erbjuder.",
+          outcomes: {
+            auto: {
+              next: "middagen",
+              text: "Han lägger en hand på din höft, och dina ben slutar lyda. Du faller. ”Det är priset för din okunnighet, din jämmerliga, snörvlande okunnighet. Vältra dig i den som ett svin!” Han står kvar och ser på dig tills det är dags att äta, och tjänarna får bära dig till bordet.",
+              effects: [{ type: "legacy", key: "giovanni-1:casmir-lamslog" }],
+            },
+          },
+        },
+      ],
+    },
+    "casmir-avsatsen": {
+      id: "casmir-avsatsen",
+      ensemble: E,
+      text: "Han leder dig uppför trapporna till ett av de övre fönstren, öppnar det och sätter dig på den smala avsatsen utanför. Under dig är det långt ner. ”Vill du känna mysterierna måste du lita på mig!”",
+      choices: [
+        {
+          id: "lita",
+          label: "Sitt kvar och se ner.",
+          intent: "Visa att du litar på honom.",
+          outcomes: {
+            auto: {
+              next: "middagen",
+              text: "”Jag kunde tvinga dig att hoppa när som helst. Ditt liv är en fladdrande låga i mina händer.” Han börjar säga åt dig att hoppa, och en tjänare dyker upp bakom honom och säger att maten är serverad. Lord Casmir ler. ”Du kanske får hoppa efter middagen.”",
+              effects: [{ type: "legacy", key: "giovanni-1:litade-pa-casmir" }],
+            },
+          },
+        },
+        {
+          id: "klattra-in",
+          label: "Klättra in igen.",
+          intent: "Inte lägga livet i hans händer.",
+          outcomes: {
+            auto: {
+              next: "middagen",
+              text: "Du hinner få ett ben över karmen innan dina ben slutar lyda. Han ser på dig från andra sidan rummet tills tjänaren kallar till bords, och de får bära dig dit.",
+            },
+          },
+        },
+      ],
+    },
     leopold: {
       id: "leopold",
       ensemble: E,
@@ -840,15 +1245,8 @@ export const MIDDAGEN: Story = {
           intent: "Vad som än händer nu.",
           outcomes: {
             auto: {
-              next: "END",
-              text: "Tänder i halsen. Sedan något varmt och tjockt mot läpparna, och en röst som säger åt dig att dricka. Du dricker.",
-              effects: [
-                { type: "flag", key: "karpaterna.anfallet", value: true },
-                { type: "fate", ensemble: E, member: "andras", fate: "dead" },
-                { type: "condition", kind: "dominated", on: false },
-                { type: "release" },
-                { type: "legacy", key: "giovanni-1:overlevde-middagen" },
-              ],
+              next: "forvandlingen",
+              text: "Tänder i halsen. Sedan något varmt och tjockt mot läpparna, och en röst som säger åt dig att dricka.",
             },
           },
         },
@@ -860,14 +1258,196 @@ export const MIDDAGEN: Story = {
           showWhenUnavailable: true,
           outcomes: {
             auto: {
+              next: "forvandlingen",
+              text: "Du kommer tre steg innan din värd har dig igen. Men tre steg är mer än någon annan vid bordet fick. Tänder i halsen, utan njutning, och sedan blod mot läpparna.",
+              effects: [{ type: "legacy", key: "giovanni-1:forsokte-fly" }],
+            },
+          },
+        },
+      ],
+    },
+    forvandlingen: {
+      id: "forvandlingen",
+      ensemble: E,
+      exclusive: true,
+      text: "Världen drar sig undan. Du hör ditt eget hjärta, långsamt, långt borta. Någon håller din nacke och för en öppen handled mot din mun.",
+      choices: embraceChoices,
+    },
+    "paul-i-striden": {
+      id: "paul-i-striden",
+      ensemble: E,
+      exclusive: true,
+      text: "Värdarna är borta. En tjänare stänger en dörr någonstans under er, och du känner lukten av olja och rök. Ljudet av strid kommer närmare. Du har två droppar blod i ådrorna och ingen aning om vad du är.",
+      choices: [
+        {
+          id: "paul-lever",
+          label: "Se dig om efter Paul.",
+          intent: "Veta hur det gick för honom.",
+          requires: [{ type: "flag", key: "karpaterna.paul-anstalld" }],
+          outcomes: {
+            auto: {
+              next: "striden",
+              text: "Han ligger mot väggen i Giovannis livré, slagen men vid liv. Han ser på dig och korsar sig.",
+              effects: [{ type: "fate", ensemble: E, member: "paul", fate: "alive" }],
+            },
+          },
+        },
+        {
+          id: "paul-dor",
+          label: "Se dig om efter Paul.",
+          intent: "Veta hur det gick för honom.",
+          outcomes: {
+            auto: {
+              next: "striden",
+              text: "Han står i dörren med ett svärd han har hittat, och försöker hålla den. Hans dåliga ben ger vika när den förste kommer in, och han hinner inte skydda sig. Du ser honom falla.",
+              effects: [{ type: "fate", ensemble: E, member: "paul", fate: "dead" }],
+            },
+          },
+        },
+      ],
+    },
+    striden: {
+      id: "striden",
+      ensemble: E,
+      text: "Dörren splittras. Beväpnade män väller in under ett baner med en enda röd ros, och många av dem har huggtänder. Deras ledare är en jätte med blänkande tänder. Den näst högste känner du igen: det är Roderigo, kusken. ”Förstör dem, men lämna minst en vid liv till förhör!” ryter jätten. ”Ge er, era förrädiska hundar!” ropar Roderigo. ”Herren Hardestadt skonar den som ger sig nu!” Runt omkring dig dör de andra gästerna, nyss förvandlade, en efter en.",
+      choices: [
+        {
+          id: "sla",
+          label: "Slåss.",
+          intent: "Göra det din skapare befallde, eller det din kropp vill.",
+          roll: { pool: ["attributes.strength", "abilities.brawl"], difficulty: 7 },
+          outcomes: {
+            success: {
               next: "END",
-              text: "Du kommer tre steg innan din värd har dig igen. Men tre steg är mer än någon annan vid bordet fick. Han biter som ett djur, utan njutning. Sedan blod mot läpparna, och en röst som säger åt dig att dricka.",
+              text: "Du slår ner en man i ringbrynja med en kraft du inte visste att du hade. Sedan tre till över dig, och en sköldkant mot tinningen, och mörker.",
               effects: [
+                ...guestFates(false),
+                { type: "legacy", key: "giovanni-1:slogs-mot-grundarna" },
                 { type: "flag", key: "karpaterna.anfallet", value: true },
-                { type: "legacy", key: "giovanni-1:forsokte-fly" },
-                { type: "fate", ensemble: E, member: "andras", fate: "dead" },
-                { type: "release" },
+                { type: "condition", kind: "dominated", on: false },
+                { type: "condition", kind: "chained", by: "Hardestadts män" },
+                {
+                  type: "move",
+                  place: "borgen",
+                  reason: "unconscious",
+                  note: "Du minns striden i salen, och en sköldkant. Sedan kedjor.",
+                },
                 { type: "legacy", key: "giovanni-1:overlevde-middagen" },
+                { type: "release" },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Du hinner inte ens lyfta händerna. En sköldkant mot tinningen, och mörker.",
+              effects: [
+                ...guestFates(false),
+                { type: "flag", key: "karpaterna.anfallet", value: true },
+                { type: "condition", kind: "dominated", on: false },
+                { type: "condition", kind: "chained", by: "Hardestadts män" },
+                {
+                  type: "move",
+                  place: "borgen",
+                  reason: "unconscious",
+                  note: "Du minns striden i salen, och en sköldkant. Sedan kedjor.",
+                },
+                { type: "legacy", key: "giovanni-1:overlevde-middagen" },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
+          id: "ge-upp",
+          label: "Lägg ner händerna och be Roderigo om nåd.",
+          intent: "Leva, och tala hellre än slåss.",
+          requires: [{ type: "condition", kind: "dominated", value: false }],
+          showWhenUnavailable: true,
+          outcomes: { auto: { next: "vadjan" } },
+        },
+        {
+          id: "fly-kallaren",
+          label: "Spring mot källartrappan.",
+          intent: "Komma ut innan de har dig.",
+          requires: [{ type: "condition", kind: "dominated", value: false }],
+          showWhenUnavailable: true,
+          alwaysCaught: true,
+          roll: { pool: ["attributes.dexterity", "abilities.athletics"], difficulty: 7 },
+          outcomes: {
+            success: { next: "END" },
+            failure: {
+              next: "END",
+              text: "Det står män i varje gång. Du hinner se rök välla ut under en dörr i källaren innan de har dig.",
+              effects: [
+                ...guestFates(false),
+                { type: "legacy", key: "giovanni-1:sag-rok-i-kallaren" },
+                { type: "flag", key: "karpaterna.anfallet", value: true },
+                { type: "condition", kind: "chained", by: "Hardestadts män" },
+                {
+                  type: "move",
+                  place: "borgen",
+                  reason: "unconscious",
+                  note: "Du minns röken i källaren. Sedan kedjor.",
+                },
+                { type: "legacy", key: "giovanni-1:overlevde-middagen" },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+      ],
+    },
+    vadjan: {
+      id: "vadjan",
+      ensemble: E,
+      text: "Roderigo ser på dig länge. Sedan sänker han svärdet och går genom striden till jätten och talar till honom, lågt, med blicken på dig. Jätten nickar till slut. ”Vi talar mer när vi kommer till min borg.” De lägger kedjor om dina handleder.",
+      choices: [
+        {
+          id: "be-for-gasterna",
+          label: "Be att de andra gästerna skonas också.",
+          intent: "Inte rädda bara dig själv.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hardestadt ser på dig som på en hund som talat. Sedan höjer han handen, och striden mot gästerna upphör. De som lever förs ut i kedjor, som du.",
+              effects: [
+                ...guestFates(true),
+                { type: "legacy", key: "giovanni-1:bad-for-gasterna" },
+                { type: "legacy", key: "giovanni-1:gav-upp" },
+                { type: "flag", key: "karpaterna.anfallet", value: true },
+                { type: "condition", kind: "chained", by: "Hardestadts män" },
+                {
+                  type: "move",
+                  place: "borgen",
+                  reason: "summoned",
+                  note: "Du gav dig, och de förde dig hit i kedjor.",
+                },
+                { type: "legacy", key: "giovanni-1:overlevde-middagen" },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
+          id: "tyst",
+          label: "Säg ingenting mer.",
+          intent: "Inte fresta lyckan.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du hör de andra dö bakom dig medan de för ut dig.",
+              effects: [
+                ...guestFates(false),
+                { type: "legacy", key: "giovanni-1:gav-upp" },
+                { type: "flag", key: "karpaterna.anfallet", value: true },
+                { type: "condition", kind: "chained", by: "Hardestadts män" },
+                {
+                  type: "move",
+                  place: "borgen",
+                  reason: "summoned",
+                  note: "Du gav dig, och de förde dig hit i kedjor.",
+                },
+                { type: "legacy", key: "giovanni-1:overlevde-middagen" },
+                { type: "release" },
               ],
             },
           },
