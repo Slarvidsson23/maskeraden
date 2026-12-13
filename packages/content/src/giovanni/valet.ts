@@ -56,6 +56,18 @@ export const VALET: Story = {
           },
         },
         {
+          id: "grinden",
+          label: "Gå till klostrets grind, där munken har stoppat någon.",
+          intent: "Se vem som har kommit hit efter dig.",
+          requires: [
+            { type: "legacy", key: "giovanni-1:slappte-fangen" },
+            { type: "flag", key: "karpaterna.v-grinden", value: false },
+          ],
+          outcomes: {
+            auto: { next: "grinden", effects: [{ type: "flag", key: "karpaterna.v-grinden", value: true }] },
+          },
+        },
+        {
           id: "claudius",
           label: "Rid till Lejonets värdshus med budet att Cappadocius tar emot honom.",
           intent: "Behålla Claudius förtroende.",
@@ -105,9 +117,93 @@ export const VALET: Story = {
         },
       ],
     },
+    grinden: {
+      id: "grinden",
+      present: ["Stråtrövaren"],
+      text: "Munken vid grinden har följt samma regel hela natten: ingen kommer in utan att säga vem som skickat dem. Mannen framför honom har ett förband om armen där du såg såret vid vägen. Det är stråtrövaren du lät gå. När du kommer närmare säger han namnet på den som betalade dem att bränna vagnen: en adelsman med ett ärr längs högra sidan av ansiktet. Lothar. Munken svarar att det är ett påstående, och att det måste ha en avsändare innan han kan skriva upp det.",
+      // Ett vittne vid grinden (redaktionella genomgången 13 december): den som lät fången gå får ett levande vittne.
+      choices: [
+        {
+          id: "skriv",
+          label: "Skriv ditt namn under vittnesmålet.",
+          intent: "Ge påståendet en avsändare, och ta risken med det.",
+          binding: {
+            confirm: "Skriv under",
+            witnesses:
+              "Munken vid grinden ser din namnteckning. Den går till Japheth, och sedan till den som frågar.",
+          },
+          outcomes: {
+            auto: {
+              next: "veckan",
+              text: "Munken skriver långsamt, och du skriver ditt namn under. Japheth får läsa det samma natt, och han flyttar en av munkarna från trädgården till grinden. Hardestadt kommer att få veta att det finns en handling, och vem som skrev under den.",
+              effects: [
+                { type: "flag", key: "karpaterna.vittnesmal", value: true },
+                { type: "legacy", key: "giovanni-1:skrev-under-vittnesmalet" },
+              ],
+            },
+          },
+        },
+        {
+          id: "skydd",
+          label: "Låt honom tala själv, och be klostret ge honom skydd.",
+          intent: "Låta vittnet vara sitt eget, och hålla honom vid liv.",
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "veckan",
+              text: "Han talar, med sitt eget namn, och munken skriver. Klostret tar emot honom. Han får en säng i en cell och en skål soppa, och han ser på dig som om han inte vet vad han ska göra med det.",
+              effects: [
+                { type: "flag", key: "karpaterna.vittnet-skyddat", value: true },
+                { type: "legacy", key: "giovanni-1:skyddade-vittnet" },
+                {
+                  type: "affected",
+                  person: "Stråtrövaren",
+                  key: "karpaterna.vittnet",
+                  kind: "hjalp",
+                  place: "klostret",
+                  note: "Stråtrövaren som fick gå vid vägen fick skydd i klostret, och vittnade med eget namn.",
+                },
+              ],
+            },
+            failure: {
+              next: "veckan",
+              text: "Han vågar inte säga sitt namn. Han får en plats att vila ändå, i stallet, men det finns ingen handling, och du kan inte använda det han sa inför någon i natt.",
+              effects: [{ type: "flag", key: "karpaterna.vittnet-skyddat", value: true }],
+            },
+          },
+        },
+        {
+          id: "jadviga",
+          label: "Ta det han vet till Lady Jadviga, före rådslaget.",
+          intent: "Använda vittnet i din egen sak, utanför Hardestadts plan.",
+          roll: { pool: ["attributes.manipulation", "abilities.subterfuge"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "veckan",
+              text: "Jadviga lyssnar med pennan i handen. Lothar, säger hon, och sedan ingenting mer på länge. Hon vet nu något som Hardestadt inte vet att hon vet. Vittnet ber dig om en sak när du går: att du håller det du lovade, att han inte ska hängas för det här.",
+              effects: [
+                { type: "flag", key: "karpaterna.jadviga-varnad", value: true },
+                { type: "legacy", key: "giovanni-1:gav-jadviga-vittnet" },
+              ],
+            },
+            failure: {
+              next: "veckan",
+              text: "Jadviga lyssnar, och hon tror dig inte. Hon tror att Hardestadt har skickat dig. Hon säger tack, kallt, och du förstår att hon nu vet att det finns ett vittne, men inte vad det säger.",
+              effects: [{ type: "flag", key: "karpaterna.jadviga-varnad", value: true }],
+            },
+          },
+        },
+      ],
+    },
     grundarna: {
       id: "grundarna",
       present: ["Hardestadt", "Mästarinnan Fanchon"],
+      notices: [
+        {
+          when: [{ type: "flag", key: "karpaterna.vittnesmal" }],
+          text: "Hardestadt har en avskrift av vittnesmålet från grinden framför sig. Han ser på din namnteckning, och sedan på dig.",
+        },
+      ],
       text: "Hardestadt är misstänksam, men den som frågar länge nog får svar. Först talar Grundarna om att ena klanerna mot människorna, som är fler än någonsin trots pesten och korstågen. Sedan, med kallare ögon, om att straffa sina fiender och utplåna hela släktled. Till sist säger ingen det högt, men alla vet det: de vill härska. ”Ni bär budet till Claudius”, säger Hardestadt. ”Sedan ligger vi i bakhåll i trädgården.”",
       choices: [
         {
@@ -132,6 +228,12 @@ export const VALET: Story = {
     jadviga: {
       id: "jadviga",
       present: ["Lady Jadviga Almanov"],
+      notices: [
+        {
+          when: [{ type: "flag", key: "karpaterna.jadviga-varnad" }],
+          text: "Hon har väntat på dig. Hon vet om vittnet vid grinden, och hon har redan bestämt vad hon tror om dig.",
+        },
+      ],
       text: "Hardestadts order ligger kvar: Lady Jadviga först. Du hittar henne ensam i ett rum på Lejonets värdshus, där hon skriver ett brev hon täcker med handen när du kommer in. Det är hon som har läckt till Grundarna. Och nu vill hennes egen klansbroder att hon ska dö, för att han ska få äran.",
       choices: [
         {
@@ -254,16 +356,18 @@ export const VALET: Story = {
     japheth: {
       id: "japheth",
       present: ["Japheth"],
-      text: "Japheth är blek och tunn av fasta, och talar långsamt. Han vet vem Claudius är. Han tänker möta honom ändå. ”Min fader har bett mig förlåta. Det gör jag.” När du frågar om Maelströmmen ser han länge på dig. ”En mäktig Maelström kommer till de dödas land, så stark att den känns också här. Bara den vars själ är skyddad står emot andevindarna. Bara den vars fötter är skyddade kan gå där.”",
+      text: "Japheth är blek och tunn av fasta, och talar långsamt. Han vet vem Claudius är. Han tänker möta honom ändå. ”Min fader har bett mig förlåta. Det gör jag.” När du frågar om Maelströmmen ser han länge på dig. ”Bara den vars själ är skyddad står emot andevindarna. Bara den vars fötter är skyddade kan gå där.” Han hämtar en tygsko från hyllan och ställer den bredvid din fot. Den är lagad på ett sätt du känner igen, så som en människa lagar en sko när hon har gått långt med för lite läder. ”Om jag går härifrån nu”, säger han, ”kommer min bror att höra att jag förlät honom bara så länge han höll sig borta. Vad tänker du göra när vi båda är där?”",
+      // Japheth förlåter (redaktionella genomgången 13 december): skyddet, Japheths liv och löftet till munkarna
+      // får varsin följd, och de behöver inte falla åt samma håll.
       choices: [
         {
           id: "vill-att-du-lever",
-          label: "Säg att du vill att han ska leva.",
-          intent: "Göra något för den som inte tänker försvara sig.",
+          label: "Säg att du tänker dra honom därifrån, även om han ber dig låta bli.",
+          intent: "Göra något för den som inte tänker försvara sig, mot hans vilja.",
           outcomes: {
             auto: {
               next: "veckan",
-              text: "”Jag kan inte gå emot min faders vilja och slåss. Men jag kan alltid hjälpa den som behöver.” Han öppnar en enkel träask och tar fram svepningar och slitna tygskor. ”Kanske hjälper de dig i Maelströmmen, som de hjälpte Noa.”",
+              text: "Han ler, nästan. Då blir det ditt val, säger han, inte hans. Han öppnar en enkel träask och tar fram svepningar och slitna tygskor. ”Ge dem vidare, om någon annan behöver dem mer än du.”",
               effects: [
                 {
                   type: "item",
@@ -280,6 +384,72 @@ export const VALET: Story = {
                   state: "dormant",
                 },
                 { type: "legacy", key: "giovanni-1:svepningen" },
+                { type: "flag", key: "karpaterna.japheth-dra", value: true },
+                { type: "legacy", key: "giovanni-1:lovade-dra-ut-japheth" },
+              ],
+            },
+          },
+        },
+        {
+          id: "marianna",
+          label: "Säg att du vill att Marianna ska bära skyddet.",
+          intent: "Låta den som har förlorat mest få stå upprätt i vinden.",
+          requires: [{ type: "flag", key: "karpaterna.v-marianna" }],
+          lockedText: "Du har inte talat med Marianna än.",
+          showWhenUnavailable: true,
+          outcomes: {
+            auto: {
+              next: "veckan",
+              text: "Han frågar om du har frågat henne. Du har. Han lägger svepningen och skorna i dina händer, och du bär dem till hennes cell. Hon tar emot dem utan ett ord. Det du inte har kan inte stå i vinden med dig.",
+              effects: [
+                { type: "flag", key: "karpaterna.marianna-bar-skyddet", value: true },
+                { type: "legacy", key: "giovanni-1:gav-skyddet-till-marianna" },
+                {
+                  type: "affected",
+                  person: "Marianna",
+                  key: "karpaterna.marianna-skyddet",
+                  kind: "hjalp",
+                  place: "klostret",
+                  note: "Marianna fick Japheths svepning och skor, för att någon ville att hon skulle stå upprätt i Maelströmmen.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "munkarna",
+          label: "Lova att han ska få tala klart. Sedan avgör han själv. Och munkarna ska ut.",
+          intent: "Respektera hans val, och skydda dem som inte har valt något.",
+          outcomes: {
+            auto: {
+              next: "veckan",
+              text: "Han tackar dig och ber om en enda försäkran: att munkarna kommer ut ur trädgården, vad som än händer. Du ger den. Han ger dig svepningen och skorna. ”Du kommer att ha mindre tid för mig då”, säger han. ”Det är rätt.”",
+              effects: [
+                {
+                  type: "item",
+                  key: "svepningen",
+                  name: "Svepningen",
+                  description: "Gulnat linne från Japheths träask. Den lät Noa se själarnas strömmar.",
+                  state: "dormant",
+                },
+                {
+                  type: "item",
+                  key: "skorna",
+                  name: "Tygskorna",
+                  description: "Slitna skor av tyg. Med dem går man där andevindarna blåser.",
+                  state: "dormant",
+                },
+                { type: "legacy", key: "giovanni-1:svepningen" },
+                { type: "flag", key: "karpaterna.munkarna", value: true },
+                { type: "legacy", key: "giovanni-1:lovade-japheth-munkarna" },
+                {
+                  type: "affected",
+                  person: "Japheth",
+                  key: "karpaterna.japheth-munkarna",
+                  kind: "lofte",
+                  place: "klostret",
+                  note: "Japheth fick löftet att munkarna skulle komma ut ur trädgården, vad som än hände.",
+                },
               ],
             },
           },
@@ -339,6 +509,30 @@ export const VALET: Story = {
       text: "Trädgården ligger skyddad mellan klostrets murar och tre klippor som munkarna kallar Treenigheten. Rosor och taggiga växter överallt, för att påminna om smärtan före fullkomligheten. I den största grottan väntar Japheth på en stenstol till höger om den tomma mittstolen. På stolen till vänster sitter en hårdhänt gammal vampyr med förvriden högerarm: Augustus Giovanni, Claudius skapare. Claudius kommer och knäböjer. ”Förlåt mig, broder.” ”Det har du redan fått”, säger Japheth. ”Gå och synda inte mer.” ”Ingen fridskyss åt din bror?”",
       choices: [
         {
+          id: "munkarna",
+          label: "Led ut munkarna medan Claudius knäböjer, som du lovade Japheth.",
+          intent: "Hålla löftet, även om det tar tiden du kunde ha haft vid Japheths sida.",
+          requires: [{ type: "flag", key: "karpaterna.munkarna" }],
+          outcomes: {
+            auto: {
+              next: "kyssen",
+              text: "Du tar den äldste av dem i armen och går. De andra följer efter, som får efter en herde. När du kommer tillbaka till grottan har det redan börjat. Men tolv munkar står utanför murarna och ber, och de har sett allt som hände innan de gick.",
+              effects: [
+                { type: "flag", key: "karpaterna.munkarna-ute", value: true },
+                { type: "legacy", key: "giovanni-1:ledde-ut-munkarna" },
+                {
+                  type: "affected",
+                  person: "munkarna",
+                  key: "karpaterna.munkarna-ute",
+                  kind: "hjalp",
+                  place: "klostret",
+                  note: "Munkarna fördes ut ur trädgården innan blodet flöt, som Japheth hade bett om.",
+                },
+              ],
+            },
+          },
+        },
+        {
           id: "vanta",
           label: "Stå kvar och se på.",
           intent: "Inte avslöja var du står förrän du måste.",
@@ -349,6 +543,20 @@ export const VALET: Story = {
     kyssen: {
       id: "kyssen",
       present: ["Japheth", "Claudius Giovanni", "Augustus Giovanni"],
+      notices: [
+        {
+          when: [{ type: "flag", key: "karpaterna.japheth-dra" }],
+          text: "Du sa till honom att du skulle dra honom därifrån. Han ser på dig nu, och han ber dig inte låta bli.",
+        },
+        {
+          when: [{ type: "flag", key: "karpaterna.vittnet-skyddat" }],
+          text: "Stråtrövaren som fick skydd står bland munkarna vid muren. Han kommer att kunna berätta vad han såg.",
+        },
+        {
+          when: [{ type: "flag", key: "karpaterna.munkarna-ute" }],
+          text: "Grottan är tom på munkar. Du har mindre tid än du hade haft. Men ingen av dem dör här i natt.",
+        },
+      ],
       text: "Claudius drar Japheth intill sig och sätter tänderna i hans bröst. Duvan Japheth höll faller med bruten hals. Japheth slår inte tillbaka; han biter sig själv i läppen så att blodet rinner. Munkarna sjunker ner och ber. Grundarna stormar ut ur grottorna: ”Död åt förrädarna!” Konspiratörerna ställer sig i ring runt Claudius. En kall vind tar fart, och ylar.",
       choices: [
         {
@@ -427,6 +635,12 @@ export const VALET: Story = {
     cappadocius: {
       id: "cappadocius",
       present: ["Cappadocius", "Augustus Giovanni", "Claudius Giovanni"],
+      notices: [
+        {
+          when: [{ type: "flag", key: "karpaterna.marianna-bar-skyddet" }],
+          text: "Mitt i vinden står Marianna upprätt, med Japheths svepning om axlarna och hans skor på fötterna. Hon går in i virvlarna, där du inte kan följa henne utan att ta det med våld.",
+        },
+      ],
       text: "Blixten slår ner. Framför mittstolen står Cappadocius, lysande, och vreden i honom driver alla bakåt. ”Claudius Giovanni, vad har du gjort?” ”Det jag bad honom om”, säger Augustus. ”Han har tagit din sons plats. Som jag ska ta din.” ”Mitt blod är inte mitt att ge. Det tillhör Gud.” Augustus kastar sig fram och dricker ur den genomskinliga bröstkorgen, och Cappadocius sluter ögonen och håller honom intill sig. Vinden blir till ett skrik. Ingen kan gå in i virvlarna kring dem.",
       choices: [
         {

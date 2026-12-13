@@ -1124,23 +1124,56 @@ export const MIDDAGEN: Story = {
     uppenbarelsen: {
       id: "uppenbarelsen",
       ensemble: E,
-      text: "”Nu ska ni få veta vår hemlighet”, säger Claudius. ”Ni är våra lamm. Ni är inte här för att bli serverade. Ni är här för att serveras.” Värdarna fnissar artigt. Han ser på flickan bredvid sig. ”Marianna. Kom upp på bordet.” Som i sömnen stiger hon upp på ett stort tomt fat vid bordets ände. Han spänner en metallkrage om hennes hals, med ett hål i, sticker in en juvelprydd dolk och sätter en tapp i hålet. När han vrider på tappen rinner hennes blod i hans bägare.",
+      text: "”Nu ska ni få veta vår hemlighet”, säger Claudius. ”Ni är våra lamm. Ni är inte här för att bli serverade. Ni är här för att serveras.” Värdarna fnissar artigt. Han ser på flickan bredvid sig. ”Marianna. Kom upp på bordet.” Som i sömnen stiger hon upp på ett stort tomt fat vid bordets ände. Han spänner en metallkrage om hennes hals, med ett hål i, sticker in en juvelprydd dolk och sätter en tapp i hålet. Marianna står så stilla att någon längre bort börjar äta igen. När Claudius prövar kragen med tummen märker du att hon väntar på att få höra sitt eget namn. Längre bort står Paul med ryggen mot dörren, i en ny rock och med stöveln över det skadade benet fortfarande hans egen.",
+      // Banketten (redaktionella genomgången 13 december): tre separata följder, vem rollen såg, varningen till
+      // Paul och vilken utväg hon hittade. Inget om räddning förrän det har avgjorts.
       choices: [
         {
-          id: "se-bort",
-          label: "Se bort.",
-          intent: "Inte se.",
-          outcomes: { auto: { next: "paul-provet" } },
-        },
-        {
           id: "se-pa",
-          label: "Se på Marianna, så att hon vet att någon ser henne.",
-          intent: "Inte låta henne vara ensam.",
+          label: "Säg Mariannas namn.",
+          intent: "Låta henne höra att någon vet vem hon är.",
           outcomes: {
             auto: {
               next: "paul-provet",
-              text: "Hennes ögon är tomma. Men när han dricker rör sig hennes fingrar, en gång, mot dig.",
-              effects: [{ type: "legacy", key: "giovanni-1:sag-marianna" }],
+              text: "Du säger det lågt, och ändå hör hon det. Hennes ögon är tomma. Men hennes hand vilar mot duken precis där din bägare står, och när han dricker rör sig fingrarna, en gång, mot dig. Senare, när Paul kommer fram till bordet, säger hon ditt namn. Bara han hör henne.",
+              effects: [
+                { type: "legacy", key: "giovanni-1:sag-marianna" },
+                { type: "legacy", key: "giovanni-1:sa-mariannas-namn" },
+              ],
+            },
+          },
+        },
+        {
+          id: "lofte",
+          label: "Fånga Pauls blick och säg till honom att du håller ditt löfte.",
+          intent: "Ge honom något att stå emot med, och dig själv tid.",
+          requires: [{ type: "flag", key: "karpaterna.paul-lofte" }],
+          lockedText: "Du lovade honom ingenting på värdshuset.",
+          showWhenUnavailable: true,
+          outcomes: {
+            auto: {
+              next: "paul-provet",
+              text: "Han ser dig. Han säger ingenting, men han står kvar vid dörren lite för länge när de kallar på honom. Medan alla ser på honom hinner du luta dig mot fader Benedek och viska vad du har förstått. Prästen knäpper händerna under bordet. Paul kommer att få betala för att han tvekade.",
+              effects: [
+                { type: "flag", key: "karpaterna.paul-varnad", value: true },
+                { type: "legacy", key: "giovanni-1:holl-loftet-till-paul" },
+                { type: "legacy", key: "giovanni-1:varnade-en-gast" },
+              ],
+            },
+          },
+        },
+        {
+          id: "se-bort",
+          label: "Se bort, och leta efter en väg ut.",
+          intent: "Hitta något som går att använda senare, när det inte går att göra något nu.",
+          outcomes: {
+            auto: {
+              next: "paul-provet",
+              text: "Bakom väggbonaden i hörnet ser du gångjärnen till en liten dörr, på en höjd där ingen gäst skulle lägga märke till dem. En tjänare med ett fat ser vart du tittar. Han säger ingenting. Marianna såg inte dig se bort, men hon vet att ingen såg på henne.",
+              effects: [
+                { type: "flag", key: "karpaterna.sag-dorren", value: true },
+                { type: "legacy", key: "giovanni-1:sag-dorren-bakom-bonaden" },
+              ],
             },
           },
         },
@@ -1151,6 +1184,10 @@ export const MIDDAGEN: Story = {
       ensemble: E,
       text: "”Vänta!” ropar Claudius. ”Först ska vår nyaste soldat visa sin trohet.” Två vakter för in Paul, haltande, i Giovannis livré. Claudius räcker honom dolken och pekar på dig. ”Genomborra vårt offerlamm.” Paul blir vit i ansiktet.",
       variants: [
+        {
+          when: [{ type: "flag", key: "karpaterna.paul-varnad" }],
+          text: "”Vänta!” ropar Claudius. ”Först ska vår nyaste soldat visa sin trohet.” Två vakter för in Paul, haltande, i Giovannis livré. Claudius räcker honom dolken och pekar på dig. ”Genomborra vårt offerlamm.” Paul står med kragen i händerna så länge att en tjänare till slut måste rycka den ur dem. Han ser på dig hela tiden. Claudius ser på honom.",
+        },
         {
           when: [{ type: "flag", key: "karpaterna.paul-anstalld" }],
           text: "”Vänta!” ropar Claudius. ”Först ska vår nyaste soldat visa sin trohet.” Två vakter för in Paul, haltande, i Giovannis livré, den tjänst du skaffade honom. Claudius räcker honom dolken och pekar på dig. ”Genomborra vårt offerlamm.” Paul ser på dig och blir vit i ansiktet.",
@@ -1363,6 +1400,22 @@ export const MIDDAGEN: Story = {
           requires: [{ type: "condition", kind: "dominated", value: false }],
           showWhenUnavailable: true,
           outcomes: { auto: { next: "vadjan" } },
+        },
+        {
+          id: "dorren",
+          label: "Gå till den lilla dörren bakom väggbonaden.",
+          intent: "Använda det du såg när alla andra såg på bordet.",
+          requires: [
+            { type: "flag", key: "karpaterna.sag-dorren" },
+            { type: "condition", kind: "dominated", value: false },
+          ],
+          outcomes: {
+            auto: {
+              next: "kallardorren",
+              text: "Väggbonaden har slitits ner i striden. Dörren är där du såg den, och bakom den går en smal trappa ner. Tjänaren med fatet står redan i trappan. Han förstod vad du såg.",
+              effects: [{ type: "legacy", key: "giovanni-1:anvande-dorren" }],
+            },
+          },
         },
         {
           id: "fly-kallaren",

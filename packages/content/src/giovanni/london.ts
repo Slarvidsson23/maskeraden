@@ -37,6 +37,12 @@ export const LONDON: Story = {
       id: "rosewood",
       present: ["Charles Robin", "Joseph Gaiman"],
       text: "Värdshusets dörr står öppen. Värden, en sömnig man som heter Charles Robin, kommer ut från sitt bakrum när du knackar på disken. Rosewood är rent, osmyckat, för köpmän. Han ser på dina kläder och bestämmer sig för att du är en köpman som de andra. I krogen sitter bara en gäst, en ung Ventrue som heter Joseph Gaiman, och han har väntat på Lester Vance. Han känner igen dig. Han frågar var Vance är.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "europa.vaulderie-skuld" }],
+          text: "Det ligger ett brev åt dig hos värden, utan sigill. Julian Sanders är i London och behöver ett tak över huvudet en natt, och han påminner dig om skålen i klostret. Hjälp när en av oss kallar, skriver han. Nu kallar jag.",
+        },
+      ],
       variants: [
         {
           when: [{ type: "estate", estates: ["adel"] }],
@@ -251,6 +257,22 @@ export const LONDON: Story = {
           outcomes: { auto: { next: "vakten", effects: [gjort("vakt")] } },
         },
         {
+          id: "rose",
+          label: "Leta upp Rose.",
+          intent: "Se var hon har tagit vägen, och vad hon behöver.",
+          requires: [
+            {
+              type: "any",
+              of: [
+                { type: "flag", key: "europa.rose" },
+                { type: "flag", key: "europa.rose-ensam" },
+              ],
+            },
+            ej("sang"),
+          ],
+          outcomes: { auto: { next: "sangen", effects: [gjort("sang")] } },
+        },
+        {
           id: "fragmentet",
           label: "Försök knäcka chiffret i Mallottes papper.",
           intent: "Läsa det Ambrogino har jagat över halva Europa.",
@@ -331,6 +353,20 @@ export const LONDON: Story = {
     gillespi: {
       id: "gillespi",
       present: ["Gillespi"],
+      notices: [
+        {
+          when: [{ type: "flag", key: "europa.mario-besked" }],
+          text: "Han vet att du kommer från Basel. Han säger det inte, men han nämner Mario, som om han ville se om du rodnar. Någon har läst dina tre rader.",
+        },
+        {
+          when: [{ type: "flag", key: "europa.mario-falsk" }],
+          text: "Han har väntat dig en vecka senare. Det syns på honom, och det ger dig en stund.",
+        },
+        {
+          when: [{ type: "flag", key: "europa.mario-avbojt" }],
+          text: "Han har hört att du sa nej till hans kusin i Rom. Det gör honom inte vänligare, men det gör honom försiktigare.",
+        },
+      ],
       text: "Lombard Street är det italienska köpmanskvarteret: ett bankhus, ett handelshus med lager vid Themsen, ett kontor och krogen Röda björnen, allt Giovannis, och allt här på prinsens nåd. Den som leder affärerna heter Gillespi. När du frågat tillräckligt länge möter han dig i lagret med hela sitt följe och fem tungt beväpnade ghouler. Det är kallt där inne på ett sätt som inte har med vädret att göra. Han är en stilig ung man, svarthårig och slätrakad, klädd som en framgångsrik köpman, med en intensiv min. Du har inget här att göra, säger han, artigt och bestämt. Han känner till en Ambrogino, men han är inte i staden.",
       choices: [
         {
@@ -484,18 +520,21 @@ export const LONDON: Story = {
     },
     buren: {
       id: "buren",
-      present: ["Rose", "Andre Mallotte", "Freia", "Frigga"],
-      text: "Bakom en panel i källaren finns ett mörkt rum med burar. Stanken av urin och avföring. Tre burar är tomma. I den fjärde ligger någon på golvet: Rose, servitrisen från Rosewood. Hon genomgår förvandlingen. I samma bur ligger en död man, en av Mallottes fångar, med strupen utriven. Roses uppvaknande hunger, och hennes vrede mot Hopkins, gjorde det brutalt. En liten klocka pinglar uppe i huset. Mallotte kommer ner med en oljelykta och tvillingarna efter sig. Rose stönar och öppnar ögonen. Hon är vampyr nu. Hon är rädd för honom, och hon ber dig ta henne därifrån.",
+      present: ["Rose", "Andre Mallotte"],
+      text: "Bakom en panel i källaren finns ett mörkt rum med burar. Stanken av urin och avföring. Tre burar är tomma. I den fjärde sitter Rose, servitrisen från Rosewood, mot gallret. I samma bur ligger en död man, en av Mallottes fångar, med strupen utriven. Hon har genomgått förvandlingen, och hungern tog det första den fick. ”Se efter i trappan innan ni öppnar”, säger hon. ”Den ena systern kommer tillbaka efter nyckeln snart.” Hennes hals rör sig när du säger hennes namn; hon försöker svälja fast det inte finns något kvar i munnen. ”Jag klarar att stå. Jag vet inte om jag klarar att gå förbi henne.” Uppe i huset pinglar en liten klocka. Nyckeln hänger på en spik vid trappan.",
+      // Rose vill ut (redaktionella genomgången 13 december): Rose har en egen vilja, och vägen fram till henne
+      // spelar roll i branden och i 1848.
       choices: [
         {
           id: "krav",
-          label: "Kräv att han lämnar henne till dig.",
-          intent: "Rädda henne från en som skapar barn för att jaga dem.",
+          label: "Vänta på Mallotte, och kräv att han lämnar henne till dig.",
+          intent: "Få henne fri med hans namn under, inför Camarillans ordning.",
+          risk: "Du står i skuld till prinsens lag efteråt, och Mallotte glömmer inte.",
           roll: { pool: ["attributes.charisma", "abilities.intimidation"], difficulty: 6 },
           outcomes: {
             success: {
               next: tillbaka,
-              text: "Han säger att hon är hans barn och hans sak, att han älskar henne, att han har prinsens lov att skapa. Det sista är sant. Men han förstår snart att Rose är mer besvär än hon är värd, och han skriver av henne. Du har en ny vampyr att ta hand om, och han har en ny fiende i Joseph Gaiman.",
+              text: "Han kommer ner med en oljelykta och tvillingarna efter sig. Han säger att hon är hans barn och hans sak, att han älskar henne, att han har prinsens lov att skapa. Det sista är sant. Men du nämner fångarna i burarna, och prinsens skydd som han har missbrukat, och han förstår att Rose är mer besvär än hon är värd. Han skriver av henne. Du har en ny vampyr att ta hand om, och en skuld till den ordning som lät dig.",
               effects: [
                 { type: "flag", key: "europa.rose", value: true },
                 { type: "legacy", key: "giovanni-2:raddade-rose" },
@@ -503,7 +542,7 @@ export const LONDON: Story = {
                   type: "progeny",
                   name: "Rose Chandler",
                   fate: "alive",
-                  note: "Fosterbarn, räddad ur Mallottes bur.",
+                  note: "Fosterbarn, utlöst ur Mallottes bur.",
                 },
                 {
                   type: "affected",
@@ -517,26 +556,188 @@ export const LONDON: Story = {
             },
             failure: {
               next: tillbaka,
-              text: "Han vägrar, och tvillingarna står beredda. Du får gå. Rose ser efter dig genom gallret.",
-              effects: [{ type: "legacy", key: "giovanni-2:lamnade-rose" }],
+              text: "Han vägrar, och tvillingarna står beredda. Du får gå. Rose ser efter dig genom gallret, och sedan på nyckeln på spiken. Du ser henne bestämma sig. Hon tänker inte vänta på en uppgörelse till.",
+              effects: [
+                { type: "flag", key: "europa.rose-ensam", value: true },
+                { type: "legacy", key: "giovanni-2:lamnade-rose" },
+              ],
+            },
+          },
+        },
+        {
+          id: "nyckeln",
+          label: "Ge Rose nyckeln, och säg var hon kan hitta dig.",
+          intent: "Låta henne välja stunden själv.",
+          roll: { pool: ["attributes.dexterity", "abilities.stealth"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: tillbaka,
+              text: "Du lägger nyckeln i hennes hand och säger: Rosewood, före gryningen. Du är uppe i trappan innan klockan har slutat pingla. Två timmar senare knackar det på bakdörren till Rosewood. Rose står där, med lera på klänningen och en annan av Mallottes fångar vid armen, en pojke som hon bar ut. ”Jag tog med honom”, säger hon. ”Det var mitt val.”",
+              effects: [
+                { type: "flag", key: "europa.rose", value: true },
+                { type: "legacy", key: "giovanni-2:gav-rose-nyckeln" },
+                {
+                  type: "affected",
+                  person: "Rose",
+                  key: "europa.rose",
+                  kind: "hjalp",
+                  place: "rosewood",
+                  note: "Rose fick nyckeln och gick ut själv när hon valde, och tog med sig en pojke ur en annan bur.",
+                },
+              ],
+            },
+            failure: {
+              next: tillbaka,
+              text: "Du ger henne nyckeln, men tvillingen kommer tillbaka efter den innan du är uppe. Rose kommer ut ändå. Hon slår sig förbi henne, och det blir blod och skrik i huset. Hon hittar dig på Rosewood före gryningen, med tvillingarnas märken på armarna. Mallotte vet vem som gav henne nyckeln.",
+              effects: [
+                { type: "flag", key: "europa.rose", value: true },
+                { type: "legacy", key: "giovanni-2:gav-rose-nyckeln" },
+                { type: "legacy", key: "giovanni-2:mallotte-vet-om-nyckeln" },
+                {
+                  type: "affected",
+                  person: "Rose",
+                  key: "europa.rose",
+                  kind: "hjalp",
+                  place: "rosewood",
+                  note: "Rose slog sig ut ur Mallottes hus med nyckeln hon hade fått, förbi tvillingarna.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "blod",
+          label: "Erbjud henne ditt blod, så att hon orkar gå förbi tvillingen.",
+          intent: "Ge henne styrka att ta sig ut själv.",
+          risk: "Vampyrblod binder. En klunk är början på ett band till dig.",
+          outcomes: {
+            auto: {
+              next: tillbaka,
+              text: "Hon ser på din handled och sedan på dig. ”Vad väntar du dig av mig, efteråt?” frågar hon. Du svarar. Hon tänker efter länge nog för att klockan uppe i huset ska sluta pingla. Sedan dricker hon, en klunk, och slutar. Hon går förbi tvillingen i trappan som om hon inte fanns, och väntar på dig på gatan. Något i henne sträcker sig mot dig nu. Hon vet det.",
+              effects: [
+                { type: "flag", key: "europa.rose", value: true },
+                { type: "flag", key: "europa.rose-drack", value: true },
+                { type: "legacy", key: "giovanni-2:rose-drack-ditt-blod" },
+                { type: "blood", amount: -2 },
+                {
+                  type: "affected",
+                  person: "Rose",
+                  key: "europa.rose",
+                  kind: "hjalp",
+                  place: "strand",
+                  note: "Rose drack en klunk av sin räddares blod och gick själv ut ur Mallottes hus. Det är början på ett band.",
+                },
+              ],
             },
           },
         },
         {
           id: "lamna",
-          label: "Lämna henne. Hon är hans barn enligt lagen.",
-          intent: "Följa Camarillans lag, även när den är fel.",
+          label: "Lämna källaren med det du har sett.",
+          intent: "Nå Violetta med sanningen om Mallotte i behåll.",
           outcomes: {
             auto: {
               next: tillbaka,
-              text: "Du följer lagen. Rose ser efter dig genom gallret, och du kommer att minnas hur hon såg ut.",
-              effects: [{ type: "legacy", key: "giovanni-2:lamnade-rose" }],
+              text: "Du går uppför trappan innan Mallotte kommer. Rose ser efter dig genom gallret, och du kommer att minnas hur hon såg ut. Hon kommer att minnas att du gick.",
+              effects: [
+                { type: "flag", key: "europa.rose-ensam", value: true },
+                { type: "legacy", key: "giovanni-2:lamnade-rose" },
+              ],
             },
           },
         },
       ],
     },
 
+    sangen: {
+      id: "sangen",
+      present: ["Rose"],
+      text: "Rose har hittat ett rum ovanför en sadelmakare nära Ludgate, där det går att låsa inifrån. Hon har skjutit in sängen framför den öppna spisen. ”Om jag blir kvar här”, säger hon, ”kommer jag antingen att behöva någon att äta av eller någon som säger åt mig att vänta. Säg vilken av dem ni tänker vara.”",
+      variants: [
+        {
+          when: [{ type: "flag", key: "europa.rose-ensam" }],
+          text: "Det tar två timmar att hitta henne, och det är hon som hittar dig: hon står i dörren till ett rum ovanför en sadelmakare nära Ludgate, där det går att låsa inifrån. Hon kom ut ur Mallottes hus på egen hand, och hon har inte glömt vem som gick. Hon har skjutit in sängen framför den öppna spisen. ”Om jag blir kvar här”, säger hon, ”kommer jag antingen att behöva någon att äta av eller någon som säger åt mig att vänta. Säg vilken av dem du tänker vara, nu när du äntligen kom.”",
+        },
+      ],
+      // En säng åt Rose (redaktionella genomgången 13 december): en tredje väg genom branden.
+      choices: [
+        {
+          id: "grannarna",
+          label: "Be grannarna ordna plats åt henne, och ge henne nyckeln själv.",
+          intent: "Låta henne ha kontroll över sin egen dörr.",
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: tillbaka,
+              text: "Sadelmakarens hustru säger ja innan du har bett färdigt. Hon har sett flickan förut, säger hon, på Rosewood. Rose får nyckeln i handen och vänder den länge. Det är hon som bestämmer vem som kommer in nu.",
+              effects: [
+                { type: "flag", key: "europa.rose-nyckel", value: true },
+                { type: "legacy", key: "giovanni-2:gav-rose-en-dorr" },
+              ],
+            },
+            failure: {
+              next: tillbaka,
+              text: "Grannarna är rädda för flickan med de konstiga ögonen. De ger henne rummet en natt, inte mer. Du får själv stå i trappan nästa natt.",
+              effects: [{ type: "legacy", key: "giovanni-2:grannarna-ar-radda-for-rose" }],
+            },
+          },
+        },
+        {
+          id: "fristad",
+          label: "Gå till Violetta och begär fristad åt henne, med ett villkor alla kan se.",
+          intent: "Låta Camarillan skydda henne, och bestämma priset öppet.",
+          roll: { pool: ["attributes.manipulation", "abilities.etiquette"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: tillbaka,
+              text: "Violetta lyssnar på vad du såg i Mallottes källare och ger Rose fristad i prinsens namn. Villkoret är att Rose tjänar Justitiarien ett år, och att du står som borgen. Rose säger ja. Hon säger det som den som har valt det minst dåliga.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:rose-fick-fristad" },
+                {
+                  type: "affected",
+                  person: "Rose",
+                  key: "europa.rose-fristad",
+                  kind: "lofte",
+                  place: "strand",
+                  note: "Rose fick fristad i prinsens namn mot ett års tjänst hos Justitiarien, med en äldste som borgen.",
+                },
+              ],
+            },
+            failure: {
+              next: tillbaka,
+              text: "Violetta säger att Mallotte har prinsens lov att skapa, och att ett fosterbarn är hans sak. Hon säger det vänligt. Rose väntar i rummet ovanför sadelmakaren, och hon vet vad svaret blev innan du har sagt det.",
+            },
+          },
+        },
+        {
+          id: "lofte",
+          label: "Lova att skugga Hopkins åt henne, om hon först hjälper en av dem han har märkt.",
+          intent: "Ge vreden ett arbete innan den får ett mål.",
+          binding: {
+            confirm: "Lova",
+            witnesses: "Rose hör löftet, och hon kommer att hålla dig vid det.",
+          },
+          outcomes: {
+            auto: {
+              next: tillbaka,
+              text: "Hon tänker efter. Sedan säger hon ja, och ett namn: en barnmorska på Fleet Street som pöbeln har pekat ut. Hon går dit samma natt. Du har lovat henne Hopkins, och hon har lovat dig en levande.",
+              effects: [
+                { type: "flag", key: "europa.rose-lofte", value: true },
+                { type: "legacy", key: "giovanni-2:lovade-rose-hopkins" },
+                {
+                  type: "affected",
+                  person: "Rose",
+                  key: "europa.rose-lofte",
+                  kind: "lofte",
+                  place: "strand",
+                  note: "Rose fick löftet att häxjägaren skulle skuggas, om hon först hjälpte någon han hade märkt.",
+                },
+              ],
+            },
+          },
+        },
+      ],
+    },
     vakten: {
       id: "vakten",
       present: ["Andre Mallotte"],

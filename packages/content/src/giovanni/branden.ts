@@ -290,6 +290,12 @@ export const BRANDEN: Story = {
     branden: {
       id: "branden",
       text: "På morgonen brinner större delen av norra London. Elden når Thames Street med lagren fulla av olja, talg, beck och sprit. Andra dagen står södra sidan i lågor, och Sankt Pauls katedral brinner; smält bly rinner nedför gatan. Den tredje dagen är elden nära London Bridge. Hus rivs för att skapa brandgator, men elden bryter igenom stadsmuren vid Ludgate. Mithras ser till att kung Karl själv hjälper till, och folket samlas. Till slut lägger sig vinden. Hundratusen människor har blivit hemlösa, och många av vårt slag. Fyra femtedelar av staden innanför murarna är borta. Bara ett fåtal har dött, som genom ett under. Men doktor Hopkins har hittat sin nya inkomst. Han och en pöbel på tre hundra drar genom staden och avslöjar ”de sataniska skyldiga” bakom elden. Den första natten hänger eller bränner de tjugotre människor.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "europa.rose-ensam" }],
+          text: "Den andra natten ser du Rose på andra sidan en brinnande gata. Hon kom ut ur Mallottes hus på egen hand. Hon ser dig, och hon vänder sig bort. Hon minns vem som gick.",
+        },
+      ],
       variants: [
         {
           when: [{ type: "flag", key: "europa.rose" }],
@@ -299,24 +305,53 @@ export const BRANDEN: Story = {
       choices: [
         {
           id: "hjalpa-rose",
-          label: "Hjälp Rose att ta sin hämnd.",
-          intent: "Ge henne det hon har burit på sedan hennes far hängdes.",
+          label: "Håll kvar Hopkins medan Rose talar.",
+          intent:
+            "Ge henne tid att kräva att han säger vad han gjorde, och låta henne välja vad som händer sedan.",
           requires: [{ type: "flag", key: "europa.rose" }],
-          sin: { level: 3, act: "Hjälpte Rose att döda häxjägaren Hopkins i röken efter branden." },
+          risk: "Det hon gör sedan är hennes beslut, och ditt ansvar.",
           outcomes: {
             auto: {
-              next: "slutet",
-              sin: { level: 3, act: "Hjälpte Rose att döda häxjägaren Hopkins i röken efter branden." },
-              text: "Prinsen har inget mer bruk för Hopkins och skyddar honom inte längre. Det sker i en gränd där elden just har passerat. Rose säger hans namn och sin fars, och han vet till slut vem hon är. Efteråt gråter hon inte. Hon tar din hand. Hon kommer att vara din vän så länge hon finns.",
+              next: "ludgate",
+              text: "Prinsen har inget mer bruk för Hopkins och skyddar honom inte längre. Du får honom ensam i en gränd där elden just har passerat, och håller honom där. Rose säger hans namn och sin fars, och han vet till slut vem hon är. Han säger vad han gjorde. Hon står länge och ser på honom.",
+              effects: [{ type: "flag", key: "europa.hopkins-bekande", value: true }],
+            },
+          },
+        },
+        {
+          id: "lista",
+          label: "Hjälp Rose att föra bort dem som pöbeln har märkt, innan de hittar dem.",
+          intent: "Rädda de levande på listan, i stället för att straffa mannen som skrev den.",
+          requires: [{ type: "flag", key: "europa.rose" }],
+          roll: { pool: ["attributes.wits", "abilities.streetwise"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "ludgate",
+              text: "Rose väljer det första namnet: en barnmorska på Fleet Street. Ni hinner fram till henne, och till fyra till på listan, innan pöbeln kommer till deras dörrar. Ni för dem över floden i en båt som Rose vet var den ligger.",
               effects: [
-                { type: "legacy", key: "giovanni-2:hjalpte-rose-med-hamnden" },
+                { type: "legacy", key: "giovanni-2:raddade-de-markta" },
                 {
                   type: "affected",
-                  person: "Dr Hopkins",
-                  key: "europa.hopkins",
-                  kind: "skada",
+                  person: "De märkta på Ludgate",
+                  key: "europa.listan",
+                  kind: "hjalp",
                   place: "strand",
-                  note: "Häxjägargeneralen hittades i en gränd där elden just passerat, och pöbeln skingrades utan honom.",
+                  note: "Fem människor som pöbeln hade märkt som skyldiga till branden fördes över floden innan pöbeln kom.",
+                },
+              ],
+            },
+            failure: {
+              next: "ludgate",
+              text: "Ni hinner till barnmorskan på Fleet Street. Hon kommer ut. Ni hinner inte till nästa. Senare berättar ett vittne vilket namn ni gick förbi, och Rose skriver upp det.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:raddade-en-ur-pobeln" },
+                {
+                  type: "affected",
+                  person: "De märkta på Ludgate",
+                  key: "europa.listan",
+                  kind: "hjalp",
+                  place: "strand",
+                  note: "En barnmorska på Fleet Street fördes undan innan pöbeln kom. De andra på listan hann ingen fram till.",
                 },
               ],
             },
@@ -324,14 +359,17 @@ export const BRANDEN: Story = {
         },
         {
           id: "hindra",
-          label: "Hindra Rose.",
-          intent: "Inte låta henne börja sitt nya liv med ett mord.",
+          label: "Hindra Rose, och ge henne något annat att göra med vreden.",
+          intent: "Inte låta henne börja sitt nya liv med ett mord, och inte lämna henne tomhänt.",
           requires: [{ type: "flag", key: "europa.rose" }],
           outcomes: {
             auto: {
-              next: "slutet",
-              text: "Du hittar henne på ett tak ovanför pöbeln. Hon slåss mot dig, och sedan slutar hon. ”Han kommer att göra det igen”, säger hon. Han gör det. Men inte i natt, och inte genom henne.",
-              effects: [{ type: "legacy", key: "giovanni-2:hindrade-rose" }],
+              next: "ludgate",
+              text: "Du hittar henne på ett tak ovanför pöbeln. Du erbjuder henne ett hus på andra sidan floden, åt dem som pöbeln jagar, och att hon får hålla det. Hon slåss mot dig först, och sedan slutar hon. ”Han kommer att göra det igen”, säger hon. Han gör det. Men inte i natt, och inte genom henne.",
+              effects: [
+                { type: "flag", key: "europa.rose-huset", value: true },
+                { type: "legacy", key: "giovanni-2:hindrade-rose" },
+              ],
             },
           },
         },
@@ -361,10 +399,106 @@ export const BRANDEN: Story = {
         },
       ],
     },
+    ludgate: {
+      id: "ludgate",
+      present: ["Rose"],
+      text: "Röken ligger kvar över Ludgate. Rose står vid en vagn där någon har lagt namnen på de saknade under en sten. Hon kände tre av dem före pesten. Hon ser på dig, och det är hennes beslut nu, inte ditt.",
+      variants: [
+        {
+          when: [{ type: "flag", key: "europa.hopkins-bekande" }],
+          text: "Hopkins sitter på kullerstenen i gränden med ryggen mot en sotig vägg. Han har sagt allt. Rose står över honom. Det är hennes beslut nu, inte ditt, och du har hållit honom kvar så att hon kan fatta det.",
+        },
+      ],
+      notices: [
+        {
+          when: [{ type: "legacy", key: "giovanni-2:slackte-mallottes-hus" }],
+          text: "Längre ner på gatan står huset bredvid Mallottes kvar, svart om knutarna men helt. Grannarna du väckte sitter på trappan och delar en brödkaka. En av dem känner igen dig och lyfter handen.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-2:forsokte-slacka" }],
+          text: "Längre ner på gatan finns bara skorstenen kvar av huset bredvid Mallottes. Grannarna du väckte kom ut levande. De står vid ruinerna och letar efter något i askan, och en av dem ser på dig som om du lovade mer än du kunde.",
+        },
+        {
+          when: [{ type: "flag", key: "europa.rose-nyckel" }],
+          text: "Sadelmakarens hus brann den andra natten. Hans hustru står vid vagnen och säger att flickan med nyckeln var den som väckte dem, och att hon gick mot Fleet Street efteråt.",
+        },
+        {
+          when: [{ type: "flag", key: "europa.rose-lofte" }],
+          text: "Barnmorskan från Fleet Street står bredvid Rose. Rose höll sitt löfte först. Nu ser hon på dig och väntar på att du ska hålla ditt.",
+        },
+        {
+          when: [{ type: "flag", key: "europa.rose-huset" }],
+          text: "Rose har redan börjat tänka på huset på andra sidan floden. Hon räknar på fingrarna hur många det rymmer.",
+        },
+        {
+          when: [{ type: "flag", key: "europa.rose-drack" }],
+          text: "Hon vänder sig mot dig innan hon bestämmer sig, och du vet varför. Det sitter en klunk av ditt blod i henne.",
+        },
+      ],
+      choices: [
+        {
+          id: "lat-henne",
+          label: "Låt Rose välja.",
+          intent: "Respektera att det är hennes far, hennes stad och hennes vrede.",
+          outcomes: {
+            auto: {
+              next: "slutet",
+              text: "Hon väljer länge. Sedan går hon därifrån, och Hopkins lever, om han lever. Det som har hänt honom i natt har hänt honom inför vittnen. Rose stannar vid vagnen med namnen och lägger dit ett till: sin fars. Hon tackar dig inte. Hon säger att hon kommer att hålla huset på andra sidan floden, om du har ett, och att hon vill att du kommer dit ibland.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:rose-valde-sjalv" },
+                {
+                  type: "affected",
+                  person: "Rose",
+                  key: "europa.rose-valet",
+                  kind: "mote",
+                  place: "strand",
+                  note: "Rose fick välja själv vad som skulle hända med häxjägaren, efter branden på Ludgate.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "hamnden",
+          label: "Säg till henne att han förtjänar det.",
+          intent: "Ge henne lov, och bära det med henne.",
+          requires: [{ type: "flag", key: "europa.hopkins-bekande" }],
+          sin: { level: 3, act: "Hjälpte Rose att döda häxjägaren Hopkins i röken efter branden." },
+          outcomes: {
+            auto: {
+              next: "slutet",
+              sin: { level: 3, act: "Hjälpte Rose att döda häxjägaren Hopkins i röken efter branden." },
+              text: "Hon gör det fort. Efteråt gråter hon inte. Hon tar din hand. Hon kommer att vara din vän så länge hon finns, och hon kommer att minnas att du sa att det var rätt.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:hjalpte-rose-med-hamnden" },
+                {
+                  type: "affected",
+                  person: "Dr Hopkins",
+                  key: "europa.hopkins",
+                  kind: "skada",
+                  place: "strand",
+                  note: "Häxjägargeneralen hittades i en gränd där elden just passerat, och pöbeln skingrades utan honom.",
+                },
+              ],
+            },
+          },
+        },
+      ],
+    },
     slutet: {
       id: "slutet",
       present: ["Marianna"],
       text: "Varken Jocalo eller Ambrogino syns till igen. Det står snart klart att ingen av dem är kvar i staden. Fragmentet brann, vem som än höll det. Grundarna fick det inte. Ambrogino fick det inte heller. Det är ett slags oavgjort, och det kostade en stad. Marianna hittar dig när röken har lagt sig. Hon varnar dig för att binda dig för hårt vid någon, Grundarna eller Sabbat. Hon tror att fragmenten som är kvar hos Ambrogino är delar av något större, som har med ditt öde att göra, och med hennes. Durga Syn hjälpte henne förstå kappan och skorna, för tio år sedan: de är nekromantiska och vaknar bara i en Maelström som rör de levandes värld. Hon tror att Cappadocius själ fortfarande vandrar i någon form. När hon säger hans namn ser hennes ögon ut som hans.",
+      notices: [
+        {
+          when: [{ type: "legacy", key: "giovanni-2:rose-valde-sjalv" }],
+          text: "Marianna såg Rose vid vagnen med namnen. Hon säger att det var första gången hon såg någon av vårt slag låta någon annan bestämma. Hon vill veta om du gör så med henne också.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-2:hjalpte-rose-med-hamnden" }],
+          text: "Marianna såg vad som hände i gränden. Hon säger ingenting om det, men hon står ett steg längre bort än förut.",
+        },
+      ],
       choices: [
         {
           id: "van",
