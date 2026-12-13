@@ -11,7 +11,7 @@ set search_path = ''
 as $$
   with recursive me as (
     select c.id, c.account_id, c.previous_character_id,
-           case ch.era when '1444' then 1 when '1666' then 2 when '1848' then 3 when '1999' then 4 else 99 end
+           case ch.era when '1444' then 1 when '1666' then 2 when '1848' then 3 when '1929' then 4 else 99 end
              as part
       from public.character c left join public.chronicle ch on ch.id = c.chronicle_id
      where c.id = p_character
