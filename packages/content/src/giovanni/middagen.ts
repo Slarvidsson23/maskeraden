@@ -269,7 +269,7 @@ export const MIDDAGEN: Story = {
     clement: {
       id: "clement",
       ensemble: E,
-      text: "Broder Clement lutar sig så nära att du känner lukten av hans kåpa. ”Lyssna nu, syster, broder. Något ont har kommit in i kristenheten från landen i söder, en vind från hedningarna. Vad vet du om din värd?” Vad du än svarar viftar han bort det. ”I morgon går ni in i ondskans boning. Vänd om! Han är djävulen själv!” Han spottar på golvet.",
+      text: "Broder Clement lutar sig så nära att du känner lukten av hans kåpa. ”Lyssna nu, mitt barn. Något ont har kommit in i kristenheten från landen i söder, en vind från hedningarna. Vad vet du om din värd?” Vad du än svarar viftar han bort det. ”I morgon går ni in i ondskans boning. Vänd om! Han är djävulen själv!” Han spottar på golvet.",
       choices: [
         {
           id: "lyssna",
@@ -1172,7 +1172,7 @@ export const MIDDAGEN: Story = {
     uppenbarelsen: {
       id: "uppenbarelsen",
       ensemble: E,
-      text: "”Nu ska ni få veta vår hemlighet”, säger Claudius. ”Ni är våra lamm. Ni är inte här för att bli serverade. Ni är här för att serveras.” Värdarna fnissar artigt. Han ser på flickan bredvid sig. ”Marianna. Kom upp på bordet.” Som i sömnen stiger hon upp på ett stort tomt fat vid bordets ände. Han spänner en metallkrage om hennes hals, med ett hål i, sticker in en juvelprydd dolk och sätter en tapp i hålet. Marianna står så stilla att någon längre bort börjar äta igen. När Claudius prövar kragen med tummen märker du att hon väntar på att få höra sitt eget namn. Längre bort står Paul med ryggen mot dörren, i en ny rock och med stöveln över det skadade benet fortfarande hans egen.",
+      text: "”Nu ska ni få veta vår hemlighet”, säger Claudius. ”Ni är våra lamm. Ni är inte här för att bli serverade. Ni är här för att serveras.” Värdarna fnissar artigt. Han ser på flickan bredvid sig. ”Marianna. Kom upp på bordet.” Som i sömnen stiger hon upp på ett stort tomt fat vid bordets ände. Han spänner en metallkrage om hennes hals, med ett hål i, sticker in en juvelprydd dolk och sätter en tapp i hålet. Marianna står så stilla att någon längre bort börjar äta igen. När Claudius prövar kragen med tummen märker du att hon väntar på att få höra sitt eget namn. Längre bort står Paul med ryggen mot dörren, i en ny rock och i en ny rock, men med sin egen gamla stövel på det dåliga benet.",
       // Banketten (redaktionella genomgången 13 december): tre separata följder, vem rollen såg, varningen till
       // Paul och vilken utväg hon hittade. Inget om räddning förrän det har avgjorts.
       choices: [

@@ -347,17 +347,41 @@ export function Mellanspel(props: {
               <h2 className="t-body" style={{ margin: 0 }}>
                 {q.text}
               </h2>
-              {interludeOptions(q, legacy ?? []).map((o) => (
-                <button
-                  key={o.id}
-                  type="button"
-                  className="btn btn-quiet"
-                  style={{ textAlign: "left" }}
-                  onClick={() => setAnswers((a) => ({ ...a, [q.id]: o.id }))}
-                >
-                  {o.label}
-                </button>
-              ))}
+              {(() => {
+                const opts = interludeOptions(q, legacy ?? []);
+                // Ett enda möjligt svar är en följd av det rollen redan har gjort, inte ett val (granskningen):
+                // det står som berättelse, med en knapp för att gå vidare.
+                if (opts.length === 1)
+                  return (
+                    <>
+                      <p className="t-prose" style={{ margin: 0 }}>
+                        {opts[0]!.label}
+                      </p>
+                      <p className="t-ui-caption muted" style={{ margin: 0 }}>
+                        Så blev det, efter det du gjorde.
+                      </p>
+                      <button
+                        type="button"
+                        className="btn btn-quiet"
+                        style={{ alignSelf: "flex-start" }}
+                        onClick={() => setAnswers((a) => ({ ...a, [q.id]: opts[0]!.id }))}
+                      >
+                        Gå vidare
+                      </button>
+                    </>
+                  );
+                return opts.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    className="btn btn-quiet"
+                    style={{ textAlign: "left" }}
+                    onClick={() => setAnswers((a) => ({ ...a, [q.id]: o.id }))}
+                  >
+                    {o.label}
+                  </button>
+                ));
+              })()}
             </div>
           ) : (
             <button type="button" className="btn btn-primary" onClick={() => setStep("poang")}>
@@ -378,7 +402,8 @@ export function Mellanspel(props: {
             Du har {budget} fripoäng. En egenskap kostar {FREEBIE_COST.attribute} per punkt, en förmåga{" "}
             {FREEBIE_COST.ability}, en disciplin {FREEBIE_COST.discipline}, en bakgrund{" "}
             {FREEBIE_COST.background}, en dygd {FREEBIE_COST.virtue}, Mänsklighet {FREEBIE_COST.humanity} och
-            Vilja {FREEBIE_COST.willpower}. Inget får bli högre än 5. Det du inte använder sparas inte.
+            Vilja {FREEBIE_COST.willpower}. Egenskaper, förmågor, discipliner, bakgrunder och dygder får inte
+            bli högre än 5; Mänsklighet och Vilja får nå 10. Det du inte använder sparas inte.
           </p>
           <div className="t-body" aria-live="polite">
             Kvar: <strong>{budget - result.spent}</strong> av {budget}

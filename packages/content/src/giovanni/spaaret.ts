@@ -127,7 +127,7 @@ export const SPARET: Story = {
     alfonse: {
       id: "alfonse",
       present: ["Alfonse D'Sarcina", "Sigismundo"],
-      text: "Bokhandeln har gula fönsterluckor och blomlådor, och i fönstren lyser det fast det är sent. Hyllorna går från golv till tak. Bakom disken sitter Alfonse D'Sarcina, fet i början, svart skägg i lockar och ett pockmärkt ansikte, i holländska kläder han tror gör honom värdig. I rummet bakom skramlar en tryckpress där en liten pojke, brorsonen Sigismundo, sätter typ till Decamerone och gör fel. Alfonse kan skaffa nästan vad som helst ur Vatikanens valv åt den som betalar, och det han säljer under disken kan få köparen bränd. När du frågar efter skrifter om Lilith ler han inställsamt: tyvärr, allt sådant är sålt, och han vet inte var det finns fler.",
+      text: "Bokhandeln har gula fönsterluckor och blomlådor, och i fönstren lyser det fast det är sent. Hyllorna går från golv till tak. Bakom disken sitter Alfonse D'Sarcina, fetlagd, med svart skägg i lockar och ett pockmärkt ansikte, i holländska kläder han tror gör honom värdig. I rummet bakom skramlar en tryckpress där en liten pojke, brorsonen Sigismundo, sätter typ till Decamerone och gör fel. Alfonse kan skaffa nästan vad som helst ur Vatikanens valv åt den som betalar, och det han säljer under disken kan få köparen bränd. När du frågar efter skrifter om Lilith ler han inställsamt: tyvärr, allt sådant är sålt, och han vet inte var det finns fler.",
       choices: [
         {
           id: "vanligt",
@@ -877,7 +877,7 @@ export const SPARET: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Du sover i kyrkogårdskryptor och en natt i en lada under hö, med en bonde som aldrig får veta hur nära han var. Du dricker nästan ingenting på hela vägen; det är priset för att ingen vet var du är. Två gånger ser du facklor på vägen och väntar ut dem. Det är långsamt, men ingen vet var du är.",
+              text: "Du sover i kyrkogårdskryptor och en natt i en lada under hö, med en bonde som aldrig får veta hur nära han var. Du dricker nästan ingenting på hela vägen; det är priset för att ingen vet var du är. Över passet går du till fots. I Como köper du en täckt vagn av en änka som inte frågar varför, och anställer en kusk som är för gammal för att vara nyfiken. Resten av vägen till Basel reser du som herrskap, med luckorna stängda om dagen.",
               effects: [
                 { type: "flag", key: "europa.akt1-slut", value: true },
                 { type: "legacy", key: "giovanni-2:egen-vag-norrut" },

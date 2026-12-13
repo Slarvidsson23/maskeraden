@@ -128,12 +128,12 @@ export const RATTEGANGEN: Story = {
       text: "Tre av de gripna har tagit emot åklagarens erbjudande. De ska vittna mot familjen och få skydd för resten av livet. FBI:s skåpbil kör dem inte till Boston. Den kör två timmar ut på landet, till en övergiven lada som Marianna en gång visade dig, och där väntar du. Under ladan öppnar sig de dödas värld som ett hål, och ingen av familjens andar kan komma nära. Agenterna står vid dörren. De tre sitter fastkedjade vid varandra på en bänk. De har ingen aning om vem du är.",
       variants: [
         {
-          when: [NORA_GHOUL],
-          text: "Tre av de gripna har tagit emot åklagarens erbjudande. De ska vittna mot familjen och få skydd för resten av livet. FBI:s skåpbil kör dem inte till Boston. Den kör två timmar ut på landet, till en övergiven lada där ingen av familjens andar kan komma nära, och där väntar du. Agenterna står vid dörren. De tre sitter fastkedjade vid varandra på en bänk. Den i mitten är Nora. Hon känner igen dig, och hon börjar skratta, och sedan gråter hon.",
-        },
-        {
           when: [NORA_GHOUL, BRUTET],
           text: "Tre av de gripna har tagit emot åklagarens erbjudande. De ska vittna mot familjen och få skydd för resten av livet. FBI:s skåpbil kör dem till en övergiven lada två timmar ut på landet, där ingen av familjens andar kan komma nära, och där väntar du. De tre sitter fastkedjade vid varandra på en bänk. Den i mitten är Nora. Hon har ljugit för Andreas i fyrtiotre år, och det här är första gången hon har vågat göra något annat. Hon ser på dig och nickar, som om ni hade bestämt det här tillsammans.",
+        },
+        {
+          when: [NORA_GHOUL],
+          text: "Tre av de gripna har tagit emot åklagarens erbjudande. De ska vittna mot familjen och få skydd för resten av livet. FBI:s skåpbil kör dem inte till Boston. Den kör två timmar ut på landet, till en övergiven lada där ingen av familjens andar kan komma nära, och där väntar du. Agenterna står vid dörren. De tre sitter fastkedjade vid varandra på en bänk. Den i mitten är Nora. Hon känner igen dig, och hon börjar skratta, och sedan gråter hon.",
         },
       ],
       notices: [
@@ -261,6 +261,10 @@ export const KYRKAN: Story = {
       text: "S:t Leonard har förfallit sedan 1929. Murgrönan är bortriven, stenen målad och klottrad och målad igen, och ljusen inne är elektriska utom de tända ljusen vid Marias staty. Natten efter domen står en vänlig man i grå kostym på trappan, Paul DiCarlo, och frågar vad du vill. Andreas har bett dig komma, säger han, för att se hur familjen belönar lojalitet och straffar svek. Medan han talar ser du en gestalt glida in genom den öppna dörren bakom honom. Ett ögonblick senare hörs ett skrik inifrån kyrkan.",
       variants: [
         {
+          when: [MARIANNAS_VAN, { type: "flag", key: "boston.salde-marianna" }],
+          text: "S:t Leonard har förfallit sedan 1929. Murgrönan är bortriven, och ljusen inne är elektriska utom de tända ljusen vid Marias staty. Marianna bad dig möta henne här, som en vän ber en vän. Du gav samma plats och samma natt till familjen. På trappan står Paul DiCarlo, vänlig och grå, och tackar dig för att du kom. Medan han talar ser du henne glida in genom den öppna dörren bakom honom. Hon ser dig. Hon vet inte än vad du har gjort, och det är det värsta. Ett ögonblick senare hörs ett skrik inifrån kyrkan.",
+        },
+        {
           when: [MARIANNAS_VAN],
           text: "S:t Leonard har förfallit sedan 1929. Murgrönan är bortriven, och ljusen inne är elektriska utom de tända ljusen vid Marias staty. Marianna bad dig möta henne här, utanför, natten efter domen. I stället står en vänlig man i grå kostym på trappan, Paul DiCarlo, och frågar vad du vill. Medan han talar ser du henne glida in genom den öppna dörren bakom honom, och du förstår att hon inte tänkte möta dig. Hon tänkte döda Andreas. Ett ögonblick senare hörs ett skrik inifrån kyrkan.",
         },
@@ -270,6 +274,10 @@ export const KYRKAN: Story = {
         },
       ],
       notices: [
+        {
+          when: [{ type: "flag", key: "boston.marianna-lejd" }],
+          text: "Prinsens lejd från 1959 gäller fortfarande, på papper. Familjen har hållit den i tretton år genom att aldrig jaga henne där någon riddare kunde se. Det här är en kyrka i North End. Här ser inga riddare.",
+        },
         {
           when: [{ type: "flag", key: "boston.lackte" }],
           text: "Paul DiCarlo vet vem som gav FBI kuvertet. Han säger det inte. Han säger bara att herr Giovanni har sett fram emot att träffa dig.",
@@ -282,9 +290,41 @@ export const KYRKAN: Story = {
       choices: [
         {
           id: "in",
-          label: "Gå in.",
-          intent: "Se vad som händer.",
+          label: "Gå förbi honom och in.",
+          intent: "Se vad som händer, och inte låta en vänlig man i grå kostym hålla dig kvar.",
           outcomes: { auto: { next: "kyrkan" } },
+        },
+        {
+          id: "varna",
+          label: "Ropa hennes namn in genom dörren innan du går in.",
+          intent: "Varna Marianna, och låta Paul och alla inne höra vems sida du står på.",
+          outcomes: {
+            auto: {
+              next: "kyrkan",
+              text: "Ditt rop ekar mellan pelarna. Paul DiCarlo tar ett steg bakåt och lägger handen i kavajen, men han drar inget. Inne i kyrkan blir det tyst en sekund för länge.",
+              effects: [
+                { type: "flag", key: "boston.ropade-marianna", value: true },
+                { type: "legacy", key: "giovanni-4:varnade-marianna-1972" },
+              ],
+            },
+          },
+        },
+        {
+          id: "ljug",
+          label: "Säg att du har kommit för att se Andreas belöna sina trogna, precis som han bad.",
+          intent: "Låta Paul tro att du är på familjens sida, och komma in utan att någon ser upp.",
+          roll: { pool: ["attributes.manipulation", "abilities.subterfuge"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "kyrkan",
+              text: "Han ler och håller upp dörren. Ingen vänder sig om när du kommer in. Du står i mörkret längst bak, och det är du som ser först.",
+              effects: [{ type: "flag", key: "boston.kom-in-osedd", value: true }],
+            },
+            failure: {
+              next: "kyrkan",
+              text: "Han ler och håller upp dörren, och sedan säger han högt, så att det hörs ända fram till altaret, att den gamla gästen har kommit. Alla vet var du står.",
+            },
+          },
         },
       ],
     },
@@ -294,6 +334,14 @@ export const KYRKAN: Story = {
       text: "Stephano Giovanni ligger över altaret med bröstet öppnat i ett snett hugg, i dvala och i smärta. Andreas står bakom altaret med en pistol i varje hand och kavajen sönderskuren över axeln. Marianna syns inte. Hon talar från mörkret mellan bänkarna, lugnt: Jag var en flicka innan ni stal mig. Andreas skrattar och säger att hon tänker som en piga från femtonhundratalet. Då öppnas dörren, och åklagaren William Halbert står i den med ett krucifix i en silverkedja. Han trycker Andreas bakåt in i kyrkan med det och låser. Utanför läser en pojkröst latin. Smärtan kommer genom fötterna: kyrkan är helig mark nu, och ingen av de odöda kommer härifrån före gryningen. Andreas ser på dig, och för första gången ser han rädd ut.",
       notices: [
         {
+          when: [{ type: "flag", key: "boston.ropade-marianna" }],
+          text: "Hon hörde ditt rop. Hon står inte längre där Andreas siktar; hon har flyttat sig två bänkar närmare dörren, närmare dig.",
+        },
+        {
+          when: [{ type: "flag", key: "boston.kom-in-osedd" }],
+          text: "Ingen av dem vet att du står här. Det ger dig en enda sekund, och du vet redan vad du vill göra med den.",
+        },
+        {
           when: [{ type: "flag", key: "boston.vittnena-skonade" }],
           text: "Två av dem du förhörde i ladan står vid dopfunten. De känner igen dig, och de ser bort, som man ser bort från någon man är skyldig.",
         },
@@ -302,8 +350,12 @@ export const KYRKAN: Story = {
           text: "Längst bak, vid dopfunten, står Nora och två av de andra tjänarna, med Halberts män bakom sig. De fördes hit för att belönas eller straffas. Nu är de instängda med resten.",
         },
         {
-          when: [SER_DODA_IV],
+          when: [SER_DODA_IV, { type: "flag", key: "boston.reginald" }],
           text: "Kyrkan är full av andar som virvlar som löv i en storm. Någon av dem är Reginald, och han ropar något till dig som du inte hör.",
+        },
+        {
+          when: [SER_DODA_IV, { type: "flag", key: "boston.reginald", value: false }],
+          text: "Kyrkan är full av andar som virvlar som löv i en storm. En av dem, en man i sliten hatt, försöker säga något till dig. Du hör det inte genom vinden.",
         },
         {
           when: [MARIANNA_LAMNAD],
@@ -438,7 +490,7 @@ export const KYRKAN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Du lägger henne bredvid Marianna. Marianna drar henne till sig och kysser henne, och kyssen är stilla och mild, som från en flicka som har levt i fem hundra år utan att låta sig älska någon annan än Gud. Ett vitt ljus väller upp ur golvet och kastar Andreas bakåt, och när det lägger sig är Marianna borta. Nora ligger kvar och skakar i förvandlingens smärta. Hon är Mariannas sista barn, och blodet i henne är äldre än något i familjen i Boston. Utanför tror inkvisitionen att den har sett ett mirakel, och den går hem.",
+              text: "Du lägger henne bredvid Marianna. Marianna drar henne till sig och kysser henne, och kyssen är stilla och mild, som från en flicka som har levt i fem hundra år utan att låta sig älska någon annan än Gud. Ett vitt ljus väller upp ur golvet och {om:boston.andreas-dod|släcker vartenda ljus i kyrkan|kastar Andreas bakåt}, och när det lägger sig är Marianna borta. Nora ligger kvar och skakar i förvandlingens smärta. Hon är Mariannas sista barn, och blodet i henne är äldre än något i familjen i Boston. Utanför tror inkvisitionen att den har sett ett mirakel, och den går hem.",
               effects: [
                 { type: "flag", key: "boston.akt3", value: true },
                 { type: "flag", key: "boston.nora-mariannas-barn", value: true },
@@ -456,7 +508,7 @@ export const KYRKAN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Hennes hand är kall och lätt som papper. Hon drar till sig den döende tjänaren med den andra handen och kysser honom, milt, och ett vitt ljus väller upp ur golvet och kastar Andreas bakåt. När det lägger sig håller du ingenting. Tjänaren ligger och skakar i förvandlingens smärta, Mariannas sista barn. Utanför tror inkvisitionen att den har sett ett mirakel, och den går hem.",
+              text: "Hennes hand är kall och lätt som papper. Hon drar till sig den döende tjänaren med den andra handen och kysser honom, milt, och ett vitt ljus väller upp ur golvet och {om:boston.andreas-dod|släcker vartenda ljus i kyrkan|kastar Andreas bakåt}. När det lägger sig håller du ingenting. Tjänaren ligger och skakar i förvandlingens smärta, Mariannas sista barn. Utanför tror inkvisitionen att den har sett ett mirakel, och den går hem.",
               effects: [
                 { type: "flag", key: "boston.akt3", value: true },
                 { type: "flag", key: "boston.holl-mariannas-hand", value: true },

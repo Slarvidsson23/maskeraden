@@ -59,11 +59,11 @@ export const DEL_III_TILL_IV: Interlude = {
   arrival: "sjukhuset",
   title: "Fyrtiosju år",
   intro:
-    "Det gick fortare än något annat halvsekel. Elektriska lampor, bilar, flygmaskiner, och ett krig i Europa där människor dog i diken i miljoner. De döda talade om en storm i sin värld efter det kriget. Sedan blev det tyst igen, och spriten blev förbjuden i Amerika, vilket bara gjorde den dyrare. Det är våren 1929. Du har varit vampyr i nästan fem hundra år, och världen är yngre än den har varit någon gång.",
+    "Det gick fortare än något annat halvsekel. Elektriska lampor, bilar, flygmaskiner, och ett krig i Europa där människor dog i diken i miljoner. De döda talade om en storm i sin värld efter det kriget. Sedan blev det tyst igen, och spriten blev förbjuden i Amerika, vilket bara gjorde den dyrare. Det är våren 1929. Du har varit vampyr i århundraden, och världen är yngre än den har varit någon gång.",
   questions: [
     {
       id: "aren",
-      text: "Vad gjorde du av de fyrtio åren?",
+      text: "Vad gjorde du av de fyrtiosju åren?",
       options: [
         {
           id: "sov",
@@ -185,7 +185,7 @@ export const DEL_III_TILL_IV: Interlude = {
     SEKTEN,
   ],
   outro:
-    "Ett telegram väntar på dig när du kliver av tåget på South Station. Det är från en nattsköterska på Massachusetts General: en kvinna som kom in i går natt har frågat efter dig. Hon har frågat efter dig med ett namn som ingen har använt på fem hundra år. Det är april 1929, och du går dit.",
+    "Ett telegram väntar på dig när du kliver av tåget på South Station. Det är från en nattsköterska på Massachusetts General: en kvinna som kom in i går natt har frågat efter dig. Hon har frågat efter dig med ett namn som ingen levande har använt. Det är april 1929, och du går dit.",
 };
 
 /** Klanerna som går att börja del IV i: alla utom Giovanni, som rollen ska möta. */

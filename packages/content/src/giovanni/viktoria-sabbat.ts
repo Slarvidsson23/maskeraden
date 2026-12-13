@@ -252,7 +252,7 @@ export const RATTSLOTTET: Story = {
     teatern: {
       id: "teatern",
       present: ["Marron"],
-      text: "En dörrvakt i grann uniform släpper in dig, och en blodfattig pojke leder dig uppför en trappa till en salong som är bullrig och starkt upplyst. Arbetare, huliganer, bohemer och anarkistiska intellektuella dricker öl och billigt vin. På scenen spelas en burlesk: en revolutionär planterar en bomb i ett skåp, en godsägare letar efter det som tickar, kroppsdelar flyger och publiken jublar. Den som kan Kains politik ser att det är en nidbild av Camarillan. Akten slutar med att en skådespelare som liknar Valerius klumpigt försöker hänga sig, under skratt. Men den som ser noga ser att mannen verkligen hänger sig. Hans ögon rullar av skräck när snaran dras åt. Vid ett bord sitter Marron, en liten vampyr med mustasch i röd överrock, och ser på dig.",
+      text: "En dörrvakt i en uniform med lagade guldgaloner och två mässingsknappar som inte hör till de andra släpper in dig, och en blodfattig pojke leder dig uppför en trappa till en salong som är bullrig och starkt upplyst. Arbetare, huliganer, bohemer och anarkistiska intellektuella dricker öl och billigt vin. På scenen spelas en burlesk: en revolutionär planterar en bomb i ett skåp, en godsägare letar efter det som tickar, kroppsdelar flyger och publiken jublar. Den som kan Kains politik ser att det är en nidbild av Camarillan. Akten slutar med att en skådespelare som liknar Valerius klumpigt försöker hänga sig, under skratt. Men den som ser noga ser att mannen verkligen hänger sig. Hans ögon rullar av skräck när snaran dras åt. Vid ett bord sitter Marron, en liten vampyr med mustasch i röd överrock, och ser på dig.",
       choices: [
         {
           id: "radda",

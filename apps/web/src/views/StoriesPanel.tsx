@@ -762,7 +762,11 @@ export function StoriesPanel(props: {
                   />
                 ) : (
                   <span className="t-ui-caption muted">
-                    {s.status === "resting" ? "Du har redan varit där." : "Pågår."}
+                    {s.status === "resting"
+                      ? "Du har redan varit där."
+                      : s.status === "active"
+                        ? "Pågår."
+                        : "Klar."}
                   </span>
                 )}
               </div>

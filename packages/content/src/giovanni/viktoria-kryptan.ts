@@ -35,7 +35,7 @@ export const KRYPTAN: Story = {
       variants: [
         {
           when: [{ type: "flag", key: "viktoria.forst-i-kryptan" }],
-          text: "Kryptan är ett tomt förrådsrum av grå sten med runor på varje vägg. I mitten av golvet står Ambrogino Giovanni och läser, och runorna lyser svagt där han pekar. Lucretia står vid trappan med klingan dragen. Du är tidig. Ritualen har nyss börjat, och han behöver tre timmar till. Han ser upp på dig och ser för första gången på fyra hundra år nästan förvånad ut.",
+          text: "Kryptan är ett tomt förrådsrum av grå sten med runor på varje vägg. I mitten av golvet står Ambrogino Giovanni och läser, och runorna lyser svagt där han pekar. Lucretia står vid trappan med klingan dragen. Du är tidig. Ritualen har nyss börjat, och han behöver tre timmar till. Han ser upp på dig och ser för första gången sedan London brann nästan förvånad ut.",
         },
       ],
       notices: [

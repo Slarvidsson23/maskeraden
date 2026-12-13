@@ -159,7 +159,7 @@ export const SJUKHUSET: Story = {
             },
             failure: {
               next: "END",
-              text: "Hon ler, som åt en feberdröm, och tackar dig för att du skrev under. När du går hör du henne be nattsköterskan om ett glas vatten och fråga om mannen var verklig.",
+              text: "Hon ler, som åt en feberdröm. {om:boston.nora-slakt|Hon tackar dig för att du skrev under.|Hon frågar vem som skrev under för henne, och du svarar inte.} När du går hör du henne be nattsköterskan om ett glas vatten och fråga om besökaren var verklig.",
               effects: [
                 { type: "flag", key: "boston.sjukhuset", value: true },
                 ...ute("Du tog in på ett rum i North End, två gator från S:t Leonards kyrka."),
@@ -180,7 +180,7 @@ export const SJUKHUSET: Story = {
                   type: "item",
                   key: "noras-medaljong",
                   name: "Noras medaljong",
-                  description: "Silver, nött tunn, med ditt ansikte målat inuti för fem hundra år sedan.",
+                  description: "Silver, nött tunn, med ditt ansikte målat inuti långt innan Boston fanns.",
                   state: "dormant",
                 },
                 { type: "flag", key: "boston.sjukhuset", value: true },
@@ -252,7 +252,7 @@ export const MASSAN: Story = {
           outcomes: {
             success: {
               next: "trappan",
-              text: "Ditt steg ekar i gången. Prästen stannar med kalken i händerna. Den unge mannen vid altaret, Andreas Giovanni, ser på dig länge, och sedan ler han som åt en gammal vän. Löftet från 1528, säger han högt: familjen lägger sig inte i de ödas angelägenheter. Han bugar sig. Hank leder ut Nora genom sidodörren, och hon har inte druckit.",
+              text: "Ditt steg ekar i gången. Prästen stannar med kalken i händerna. Den unge mannen vid altaret, Andreas Giovanni, ser på dig länge, och sedan ler han som åt en gammal vän. Löftet från 1528, säger han högt: familjen lägger sig inte i de odödas angelägenheter. Han bugar sig. Hank leder ut Nora genom sidodörren, och hon har inte druckit.",
               effects: [
                 { type: "flag", key: "boston.nora-fri", value: true },
                 { type: "flag", key: "boston.andreas-vet", value: true },
@@ -369,17 +369,34 @@ export const MASSAN: Story = {
         {
           id: "pris",
           label: "Fråga vad han vill ha för att lämna henne i fred.",
-          intent: "Köpa hennes frihet, och få veta vad han värderar.",
+          intent: "Höra hans villkor innan du lovar något.",
           outcomes: {
             auto: {
+              next: "villkoren",
+              text: "Han tänker efter, länge, som en handlare som räknar på en vara han inte visste att han hade. Sedan säger han det, och han säger det högt nog för att Hank Rothenstein i dörren ska höra.",
+            },
+          },
+        },
+        {
+          id: "lofte-1528",
+          label: "Påminn honom om vad löftet från 1528 faktiskt säger.",
+          intent: "Pröva om freden mellan de odöda räcker till att skydda henne.",
+          roll: { pool: ["attributes.intelligence", "abilities.politics"], difficulty: 8 },
+          outcomes: {
+            success: {
               next: "END",
-              text: "Han tänker efter, länge, som en handlare. Tid, säger han sedan. Han vill att du håller dig borta från familjens affärer i Boston i trettio år. Inga prinsar, inga sekter, inga gamla vänner. Då får hon leva som hon vill. Ni skakar inte hand. Han säger att han inte behöver det, för han vet var hon bor.",
+              text: "Du citerar det, ord för ord, och du ser honom lyssna. Löftet förbjuder familjen att ta det som tillhör de andra odöda i deras närvaro. Inne i kyrkan backade han för att publiken var där; här ute finns ingen publik, bara du. Han kastar cigaretten. Freden gäller inte hennes liv, säger han, den gäller ditt och mitt. Men han ska inte göra något mot henne där du kan se det. Det är inte mycket, och det är mer än han ville ge.",
               effects: [
                 { type: "flag", key: "boston.massan", value: true },
-                { type: "flag", key: "boston.avtal-andreas", value: true },
-                { type: "legacy", key: "giovanni-4:avtal-med-andreas" },
+                { type: "flag", key: "boston.lofte-1528-nora", value: true },
+                { type: "legacy", key: "giovanni-4:utmanade-lofte-1528" },
                 { type: "release" },
               ],
+            },
+            failure: {
+              next: "END",
+              text: "Han låter dig tala till slut. Sedan säger han att löftet är familjens, inte ditt, och att familjen avgör vad det betyder. Inne i kyrkan var det fred mellan odöda inför publik. Här ute är det bara en sömmerska och en främling som pratar för mycket.",
+              effects: [{ type: "flag", key: "boston.massan", value: true }, { type: "release" }],
             },
           },
         },
@@ -404,6 +421,132 @@ export const MASSAN: Story = {
               next: "END",
               text: "Marianna, säger han, som om han smakar på namnet. Han har hört talas om henne. Sedan ler han och säger god natt, och du vet att han har förstått precis vad du inte ville säga.",
               effects: [{ type: "flag", key: "boston.massan", value: true }, { type: "release" }],
+            },
+          },
+        },
+      ],
+    },
+    villkoren: {
+      id: "villkoren",
+      present: ["Andreas Giovanni", "Hank Rothenstein"],
+      text: "Trettio år, säger han. Från i natt. Du håller dig utanför familjens affärer i Boston: du går inte till prinsen på Beacon Hill, du ställer dig inte mellan familjen och dem den köper, och du tar inte tillbaka någon som har druckit familjens blod. Gör du något av det är avtalet brutet, och då är Nora hans att göra vad han vill med. Håller du det får hon leva som hon själv väljer. Han räcker inte fram handen. Han behöver inte det, säger han; han vet var hon bor.",
+      variants: [
+        {
+          when: [NORA_GHOUL],
+          text: "Trettio år, säger han. Från i natt. Du håller dig utanför familjens affärer i Boston: inga besök på Beacon Hill, ingen hand mellan familjen och dem den köper, och ingen som tar tillbaka det familjen har gett. Hon har redan druckit, säger han. Det kan inte göras ogjort. Men håller du avtalet ber han henne inte om mer än hon klarar, och när de trettio åren är slut får hon gå om hon vill. Bryter du det är hon hans, helt. Han räcker inte fram handen.",
+        },
+      ],
+      choices: [
+        {
+          id: "anta",
+          label: "Säg ja till avtalet, som han har sagt det.",
+          intent: "Köpa henne trettio år i fred, och binda dig själv vid att inte göra något.",
+          binding: {
+            confirm: "Ingå avtalet med Andreas",
+            witnesses: "Andreas och Hank Rothenstein hör det. Familjen glömmer inte ett avtal.",
+          },
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han nickar, en gång. Sedan går han nerför trappan utan att se sig om, och Hank håller upp bildörren åt honom. Det du just lovade gäller från och med nu.",
+              effects: [
+                { type: "flag", key: "boston.massan", value: true },
+                { type: "flag", key: "boston.avtal-andreas", value: true },
+                { type: "legacy", key: "giovanni-4:avtal-med-andreas" },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
+          id: "klausul",
+          label: "Säg ja, men bara om Nora själv får be dig om hjälp utan att avtalet bryts.",
+          intent: "Ge henne en dörr ut som inte hänger på dig.",
+          roll: { pool: ["attributes.manipulation", "abilities.politics"], difficulty: 7 },
+          binding: {
+            confirm: "Ingå avtalet med Noras rätt att ringa",
+            witnesses: "Andreas och Hank Rothenstein hör det, och det binder både dig och honom.",
+          },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Han skrattar, kort, men han lyssnar. Om hon skriver först, säger han. Om hon ber dig, och inte du henne. Han lägger handen mot räcket, och Hank skriver något i en liten bok. Det är det närmaste ett kontrakt familjen ger en främling.",
+              effects: [
+                { type: "flag", key: "boston.massan", value: true },
+                { type: "flag", key: "boston.avtal-andreas", value: true },
+                { type: "flag", key: "boston.avtal-klausul", value: true },
+                { type: "legacy", key: "giovanni-4:avtal-med-andreas" },
+                { type: "legacy", key: "giovanni-4:avtal-noras-ratt" },
+                { type: "release" },
+              ],
+            },
+            failure: {
+              next: "villkoren-utan",
+              text: "Han skakar på huvudet. Ett avtal med villkor är en förhandling, säger han, och han förhandlar inte på en kyrktrappa. Men nu vet han att Nora kan ringa dig, och han ser ut att lägga det på minnet.",
+              effects: [{ type: "flag", key: "boston.andreas-vet-om-telefonen", value: true }],
+            },
+          },
+        },
+        {
+          id: "neka",
+          label: "Säg nej. Fråga honom i stället vart han tror att hon vill gå.",
+          intent:
+            "Inte sälja trettio år av ditt liv, och inte låta honom tala om henne som om hon inte fanns.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han rycker på axlarna. Då har ni inget avtal, säger han, och då har han inget att hålla. Vart hon vill gå? Han ser ner mot gatan där Nora står under en lykta och väntar på en spårvagn. Ingen har frågat henne det på länge, säger han. Kanske är det du som ska göra det.",
+              effects: [
+                { type: "flag", key: "boston.massan", value: true },
+                { type: "flag", key: "boston.avtal-nekat", value: true },
+                { type: "legacy", key: "giovanni-4:nekade-andreas-avtal" },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+      ],
+    },
+    "villkoren-utan": {
+      id: "villkoren-utan",
+      present: ["Andreas Giovanni"],
+      text: "Avtalet står kvar som han sa det, utan dörr för henne. Han väntar, med cigaretten som brinner ner mellan fingrarna.",
+      choices: [
+        {
+          id: "anta",
+          label: "Ta avtalet som det är.",
+          intent: "Hellre trettio år i fred utan dörr än ingenting.",
+          binding: {
+            confirm: "Ingå avtalet med Andreas",
+            witnesses: "Andreas och Hank Rothenstein hör det.",
+          },
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han nickar. Det gäller från och med nu, säger han, och sedan går han.",
+              effects: [
+                { type: "flag", key: "boston.massan", value: true },
+                { type: "flag", key: "boston.avtal-andreas", value: true },
+                { type: "legacy", key: "giovanni-4:avtal-med-andreas" },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
+          id: "neka",
+          label: "Säg nej. Hon ska inte köpas av någon av er.",
+          intent: "Låta henne välja själv, och ta det som kommer.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han säger god natt, artigt, och du vet att han nu har två saker att minnas om dig: att du brydde dig, och att du inte ville betala.",
+              effects: [
+                { type: "flag", key: "boston.massan", value: true },
+                { type: "flag", key: "boston.avtal-nekat", value: true },
+                { type: "legacy", key: "giovanni-4:nekade-andreas-avtal" },
+                { type: "release" },
+              ],
             },
           },
         },
@@ -554,6 +697,7 @@ export const RODA_MATTAN: Story = {
         {
           id: "king",
           label: "Ställ dig bredvid King Solomon, så att poliserna ser vem som står där.",
+          risk: "{om:boston.avtal-andreas|Det bryter avtalet med Andreas.|}",
           intent: "Göra det dyrt för familjen att ta klubben, och slå ett första slag mot dem.",
           roll: { pool: ["attributes.manipulation", "abilities.intimidation"], difficulty: 7 },
           outcomes: {
@@ -561,6 +705,7 @@ export const RODA_MATTAN: Story = {
               next: "END",
               text: "Poliserna ser på dig, och något i dem vill inte vara här längre. De går. Hank går sist, och han lyfter på hatten åt dig. King behåller Röda mattan en månad till. Sedan brinner den, en natt när ingen är där, och familjen köper tomten.",
               effects: [
+                { type: "flag", key: "boston.avtal-brutet", value: true },
                 { type: "flag", key: "boston.roda-mattan", value: true },
                 { type: "flag", key: "boston.slog-mot-familjen", value: true },
                 { type: "legacy", key: "giovanni-4:stod-bredvid-king" },
@@ -615,7 +760,8 @@ export const BANKEN: Story = {
   era: "1929",
   locked: true,
   title: "Mötet på Columbia Trust",
-  teaser: "Klockan ett i morgon möts prinsens tjänare och en Kennedys man i en bank. Familjen vet om det.",
+  teaser:
+    "Klockan ett i morgon möts prinsens tjänare och mannen som sköter Kennedys affärer, på Columbia Trust. Familjen vet om det.",
   type: "personal",
   register: "court",
   area: "boston",
@@ -656,6 +802,7 @@ export const BANKEN: Story = {
         {
           id: "prinsen",
           label: "Gå till Beacon Hill och varna prinsen, innan han skickar sina tjänare i döden.",
+          risk: "{om:boston.avtal-andreas|Det bryter avtalet med Andreas.|}",
           intent: "Låta Camarillan flytta mötet, och visa prinsen att du är värd att lyssna på.",
           roll: { pool: ["attributes.charisma", "abilities.etiquette"], difficulty: 7 },
           outcomes: {
@@ -663,6 +810,7 @@ export const BANKEN: Story = {
               next: "kvallen",
               text: "Quentin King tar emot dig i en sal full av rustningar och kallar dig Sir Gawain. Hans sex riddare ser på dig som på en främling vid Rundabordet. Men han lyssnar, och före gryningen springer budbärare genom staden. Mötet flyttas till ett hotell i Cambridge, och familjens tjänare hittar ett tomt rum.",
               effects: [
+                { type: "flag", key: "boston.avtal-brutet", value: true },
                 { type: "flag", key: "boston.peter-raddad", value: true },
                 { type: "flag", key: "boston.prinsen-skuld", value: true },
                 { type: "legacy", key: "giovanni-4:varnade-prinsen" },
@@ -670,14 +818,18 @@ export const BANKEN: Story = {
             },
             failure: {
               next: "kvallen",
-              text: "Riddarna tar dig för en spion från Sabbat och låter dig vänta i en hall i tre timmar. När prinsen till slut tar emot dig är det för sent att skicka bud. Han tackar dig ändå, högtidligt, som en kung tackar en bonde.",
-              effects: [{ type: "flag", key: "boston.motet-sker", value: true }],
+              text: "{om:giovanni-4:sekt-sabbat|Riddarna vet vad du är, och de låter dig vänta i en hall i tre timmar för att se om en fiende verkligen har kommit för att varna. När prinsen till slut tar emot dig är det för sent att skicka bud.|Riddarna tar dig för en spion och låter dig vänta i en hall i tre timmar. När prinsen till slut tar emot dig är det för sent att skicka bud.} Han tackar dig ändå, högtidligt, som en kung tackar en bonde.",
+              effects: [
+                { type: "flag", key: "boston.motet-sker", value: true },
+                { type: "flag", key: "boston.motet-forsokte", value: true },
+              ],
             },
           },
         },
         {
           id: "peter",
           label: "Hitta Peter Solomon i natt och få honom att stanna hemma.",
+          risk: "{om:boston.avtal-andreas|Det bryter avtalet med Andreas.|}",
           intent: "Rädda Kings son, även om han inte vill bli räddad.",
           roll: { pool: ["attributes.manipulation", "abilities.empathy"], difficulty: 7 },
           outcomes: {
@@ -685,6 +837,7 @@ export const BANKEN: Story = {
               next: "kvallen",
               text: "Han sitter uppe i sin fars hus med en flaska och en pistol, och han är rädd, fast han inte vet varför. Du säger det han behöver höra. Han åker till Providence med första tåget och kommer inte tillbaka på ett år. Neary och Lin väntar förgäves i konferensrummet, och de lever.",
               effects: [
+                { type: "flag", key: "boston.avtal-brutet", value: true },
                 { type: "flag", key: "boston.peter-raddad", value: true },
                 { type: "legacy", key: "giovanni-4:raddade-peter-solomon" },
                 {
@@ -700,7 +853,10 @@ export const BANKEN: Story = {
             failure: {
               next: "kvallen",
               text: "Han lyssnar, och sedan säger han att prinsen har lovat honom skydd. Han går till mötet. Han tar med sig pistolen.",
-              effects: [{ type: "flag", key: "boston.motet-sker", value: true }],
+              effects: [
+                { type: "flag", key: "boston.motet-forsokte", value: true },
+                { type: "flag", key: "boston.motet-sker", value: true },
+              ],
             },
           },
         },
@@ -760,8 +916,18 @@ export const BANKEN: Story = {
       ],
       notices: [
         {
-          when: [{ type: "flag", key: "boston.motet-sker" }],
+          when: [
+            { type: "flag", key: "boston.motet-sker" },
+            { type: "flag", key: "boston.motet-forsokte", value: false },
+          ],
           text: "Ingen hindrade mötet. Du låg i ditt rum medan solen gick över staden, och familjen fick sin dag.",
+        },
+        {
+          when: [
+            { type: "flag", key: "boston.motet-sker" },
+            { type: "flag", key: "boston.motet-forsokte" },
+          ],
+          text: "Du försökte, och det räckte inte. När solen gick upp visste du redan hur det skulle sluta, och du låg i ditt rum och lyssnade på staden vakna.",
         },
         {
           when: [NORA_GHOUL],
@@ -789,6 +955,7 @@ export const BANKEN: Story = {
         {
           id: "nora",
           label: "Gå till Nora i stället, medan Andreas är upptagen.",
+          risk: "{om:boston.avtal-andreas|Det bryter avtalet med Andreas.|}",
           intent: "Ge henne ditt eget blod, för att bryta hans band innan det har satt sig.",
           requires: [NORA_GHOUL],
           roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 8 },
@@ -797,6 +964,7 @@ export const BANKEN: Story = {
               next: "END",
               text: "Hon bor i ett rum på Salem Street, och hon är ensam och hungrig efter honom som efter ett gift. Du skär upp din handled. Hon dricker, och sedan gråter hon, länge, och sedan ser hon på medaljongen eller på platsen där den hängde. Bandet är brutet. Blodet kommer hon att behöva ändå, hans eller ditt, för hennes kropp har lärt sig det. Men hon är sin egen igen, och hon vet att hon måste låtsas något annat.",
               effects: [
+                { type: "flag", key: "boston.avtal-brutet", value: true },
                 { type: "flag", key: "boston.akt1", value: true },
                 { type: "flag", key: "boston.banken", value: true },
                 { type: "flag", key: "boston.nora-band-brutet", value: true },

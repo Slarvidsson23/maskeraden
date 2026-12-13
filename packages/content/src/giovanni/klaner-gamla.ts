@@ -16,7 +16,7 @@ export const CLAN_LORE_GAMLA: readonly ClanLore[] = [
     steps: [
       "De säger att Brujah en gång var lärda, och att de fortfarande grälar som om varje fråga gällde liv och död. De slåss hellre än de väntar.",
       "Bakom ilskan finns en sorg. De talar om en stad de byggde med de levande, långt i söder och länge sedan, och om hur den föll. Blodet gör dem heta: det som tänder dem är svårt att släcka.",
-      "Ni är oense med varandra före alla andra. Somliga vill ändra ordningen inifrån, andra vill riva den, och de flesta av er har velat båda. Ni lovar er själva att ingen ska råda över en annan bara för att hen är äldre, och ni bryter löftet varje gång ni blir gamla.",
+      "Ni är oense med varandra före alla andra. Somliga vill ändra ordningen inifrån, andra vill riva den, och de flesta av er har velat båda. Ni lovar er själva att ingen ska råda över en annan bara för att den andra är äldre, och ni bryter löftet varje gång ni blir gamla.",
     ],
   },
   {

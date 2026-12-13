@@ -413,7 +413,7 @@ export const ELDHOVET: Story = {
         },
         {
           id: "guldet",
-          label: "Ta guldet också.",
+          label: "Ta guldet, och lämna Marianna där hon är.",
           intent: "Inte lämna något bord odukat.",
           outcomes: {
             auto: {
@@ -523,6 +523,10 @@ export const LASARUS_GRAV: Story = {
           text: "Rosaura går bredvid dig, med lampan lågt. Bakdörren under sanden leder in i den norra korsarmen av en koptisk kyrka från niohundratalet, på en korsformad kulle där inga andar finns. Hennes egna andar har stannat utanför; de vill inte in. Hennes bror går sist. Ingen av er vänder ryggen åt den andra.",
         },
         {
+          when: [{ type: "flag", key: "viktoria.bakdorren" }],
+          text: "Bakom bakdörren är det kallt, som i en källare som aldrig har sett sol. Gången under sanden lutar uppåt och slutar i den norra korsarmen av en koptisk kyrka från niohundratalet, på en korsformad kulle mitt på en rund slätt där inga andar finns. Det är så tyst att dina egna steg låter avlägsna. I golvet framför dig, där tvärskeppet möts, täcker en stor platt sten en trappa ner. Någon har gått här före dig, men det var länge sedan: sanden har hunnit lägga sig i deras fotspår.",
+        },
+        {
           when: [{ type: "flag", key: "viktoria.marianna-fri" }],
           text: "Marianna går före dig genom öknen. Hon har varit här förut, nästan; hon vet var man gräver ner sig när gryningen kommer. Sex timmar genom hård öken, sedan en klippig platå, och sedan en vid, rund slätt, fri från bråte som ett öga i stormen. Mitt på slätten reser sig en korsformad kulle med ruinerna av en koptisk kyrka från niohundratalet. Långa brännmärken i stengolvet. En stor platt sten täcker en trappa ner. Marianna lägger handen på den och ser på dig.",
         },
@@ -567,7 +571,7 @@ export const LASARUS_GRAV: Story = {
     },
     kupolen: {
       id: "kupolen",
-      text: "Bakom väggen ligger ett stort runt rum. Kupolen i taket är en fresk av Kappadocius död, förbluffande exakt: Augustus Giovanni med munnen över guden som ville bli Gud, och runt dem några skrämda gestalter. De liknar dig och dem som var med dig den natten. Väggarna är täckta av taumaturgiska formler och kaldeisk skrift. Det luktar kardborre och örter. Mitt i rummet står en stenbår med en uttorkad kropp, naken och tatuerad med en spiral. Fem dopfuntar står runt den. Fyra är fulla av tjockt svart blod. Ovanför kroppen står en alkemisk destillationsapparat av glas och brons, som en spindel. Kroppens ansikte är krossat och skallen kluven, och i den finns ett torrt svart pulver. Du känner knappt igen honom. Det är er vänlige värd från borgen. Claudius Giovanni.",
+      text: "Bakom väggen ligger ett stort runt rum. Kupolen i taket är en fresk av Kappadocius död, förbluffande exakt: Augustus Giovanni med munnen över guden som ville bli Gud, och runt dem några skrämda gestalter. De liknar dig och dem som var med dig den natten. Väggarna är täckta av taumaturgiska formler och kaldeisk skrift. Det luktar kardborre och örter. Mitt i rummet står en stenbår med en uttorkad kropp, naken och tatuerad med en spiral. Fem dopfuntar står runt den. Fyra är fulla av tjockt svart blod. Ovanför kroppen står en alkemisk destillationsapparat av glas och brons, som en spindel. Kroppens ansikte är krossat och skallen kluven, och i den finns ett torrt svart pulver. Du känner knappt igen honom. Det är er vänlige värd från herresätet. Claudius Giovanni.",
       variants: [
         {
           when: [NY_AELDSTE],
@@ -605,7 +609,7 @@ export const LASARUS_GRAV: Story = {
             },
             failure: {
               next: "trappan",
-              text: "Du letar tills du nästan ger upp. Det är Marianna som hittar den, eller något i dig som minns: en sten i golvet rakt under Kappadocius i fresken. Den reser sig med ett malande ljud.",
+              text: "Du letar tills du nästan ger upp. {om:viktoria.marianna-fri|Det är Marianna som hittar den, med handflatan platt mot golvet som om hon lyssnade|Till slut är det något i dig som minns fresken bättre än ögonen gör}: en sten i golvet rakt under Kappadocius. Den reser sig med ett malande ljud.",
             },
           },
         },

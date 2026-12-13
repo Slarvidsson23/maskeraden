@@ -271,7 +271,7 @@ export const VAGEN_TILL_KLOSTRET: Story = {
             },
             failure: {
               next: "vagen",
-              text: "Du hittar flickan bakom kyrkan, men någon ser er. Du hinner bara höra vad hon har att säga, att grannen anmälde dem efter en tvist om en åker, innan hon springer. Du vet inte vart.",
+              text: "Du hittar flickan bakom kyrkan, men någon ser dig. Du hinner bara höra vad hon har att säga, att grannen anmälde dem efter en tvist om en åker, innan hon springer. Du vet inte vart.",
               effects: [{ type: "legacy", key: "giovanni-2:horde-annas-vittnesmal" }],
             },
           },
@@ -323,7 +323,7 @@ export const VAGEN_TILL_KLOSTRET: Story = {
     },
     vagen: {
       id: "vagen",
-      text: "Mellan Basel och bergen hörs hundar som skäller och hästar som gnäggar. Vid vägkanten står en man, blek och skräckslagen, med trasiga och leriga kläder. Han försöker stoppa vagnen. ”För Guds kärleks och barmhärtighets skull, hjälp mig!” Kusken stannar inte, vad du än säger. Mannen ser att ingen hjälp kommer, korsar vägen och försvinner in i skogen. En bit längre fram kommer en ryttare i kappa emot er, och då stannar kusken.",
+      text: "Mellan Basel och bergen hörs hundar som skäller och hästar som gnäggar. Vid vägkanten står en man, blek och skräckslagen, med trasiga och leriga kläder. Han försöker stoppa vagnen. ”För Guds kärleks och barmhärtighets skull, hjälp mig!” Kusken stannar inte, vad du än säger. Mannen ser att ingen hjälp kommer, korsar vägen och försvinner in i skogen. En bit längre fram kommer en ryttare i kappa emot vagnen, och då stannar kusken.",
       choices: [
         {
           id: "se",
@@ -387,7 +387,7 @@ export const VAGEN_TILL_KLOSTRET: Story = {
     },
     ryttarna: {
       id: "ryttarna",
-      text: "”Hur långt bak såg ni honom?” frågar ryttaren med låg kvinnoröst. Kusken svarar genast. Om du försöker säga något låtsas hon inte höra. Hon rider upp bredvid vagnen och tittar in på er, utan att svara på någon fråga, och vänder sedan hästen in i skogen i full galopp. Långt borta ljuder ett jakthorn. Fler ryttare korsar vägen bakom er: en man i påkostad nattblå jaktdräkt, och efter honom en i stråtrövarkläder med ansiktet bakom en scharlakansröd sidenhalsduk. Båda är av ditt slag. Sedan är vägen tom igen, och resten av natten går genom skogen och upp i Jurabergens förberg.",
+      text: "”Hur långt bak såg ni honom?” frågar ryttaren med låg kvinnoröst. Kusken svarar genast. Om du försöker säga något låtsas hon inte höra. Hon rider upp bredvid vagnen och tittar in på dig, utan att svara på någon fråga, och vänder sedan hästen in i skogen i full galopp. Långt borta ljuder ett jakthorn. Fler ryttare korsar vägen bakom dig: en man i påkostad nattblå jaktdräkt, och efter honom en i stråtrövarkläder med ansiktet bakom en scharlakansröd sidenhalsduk. Båda är av ditt slag. Sedan är vägen tom igen, och resten av natten går genom skogen och upp i Jurabergens förberg.",
       notices: [
         {
           when: [{ type: "flag", key: "europa.gerold" }],
@@ -410,7 +410,7 @@ export const VAGEN_TILL_KLOSTRET: Story = {
     ankomsten: {
       id: "ankomsten",
       present: ["Lady Meridie de Chancie"],
-      text: "Halvvägs upp stannar vagnen; vägen är för mörk. Sex män med lyktor och svärd kommer nedför stigen. Tre bär svart och grönt, tre scharlakan och svart med en silverfisk på bröstet. De är skickade av klostrets herrar för att leda er upp. Bagaget kommer efter. Om Giovanni säger de ingenting, bara att Lady Meridie ska förklara allt. Vinden ylar på den här höjden, och en gång låter den misstänkt likt ett tjut. Männen i scharlakan korsar sig och säger inget. Klostret står på en klippa med portarna öppna trots vargarna. Mitt på gården står en torr fontän formad som en kvinna i grekisk dräkt. På trappan står en kvinna i lång grön kappa och ser på er med gröna ögon. ”Jag undrade när ni skulle komma. Vadislava berättade att det var några av vårt slag på vägen, och härute kan de bara vara på väg till ett ställe.”",
+      text: "Halvvägs upp stannar vagnen; vägen är för mörk. Sex män med lyktor och svärd kommer nedför stigen. Tre bär svart och grönt, tre scharlakan och svart med en silverfisk på bröstet. De är skickade av klostrets herrar för att leda dig upp. Bagaget kommer efter. Om Giovanni säger de ingenting, bara att Lady Meridie ska förklara allt. Vinden ylar på den här höjden, och en gång låter den misstänkt likt ett tjut. Männen i scharlakan korsar sig och säger inget. Klostret står på en klippa med portarna öppna trots vargarna. Mitt på gården står en torr fontän formad som en kvinna i grekisk dräkt. På trappan står en kvinna i lång grön kappa och ser på dig med gröna ögon. ”Jag undrade när ni skulle komma. Vadislava berättade att det var några av vårt slag på vägen, och härute kan de bara vara på väg till ett ställe.”",
       choices: [
         {
           id: "presentera",

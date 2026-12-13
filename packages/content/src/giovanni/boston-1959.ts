@@ -43,11 +43,37 @@ export const TRETTIO_AR: Story = {
       text: "Trettio år går. Börsen rasar, och sedan kommer fattigdomen och sedan kriget. I augusti 1945 faller en bomb över en japansk stad, och de döda i Boston slutar viska i en vecka. När de börjar igen talar de om en storm i sin värld, större än någon de har sett, som aldrig riktigt har lagt sig. Familjens nekromantiker har svårare att höra sina andar sedan dess. Spriten blir laglig igen, och familjen säljer annat. Bankiren Francis Milliner blev en av dem 1954. Nu är det hösten 1959, och en ny man i Providence, Raymond Patriarca, vill ha hela New England.",
       variants: [
         {
+          when: [
+            { type: "flag", key: "boston.avtal-andreas" },
+            { type: "flag", key: "boston.avtal-brutet" },
+          ],
+          text: "Trettio år går, men avtalet med Andreas Giovanni höll inte en vecka. Du bröt det samma vår, och han lät dig veta det med ett kort i guldkant utan text. Sedan tog han det han hade sagt att han skulle ta. Börsen rasar, kriget kommer, och i augusti 1945 faller en bomb över en japansk stad; de döda i Boston slutar viska i en vecka. Francis Milliner blev en av familjen 1954. Nu är det hösten 1959, och en ny man i Providence, Raymond Patriarca, vill ha hela New England. Andreas har inte glömt, och han har inte förlåtit.",
+        },
+        {
           when: [{ type: "flag", key: "boston.avtal-andreas" }],
           text: "Trettio år går, och du håller avtalet med Andreas Giovanni: inga prinsar, inga sekter, inga gamla vänner i Boston. Börsen rasar, kriget kommer, och i augusti 1945 faller en bomb över en japansk stad. De döda slutar viska i en vecka, och när de börjar igen talar de om en storm i sin värld som aldrig riktigt har lagt sig. Francis Milliner blev en av familjen 1954. Nu är det hösten 1959. Avtalet har gått ut, och en ny man i Providence, Raymond Patriarca, vill ha hela New England.",
         },
       ],
       notices: [
+        {
+          when: [
+            { type: "flag", key: "boston.avtal-klausul" },
+            { type: "flag", key: "boston.avtal-brutet", value: false },
+          ],
+          text: "Nora ringde två gånger på trettio år, båda gångerna från en telefonkiosk och båda gångerna efter midnatt. Första gången ville hon bara höra att numret fortfarande gick fram. Andra gången bad hon om pengar till en läkare för sin dotter, och fick dem. Andreas sa ingenting. Det var hennes rätt.",
+        },
+        {
+          when: [{ type: "flag", key: "boston.andreas-vet-om-telefonen" }],
+          text: "Det första året lyssnade någon på din telefon i New York. Du hörde klicket varje gång. Andreas ville veta om Nora skulle ringa.",
+        },
+        {
+          when: [{ type: "flag", key: "boston.avtal-nekat" }],
+          text: "Du sa nej till Andreas på kyrktrappan. Han har inte haft något att hålla, och du har inte haft något att lita på. Det har varit trettio år av att inte veta.",
+        },
+        {
+          when: [{ type: "flag", key: "boston.lofte-1528-nora" }],
+          text: "Andreas höll det lilla han gav på trappan: ingen i familjen har rört Nora där du har kunnat se det. Vad som hände där du inte såg vet du inte.",
+        },
         {
           when: [{ type: "flag", key: "boston.nora-ansprak" }],
           text: "Andreas har inte glömt att du gjorde anspråk på Nora på kyrktrappan. Varje år på samma dag kommer ett kort från honom: Hon mår bra. Han skriver aldrig vem.",
@@ -87,10 +113,40 @@ export const TRETTIO_AR: Story = {
       ],
       choices: [
         {
-          id: "tillbaka",
-          label: "Res tillbaka till Boston.",
-          intent: "Se vad trettio år har gjort med familjen, och med Nora.",
-          outcomes: { auto: { next: "teresa" } },
+          id: "nora",
+          label: "Gå först till Salem Street, där Nora bodde.",
+          intent: "Se med egna ögon vad trettio år har gjort med henne.",
+          outcomes: {
+            auto: {
+              next: "teresa",
+              text: "Huset står kvar. Skylten över sömnadsfirman är ny, men fönstret på andra våningen har samma spruckna ruta. {om:boston.nora-ghoul|Hon kommer ut strax efter midnatt, ser ut som tjugofem och går som någon som har bråttom till en man som inte väntar.|En äldre kvinna tar in tvätten från en lina mellan husen. Hon ser upp mot gatan, rakt på dig, och tar in tvätten lite fortare.} Du går därifrån innan hon hinner bestämma sig för vad hon såg.",
+              effects: [{ type: "flag", key: "boston.1959-forst-nora", value: true }],
+            },
+          },
+        },
+        {
+          id: "familjen",
+          label: "Gå först till North End, och se vad familjen äger nu.",
+          intent: "Veta hur stor fienden har blivit innan någon vet att du är här.",
+          outcomes: {
+            auto: {
+              next: "teresa",
+              text: "Familjen äger tre banker, en begravningsbyrå och halva hamnen. Röda mattan heter något annat nu och har ingen ring i källaren. I fönstret på Milliners bank står ett namn i guld som inte fanns 1929, och vakten vid dörren har för blanka ögon.",
+              effects: [{ type: "flag", key: "boston.1959-forst-familjen", value: true }],
+            },
+          },
+        },
+        {
+          id: "arkivet",
+          label: "Gå först till tidningsarkivet, där någon har frågat efter dig.",
+          intent: "Ta reda på vem som har hittat ditt ansikte i en gammal tidning.",
+          outcomes: {
+            auto: {
+              next: "teresa",
+              text: "Arkivarien är en gammal man med gröna ärmskydd. Någon har lånat samma årgång tre gånger den här månaden, säger han, en ung kvinna med anteckningsbok. Hon lämnade sitt kort, ifall någon annan skulle fråga efter samma bild.",
+              effects: [{ type: "flag", key: "boston.1959-forst-arkivet", value: true }],
+            },
+          },
         },
       ],
     },
@@ -98,6 +154,20 @@ export const TRETTIO_AR: Story = {
       id: "teresa",
       present: ["Teresa Powers", "Jason Milliner"],
       text: "Hon hittar dig innan du hittar henne. Teresa Powers är trettio, har glasögon och en anteckningsbok, och hon skriver en bok om maffian i New England. I tidningsarkivet har hon hittat ett fotografi från 1929, från en polisrazzia på en klubb i North End. Du står längst bak i bilden. Du ser likadan ut nu. Hon vill veta hur. Samma vecka har en ung man med dyr kostym och sin farbrors ögon, Jason Milliner, börjat fråga efter henne. Han säger att familjen inte tycker om böcker.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "boston.1959-forst-arkivet" }],
+          text: "Du har redan hennes kort i fickan. Hon ser att du har det, och hon ler som någon som har vunnit en liten vadslagning med sig själv.",
+        },
+        {
+          when: [{ type: "flag", key: "boston.1959-forst-nora" }],
+          text: "Du kommer direkt från Salem Street, och det syns på dig. Teresa frågar inte varifrån, men hon skriver något i marginalen.",
+        },
+        {
+          when: [{ type: "flag", key: "boston.1959-forst-familjen" }],
+          text: "Vakten vid Milliners bank har redan ringt någon. Jason Milliner vet att du är i staden innan Teresa gör det.",
+        },
+      ],
       variants: [
         {
           when: [NY_I_BOSTON],
@@ -500,7 +570,10 @@ export const HAMNEN: Story = {
           id: "prinsen",
           label: "Gå till prinsen och kräv att familjen lämnar ut det som var adresserat till dig.",
           intent: "Använda Camarillans lag mot familjen, och se hur långt prinsen vågar gå.",
-          requires: [{ type: "flag", key: "boston.tavlan-din", value: false }],
+          requires: [
+            { type: "flag", key: "boston.tavlan-din", value: false },
+            { type: "flag", key: "boston.tavlan-marianna", value: false },
+          ],
           roll: { pool: ["attributes.charisma", "abilities.politics"], difficulty: 8 },
           outcomes: {
             success: {
@@ -516,6 +589,30 @@ export const HAMNEN: Story = {
             failure: {
               next: "END",
               text: "Prinsen lyssnar, och hans riddare lyssnar, och sedan säger han att Camarillans lag inte gäller lådor från Egypten. Andreas skickar dig blommor nästa dag.",
+              effects: [{ type: "flag", key: "boston.akt2", value: true }, { type: "release" }],
+            },
+          },
+        },
+        {
+          id: "lejd",
+          label: "Gå till prinsen och be om lejd för Marianna, så att familjen inte kan jaga henne öppet.",
+          intent: "Skydda den som har lådan nu, i stället för att kräva den själv.",
+          requires: [{ type: "flag", key: "boston.tavlan-marianna" }],
+          roll: { pool: ["attributes.charisma", "abilities.politics"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Quentin King ger lejd åt en dam han aldrig har sett, för att en riddare har bett honom. Familjen får inte jaga henne i hans stad. De kommer att göra det ändå, men inte öppet, och inte med hans riddare som vittnen.",
+              effects: [
+                { type: "flag", key: "boston.akt2", value: true },
+                { type: "flag", key: "boston.marianna-lejd", value: true },
+                { type: "legacy", key: "giovanni-4:lejd-for-marianna" },
+                { type: "release" },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Prinsen säger att han inte ger lejd åt någon som inte har presenterat sig. Marianna kommer aldrig att presentera sig. Ni vet det båda.",
               effects: [{ type: "flag", key: "boston.akt2", value: true }, { type: "release" }],
             },
           },

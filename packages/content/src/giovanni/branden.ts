@@ -144,7 +144,7 @@ export const BRANDEN: Story = {
     uppstigningen: {
       id: "uppstigningen",
       present: ["Violetta", "Andre Mallotte"],
-      text: "Violetta följer med, men inte Leigh. Hennes ghoul Reginald och Joseph Gaiman har vaktat huset och sett inget ovanligt. Violetta börjar söka igenom arbetsrummet. Då dånar väggarna av en mumlande, obegriplig sång, kaldeiska, från alla håll och inget. Det blir plötsligt mycket hett. En hemlig dörr exploderar utåt i en kaskad av orange eld, och där står Andre Mallotte och ler med huggtänderna. Han har tänt eld på sig själv och blivit något annat. Lågor i alla färger sprakar ur hans hud, färgen flagnar på väggarna och ditt döda kött stelnar som torr ved i hettan. ”Ni trodde att jag var den tyste lärde mannen”, säger han, ”hånad av Isaks sammansvärjning, jagad av Grundarna, prinsens knähund. Ambrogino, den där liksleke dåren, visste inte ens vad han hade. Den här Tremeren ska visa honom vad verklig magi är!” Violetta slår till med hela kraften i sin närvaro. Den biter inte på honom.",
+      text: "Violetta följer med, men inte Leigh. Hennes ghoul Gerard och Joseph Gaiman har vaktat huset och sett inget ovanligt. Violetta börjar söka igenom arbetsrummet. Då dånar väggarna av en mumlande, obegriplig sång, kaldeiska, från alla håll och inget. Det blir plötsligt mycket hett. En hemlig dörr exploderar utåt i en kaskad av orange eld, och där står Andre Mallotte och ler med huggtänderna. Han har tänt eld på sig själv och blivit något annat. Lågor i alla färger sprakar ur hans hud, färgen flagnar på väggarna och ditt döda kött stelnar som torr ved i hettan. ”Ni trodde att jag var den tyste lärde mannen”, säger han, ”hånad av Isaks sammansvärjning, jagad av Grundarna, prinsens knähund. Ambrogino, den där dåren som lekte med de döda, visste inte ens vad han hade. Den här Tremeren ska visa honom vad verklig magi är!” Violetta slår till med hela kraften i sin närvaro. Den biter inte på honom.",
       choices: [
         {
           id: "sla",
@@ -529,7 +529,7 @@ export const BRANDEN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Hon tackar dig och går till en väntande vagn. Kusken är en tyst, rödhårig kvinna i grå kappa. Del II är slut. Det du gjorde följer med.",
+              text: "Hon tackar dig och går till en väntande vagn. Kusken är en tyst, rödhårig kvinna i grå kappa. Staden brinner ut bakom dig, och nästa gång du ser London är den byggd av sten.",
               effects: endOfPart([{ type: "legacy", key: "giovanni-2:marianna-van" }]),
             },
           },
@@ -541,7 +541,7 @@ export const BRANDEN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Hon nickar och försvinner ur sikte som om hon aldrig stått där. Del II är slut. Det du gjorde följer med.",
+              text: "Hon nickar och försvinner ur sikte som om hon aldrig stått där. Staden brinner ut bakom dig, och nästa gång du ser London är den byggd av sten.",
               effects: endOfPart([{ type: "legacy", key: "giovanni-2:marianna-pakt" }]),
             },
           },
@@ -553,7 +553,7 @@ export const BRANDEN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Hon ser sorgset på dig och bleknar bort mitt framför dina ögon. Del II är slut. Det du gjorde följer med.",
+              text: "Hon ser sorgset på dig och bleknar bort mitt framför dina ögon. Staden brinner ut bakom dig, och nästa gång du ser London är den byggd av sten.",
               effects: endOfPart([{ type: "legacy", key: "giovanni-2:marianna-gick" }]),
             },
           },

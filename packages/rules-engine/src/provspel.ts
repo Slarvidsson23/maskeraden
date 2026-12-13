@@ -529,6 +529,9 @@ export function storyWarnings(
     }
   for (const s of stories)
     for (const { effect: e } of effectsOf(s)) if (e.type === "unless") readFlags.add(e.flag);
+  // Ord som beror på en flagga mitt i en text ({om:nyckel|…|…}) räknas också som att flaggan läses.
+  for (const s of stories)
+    for (const m of JSON.stringify(s).matchAll(/\{om:([a-z0-9.:_-]+)\|/g)) readFlags.add(m[1]!);
 
   for (const s of stories) {
     const seenFlag = new Set<string>();

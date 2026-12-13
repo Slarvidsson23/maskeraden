@@ -104,7 +104,7 @@ export const DEL_I_TILL_II: Interlude = {
         {
           id: "manniska",
           label: "En människa du älskade och lät åldras.",
-          text: "Du lät bli att göra hen till något annat. Du satt vid sängen när det var slut, och sedan gick du innan prästen kom.",
+          text: "Du lät bli att göra din människa till något annat. Du satt vid sängen när det var slut, och sedan gick du innan prästen kom.",
           legacy: ["giovanni-2:forlorade-en-manniska"],
           grants: [{ kind: "virtue", key: "conscience", dots: 1 }],
         },
@@ -117,7 +117,7 @@ export const DEL_I_TILL_II: Interlude = {
         },
         {
           id: "skaparen",
-          label: "Din skapare. Du vet inte om hen lever.",
+          label: "Din skapare. Du vet inte om skaparen lever.",
           text: "Grundarna tog konspiratörerna. Ryktena säger ett slott i Frankrike, ett annat rykte säger solen. Du har slutat fråga, men inte slutat undra.",
           legacy: ["giovanni-2:saknar-skaparen"],
         },
