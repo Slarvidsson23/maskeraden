@@ -13,12 +13,21 @@ export function whatLine(c: MyCharacter): string {
   return clan ? `Vampyr, ${clan}` : "Vampyr";
 }
 
+/** Vilken del av Giovannikrönikan en rollperson är i, efter krönikans epok. */
+const PART_OF_ERA: Record<string, string> = { "1444": "Del I, 1444", "1666": "Del II, 1666" };
+
 export function Startsida(props: {
   characters: MyCharacter[];
+  /** Den högsta del varje rollperson har spelat till slut (my_part_done). */
+  partDone?: Record<string, number>;
   onPlay: (id: string) => void;
   onNew: (game: GameId) => void;
+  /** Mellanspelet: rollpersonen går vidare till nästa del. */
+  onCarry?: (id: string) => void;
 }) {
   const active = props.characters.filter((c) => c.status === "active");
+  // Del I är spelad till slut och rollen är kvar i 1444: nästa steg är mellanspelet.
+  const done = (c: MyCharacter) => c.chronicle?.era === "1444" && (props.partDone?.[c.id] ?? 0) >= 1;
   return (
     <main className="page" id="sidan">
       <div className="overline">Maskeraden</div>
@@ -60,12 +69,32 @@ export function Startsida(props: {
                         <div>
                           <div className="t-body">{name}</div>
                           <div className="t-ui-caption">
-                            {whatLine(c)} · {c.chronicle?.name ?? g.title}
+                            {whatLine(c)} ·{" "}
+                            {PART_OF_ERA[c.chronicle?.era ?? ""] ?? c.chronicle?.name ?? g.title}
                           </div>
+                          {done(c) && (
+                            <div className="t-ui-caption">
+                              Del I är slut. Två hundra tjugotvå år väntar innan del II.
+                            </div>
+                          )}
                         </div>
-                        <button type="button" className="btn btn-primary" onClick={() => props.onPlay(c.id)}>
-                          Fortsätt
-                        </button>
+                        {done(c) && props.onCarry ? (
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => props.onCarry!(c.id)}
+                          >
+                            Gå vidare till del II
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => props.onPlay(c.id)}
+                          >
+                            Fortsätt
+                          </button>
+                        )}
                       </li>
                     );
                   })}

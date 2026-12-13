@@ -8,7 +8,7 @@ import { ModeContext, useGameModeLoader } from "./lib/mode.ts";
 import { ProfileContext, useProfileLoader, viewAllowed } from "./lib/moduler.ts";
 import { FeatsCard } from "./views/Bedrifter.tsx";
 import { useCallback, useEffect, useState } from "react";
-import { generationLimits } from "@maskeraden/rules-engine";
+import { CLANS as CLAN_INFO, type ClanId, generationLimits } from "@maskeraden/rules-engine";
 import type { Clan } from "@maskeraden/ui";
 import { AppShell, type ViewId } from "./shell/AppShell.tsx";
 import { Toast, type ToastMessage } from "./shell/Toast.tsx";
@@ -71,6 +71,8 @@ import { CourtView } from "./views/CourtView.tsx";
 import { StaffView } from "./views/StaffView.tsx";
 import { CreatorView, GuestStart } from "./views/CreatorView.tsx";
 import { GiovanniStart } from "./views/GiovanniStart.tsx";
+import { Mellanspel } from "./views/Mellanspel.tsx";
+import { DEL_I_TILL_II } from "@maskeraden/content";
 import { Startsida } from "./views/Startsida.tsx";
 import { gameOf, type GameId, rememberCharacter, rememberedCharacter } from "./lib/spel.ts";
 import { HuntPanel } from "./views/HuntPanel.tsx";
@@ -152,7 +154,29 @@ function Game(props: { session: SessionState }) {
     setChosenRaw(id);
   }, []);
   // En ny spelomgång i ett spel: skaparen visas, och den nya rollpersonen väljs när den finns.
-  const [newGame, setNewGame] = useState<GameId | null>(null);
+  const [newGame, setNewGame] = useState<GameId | "giovanni-2" | null>(null);
+  // Mellanspelet (G8): rollpersonen som går vidare till nästa del.
+  const [carrying, setCarrying] = useState<string | null>(null);
+  // Hur långt varje Giovanni-rollperson har spelat (my_part_done), för startsidan.
+  const [partDone, setPartDone] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!characters || !supabase) return;
+    const client = supabase;
+    const olds = characters.filter((c) => c.status === "active" && c.chronicle?.era === "1444");
+    if (!olds.length) return;
+    let gone = false;
+    void Promise.all(
+      olds.map(async (c) => {
+        const { data } = await client.rpc("my_part_done", { p_character: c.id });
+        return [c.id, Number(data ?? 0)] as const;
+      }),
+    ).then((pairs) => {
+      if (!gone) setPartDone(Object.fromEntries(pairs));
+    });
+    return () => {
+      gone = true;
+    };
+  }, [characters]);
   const [pendingGame, setPendingGame] = useState<GameId | null>(null);
   useEffect(() => {
     if (!characters) return;
@@ -419,6 +443,49 @@ function Game(props: { session: SessionState }) {
         }}
       />
     );
+  if (carrying) {
+    const from = characters.find((c) => c.id === carrying);
+    const fromName = (from?.persona.find((p) => p.is_primary) ?? from?.persona[0])?.display_name ?? "Rollen";
+    if (from && from.true_clan && from.true_clan in CLAN_INFO)
+      return (
+        <main className="page">
+          <Mellanspel
+            client={supabase}
+            mode={{
+              kind: "carry",
+              from: from.id,
+              name: fromName,
+              clan: from.true_clan as ClanId,
+              interlude: DEL_I_TILL_II,
+            }}
+            onDone={() => {
+              setCarrying(null);
+              setPendingGame("giovanni");
+              reloadCharacters();
+              setView("tonight");
+              setToast({ key: Date.now(), text: `${fromName} är i Rom. Det är februari 1666.` });
+            }}
+            onCancel={() => setCarrying(null)}
+          />
+        </main>
+      );
+  }
+  if (newGame === "giovanni-2")
+    return (
+      <main className="page">
+        <Mellanspel
+          client={supabase}
+          mode={{ kind: "new", guest: !!account?.is_guest }}
+          onDone={() => {
+            setNewGame(null);
+            setPendingGame("giovanni");
+            reloadCharacters();
+            setView("tonight");
+          }}
+          onCancel={() => setNewGame(null)}
+        />
+      </main>
+    );
   if (newGame === "giovanni")
     return (
       <main className="page">
@@ -426,6 +493,7 @@ function Game(props: { session: SessionState }) {
           client={supabase}
           limits={{}}
           guest={!!account?.is_guest}
+          onPartTwo={() => setNewGame("giovanni-2")}
           onCreated={() => {
             setNewGame(null);
             setPendingGame("giovanni");
@@ -461,6 +529,8 @@ function Game(props: { session: SessionState }) {
           setView("tonight");
         }}
         onNew={(g) => setNewGame(g)}
+        partDone={partDone}
+        onCarry={(id) => setCarrying(id)}
       />
     );
 

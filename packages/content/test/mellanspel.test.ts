@@ -1,0 +1,128 @@
+/**
+ * Mellanspelen och början av del II (G8). Varje svar ska ge arvsnycklar som databasen tar emot, språk som
+ * rollformuläret tar emot och punkter som finns i 1666. Grundarnas mottagande har tre lägen efter arvet.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  applyInterlude,
+  grantPoints,
+  interludeOptions,
+  nodeText,
+  type SheetPoints,
+  type StoryContext,
+} from "../../rules-engine/src/index.ts";
+import {
+  DEL_I_TILL_II,
+  EUROPA_OPEN_CLANS,
+  EUROPA_CLAN_HINT,
+  NY_I_DEL_II,
+} from "../src/giovanni/mellanspel.ts";
+import { KALLELSEN } from "../src/giovanni/rom.ts";
+
+const sheet = (): SheetPoints => ({
+  attributes: {
+    strength: 2,
+    dexterity: 2,
+    stamina: 2,
+    charisma: 2,
+    manipulation: 2,
+    appearance: 2,
+    perception: 2,
+    intelligence: 2,
+    wits: 2,
+  },
+  abilities: {},
+  disciplines: {},
+  backgrounds: {},
+  virtues: { conscience: 2, self_control: 2, courage: 2 },
+  humanity: 5,
+  willpower: 3,
+});
+
+describe("mellanspelen", () => {
+  for (const i of [DEL_I_TILL_II, NY_I_DEL_II])
+    it(`${i.id}: nycklar, språk och punkter håller`, () => {
+      for (const q of i.questions) {
+        expect(q.options.length).toBeGreaterThan(1);
+        for (const o of q.options) {
+          for (const k of o.legacy ?? []) expect(k).toMatch(/^giovanni-2:[a-z0-9][a-z0-9.:-]{0,79}$/);
+          for (const l of o.languages ?? []) expect(l).toMatch(/^[a-z]{2,24}$/);
+          const before = sheet();
+          const after = grantPoints(before, o.grants ?? [], {
+            freebies: 0,
+            moveLimit: 0,
+            era: "1666",
+            clan: "brujah",
+          });
+          // Varje punkt ett svar ger ska faktiskt hamna på formuläret.
+          const sum = (s: SheetPoints) =>
+            [s.attributes, s.abilities, s.virtues].flatMap(Object.values).reduce((a, b) => a + b, 0) +
+            s.willpower;
+          expect(sum(after) - sum(before), `${q.id}/${o.id}`).toBe(
+            (o.grants ?? []).reduce((a, g) => a + g.dots, 0),
+          );
+        }
+      }
+    });
+
+  it("varje fråga har ett svar för den som saknar arv och för den som har det", () => {
+    for (const q of DEL_I_TILL_II.questions) {
+      expect(interludeOptions(q, []).length, q.id).toBeGreaterThan(0);
+      expect(
+        interludeOptions(q, ["giovanni-1:svepningen", "giovanni-1:sag-marianna"]).length,
+        q.id,
+      ).toBeGreaterThan(0);
+    }
+  });
+
+  it("trettio fripoäng räcker till en disciplinpunkt och lite till, men inte till allt", () => {
+    const r = applyInterlude(sheet(), [{ kind: "discipline", key: "potence", dots: 4 }], [], {
+      freebies: DEL_I_TILL_II.freebies,
+      moveLimit: DEL_I_TILL_II.moveLimit,
+      era: "1666",
+      clan: "brujah",
+    });
+    expect(r.spent).toBe(28);
+    expect(r.ok).toBe(true);
+  });
+
+  it("alla tretton klaner går att välja i del II, med en mening var", () => {
+    expect(EUROPA_OPEN_CLANS).toHaveLength(13);
+    for (const c of EUROPA_OPEN_CLANS) expect(EUROPA_CLAN_HINT[c]).toBeTruthy();
+  });
+});
+
+describe("Kallelsen", () => {
+  const ctx = (legacy: string[]): StoryContext => ({
+    sheet: {
+      kind: "vampire",
+      attributes: sheet().attributes as never,
+      abilities: {},
+      disciplines: {},
+      willpowerPerm: 4,
+      willpowerCur: 4,
+      bloodCur: 8,
+      humanity: 7,
+    },
+    clan: "brujah",
+    selfControl: 3,
+    flags: {},
+    legacy,
+  });
+  const node = KALLELSEN.nodes.gravkammaren!;
+
+  it("Grundarna tar emot gamla allierade, gamla fiender och nya bönder olika", () => {
+    const ny = nodeText(node, ctx([]));
+    const allierad = nodeText(node, ctx(["giovanni-1:sida:grundarna"]));
+    const fiende = nodeText(node, ctx(["giovanni-1:sida:konspiratorerna"]));
+    expect(new Set([ny, allierad, fiende]).size).toBe(3);
+    expect(fiende).toMatch(/Frankrike/);
+    expect(allierad).toMatch(/Fanchon reser sig/);
+  });
+
+  it("slutar med att uppdraget ges och låset släpps", () => {
+    const end = KALLELSEN.nodes.camilla!.choices[0]!.outcomes.auto!.effects!;
+    expect(end).toContainEqual({ type: "release" });
+    expect(end).toContainEqual({ type: "flag", key: "europa.kallelsen", value: true });
+  });
+});

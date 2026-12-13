@@ -10,8 +10,8 @@ select is((select era from public.chronicle where slug = 'vinterhamn'), 'nutid',
 select is(public.chronicle_modules('01938000-0000-7000-8000-000000000001'),
           '{"phone": true, "news": "tidning", "currency": "K", "businesses": true, "court": true, "hunting": true, "calendar": "veckor"}'::jsonb,
           'och har alla moduler på');
-select is((select array_agg(slug order by slug) from public.world_template), array['karpaterna-1444', 'vinterhamn'],
-          'två mallar med namn');
+select is((select array_agg(slug order by slug) from public.world_template), array['europa-1666', 'karpaterna-1444', 'vinterhamn'],
+          'tre mallar med namn');
 
 -- Den tomma Karpaterna-mallen.
 create temp table k on commit drop as select public.build_world('karpaterna-1444') as id;

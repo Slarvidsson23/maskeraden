@@ -3,6 +3,8 @@
 //   POST /characters           { draft, concept, persona, contentLimits, gender? }  Skapa rollpersonen
 //   POST /characters           { seasonZero: { choices, name, tieName }, gender, contentLimits? }  Rollen ur Säsong noll
 //   POST /characters           { giovanni: { answers, name, clan? }, gender, contentLimits? }  Giovannikrönikan, del I
+//   POST /characters           { giovanni: { part: 2, clan, name, estate, answers, purchases }, gender }  Ny i del II
+//   POST /characters           { interlude: { from, answers, purchases, moves } }  Mellanspelet: rollen går vidare
 //   POST /characters           { premade, gender, contentLimits? }  En av de fyra färdiga rollpersonerna (en gäst väljer bland
 //                                                               dem; utan val blir det Mira)
 //   POST /characters/restart   {}                               Börja om: rollpersonen avslutas (bara i en egen stad)
@@ -130,6 +132,7 @@ import { dbError, requireOwnCharacter, requireUser, serviceClient } from "../_sh
 import { touchNight } from "../_shared/night.ts";
 import { storyLock } from "../_shared/las.ts";
 import { createGiovanni } from "../_shared/giovanni.ts";
+import { carryToNextPart, createEuropa } from "../_shared/mellanspel.ts";
 
 const CONTENT_THEMES = ["compulsion", "blood_bond", "body_horror", "torture"] as const;
 const CONTENT_LEVELS = ["ok", "fade", "no"] as const;
@@ -204,14 +207,14 @@ Deno.serve(async (req) => {
       const v = raw[t];
       lim[t] = typeof v === "string" && (CONTENT_LEVELS as readonly string[]).includes(v) ? v : "fade";
     }
-    return await createGiovanni(
-      serviceClient(),
-      accountId,
-      b.giovanni as Record<string, unknown>,
-      gender,
-      lim,
-    );
+    const g = b.giovanni as Record<string, unknown>;
+    // Del II med en ny rollperson (G8): någon av de tretton klanerna, med 25 extra fripoäng.
+    if (g.part === 2) return await createEuropa(serviceClient(), accountId, g, gender, lim, guest);
+    return await createGiovanni(serviceClient(), accountId, g, gender, lim, guest);
   }
+  // Mellanspelet (G8): rollen som spelat en del till slut går vidare till nästa.
+  if (b && typeof b.interlude === "object" && b.interlude && subpath(req, "characters") === "/")
+    return await carryToNextPart(serviceClient(), accountId, b.interlude as Record<string, unknown>);
   if (!b || typeof b.draft !== "object" || b.draft === null) return problem("BAD_REQUEST", "Utkast saknas.");
   const draft = b.draft as CreationDraft;
 

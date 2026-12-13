@@ -53,3 +53,4 @@ export * from "./diableri.ts";
 export * from "./eld.ts";
 export * from "./vagar.ts";
 export * from "./forvandling.ts";
+export * from "./mellanspel.ts";

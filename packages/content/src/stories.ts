@@ -37,6 +37,7 @@ import { VAVEN_BRODET } from "./vaven-brodet.ts";
 import { INGANGAR } from "./ingangar.ts";
 import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
 import { KARPATERNA_STORIES } from "./giovanni/karpaterna.ts";
+import { EUROPA_STORIES } from "./giovanni/europa.ts";
 
 export const MANNEN_PA_POLLAREN: Story = {
   id: "mannen-pa-pollaren",
@@ -586,6 +587,7 @@ export const STORIES: readonly Story[] = [
     .map((s) => (STORY_PLACE[s.id] ? { ...s, place: STORY_PLACE[s.id] } : s)),
   // Giovannikrönikan: berättelser i andra epoker, som bara erbjuds i sin egen krönika.
   ...KARPATERNA_STORIES,
+  ...EUROPA_STORIES,
 ];
 
 export function storyById(id: string): Story | undefined {
