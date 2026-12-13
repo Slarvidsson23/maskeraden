@@ -163,8 +163,8 @@ function Game(props: { session: SessionState }) {
         choose(newest.id);
         setPendingGame(null);
       }
-    } else if (!chosen && live.length === 1 && account?.is_guest) choose(live[0]!.id);
-  }, [characters, pendingGame, chosen, choose, account?.is_guest]);
+    }
+  }, [characters, pendingGame, choose]);
   const active = characters?.find((c) => c.id === chosen && c.status === "active") ?? null;
   const publicPlaces = usePlaces(signedIn ? supabase : null, active?.chronicle_id ?? null);
   const [pilotTick, setPilotTick] = useState(0);
@@ -425,6 +425,7 @@ function Game(props: { session: SessionState }) {
         <GiovanniStart
           client={supabase}
           limits={{}}
+          guest={!!account?.is_guest}
           onCreated={() => {
             setNewGame(null);
             setPendingGame("giovanni");

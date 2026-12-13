@@ -196,7 +196,8 @@ Deno.serve(async (req) => {
     b.zeroInputs = { ...inputs, choices };
   }
   // Giovannikrönikan, del I (G4): förberättelsen i stället för ett utkast. Rollen börjar som människa i en egen krönika.
-  if (b && !guest && typeof b.giovanni === "object" && b.giovanni && subpath(req, "characters") === "/") {
+  // Gäster får spela Giovannikrönikan också, med ett namn ur listan.
+  if (b && typeof b.giovanni === "object" && b.giovanni && subpath(req, "characters") === "/") {
     const lim: Record<string, string> = {};
     const raw = (b.contentLimits ?? {}) as Record<string, unknown>;
     for (const t of CONTENT_THEMES) {

@@ -178,3 +178,12 @@ export const ENSEMBLE_CAST: Readonly<
 > = {
   middagen: MIDDAGEN_CAST,
 };
+
+/**
+ * Namn att välja bland för en gäst, som inte skriver egna namn (samma regel som för Vinterhamns färdiga
+ * rollpersoner). Namn som passar Karpaterna och grannländerna 1444, och som ingen av gästerna vid bordet har.
+ */
+export const KARPATERNA_NAMES: Readonly<Record<"kvinna" | "man", readonly string[]>> = {
+  kvinna: ["Elisabeta", "Katalin", "Agnieszka", "Zsófia"],
+  man: ["Matthias", "Ladislav", "Tomasz", "Gergely"],
+};

@@ -4,7 +4,12 @@
  * byter, och börjar som människa på värdshuset Röda lammet 1444.
  */
 import { calibrate, CLANS, type ClanId } from "@maskeraden/rules-engine";
-import { KARPATERNA_CLAN_HINT, KARPATERNA_OPEN_CLANS, KARPATERNA_PROLOGUE } from "@maskeraden/content";
+import {
+  KARPATERNA_CLAN_HINT,
+  KARPATERNA_NAMES,
+  KARPATERNA_OPEN_CLANS,
+  KARPATERNA_PROLOGUE,
+} from "@maskeraden/content";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useMemo, useState } from "react";
 import { callFn } from "../lib/api.ts";
@@ -23,6 +28,8 @@ const PARTS: { title: string; years: string; line: string }[] = [
 export function GiovanniStart(props: {
   client: SupabaseClient;
   limits: Record<string, string>;
+  /** En gäst skriver inget eget namn utan väljer ett ur listan. */
+  guest?: boolean;
   onCreated: () => void;
   onCancel: () => void;
 }) {
@@ -124,15 +131,41 @@ export function GiovanniStart(props: {
               </label>
             ))}
           </fieldset>
-          <label className="mk-col" style={{ gap: 4 }}>
-            <span className="t-ui-caption">Ditt namn</span>
-            <input className="input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-          </label>
+          {props.guest ? (
+            <fieldset className="mk-row" style={{ gap: 8, border: 0, padding: 0, flexWrap: "wrap" }}>
+              <legend className="t-ui-caption">Ditt namn</legend>
+              {KARPATERNA_NAMES[gender].map((n) => (
+                <label key={n} className="mk-row" style={{ gap: 4 }}>
+                  <input type="radio" name="namn" checked={name === n} onChange={() => setName(n)} />
+                  {n}
+                </label>
+              ))}
+            </fieldset>
+          ) : (
+            <label className="mk-col" style={{ gap: 4 }}>
+              <span className="t-ui-caption">Ditt namn</span>
+              <input
+                className="input"
+                value={name}
+                maxLength={60}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </label>
+          )}
           <fieldset className="mk-row" style={{ gap: 12, border: 0, padding: 0 }}>
             <legend className="t-ui-caption">Du är</legend>
             {(["kvinna", "man"] as const).map((g) => (
               <label key={g} className="mk-row" style={{ gap: 4 }}>
-                <input type="radio" name="kon" checked={gender === g} onChange={() => setGender(g)} />
+                <input
+                  type="radio"
+                  name="kon"
+                  checked={gender === g}
+                  onChange={() => {
+                    setGender(g);
+                    // Gästens namn hör till listan för valt kön.
+                    if (props.guest) setName("");
+                  }}
+                />
                 {g === "kvinna" ? "Kvinna" : "Man"}
               </label>
             ))}
