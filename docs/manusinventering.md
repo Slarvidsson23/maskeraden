@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-147 berättelser, 626 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+149 berättelser, 635 val. 27 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1370,4 +1370,23 @@ Inga.
 | start | Se på henne med de andra sinnena. | margit-sjoo, Margit Sjöö, Tove Svarte | Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | margit.klanen | – | slag |
 | start | Fråga henne efteråt hur hon visste om bänken. | margit-sjoo, Margit Sjöö, Tove Svarte | Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | margit.visste | – | slag |
 | start | Applådera med de andra. | margit-sjoo, Margit Sjöö, Tove Svarte | Att hovet fortsätter tro att hon är Toreador, och att någon förstår dikterna. Att freden i Elysium håller, och att boken bara innehåller de namn hon vill. | – | – | – | val |
+
+## Vägen genom passet (vagen-till-borgen)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| passet | Stanna och se dig omkring innan du går fram till kärran. | – | – | – | – | – | slag |
+| passet | Vänd om. Borgen finns kvar i morgon. | – | – | – | – | – | val |
+| runt | Ta fårstigen förbi dem. | – | – | – | – | – | slag |
+| bakhallet | Gå igenom dem. | – | – | – | – | – | slag |
+| bakhallet | Ge honom börsen men inte namnet. | – | – | – | – | – | val |
+| bakhallet | Spring tillbaka nerför vägen. | – | – | – | – | – | val |
+
+## Kvällen på Röda lammet (kvallen-pa-vardshuset)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| vantan | Ta emot bägaren. Det vore oartigt att låta bli. | – | – | – | – | – | val |
+| vantan | Håll bägaren mot läpparna, och se vem som tittar. | – | – | – | karpaterna.sag-kusken | – | slag |
+| morkret | Låt mörkret ta dig. | – | – | – | karpaterna.bortford | – | val |
 

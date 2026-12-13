@@ -7,8 +7,8 @@ describe("uppdragsväven", () => {
     expect(webProblems(STORIES)).toEqual([]);
   });
 
-  it("Vinterhamns berättelser använder bara förmågor som finns i nutid", () => {
-    expect(STORIES.flatMap((s) => storyEraProblems(s, "nutid"))).toEqual([]);
+  it("varje berättelse använder bara förmågor som finns i dess epok (Vinterhamn: nutid)", () => {
+    expect(STORIES.flatMap((s) => storyEraProblems(s, s.era ?? "nutid"))).toEqual([]);
   });
 
   it("Brödet får sitt svar ur stadens lott: listan ger ett belägg om säljaren, och sheriffen prövar det", () => {

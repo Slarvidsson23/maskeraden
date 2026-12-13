@@ -14,6 +14,8 @@ import { SINCE, sinceCategory, sinceTarget } from "../lib/taggar.ts";
 /** Följder av det rollen själv har gjort. */
 const MINE = [
   "receipt",
+  // Var rollen hamnade, och hur (G3).
+  "travel.moved",
   "story.later",
   "story.ended",
   "business.rumor",

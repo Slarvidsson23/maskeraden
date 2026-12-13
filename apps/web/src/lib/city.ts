@@ -276,8 +276,21 @@ export interface ChapterReceipt {
   city: string | null;
 }
 
+/** En väg från platsen rollen står på (G3). */
+export interface RouteItem {
+  id: string;
+  to: string;
+  hours: number;
+  nights: number;
+  transport: string;
+  danger: number;
+  /** Spelas vägen som en resescen? */
+  scene: boolean;
+}
+
 export function useStories(client: SupabaseClient | null, characterId: string | null, refresh: unknown) {
   const [stories, setStories] = useState<StoryListItem[] | null>(null);
+  const [routes, setRoutes] = useState<RouteItem[]>([]);
   const [receipt, setReceipt] = useState<ChapterReceipt | null>(null);
   const [court, setCourt] = useState<CourtPath | null>(null);
   const [current, setCurrent] = useState<StoryView | null>(null);
@@ -292,12 +305,14 @@ export function useStories(client: SupabaseClient | null, characterId: string | 
       receipt?: ChapterReceipt | null;
       court?: CourtPath;
       current?: StoryView | null;
+      routes?: RouteItem[];
     }>(client, "stories/list", {}, { characterId });
     if (mine !== seq.current) return;
     if (l.ok) {
       setStories(l.data.stories);
       setReceipt(l.data.receipt ?? null);
       setCourt(l.data.court ?? null);
+      setRoutes(l.data.routes ?? []);
     }
     if (l.ok && l.data.current !== undefined) {
       setCurrent(l.data.current);
@@ -316,5 +331,5 @@ export function useStories(client: SupabaseClient | null, characterId: string | 
     seq.current += 1;
     setCurrent(v);
   }, []);
-  return { stories, current, setCurrent: set, reload, receipt, court };
+  return { stories, current, setCurrent: set, reload, receipt, court, routes };
 }

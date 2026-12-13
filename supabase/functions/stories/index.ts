@@ -1,6 +1,7 @@
 // Stories: korta berättelser som kostar nattens timmar och lämnar verkliga följder i staden.
 //   POST /stories/list     Alla stories rollpersonen kan se, med läge (öppen, vilar, pågår), och den pågående storyn
 //   POST /stories/current  Den pågående storyn, med nodens text och val
+//   POST /stories/travel   { routeId }    Res längs en väg från platsen rollen står på (G3)
 //   POST /stories/start    { storyId }    Ett samtal går bara att börja där bifiguren står
 //   POST /stories/choose   { runId, choiceId, revision, key }   key gör valet idempotent
 //   POST /stories/leave    { runId }               Gå därifrån. Storyn pausas och kan fortsätta senare.
@@ -32,6 +33,7 @@ import {
   aftermathLine,
   isDenied,
   isEstate,
+  eraOf,
   personalize,
   resultNotes,
   deedsFromEffects,
@@ -75,7 +77,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     db
       .from("character")
       .select(
-        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat, concept, convictions, languages, literate, estate",
+        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat, concept, convictions, languages, literate, estate, chronicle:chronicle_id (era)",
       )
       .eq("id", characterId)
       .single(),
@@ -148,6 +150,8 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       languages: Array.isArray(c.languages) ? (c.languages as string[]) : ["svenska"],
       literate: c.literate !== false,
       estate: isEstate(c.estate) ? c.estate : null,
+      // Krönikans epok: en berättelse erbjuds bara i sin egen epok.
+      era: eraOf((c.chronicle as unknown as { era: string | null } | null)?.era).id,
     },
     bloodMax: generationLimits(c.temp_generation ?? c.true_generation ?? 13).maxBlood,
     chronicleId: c.chronicle_id,
@@ -344,13 +348,16 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
   };
 
   if (path === "/list") {
-    const [{ data: chapter }, here] = await Promise.all([
+    const [{ data: chapter }, here, { data: routes }] = await Promise.all([
       db.rpc("current_chapter", { p_chronicle: L.chronicleId }),
       hereNow(db, characterId),
+      // Vägarna från platsen rollen står på, som hon känner till (G3). Tom i Vinterhamn.
+      db.rpc("my_routes", { p_character: characterId }),
     ]);
     return json({
       // Den pågående storyn följer med, så att en laddning av sidan räcker med ett anrop (och en läsning).
       current: currentView(),
+      routes: routes ?? [],
       // Kapitlets kvitto, när kaj 4 är avgjort och rollen hade en avsikt med det.
       receipt: kaj4Receipt(L.ctx),
       // Vägen in i hovet: Toves bok och Alvas presentation. Den formella presentationen läses ur rollen.
@@ -361,6 +368,7 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
       // En story knuten till ett scenario visas bara medan det pågår, och bara om dess villkor är uppfyllda.
       stories: STORIES.filter(
         (s) =>
+          !s.travel &&
           allowed(s, L!.limits) &&
           (storyAvailable(s, L!.ctx) || (runs ?? []).some((r) => r.story_id === s.id && r.status !== "done")),
       ).map((s) => listItem(s, chapter as string | null, here)),
@@ -368,6 +376,42 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
   }
 
   if (path === "/current") return json({ current: currentView() });
+
+  // Res längs en väg (G3). Utan resescen är rollen framme direkt; med resescen börjar berättelsen, och dess slut
+  // (effekten arrive) avgör var hon hamnar.
+  if (path === "/travel") {
+    if (typeof b.routeId !== "string" || !UUID_RE.test(b.routeId))
+      return problem("BAD_REQUEST", "Välj en väg.");
+    if (active) return problem("CONFLICT", "Du är redan mitt i en annan berättelse.");
+    const { data: route } = await db
+      .from("route")
+      .select("travel_story, chronicle_id")
+      .eq("id", b.routeId)
+      .maybeSingle();
+    if (!route || route.chronicle_id !== L.chronicleId) return problem("NOT_FOUND", "Den vägen finns inte.");
+    const story = route.travel_story ? storyById(route.travel_story as string) : undefined;
+    if (route.travel_story && (!story || (story.era ?? "nutid") !== (L.ctx.era ?? "nutid")))
+      return problem("NOT_FOUND", "Den vägen finns inte.");
+    const tn = await touchNight(db, characterId);
+    if (tn) return tn;
+    const { data, error } = await db.rpc("travel", {
+      p_character: characterId,
+      p_route: b.routeId,
+      p_story_version: story?.version ?? null,
+      p_entry: story?.entry ?? null,
+      p_story_hours: story?.hours ?? null,
+    });
+    if (error) return dbError(error);
+    const runId = (data as { run?: string } | null)?.run;
+    if (!runId) return json({ current: null, arrived: true });
+    L = (await load(db, characterId)) ?? L;
+    const { data: run } = await db
+      .from("story_run")
+      .select("id, story_id, story_version, chapter_id, node_id, status, log, ended_at, revision")
+      .eq("id", runId)
+      .single();
+    return json({ current: run ? viewOf(run as Run, L.ctx) : null }, 201);
+  }
 
   // Slutet: omdöme och sanning, redovisningen och arkivet. Först när frågan om kaj 4 är avgjord.
   if (path === "/ending") {
@@ -597,7 +641,8 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
     const story = typeof b.storyId === "string" ? storyById(b.storyId) : undefined;
     const mine = (runs ?? []).filter((r) => r.story_id === story?.id);
     const resuming = mine.some((r) => r.status === "paused");
-    if (!story || !allowed(story, L.limits) || (!resuming && !storyAvailable(story, L.ctx))) {
+    // En resescen startas bara av en resa (/travel), aldrig härifrån.
+    if (!story || story.travel || !allowed(story, L.limits) || (!resuming && !storyAvailable(story, L.ctx))) {
       return problem("NOT_FOUND", "Den storyn finns inte.");
     }
     if (active) {

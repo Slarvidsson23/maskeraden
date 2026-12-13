@@ -2,6 +2,7 @@ import { AmbitionCard, HumanityCard, PromisesCard, VowsCard } from "./views/Mann
 import { TimeCard } from "./views/DinTid.tsx";
 import { PaverkadeCard } from "./views/Paverkade.tsx";
 import { PhoneDock, PhoneView } from "./views/Telefonen.tsx";
+import { RoutesPanel } from "./views/Vagar.tsx";
 import { RestartCard, RestButton } from "./views/Vila.tsx";
 import { ModeContext, useGameModeLoader } from "./lib/mode.ts";
 import { ProfileContext, useProfileLoader, viewAllowed } from "./lib/moduler.ts";
@@ -672,6 +673,19 @@ function Game(props: { session: SessionState }) {
             )}
             {active && <HuntSection client={client} characterId={active.id} onChanged={refresh} />}
           </>
+        )}
+        {active && !stories.current && (
+          <RoutesPanel
+            client={client}
+            characterId={active.id}
+            routes={stories.routes}
+            hoursLeft={night?.hours_left ?? null}
+            onStarted={(v) => {
+              stories.setCurrent(v);
+              void refresh();
+            }}
+            onArrived={() => void refresh()}
+          />
         )}
         {active && (
           <StoriesPanel
