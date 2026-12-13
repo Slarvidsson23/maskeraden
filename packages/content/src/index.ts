@@ -46,3 +46,5 @@ export * from "./tiondet.ts";
 export * from "./sandebudet.ts";
 export * from "./giovanni/prolog.ts";
 export { HARROWING, MIDDAGEN } from "./giovanni/middagen.ts";
+export * from "./giovanni/mellanspel.ts";
+export { EUROPA_PLACES, EUROPA_STORIES } from "./giovanni/europa.ts";

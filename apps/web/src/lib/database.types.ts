@@ -3865,6 +3865,9 @@ isOneToOne: false
 "can_read_thread":
 { Args: { "p_character": string,"p_thread": string }; Returns: boolean
                            },
+"carry_character":
+{ Args: { "p_age_tier": string,"p_chronicle": string,"p_languages": (string)[],"p_old": string,"p_sheet": Json,"p_years": number }; Returns: string
+                           },
 "chapter_contributions":
 { Args: { "p_character": string,"p_from": string,"p_to": string }; Returns: {
               "at": string,"kind": string,"ref": string
@@ -4296,6 +4299,9 @@ isOneToOne: false
 { Args: { "p_character": string }; Returns: {
               "body": string,"cost_hours": number,"deadline": string,"from_label": string,"id": string,"place": string,"title": string
             }[]
+                           },
+"my_part_done":
+{ Args: { "p_character": string }; Returns: number
                            },
 "my_personas":
 { Args: { "p_character": string }; Returns: {

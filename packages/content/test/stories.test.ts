@@ -31,6 +31,7 @@ import {
   TRILOGI_STORIES,
 } from "../src/index.ts";
 import { KARPATERNA_PLACES } from "../src/giovanni/karpaterna.ts";
+import { EUROPA_PLACES } from "../src/giovanni/europa.ts";
 
 const sheet = (over: Partial<Sheet> = {}): Sheet => ({
   kind: "vampire",
@@ -637,7 +638,10 @@ describe("följden för den som drabbades (korrigeringsplanen 12 dec)", () => {
   it("varje följd hör till en plats i platskatalogen, eller till rollens hem", () => {
     for (const { s, c, e } of all)
       if (e.type === "affected" && e.place !== "hemma")
-        expect(PLACES[e.place] ?? KARPATERNA_PLACES[e.place], `${s.id}/${c.id}`).toBeDefined();
+        expect(
+          PLACES[e.place] ?? KARPATERNA_PLACES[e.place] ?? EUROPA_PLACES[e.place],
+          `${s.id}/${c.id}`,
+        ).toBeDefined();
   });
 
   it("jakt i kön, sveket mot Hassan, Jonas och matkön sparar vem som drabbades", () => {
