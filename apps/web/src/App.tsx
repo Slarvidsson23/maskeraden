@@ -731,8 +731,16 @@ function Game(props: { session: SessionState }) {
           active && (
             <NextMoves
               moves={nextMoves({
-                blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : null,
-                hasHaven: havenData.haven === undefined ? undefined : havenData.haven !== null,
+                // Utan jakt (Giovannikrönikan) kommer blodet ur berättelserna, och tillhållen hör till dem också.
+                blood:
+                  profile.modules.hunting && sheet && bloodMax
+                    ? { current: sheet.blood_cur, max: bloodMax }
+                    : null,
+                hasHaven: !profile.modules.hunting
+                  ? undefined
+                  : havenData.haven === undefined
+                    ? undefined
+                    : havenData.haven !== null,
                 courtStanding: gameOf(active) === "vinterhamn" ? active.court_standing : undefined,
                 courtPath: stories.court,
                 xp: sheet?.xp_unspent ?? 0,
