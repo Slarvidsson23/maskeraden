@@ -152,6 +152,8 @@ export interface StoryListItem {
   /** Ett samtal med en bifigur, och om hen står där rollen står just nu. */
   conversation?: { npc: string; here: boolean } | null;
   status: "open" | "resting" | "active" | "paused";
+  /** En låst berättelse i Giovannikrönikan: rollens nästa steg. */
+  locked?: boolean;
   /** Mötesunderlaget, för ett möte vid hovet. */
   brief?: CourtBrief | null;
   /** En perspektivscen. */
@@ -192,7 +194,11 @@ export function threadSteps(stories: StoryListItem[] | null): StoryListItem[] {
   const paused = waiting.find((s) => s.status === "paused");
   if (paused) return [paused];
   const first = waiting[0];
-  if (!first) return [];
+  // Giovannikrönikan har inga trådar: nästa låsta berättelse är nästa steg.
+  if (!first) {
+    const chapter = (stories ?? []).find((s) => s.locked && (s.status === "paused" || s.status === "open"));
+    return chapter ? [chapter] : [];
+  }
   const other = waiting.find((s) => s !== first && s.thread!.id === first.thread!.id);
   return other ? [first, other] : [first];
 }

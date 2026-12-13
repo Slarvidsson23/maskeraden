@@ -32,6 +32,18 @@ export const OVERFARTEN: Story = {
       text: "I Calais väntar Havsmånen: en snabb, stadig karavell med tolv kanoner, tre blå trekantiga segel med vita kors och en galionsfigur i valben, en kvinna som sitter på en månskära. Kapten Burr är en jovialisk ghoul med grå ögon och ett skägg som börjar gråna, i mörkblå rock med silverkant. Han har din beskrivning innan du kommer, och order att ta dig över så fort och tyst det går. Nere i lastrummet finns tolv flaskor blod, och i nödfall får du dricka av honom. Du är inte den enda av ditt slag ombord. En mager ung man med jordgubbsblont hår, bleka fräknar och glasögon presenterar sig som Lester Vance, en lärd på väg till London i personliga ärenden. Han har alltid en bok i handen och klär sig bara i havets färger.",
       choices: [
         {
+          id: "flaskorna",
+          label: "Be Burr om en av flaskorna i lastrummet först.",
+          intent: "Inte gå ut på havet hungrig.",
+          outcomes: {
+            auto: {
+              next: "dimman",
+              text: "Han hämtar två, och han frågar inte varifrån de kommer. Vance läser medan du dricker, och ser inte upp.",
+              effects: [{ type: "blood", amount: 4 }],
+            },
+          },
+        },
+        {
           id: "tala",
           label: "Tala med Vance om poesi och filosofi.",
           intent: "Få veta vem han är.",

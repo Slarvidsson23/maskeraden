@@ -132,7 +132,10 @@ export const KALLELSEN: Story = {
             auto: {
               next: "katakomberna",
               text: "Det är det bästa du har druckit på två hundra år, eller någonsin. ”Den vars blod det är lever inte längre”, säger tjänaren när han ser din min. ”Ingen här skulle vara så ohövlig att servera blodet av någon som kunde binda er.” Han menar det. Det hjälper inte riktigt.",
-              effects: [{ type: "legacy", key: "giovanni-2:drack-grundarnas-blod" }],
+              effects: [
+                { type: "blood", amount: 3 },
+                { type: "legacy", key: "giovanni-2:drack-grundarnas-blod" },
+              ],
             },
           },
         },

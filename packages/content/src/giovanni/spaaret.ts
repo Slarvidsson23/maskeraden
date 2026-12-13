@@ -794,6 +794,8 @@ export const SPARET: Story = {
               effects: [
                 { type: "flag", key: "europa.akt1-slut", value: true },
                 { type: "legacy", key: "giovanni-2:foljde-marios-karta" },
+                // På värdshusen längs vägen finns det alltid någon som inte saknas.
+                { type: "blood", amount: 4 },
                 {
                   type: "move",
                   place: "basel",
@@ -812,7 +814,7 @@ export const SPARET: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Du sover i kyrkogårdskryptor och en natt i en lada under hö, med en bonde som aldrig får veta hur nära han var. Två gånger ser du facklor på vägen och väntar ut dem. Det är långsamt, men ingen vet var du är.",
+              text: "Du sover i kyrkogårdskryptor och en natt i en lada under hö, med en bonde som aldrig får veta hur nära han var. Du dricker nästan ingenting på hela vägen; det är priset för att ingen vet var du är. Två gånger ser du facklor på vägen och väntar ut dem. Det är långsamt, men ingen vet var du är.",
               effects: [
                 { type: "flag", key: "europa.akt1-slut", value: true },
                 { type: "legacy", key: "giovanni-2:egen-vag-norrut" },

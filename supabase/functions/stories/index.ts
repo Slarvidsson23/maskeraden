@@ -258,7 +258,7 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
   clock.mark("behorighet");
   const db = serviceClient();
   // Rollens läge, hennes stories och områdenas namn beror inte av varandra och hämtas samtidigt.
-  const [loaded, { data: runs }, { data: areaRows }] = await Promise.all([
+  const [loaded, { data: runs }, { data: areaRows }, { data: regionRows }] = await Promise.all([
     load(db, characterId),
     db
       .from("story_run")
@@ -267,6 +267,8 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
       .order("started_at", { ascending: false })
       .limit(100),
     db.from("area").select("slug, name"),
+    // Giovannikrönikans berättelser utspelar sig i regioner (Rom, Jurabergen), inte i Vinterhamns områden.
+    db.from("region").select("slug, name"),
   ]);
   let L = loaded;
   if (!L) return problem("NOT_FOUND", "Rollpersonen finns inte.");
@@ -324,7 +326,9 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
   };
   const currentView = () => (active ? viewOf(active, L!.ctx) : null);
 
-  const areaName = new Map((areaRows ?? []).map((a) => [a.slug as string, a.name as string]));
+  const areaName = new Map(
+    [...(regionRows ?? []), ...(areaRows ?? [])].map((a) => [a.slug as string, a.name as string]),
+  );
   /** En berättelse som spelaren ser den i listan och bland vägarna vidare. */
   const listItem = (
     s: Story,
@@ -369,6 +373,8 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
           }
         : null,
       status: active?.story_id === s.id ? "active" : paused ? "paused" : resting ? "resting" : "open",
+      // En låst berättelse i en krönika (G4): den är rollens nästa steg, och nattsidan visar den.
+      locked: !!s.locked,
       categories: [
         ...(s.scenario || s.thread ? ["plot"] : []),
         ...(Object.values(s.nodes).some((n) => n.choices.some((c) => c.sin)) ? ["humanity"] : []),

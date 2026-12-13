@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-159 berättelser, 1022 val. 35 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+159 berättelser, 1023 val. 35 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1739,6 +1739,7 @@ Inga.
 
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
+| calais | Be Burr om en av flaskorna i lastrummet först. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
 | calais | Tala med Vance om poesi och filosofi. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
 | calais | Fråga Vance vem som skapade honom. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
 | dimman | Gå främst när de äntrar. | – | – | – | – | – | slag |

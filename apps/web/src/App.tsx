@@ -560,7 +560,8 @@ function Game(props: { session: SessionState }) {
   if (view === "tonight")
     content = (
       <TonightView
-        characters={characters}
+        // Den valda rollpersonen, inte den första aktiva på kontot (startsidan, 13 december).
+        characters={active ? [active] : characters}
         error={error}
         inScene={scene ? scene.place.name : null}
         news={news}
@@ -574,7 +575,12 @@ function Game(props: { session: SessionState }) {
         paper={paper}
         season={season}
         chapterNight={compass ? { night: compass.chapter.night, nights: compass.chapter.nights } : null}
-        chapter={<ChapterMargin compass={compass} syncing={syncing !== null || !compassFresh} />}
+        chapter={
+          // Hovets kalender och kapitlets nätter hör till Vinterhamn.
+          profile.era === "nutid" ? (
+            <ChapterMargin compass={compass} syncing={syncing !== null || !compassFresh} />
+          ) : undefined
+        }
         margin={
           <NightMargin
             compass={compass}
@@ -588,7 +594,8 @@ function Game(props: { session: SessionState }) {
           />
         }
         power={
-          active && (
+          active &&
+          profile.modules.businesses && (
             <MaktKort
               client={client}
               characterId={active.id}
@@ -685,6 +692,7 @@ function Game(props: { session: SessionState }) {
         }
         lotsInvite={
           active &&
+          gameOf(active) === "vinterhamn" &&
           !lotsSeen(active.id) &&
           lotsTick >= 0 && (
             <div className="lots-invite" role="note">
@@ -718,7 +726,7 @@ function Game(props: { session: SessionState }) {
               moves={nextMoves({
                 blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : null,
                 hasHaven: havenData.haven === undefined ? undefined : havenData.haven !== null,
-                courtStanding: active.court_standing,
+                courtStanding: gameOf(active) === "vinterhamn" ? active.court_standing : undefined,
                 courtPath: stories.court,
                 xp: sheet?.xp_unspent ?? 0,
                 hoursLeft: night?.hours_left ?? null,
@@ -739,7 +747,9 @@ function Game(props: { session: SessionState }) {
     content = (
       <>
         {/* Nattboken: en pågående scen tar hela sidan; kartan, platserna och jakten väntar tills den är slut. */}
-        <h1 className="visually-hidden">Staden: kartan över Vinterhamn</h1>
+        <h1 className="visually-hidden">
+          {profile.era === "nutid" ? "Staden: kartan över Vinterhamn" : "Platserna du känner till"}
+        </h1>
         {!cityScene && !finale && (
           <>
             {/* Nattens ärenden före kartan: platserna, berättelserna och jakten utan att passera listorna
@@ -748,7 +758,7 @@ function Game(props: { session: SessionState }) {
               {[
                 ["mal-platser", "Platserna"],
                 ["berattelsen", "Berättelser i natt"],
-                ["mal-jakt", "Jakt"],
+                ...(profile.modules.hunting ? [["mal-jakt", "Jakt"]] : []),
               ].map(([id, label]) => (
                 <button
                   key={id}
@@ -769,7 +779,8 @@ function Game(props: { session: SessionState }) {
               ))}
             </nav>
             <div className="map-layout">
-              <div data-lots="karta">
+              {/* Vinterhamns karta finns bara i Vinterhamn. I Giovannikrönikan räcker platserna. */}
+              <div data-lots="karta" hidden={profile.era !== "nutid"}>
                 <CityMap
                   map={cityMap}
                   places={places}
@@ -795,7 +806,7 @@ function Game(props: { session: SessionState }) {
                 />
               </div>
             </div>
-            {active && (
+            {active && profile.modules.hunting && (
               <HuntPanel
                 client={client}
                 characterId={active.id}
@@ -805,7 +816,9 @@ function Game(props: { session: SessionState }) {
                 onDone={refresh}
               />
             )}
-            {active && <HuntSection client={client} characterId={active.id} onChanged={refresh} />}
+            {active && profile.modules.hunting && (
+              <HuntSection client={client} characterId={active.id} onChanged={refresh} />
+            )}
           </>
         )}
         {active && !stories.current && (

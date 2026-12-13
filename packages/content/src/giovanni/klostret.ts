@@ -1390,7 +1390,9 @@ export const KLOSTRET: Story = {
           outcomes: {
             auto: {
               next: "END",
+              text: "Meridie låter packa två lerkrus åt dig inför resan. Vid porten ser du dig om en sista gång. Sedan går vägen nedför berget, mot Frankrike och havet.",
               effects: [
+                { type: "blood", amount: 3 },
                 { type: "flag", key: "europa.akt2-slut", value: true },
                 { type: "legacy", key: "giovanni-2:lamnade-klostret" },
                 { type: "release" },

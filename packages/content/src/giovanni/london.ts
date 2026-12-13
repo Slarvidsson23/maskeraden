@@ -113,8 +113,11 @@ export const LONDON: Story = {
           outcomes: {
             auto: {
               next: "hopkins",
-              text: "Han blir lite mjukare. Han värvar dig att leta efter fienden, med morötter och piskor i lika delar. Violetta lovar dig en fristad nästa natt. Om du frågar efter Mallotte ger prinsens tjänare dig hans adress, och prinsen varnar: Mallotte är medlem av Camarillan med god ställning och får inte trakasseras. Du är tillbaka på Rosewood en kvart före gryningen, i ett rum utan fönster.",
-              effects: [{ type: "legacy", key: "giovanni-2:lovade-mithras-lojalitet" }],
+              text: "Han blir lite mjukare, och en tjänare bär in en bägare åt dig. Han värvar dig att leta efter fienden, med morötter och piskor i lika delar. Violetta lovar dig en fristad nästa natt. Om du frågar efter Mallotte ger prinsens tjänare dig hans adress, och prinsen varnar: Mallotte är medlem av Camarillan med god ställning och får inte trakasseras. Du är tillbaka på Rosewood en kvart före gryningen, i ett rum utan fönster.",
+              effects: [
+                { type: "blood", amount: 3 },
+                { type: "legacy", key: "giovanni-2:lovade-mithras-lojalitet" },
+              ],
             },
           },
         },

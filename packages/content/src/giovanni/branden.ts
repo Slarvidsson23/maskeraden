@@ -121,7 +121,10 @@ export const BRANDEN: Story = {
             auto: {
               next: "uppstigningen",
               text: "Han svarar ärligt, kort. Ett verktyg, säger han, men ett bättre verktyg än de andra som finns. Han har sett vad som händer när det inte finns något alls. Sedan ber han dig fortsätta med Justitiarien. Hon vill undersöka Mallottes hus.",
-              effects: [{ type: "legacy", key: "giovanni-2:talade-med-mithras" }],
+              effects: [
+                { type: "blood", amount: 2 },
+                { type: "legacy", key: "giovanni-2:talade-med-mithras" },
+              ],
             },
           },
         },

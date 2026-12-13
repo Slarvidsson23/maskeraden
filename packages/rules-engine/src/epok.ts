@@ -87,7 +87,8 @@ export const ERAS: Record<EraId, EraInfo> = {
       currency: "dukater",
       businesses: false,
       court: false,
-      hunting: true,
+      // Mallarna har inga jaktmarker: blodet kommer ur berättelserna (G9, provspelet 13 december).
+      hunting: false,
       calendar: "akter",
     },
     abilities: {
@@ -108,8 +109,8 @@ export const ERAS: Record<EraId, EraInfo> = {
       news: "pamfletter",
       currency: "pund",
       businesses: false,
-      court: true,
-      hunting: true,
+      court: false,
+      hunting: false,
       calendar: "akter",
     },
     abilities: {
