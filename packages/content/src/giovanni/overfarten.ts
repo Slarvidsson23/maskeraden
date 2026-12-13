@@ -196,6 +196,31 @@ export const OVERFARTEN: Story = {
             },
           },
         },
+        {
+          id: "celerity",
+          label: "Var på däck före kulan.",
+          intent: "Hinna emellan när galeonen skjuter, med en snabbhet du inte borde ha.",
+          requires: [{ type: "trait", ref: "disciplines.celerity", min: 1 }],
+          roll: { pool: ["attributes.dexterity", "disciplines.celerity"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "segern",
+              text: "Världen saktar in. Du ser kulan komma ur dimman som en svart frukt och hinner dra en matros ur vägen innan den slår ner i relingen där han stod. När tiden kommer tillbaka står du på andra sidan däcket och han vet inte hur han kom dit.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:overfarten-dimman-celerity" },
+              ],
+            },
+            failure: {
+              next: "segern",
+              text: "Världen saktar in, men inte nog. Kulan tar relingen bredvid dig och splitter skär upp din arm. Blodet du förlorar är mer än det du använde.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "blood", amount: -2 },
+              ],
+            },
+          },
+        },
       ],
     },
     segern: {

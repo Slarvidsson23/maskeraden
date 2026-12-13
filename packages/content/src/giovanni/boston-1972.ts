@@ -120,6 +120,22 @@ export const RATTEGANGEN: Story = {
             },
           },
         },
+        {
+          id: "lucia",
+          label: "Sök upp Noras dotter Lucia på advokatbyrån på State Street.",
+          intent: "Höra vad familjens försvarare vet, från någon som har din väns händer.",
+          requires: [NORA_FRI],
+          outcomes: {
+            auto: {
+              next: "ladan",
+              text: "Lucia är fyrtio och har sin mors händer och sin fars tålamod. Hon känner igen dig från fotografiet i sin mors byrålåda. Hon säger ingenting om familjens försvar, för det får hon inte. Men hon säger vilken dag åklagarens vittnen ska flyttas, och hon säger det som om hon pratade om vädret. Sedan frågar hon om du var den som räddade hennes mor 1929. Du säger ja. Hon säger att mamma aldrig har slutat vänta på att du ska ringa.",
+              effects: [
+                { type: "flag", key: "boston.talade-med-lucia", value: true },
+                { type: "legacy", key: "giovanni-4:talade-med-lucia" },
+              ],
+            },
+          },
+        },
       ],
     },
     ladan: {
@@ -137,6 +153,10 @@ export const RATTEGANGEN: Story = {
         },
       ],
       notices: [
+        {
+          when: [{ type: "flag", key: "boston.talade-med-lucia" }],
+          text: "Du visste att de skulle köras hit i natt. Det var Lucia som sa det, utan att säga det.",
+        },
         {
           when: [{ type: "flag", key: "boston.tavlan-i-ladan" }],
           text: "Under golvplankorna, där du står, ligger lådan från Alexandria. Ingen av dem vet det.",
@@ -460,6 +480,31 @@ export const KYRKAN: Story = {
             failure: {
               next: "kyssen",
               text: "Du når dörren, men smärtan tar dig på vägen och du faller på knä. När du ser upp har Andreas en liten svart kula i handen, och han kastar den till Marianna.",
+            },
+          },
+        },
+        {
+          id: "celerity",
+          label: "Var mellan Andreas och Marianna innan han hinner skjuta.",
+          intent: "Köpa ett ögonblick åt henne, och betala med din egen kropp.",
+          requires: [{ type: "trait", ref: "disciplines.celerity", min: 1 }],
+          roll: { pool: ["attributes.dexterity", "disciplines.celerity"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "kyssen",
+              text: "Du är där. Kulan tar dig i axeln i stället för henne, och den gör ont på ett sätt du hade glömt. Marianna ser på dig, en enda gång, som hon såg på dig vid middagen för fem hundra år sedan.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:kyrkan-kyrkan-celerity" },
+              ],
+            },
+            failure: {
+              next: "kyssen",
+              text: "Du är snabb, men han har väntat på henne i fyrtio år. Kulan tar henne innan du är framme. Du fångar henne när hon faller.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "blood", amount: -2 },
+              ],
             },
           },
         },

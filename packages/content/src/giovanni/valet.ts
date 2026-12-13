@@ -581,6 +581,28 @@ export const VALET: Story = {
             },
           },
         },
+        {
+          id: "presence",
+          label: "Låt munkarna se dig, som du nu är, och be dem gå.",
+          intent: "Få dem ut ur trädgården på några ögonblick, med det du inte förstår i blodet.",
+          requires: [{ type: "trait", ref: "disciplines.presence", min: 1 }],
+          roll: { pool: ["attributes.charisma", "disciplines.presence"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "kyssen",
+              text: "Du säger det lågt. Ingen av dem tvekar; de vänder sig om som en flock och går, och den siste stänger grinden efter sig. Japheth ser på dig och säger ingenting. Han vet vad du gjorde, och han vet att du inte visste hur.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:valet-tradgarden-presence" },
+              ],
+            },
+            failure: {
+              next: "kyssen",
+              text: "Du säger det, och de stannar alla tolv och ser på dig med ett slags hunger, som om du vore helgonet de har väntat på. Ingen går. Augustus skrattar till. Nu ser alla i trädgården var du står.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
       ],
     },
     kyssen: {

@@ -701,6 +701,32 @@ export const SPARET: Story = {
             },
           },
         },
+        {
+          id: "dominate",
+          label: "Se honom i ögonen och säg åt honom att berätta vart vagnen gick.",
+          intent: "Få svaret nu, och ta risken att han minns att han gav det.",
+          requires: [{ type: "trait", ref: "disciplines.dominate", min: 1 }],
+          themes: ["compulsion"],
+          roll: { pool: ["attributes.manipulation", "disciplines.dominate"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "staden",
+              text: "Han slutar mitt i en order. Ögonen blir tomma, och han säger det rakt ut: Basel, tre gånger, med böcker i lådor märkta som kryddor. Sedan blinkar han och fortsätter vråla åt karlarna, och han vet inte att han har sagt något.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:sparet-bernini-dominate" },
+              ],
+            },
+            failure: {
+              next: "staden",
+              text: "Hans blick glider undan i sista stund, som en fisk under isen. Han ser på dig länge. Sedan drar han pistolen ur bältet och lägger den på lådan framför sig, med mynningen mot dig. Han har mött ert slag förut.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "blood", amount: -1 },
+              ],
+            },
+          },
+        },
       ],
     },
     "bernini-skryt": {

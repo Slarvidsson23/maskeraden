@@ -320,6 +320,28 @@ export const ELDHOVET: Story = {
             },
           },
         },
+        {
+          id: "auspex",
+          label: "Läs Sobeks nästa drag i hans händer innan han gör det.",
+          intent: "Vinna partiet med något annat än schack.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: 1 }],
+          roll: { pool: ["attributes.wits", "disciplines.auspex"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "duat",
+              text: "Hans händer vet vad han vill innan han vet det själv. Du ser den vita löparen innan han rör den, och du har redan svaret. Han ser på dig med något som liknar respekt, och med något som liknar oro.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:eldhovet-schacket-auspex" },
+              ],
+            },
+            failure: {
+              next: "duat",
+              text: "Hans händer vet vad han vill, men han vet att du ser. Han flyttar en annan pjäs än den han tänkte, och du förlorar ett torn. Neferu skrattar på sin tron.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
       ],
     },
     duat: {

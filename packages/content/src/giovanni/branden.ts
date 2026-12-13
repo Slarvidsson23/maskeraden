@@ -505,6 +505,31 @@ export const BRANDEN: Story = {
             },
           },
         },
+        {
+          id: "fortitude",
+          label: "Gå in i elden efter listan Rose tappade.",
+          intent: "Låta kroppen bära det som ingen människa bär.",
+          requires: [{ type: "trait", ref: "disciplines.fortitude", min: 1 }],
+          roll: { pool: ["attributes.stamina", "disciplines.fortitude"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "slutet",
+              text: "Elden äter rocken av dig och huden under den, men inte mer. Du kommer ut med listan i handen, svart i kanterna men läsbar. Rose tar den utan ett ord och läser det första namnet högt.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:branden-ludgate-fortitude" },
+              ],
+            },
+            failure: {
+              next: "slutet",
+              text: "Elden tar dig som den tar trä. Du kommer ut, men utan listan, och med händer som inte kommer att se ut som händer på en vecka. Rose läser namnen ur minnet i stället. Hon minns inte alla.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "blood", amount: -3 },
+              ],
+            },
+          },
+        },
       ],
     },
     slutet: {

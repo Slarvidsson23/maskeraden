@@ -203,6 +203,28 @@ export const LONDON: Story = {
             },
           },
         },
+        {
+          id: "presence",
+          label: "Låt hela värdshuset vända sig mot häxjägaren.",
+          intent: "Göra honom till den som rummet fruktar, i stället för Rose.",
+          requires: [{ type: "trait", ref: "disciplines.presence", min: 1 }],
+          roll: { pool: ["attributes.charisma", "disciplines.presence"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "staden",
+              text: "Du säger ingenting. Du låter bara rummet känna det du känner för honom. Folk drar sig undan Hopkins som från en spetälsk, och han ställer ner sin öl och går. Rose ser på dig som om hon inte vet om hon ska tacka dig eller vara rädd.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:london-hopkins-presence" },
+              ],
+            },
+            failure: {
+              next: "staden",
+              text: "Rummet vänder sig, men åt fel håll. Det är dig de ser på nu, med den sortens rädsla som Hopkins lever av. Han ler. Han har hittat någon som är värd att fråga ut.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
       ],
     },
 
@@ -469,6 +491,31 @@ export const LONDON: Story = {
           label: "Säg att du inte jagar för nöjes skull.",
           intent: "Inte ge honom något att arbeta med.",
           outcomes: { auto: { next: "mallotte-lukten" } },
+        },
+        {
+          id: "auspex",
+          label: "Se på tvillingarna, inte på honom.",
+          intent: "Läsa det Mallotte har gömt i dem han äger.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: 1 }],
+          roll: { pool: ["attributes.perception", "disciplines.auspex"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "mallotte-lukten",
+              text: "Freia och Frigga ler likadant, men bara den ena har ett ljus kring sig som rör sig. Den andra är tom som ett glas. Mallotte har tagit något ur henne, och det han tog brinner i honom nu.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:london-mallotte-auspex" },
+              ],
+            },
+            failure: {
+              next: "mallotte-lukten",
+              text: "Du ser in i tvillingarna och de ser tillbaka, båda, med samma ögon. Det gör ont bakom pannan. Mallotte frågar vänligt om du mår bra.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "willpower", amount: -1 },
+              ],
+            },
+          },
         },
       ],
     },

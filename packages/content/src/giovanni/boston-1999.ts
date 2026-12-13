@@ -160,6 +160,31 @@ export const GENEVRA: Story = {
             },
           },
         },
+        {
+          id: "auspex",
+          label: "Rör vid stolen där hon satt, och se vad den minns.",
+          intent: "Se mordet med dina egna sinnen, utan att köpa det av någon.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: 1 }],
+          roll: { pool: ["attributes.perception", "disciplines.auspex"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "sanningen",
+              text: "Stolen minns hennes skratt och två händer på hennes axlar, en bankirs händer, med en ring på lillfingret. Du har sett den ringen förut.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:genevra-aren-auspex" },
+              ],
+            },
+            failure: {
+              next: "sanningen",
+              text: "Stolen minns Genevra, och Genevra minns dig. Hon vänder sig om i minnet och ser rakt på dig, och du förstår att hon visste att du skulle komma. Mer än så ser du inte.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "willpower", amount: -1 },
+              ],
+            },
+          },
+        },
       ],
     },
     sanningen: {
@@ -433,6 +458,31 @@ export const KULTEN: Story = {
             },
           },
         },
+        {
+          id: "presence",
+          label: "Tala till församlingen med något som är starkare än Lillians röst.",
+          intent: "Bryta hennes grepp om dem, inför det som står i mörkret bakom henne.",
+          requires: [{ type: "trait", ref: "disciplines.presence", min: 1 }],
+          roll: { pool: ["attributes.charisma", "disciplines.presence"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "planen",
+              text: "De vänder sig mot dig, en efter en, och Lillian tystnar mitt i en mening. Något i mörkret bakom henne drar sig undan. Det är inte rädsla. Det är nyfikenhet.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:kulten-tunneln-presence" },
+              ],
+            },
+            failure: {
+              next: "planen",
+              text: "De vänder sig mot dig, och det som står i mörkret vänder sig också. Det ser dig. Du känner det som en kall hand mot nacken, och den släpper inte förrän du är uppe på gatan.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "willpower", amount: -1 },
+              ],
+            },
+          },
+        },
       ],
     },
     planen: {
@@ -552,19 +602,19 @@ export const KULTEN: Story = {
     lagerhuset: {
       id: "lagerhuset",
       present: ["Danny Russo"],
-      text: "Lagerhuset vid Fort Point är tomt och kallt, med kanalen svart utanför fönstren. Två andra av Isaks barn väntar där, äldste som satt vid samma bord som du för fem hundra år sedan eller som har jagat familjen lika länge. De ser på dörren. Mariannas sista barn kommer in, ensam, med händerna synliga. Danny Russo är fortfarande tjugotvå. Han frågar vad ni vill, och han frågar det som någon som redan vet.",
+      text: "Lagerhuset vid Fort Point är tomt och kallt, med kanalen svart utanför fönstren. Två andra av Isaks barn väntar där: Hedvig, färgerskan, vars händer fortfarande är blå efter fem hundra år, och Lorenzo, glasmålaren från Venedig, som har ritat varje kyrkfönster i Boston på baksidan av kvitton. {om:giovanni-1:del-i-slut|De satt vid samma bord som du.|De satt vid Claudius bord den natten, och de har berättat om det för dig.} De ser på dörren. Mariannas sista barn kommer in, ensam, med händerna synliga. Danny Russo är fortfarande tjugotvå. Han frågar vad ni vill, och han frågar det som någon som redan vet.",
       variants: [
         {
           when: [NORA_MARIANNAS, { type: "flag", key: "boston.utan-nekromantiker" }],
-          text: "Lagerhuset vid Fort Point är tomt och kallt, med kanalen svart utanför fönstren. Två andra av Isaks barn väntar där med dig. Ni lägger ut Mariannas papper på en lastpall och läser i ljuset från en ficklampa, och efter en timme går dörren upp. Det är Nora. Hon har hört att ni försöker utan henne, och hon vet varför: för att du inte litade på att hon fortfarande var sin egen. Hon säger det rakt ut, och sedan frågar hon om ni tänker låta henne hjälpa till eller bara låta henne se på när ni misslyckas.",
+          text: "Lagerhuset vid Fort Point är tomt och kallt, med kanalen svart utanför fönstren. Hedvig och Lorenzo, de två andra av Isaks barn, väntar där med dig. Ni lägger ut Mariannas papper på en lastpall och läser i ljuset från en ficklampa, och efter en timme går dörren upp. Det är Nora. Hon har hört att ni försöker utan henne, och hon vet varför: för att du inte litade på att hon fortfarande var sin egen. Hon säger det rakt ut, och sedan frågar hon om ni tänker låta henne hjälpa till eller bara låta henne se på när ni misslyckas.",
         },
         {
           when: [NORA_MARIANNAS],
-          text: "Lagerhuset vid Fort Point är tomt och kallt, med kanalen svart utanför fönstren. Två andra av Isaks barn väntar där, äldste som satt vid samma bord som du för fem hundra år sedan eller som har jagat familjen lika länge. Nora kommer in, ensam, med händerna synliga. Hon har klippt håret kort igen, som 1929. Hon ser på dig länge, och sedan frågar hon vad ni vill, som någon som redan vet.",
+          text: "Lagerhuset vid Fort Point är tomt och kallt, med kanalen svart utanför fönstren. Två andra av Isaks barn väntar där: Hedvig, färgerskan, vars händer fortfarande är blå efter fem hundra år, och Lorenzo, glasmålaren från Venedig, som har ritat varje kyrkfönster i Boston på baksidan av kvitton. {om:giovanni-1:del-i-slut|De satt vid samma bord som du.|De satt vid Claudius bord den natten, och de har berättat om det för dig.} Nora kommer in, ensam, med händerna synliga. Hon har klippt håret kort igen, som 1929. Hon ser på dig länge, och sedan frågar hon vad ni vill, som någon som redan vet.",
         },
         {
           when: [{ type: "flag", key: "boston.utan-nekromantiker" }],
-          text: "Lagerhuset vid Fort Point är tomt och kallt, med kanalen svart utanför fönstren. Två andra av Isaks barn väntar där, äldste som satt vid samma bord som du för fem hundra år sedan eller som har jagat familjen lika länge. Ni lägger ut Mariannas papper på en lastpall och läser i ljuset från en ficklampa. Efter en timme går dörren upp. Det är Mariannas sista barn, som har hört att ni försöker utan hjälp, och som vill se vem som är så dum.",
+          text: "Lagerhuset vid Fort Point är tomt och kallt, med kanalen svart utanför fönstren. Två andra av Isaks barn väntar där: Hedvig, färgerskan, vars händer fortfarande är blå efter fem hundra år, och Lorenzo, glasmålaren från Venedig, som har ritat varje kyrkfönster i Boston på baksidan av kvitton. {om:giovanni-1:del-i-slut|De satt vid samma bord som du.|De satt vid Claudius bord den natten, och de har berättat om det för dig.} Ni lägger ut Mariannas papper på en lastpall och läser i ljuset från en ficklampa. Efter en timme går dörren upp. Det är Mariannas sista barn, som har hört att ni försöker utan hjälp, och som vill se vem som är så dum.",
         },
       ],
       notices: [
@@ -762,7 +812,7 @@ export const SLUTET: Story = {
           requires: [CAMARILLA_IV],
           outcomes: {
             auto: {
-              next: "ritualen",
+              next: "rosten",
               text: "Du står i salen med rustningarna när Sabbat anfaller Beacon Hill, och huset håller. Men prinsen har sett för mycket. När det är över låter han de sex riddarna övertala honom att lämna staden, och han reser utan att säga adjö. Camarillan har inget fäste i Boston längre. Men den har dig att tacka för att den kom ut ur kriget med huvudet kvar.",
               effects: [
                 { type: "flag", key: "boston.stod-med-prinsen", value: true },
@@ -778,7 +828,7 @@ export const SLUTET: Story = {
           requires: [SABBAT_IV],
           outcomes: {
             auto: {
-              next: "ritualen",
+              next: "rosten",
               text: "Du visar honom gränderna och källarna du har lärt dig i sjuttio år, och hans flockar går in. Men familjen har haft sjuttio år på sig också, och andarna i North End är fler än någon trodde. Anfallet går inte som Max har tänkt. När röken lägger sig har Sabbat förlorat tre av fyra flockar, och Max Lowell sitter i en bil på väg tillbaka till New York.",
               effects: [
                 { type: "flag", key: "boston.ledde-max", value: true },
@@ -793,7 +843,7 @@ export const SLUTET: Story = {
           intent: "Låta familjen överleva kriget, så att den kan hjälpa till med det som är värre.",
           outcomes: {
             auto: {
-              next: "ritualen",
+              next: "rosten",
               text: "Hank är nittio och ser ut som sextio, och han är fortfarande den som vet allt. Han tror dig inte första gången. Andra gången tror han dig, och familjen står redo i North End när Sabbat kommer. Det går inte som någon av de andra tänkt sig. När röken lägger sig sitter familjen Giovanni säkrare i Boston än någonsin, och både Sabbat och Camarillan har förlorat.",
               effects: [
                 { type: "flag", key: "boston.varnade-familjen", value: true },
@@ -808,7 +858,7 @@ export const SLUTET: Story = {
           intent: "Låta sekterna slåss om staden, och se till att staden finns kvar när de är klara.",
           outcomes: {
             auto: {
-              next: "ritualen",
+              next: "rosten",
               text: "Du går där andarna går, och där flockarna går, och du står mellan dem och dem som inte vet vad som händer: en sjuksköterska på väg hem, en familj i en bil, en präst som tror att det är gatugäng. Du räddar inte alla. Du räddar fler än någon av sekterna brydde sig om att räkna.",
               effects: [
                 { type: "flag", key: "boston.skyddade-folket", value: true },
@@ -827,6 +877,67 @@ export const SLUTET: Story = {
         },
       ],
     },
+    rosten: {
+      id: "rosten",
+      present: ["Cappadocius"],
+      text: "Natten före ritualen ringer telefonen i lagerhuset, och ingen har numret. Det knastrar på linjen som när någon talar från andra sidan ett hav. Sedan en röst, mycket gammal, som talar en grekiska ingen har talat på tusen år, och som du ändå förstår. Den säger att den har väntat i stormen sedan bomben föll. Den säger att den minns en trädgård, tolv munkar och en tom stol i mitten. Den frågar vem det är som tänker skicka den vidare, och om de vet vart.",
+      variants: [
+        {
+          when: [{ type: "legacy", key: "giovanni-1:del-i-slut" }],
+          text: "Natten före ritualen ringer telefonen i lagerhuset, och ingen har numret. Det knastrar på linjen som när någon talar från andra sidan ett hav. Sedan en röst, mycket gammal, och du har hört den förut: i en trädgård mellan tre klippor, natten då den blev ljus och föll. Den säger ditt namn, det du hade vid middagen. Den frågar om du fortfarande är maten, eller om du har blivit den som dukar.",
+        },
+      ],
+      choices: [
+        {
+          id: "svara",
+          label: "Svara honom ärligt: att du inte vet vart han ska.",
+          intent: "Ge den döde guden det ingen annan har gett honom, ett ärligt svar.",
+          outcomes: {
+            auto: {
+              next: "ritualen",
+              text: "Det blir tyst länge på linjen. Sedan skrattar han, ett torrt skratt som låter som sand i ett glas. Ingen av hans barn sa någonsin att de inte visste, säger han. Han ska inte göra det lätt för er. Men han ska inte ljuga för er heller.",
+              effects: [
+                { type: "flag", key: "boston.svarade-cappadocius", value: true },
+                { type: "legacy", key: "giovanni-4:svarade-cappadocius" },
+              ],
+            },
+          },
+        },
+        {
+          id: "fraga",
+          label: "Fråga honom vad han såg, natten då Augustus drack.",
+          intent: "Få veta det ingen av Isaks barn har vetat, innan han är borta för alltid.",
+          roll: { pool: ["attributes.perception", "abilities.occult"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "ritualen",
+              text: "Han berättar. Han såg ett ljus som inte var Guds och inte var hans eget, och han ville in i det, och Augustus stod i vägen. Han har inte hatat Augustus på fem hundra år. Han har hatat ljuset för att det inte ville ha honom. När han säger det förstår du vilka ord i Mariannas ritual som är fel, och hur de ska vändas.",
+              effects: [
+                { type: "flag", key: "boston.vet-ritualens-fel", value: true },
+                { type: "legacy", key: "giovanni-4:horde-cappadocius-ljus" },
+              ],
+            },
+            failure: {
+              next: "ritualen",
+              text: "Han börjar berätta, och det han säger är för mycket: färger utan namn, en tid som går baklänges. Du tappar luren. När du tar upp den är linjen död, och dina händer skakar till gryningen.",
+              effects: [{ type: "willpower", amount: -1 }],
+            },
+          },
+        },
+        {
+          id: "lagg-pa",
+          label: "Lägg på utan att säga något.",
+          intent: "Inte låta honom komma in i ditt huvud natten innan du ska skicka bort honom.",
+          outcomes: {
+            auto: {
+              next: "ritualen",
+              text: "Du lägger på. Telefonen ringer igen, och igen, tills Lorenzo drar ut sladden. Ingen av er säger något om det. Men alla vet nu att han vet var ni är.",
+              effects: [{ type: "flag", key: "boston.lade-pa-for-cappadocius", value: true }],
+            },
+          },
+        },
+      ],
+    },
     ritualen: {
       id: "ritualen",
       present: ["Cappadocius", "Danny Russo"],
@@ -838,6 +949,18 @@ export const SLUTET: Story = {
         },
       ],
       notices: [
+        {
+          when: [{ type: "flag", key: "boston.lade-pa-for-cappadocius" }],
+          text: "Han vet var ni är, och han vet att ni inte ville lyssna. Det känns i luften vid stadsgränsen som tryck före ett åskväder.",
+        },
+        {
+          when: [{ type: "flag", key: "boston.svarade-cappadocius" }],
+          text: "Han lovade att inte ljuga för er. Det är det enda löfte du har fått av en gud, och du vet inte om det är värt något.",
+        },
+        {
+          when: [{ type: "flag", key: "boston.vet-ritualens-fel" }],
+          text: "Du vet vilka ord i Mariannas ritual som är fel, efter samtalet i natt. Du säger dem rätt i telefonen, och de andra rättar sig efter dig. Fjättran kommer att hålla bättre än den annars hade gjort.",
+        },
         {
           when: [{ type: "flag", key: "boston.reginald" }],
           text: "Anden som ska ge honom fjättran är Reginald. Han har följt dig sedan 1929 och tror fortfarande att han är i skärselden. Han säger att det här är det sista han behöver göra innan han får gå vidare. Han ser glad ut.",
@@ -904,7 +1027,7 @@ export const SLUTET: Story = {
           outcomes: {
             auto: {
               next: "slutet",
-              text: "Hon har suttit vid samma bord som du för fem hundra år sedan, eller jagat samma familj lika länge. Hon säger att det är rättvist. När Cappadocius får fjättran försöker han riva sig loss, och han dödar henne för att komma fri. Men det är för sent. Orden är sagda, med en röst, och han är borta. Ni är en färre av Isaks barn.",
+              text: "Hedvig håller upp sina blå händer i lyktans sken, som hon gjorde vid middagen när hon inte visste var hon skulle göra av dem. Hon säger att det är rättvist, och att hon har väntat länge på att få göra något med dem. När Cappadocius får fjättran försöker han riva sig loss, och han dödar henne för att komma fri. Men det är för sent. Orden är sagda, med en röst, och han är borta. Hedvig är borta. Lorenzo ritar hennes händer på baksidan av ett kvitto och lägger det i fickan.",
               effects: [
                 { type: "flag", key: "boston.cappadocius-vilar", value: true },
                 { type: "legacy", key: "giovanni-4:en-av-isaks-barn-dog" },
@@ -999,7 +1122,7 @@ export const SLUTET: Story = {
             "Du ser inte längre de döda. Den som vakar över familjen Giovanni behöver kunna se dem.",
           outcomes: {
             auto: {
-              next: "END",
+              next: "bordet",
               text: "Du köper ett hus till, på andra sidan Charles River, och du sätter upp ett porträtt av dig själv i hallen, målat för länge sedan. Familjen vet var du bor. Du vet var familjen bor. Det är en sorts fred, den sorten som de gamla har. Krönikan är slut. Natten är det inte.",
               effects: [
                 { type: "flag", key: "boston.del4-slut", value: true },
@@ -1017,7 +1140,7 @@ export const SLUTET: Story = {
           intent: "Vila, som Cappadocius fick vila, och vakna i en värld som inte vet vem du var.",
           outcomes: {
             auto: {
-              next: "END",
+              next: "bordet",
               text: "Du väljer en kyrka som ingen använder längre och en grav som ingen besöker. Innan du lägger dig skriver du ett brev till den som väcker dig, om du blir väckt: om en bankett och en trädgård i Karpaterna, en brand i London, en grav i Egypten och en motorväg i Massachusetts. Du skriver att det inte fanns något öde, bara det man gjorde. Sedan lägger du dig. Krönikan är slut.",
               effects: [
                 { type: "flag", key: "boston.del4-slut", value: true },
@@ -1036,7 +1159,7 @@ export const SLUTET: Story = {
           roll: { pool: ["attributes.charisma", "abilities.etiquette"], difficulty: 8 },
           outcomes: {
             success: {
-              next: "END",
+              next: "bordet",
               text: "Stephano tar emot dig i S:t Leonard, av alla platser, med Mariannas sista barn vid sin sida. Han tror dig inte. Sedan ser han på det barnet, och han tror dig ändå. Ni skakar inte hand. Ni sitter vid samma bord, och ingen av er är maten. Det är fem hundra femtiofem år sent, och det är första gången. Krönikan är slut.",
               effects: [
                 { type: "flag", key: "boston.del4-slut", value: true },
@@ -1047,7 +1170,7 @@ export const SLUTET: Story = {
               ],
             },
             failure: {
-              next: "END",
+              next: "bordet",
               text: "Stephano lyssnar artigt och säger att han ska föra det vidare till Venedig. Han gör det. Svaret kommer aldrig. Men du var den som frågade, och det vet familjen nu. Krönikan är slut.",
               effects: [
                 { type: "flag", key: "boston.del4-slut", value: true },
@@ -1067,7 +1190,7 @@ export const SLUTET: Story = {
           roll: { pool: ["attributes.charisma", "abilities.etiquette"], difficulty: 6 },
           outcomes: {
             success: {
-              next: "END",
+              next: "bordet",
               text: "Stephano tar emot er i S:t Leonard. Det är Mariannas barn som talar först, med den äldre rösten från telefonen, och Stephano lyssnar som man lyssnar på någon som har sett något man själv aldrig kommer att se. Ni skakar inte hand. Ni sitter vid samma bord, och ingen av er är maten. Det är första gången. Krönikan är slut.",
               effects: [
                 { type: "flag", key: "boston.del4-slut", value: true },
@@ -1078,7 +1201,7 @@ export const SLUTET: Story = {
               ],
             },
             failure: {
-              next: "END",
+              next: "bordet",
               text: "Stephano lyssnar på Mariannas barn och säger att familjen inte tar emot villkor från sina egna. Men han säger det utan att höja rösten, och han ser inte på dig när han säger det. Det är början på något, eller slutet. Krönikan är slut.",
               effects: [
                 { type: "flag", key: "boston.del4-slut", value: true },
@@ -1098,7 +1221,7 @@ export const SLUTET: Story = {
             "{om:giovanni-1:del-i-slut|Se platsen där banketten hölls, en sista gång.|Gå i fotspåren efter dem som satt vid bordet, och se det de har berättat om.}",
           outcomes: {
             auto: {
-              next: "END",
+              next: "bordet",
               text: "Herresätet tre timmar in i skogen är en ruin nu, och skogen har vuxit in i salen där tretton gäster en gång satt till bords. Värdshuset Röda lammet nedanför passet är ett pensionat för vandrare. {om:giovanni-1:del-i-slut|Du tar ett rum för en natt och sitter i fönstret och ser på bergen. Du minns vad du åt den kvällen, innan du förstod vad du var bjuden på.|Värdinnan är ättling till en värd som hette Sigismund, säger hon, och hon visar dig utan att du frågar var den långa bordsskivan stod och vilken stol som alltid var dukad för en till. Du har aldrig varit här. Ändå vet du var du ska sätta dig.} Krönikan är slut.",
               effects: [
                 { type: "flag", key: "boston.del4-slut", value: true },
@@ -1109,6 +1232,112 @@ export const SLUTET: Story = {
               ],
             },
           },
+        },
+      ],
+    },
+    bordet: {
+      id: "bordet",
+      text: "Om någon en gång frågar dig vem som satt vid bordet, och vad de gjorde sedan, är det här vad du berättar. Inte allt. Det som stannade.",
+      notices: [
+        {
+          when: [{ type: "legacy", key: "giovanni-1:bad-for-gasterna" }],
+          text: "Vid bordet i Karpaterna bad du för de andra gästerna, när det inte längre fanns något att vinna på det.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:raddade-clement" }],
+          text: "Du ropade broder Clements namn när riddarna kom, och han levde.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:clement-dog" }],
+          text: "Broder Clement, som var den ende som varnade er, dog vid en grop i vägen en timme från klostret.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:forintade-jadviga" }],
+          text: "Lady Jadviga Almanov var den första du förintade. Hardestadt bad om det, och du gjorde det.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:viskade-ett-namn-i-agget" }],
+          text: "Du viskade ett namn mot ett ägg i Hardestadts källare. Durga Syn frågade aldrig, men hon glömde det inte.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:stannade-hos-marianna" }],
+          text: "Natten då Cappadocius föll stod du kvar hos Marianna i trädgården tills gryningen.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-2:delade-vaulderien" }],
+          text: "I Svarta klostret drack du ur Sabbats skål, och några av dem kallar dig fortfarande syster eller bror.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-2:lat-mallottes-hus-brinna" }],
+          text: "Du lät Mallottes hus brinna, och elden tog en stad.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-2:raddade-rose" }],
+          text: "Rose levde efter branden, för att du var där när hon behövde det.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-2:lamnade-rose" }],
+          text: "Du lämnade Rose vid Ludgate. Hon klarade sig ändå, utan dig.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-2:ansiktet-pa-gobelangen" }],
+          text: "I ett valv under Lombard Street såg du ditt eget ansikte i en väv som var äldre än du.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-3:valerius-foll" }],
+          text: "Valerius föll natten då Sabbat kom till London, och du var inte där han stod.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-3:vann-edmund-fri" }],
+          text: "I Eldhovet vann du en slav fri över ett schackbräde. Han hette Edmund.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-3:lamnade-marianna-i-buren" }],
+          text: "Du lämnade Marianna i en bur vid en tron i Egypten och gick till graven utan henne.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-3:marianna-krossade-tavlan" }],
+          text: "Marianna krossade tavlan i graven under Lasarus kyrka, och du lät henne göra det.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-3:rorde-vid-claudius" }],
+          text: "Du rörde vid det som fanns kvar av Claudius Giovanni, och han föll till damm.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-4:berattade-for-nora" }],
+          text: "Du sa sanningen till en sömmerska på ett sjukhus i Boston, och hon frågade om du skulle komma tillbaka.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-4:avtal-med-andreas" }],
+          text: "Du köpte trettio år av Andreas Giovanni, och betalade med din frånvaro.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-4:forintade-andreas" }],
+          text: "Andreas Giovanni dog i S:t Leonards kyrka 1972, och det var du som gjorde det.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-4:nora-kom-for-medaljongens-skull" }],
+          text: "Nora frågade om du kom till sjukhuset för hennes skull eller för porträttets. Du svarade.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-4:var-fjattran" }],
+          text: "Vid stadsgränsen var det du som bar fjättran.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-4:mariannas-barn-bar-fjattran" }],
+          text: "Mariannas sista barn bar fjättran, och rösten som kom tillbaka i telefonen var äldre.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-4:en-av-isaks-barn-dog" }],
+          text: "Hedvig, färgerskan med de blå händerna, bar fjättran och kom aldrig hem från vägen.",
+        },
+      ],
+      choices: [
+        {
+          id: "stang",
+          label: "Stäng boken.",
+          intent: "Låta det som hände vara det som hände.",
+          outcomes: { auto: { next: "END" } },
         },
       ],
     },

@@ -106,6 +106,38 @@ export const BORGEN: Story = {
             },
           },
         },
+        {
+          id: "tala",
+          label: "Vänd ryggen mot strålen och tala med de andra i halmen.",
+          intent: "Höra vilka som lever, och låta dem höra att du gör det.",
+          outcomes: {
+            auto: {
+              next: "forhoret",
+              text: "Ni talar lågt, i mörkret längst från gluggen. Någon gråter, någon ber, och någon frågar om du vet vad ni har blivit. Du vet inte. Men när strålen bleknar en bit ovanför era huvuden har ni lärt er varandras namn, och det är mer än vakterna vet.",
+              effects: [
+                { type: "flag", key: "karpaterna.talade-i-cellen", value: true },
+                { type: "legacy", key: "giovanni-1:talade-i-cellen" },
+              ],
+            },
+          },
+        },
+        {
+          id: "rakna",
+          label: "Följ strålens väg på väggen och räkna stenarna den passerar.",
+          intent: "Veta åt vilket håll gluggen vetter, och hur länge dagen varar här nere.",
+          roll: { pool: ["attributes.wits", "abilities.survival"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "forhoret",
+              text: "Strålen går snett, från höger till vänster, och den når aldrig golvet. Gluggen vetter mot öster, mot passet. Om du någon gång kommer ut härifrån vet du åt vilket håll vägen ner går.",
+              effects: [{ type: "legacy", key: "giovanni-1:visste-vagen-fran-borgen" }],
+            },
+            failure: {
+              next: "forhoret",
+              text: "Du räknar tills siffrorna blir till ingenting, och strålen kommer närmare medan du räknar. Till slut blundar du bara och väntar.",
+            },
+          },
+        },
       ],
     },
     forhoret: {
@@ -217,6 +249,10 @@ export const BORGEN: Story = {
       text: "Till sist kedjas alla fångar fast i tortyrkammaren. ”Gamla mor”, säger Hardestadt till en gammal kvinna i hörnet, ”vad säger du om det här packet?” Hon går från fånge till fånge och muttrar på ett språk du inte förstår. ”Vet den lilla något om en sammansvärjning mot kappadociern? Säg sanningen till gamla Durga Syn, min duva.” Hon rispar din kind med en nagel och smakar på blodet.",
       notices: [
         {
+          when: [{ type: "flag", key: "karpaterna.talade-i-cellen" }],
+          text: "De andra fångarna ser på dig när Durga Syn kommer in. Ni lärde er varandras namn i halmen, och nu väntar de på att du ska säga något. Du säger ingenting. Det är också ett svar.",
+        },
+        {
           when: [{ type: "flag", key: "karpaterna.skyddade-medfangar" }],
           text: "Durga Syn stannar längre framför dig än framför de andra. Hon har sett vem som bad för de andra fångarna, och hon nickar för sig själv.",
         },
@@ -240,6 +276,35 @@ export const BORGEN: Story = {
             auto: {
               next: "radslaget",
               text: "”Ingen av dina små kycklingar är en tupp, min unge jätte”, säger hon. ”De vet ingenting om vår värld. De förstår inte ens att de har kläckts på nytt.”",
+            },
+          },
+        },
+        {
+          id: "namnet",
+          label: "Säg ditt namn till henne innan hon frågar.",
+          intent: "Inte vara en av packet, utan någon hon måste minnas.",
+          outcomes: {
+            auto: {
+              next: "radslaget",
+              text: "Hon stannar med nageln en tum från din kind. Sedan upprepar hon namnet, långsamt, som om hon smakade på det. ”Den här vet vad den heter”, säger hon till Hardestadt. ”Det är mer än de flesta vet en sådan natt.” Hon rispar dig ändå.",
+              effects: [{ type: "legacy", key: "giovanni-1:sa-namnet-till-durga" }],
+            },
+          },
+        },
+        {
+          id: "vand",
+          label: "Vänd bort ansiktet när nageln kommer.",
+          intent: "Inte låta henne smaka på dig.",
+          roll: { pool: ["attributes.dexterity", "abilities.athletics"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "radslaget",
+              text: "Du rycker undan, och nageln träffar luft. Vakterna skrattar. Durga Syn skrattar också, högst av alla, och sedan tar hon blod från din axel i stället, långsamt, så att alla ser.",
+            },
+            failure: {
+              next: "radslaget",
+              text: "Du rycker undan, men kedjan är för kort. Nageln går djupare än den behövde, och hon ser på dig medan hon smakar, som om du hade förolämpat henne.",
+              effects: [{ type: "blood", amount: -1 }],
             },
           },
         },
@@ -292,6 +357,33 @@ export const BORGEN: Story = {
             },
           },
         },
+        {
+          id: "vagra",
+          label: "Vägra kyssa ägget, och se henne i ögonen medan du gör det.",
+          intent: "Inte låta en gammal kvinnas trolldom bestämma över dig, vad det än kostar.",
+          outcomes: {
+            auto: {
+              next: "anatema",
+              text: "Hon håller ägget framför dig länge. Sedan skrattar hon, ett torrt, glatt skratt. ”Där har vi en tupp i alla fall”, säger hon. ”Min tupp.” Hon knäcker ägget ändå. Det som rinner ut är blod, och hon säger att det räcker att du såg på.",
+              effects: [{ type: "legacy", key: "giovanni-1:vagrade-agget" }],
+            },
+          },
+        },
+        {
+          id: "viska",
+          label: "Kyss ägget, och viska ett namn mot skalet.",
+          intent: "Ge henne något mer än hon bad om, och se vad hon gör med det.",
+          outcomes: {
+            auto: {
+              next: "anatema",
+              text: "Du viskar namnet på någon du älskade när du levde. Hon hör det. Hon lägger ägget mot sitt eget öra, som om hon lyssnade efter något inuti det, och sedan knäcker hon det. ”Det namnet ska jag fråga dig om en annan gång”, säger hon. Ingen annan hörde.",
+              effects: [
+                { type: "legacy", key: "giovanni-1:durga-syns-agg" },
+                { type: "legacy", key: "giovanni-1:viskade-ett-namn-i-agget" },
+              ],
+            },
+          },
+        },
       ],
     },
     anatema: {
@@ -310,6 +402,22 @@ export const BORGEN: Story = {
               effects: [
                 { type: "condition", kind: "chained", on: false },
                 { type: "blood", amount: 5 },
+              ],
+            },
+          },
+        },
+        {
+          id: "fraga-durga",
+          label: "Ropa efter Durga Syn innan dörren stängs, och fråga vad hon vill att du ska berätta.",
+          intent: "Veta vad den gamla kvinnan egentligen vill med dig.",
+          outcomes: {
+            auto: {
+              next: "roderigo",
+              text: "Hon stannar i dörren, med ryggen mot dig. ”Vem som satt till bords”, säger hon. ”Och vem som reste sig.” Sedan är hon borta, och det dröjer innan Roderigo kommer in med nycklarna. Skålen han har med sig har de andra redan druckit ur; det som är kvar räcker inte långt.",
+              effects: [
+                { type: "condition", kind: "chained", on: false },
+
+                { type: "legacy", key: "giovanni-1:fragade-durga-vad-hon-ville" },
               ],
             },
           },
@@ -423,6 +531,33 @@ export const LEJONET: Story = {
             },
           },
         },
+        {
+          id: "fraga",
+          label: "Fråga honom varför just hon.",
+          intent: "Få honom att säga det han inte säger: vad Jadviga vet som han vill tysta.",
+          outcomes: {
+            auto: {
+              next: "stratrovarna",
+              text: "Han ser på dig för första gången den natten. ”För att hon kommer att förstå vad ni är innan ni själva gör det”, säger han. ”Och för att hon har sett mig be om något.” Sedan vänder han sig bort, och du vet att du har fått veta mer än han tänkt.",
+              effects: [
+                { type: "legacy", key: "giovanni-1:fick-order-om-jadviga" },
+                { type: "legacy", key: "giovanni-1:fragade-hardestadt-om-jadviga" },
+              ],
+            },
+          },
+        },
+        {
+          id: "tiga",
+          label: "Svara inte. Låt honom se att du hörde.",
+          intent: "Inte lova något du inte vet om du vill hålla.",
+          outcomes: {
+            auto: {
+              next: "stratrovarna",
+              text: "Du säger ingenting, och du nickar inte. Hardestadt väntar ett ögonblick för länge. Sedan går han tillbaka till de andra, och du ser att han säger något till Fanchon, som ser på dig.",
+              effects: [{ type: "legacy", key: "giovanni-1:lovade-inte-hardestadt" }],
+            },
+          },
+        },
       ],
     },
     stratrovarna: {
@@ -443,6 +578,30 @@ export const LEJONET: Story = {
             failure: {
               next: "fangen",
               text: "Du är starkare än de, men du vet inte hur man använder det än. Roderigo får göra det mesta. En av dem ligger kvar och lever.",
+            },
+          },
+        },
+        {
+          id: "visa",
+          label: "Öppna luckan och låt dem se vad som sitter i vagnen.",
+          intent: "Skrämma dem på flykt utan att röra dem.",
+          outcomes: {
+            auto: {
+              next: "fangen",
+              text: "Du lutar dig ut i lyktans sken och låter dem se dina ögon och dina tänder. Det räcker. Fem av dem springer in i skogen och korsar sig medan de springer. Den sjätte snubblar på trädet och blir liggande, för rädd för att resa sig.",
+              effects: [{ type: "legacy", key: "giovanni-1:skramde-stratrovarna" }],
+            },
+          },
+        },
+        {
+          id: "kopa",
+          label: "Kasta ut en börs till dem och be Roderigo köra runt trädet.",
+          intent: "Inte spilla blod en natt du inte vet vad blod gör med dig.",
+          outcomes: {
+            auto: {
+              next: "fangen",
+              text: "De tar börsen och skrattar, och Roderigo kör runt trädet genom diket. En av dem springer efter vagnen för att få mer, och han hinner nästan fram innan Roderigo drar in honom genom luckan och lägger honom på golvet framför dig.",
+              effects: [{ type: "legacy", key: "giovanni-1:kopte-sig-fri" }],
             },
           },
         },
@@ -507,6 +666,29 @@ export const LEJONET: Story = {
             },
           },
         },
+        {
+          id: "geppen",
+          label: "Gå till Geppen vid pulpeten och fråga vem han skriver åt.",
+          intent: "Veta vem som lyssnar i värdshuset innan konspiratörerna kommer ner.",
+          roll: { pool: ["attributes.manipulation", "abilities.etiquette"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "konspiratorerna",
+              text: "Han lägger ner pennan. Han skriver åt den som äger värdshuset, säger han, och den som äger värdshuset äger också gästerna. Sedan visar han dig, utan ett ord till, vilken trappa man kommer ner för och vilket fönster som inte går att öppna inifrån.",
+              effects: [
+                { type: "move", place: "lejonet", reason: "travel", note: "Roderigo körde dig hit." },
+                { type: "legacy", key: "giovanni-1:talade-med-geppen" },
+              ],
+            },
+            failure: {
+              next: "konspiratorerna",
+              text: "Han ser på dig som på en fläck i boken och skriver vidare. När du vänder dig om står de redan i trappan och ser på dig.",
+              effects: [
+                { type: "move", place: "lejonet", reason: "travel", note: "Roderigo körde dig hit." },
+              ],
+            },
+          },
+        },
       ],
     },
     konspiratorerna: {
@@ -563,6 +745,31 @@ export const LEJONET: Story = {
               next: "planen",
               text: "Det blir tyst. Sedan skrattar Claudius, högt. ”Hardestadt skickar mina egna barn att spionera på mig! Då ska ni få något att berätta för honom.”",
               effects: [{ type: "legacy", key: "giovanni-1:sa-sanningen-till-claudius" }],
+            },
+          },
+        },
+        {
+          id: "auspex",
+          label: "Se på din skapare med det nya i ögonen, det ingen har förklarat.",
+          intent: "Läsa vad Claudius egentligen vill med er, innan du svarar.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: 1 }],
+          roll: { pool: ["attributes.perception", "disciplines.auspex"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "planen",
+              text: "Färgerna kommer utan att du ber om dem. Kring Claudius brinner något grönt och smalt, som en låga som inte vill bli sedd. Han är inte arg på er. Han är rädd för en enda sak, och det är inte Hardestadt.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:lejonet-konspiratorerna-auspex" },
+              ],
+            },
+            failure: {
+              next: "planen",
+              text: "Det kommer för mycket på en gång: ljuset från lampan, lukten av Lothars ärr, ljudet av blodet i hans hals. Du blundar och tar stöd mot bordet. Claudius ser det, och han ler som en lärare ler åt en elev som har läst i förväg.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "willpower", amount: -1 },
+              ],
             },
           },
         },
@@ -662,6 +869,30 @@ export const LEJONET: Story = {
               effects: [
                 { type: "fate", ensemble: "middagen", member: "clement", fate: "dead" },
                 { type: "legacy", key: "giovanni-1:flydde-elden" },
+              ],
+            },
+          },
+        },
+        {
+          id: "clement",
+          label: "Ropa Clements namn och påminn honom om Röda lammet.",
+          intent: "Få honom att tveka, och kanske rädda honom från det som kommer.",
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "klostret",
+              text: "Han hör sitt namn och stannar mitt i ett rop. Du säger att du minns honom från Röda lammet, att han var den ende som varnade er. Han sänker handen med stenen. En av riddarna ser det och drar honom bakåt, ut ur striden, och de rider. Du vet inte vart. Men han lever, och han vet att någon av er mindes honom.",
+              effects: [
+                { type: "fate", ensemble: "middagen", member: "clement", fate: "alive" },
+                { type: "legacy", key: "giovanni-1:raddade-clement" },
+              ],
+            },
+            failure: {
+              next: "klostret",
+              text: "Han hör sitt namn och stannar, och i det ögonblicket når en riddare honom bakifrån i tron att han har gått över till er. Clement faller utan att förstå varför. Det sista han ser är dig.",
+              effects: [
+                { type: "fate", ensemble: "middagen", member: "clement", fate: "dead" },
+                { type: "legacy", key: "giovanni-1:clement-dog" },
               ],
             },
           },

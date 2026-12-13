@@ -73,6 +73,28 @@ export const KLOSTRET: Story = {
             },
           },
         },
+        {
+          id: "obfuscate",
+          label: "Låt blicken glida förbi dig, och se rummet innan rummet ser dig.",
+          intent: "Veta vem som ser på vem i salen, innan Meridie presenterar dig.",
+          requires: [{ type: "trait", ref: "disciplines.obfuscate", min: 1 }],
+          roll: { pool: ["attributes.wits", "disciplines.obfuscate"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "bytet",
+              text: "Du står kvar i dörren och ingen ser dig. Du ser Melisande se på Julian, Frazier se på boken, och Vadislava se på det tomma stället där du står, som om hon känner lukten av något hon inte kan se. När Meridie vänder sig om står du plötsligt bredvid henne.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:klostret-salen-obfuscate" },
+              ],
+            },
+            failure: {
+              next: "bytet",
+              text: "Det fungerar i tre andetag. Sedan säger Theron högt: Det luktar nyfiken. Hela salen ser på dig, och nu vet de att du är en som gömmer sig.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
       ],
     },
     bytet: {

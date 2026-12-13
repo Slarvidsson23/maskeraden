@@ -112,6 +112,29 @@ export const SJUKHUSET: Story = {
             },
           },
         },
+        {
+          id: "dominate",
+          label: "Säg åt doktor Abbott att han redan har en underskrift.",
+          intent: "Slippa ljuga på papper, och ta risken att han minns det fel.",
+          requires: [{ type: "trait", ref: "disciplines.dominate", min: 1 }],
+          themes: ["compulsion"],
+          roll: { pool: ["attributes.manipulation", "disciplines.dominate"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "vaknar",
+              text: "Han ser i journalen och nickar, som om namnet redan stod där. Han går vidare till nästa säng. Någon kommer att hitta den tomma raden om en vecka och undra.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:sjukhuset-avdelningen-dominate" },
+              ],
+            },
+            failure: {
+              next: "vaknar",
+              text: "Han ser på dig och sedan på journalen, och han skakar på huvudet som någon som skakar av sig en dröm. Han frågar igen, lite högre, och nattsköterskan ser upp.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
       ],
     },
     vaknar: {
@@ -328,6 +351,31 @@ export const MASSAN: Story = {
                 { type: "flag", key: "boston.nora-ghoul", value: true },
                 { type: "flag", key: "boston.reginald", value: true },
                 { type: "legacy", key: "giovanni-4:talade-med-reginald" },
+              ],
+            },
+          },
+        },
+        {
+          id: "auspex",
+          label: "Se kalken som en sak, och vad som är i den.",
+          intent: "Veta vad Andreas ger dem innan någon har druckit.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: 1 }],
+          roll: { pool: ["attributes.perception", "disciplines.auspex"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "trappan",
+              text: "Vinet är vin. Men under vinet finns något tjockt och gammalt som rör sig mot ljuset, och det är inte Andreas eget. Det har gått genom fler än en innan det kom hit.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:massan-kyrkan-auspex" },
+              ],
+            },
+            failure: {
+              next: "trappan",
+              text: "Du ser in i kalken och kalken ser tillbaka. Det är bara ett ögonblick. Sedan har den första redan druckit.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "willpower", amount: -1 },
               ],
             },
           },
@@ -671,6 +719,28 @@ export const RODA_MATTAN: Story = {
             },
           },
         },
+        {
+          id: "obfuscate",
+          label: "Sätt dig vid baren bredvid familjens tjänare utan att de märker dig.",
+          intent: "Höra vad de har blivit lovade innan de tar klubben.",
+          requires: [{ type: "trait", ref: "disciplines.obfuscate", min: 1 }],
+          roll: { pool: ["attributes.wits", "disciplines.obfuscate"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "razzian",
+              text: "Ingen ser dig. Du hör den ena säga att herr Giovanni har lovat dem var sin bil, och den andra skratta åt att hon tror på det. Du hör också när de ska slå till.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:roda_mattan-klubben-obfuscate" },
+              ],
+            },
+            failure: {
+              next: "razzian",
+              text: "Ingen ser dig tills bartendern ställer fram ett glas åt dig utan att du har beställt. Han ser rakt på dig och säger högt: Det vanliga? Familjens tjänare vänder sig om.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
       ],
     },
     razzian: {
@@ -898,6 +968,54 @@ export const BANKEN: Story = {
             },
           },
         },
+        {
+          id: "dominate",
+          label: "Sök upp en av familjens nya tjänare och säg åt honom att sova över mötet.",
+          intent: "Ta ett gevär ur mötet utan att någon vet varför det fattades.",
+          requires: [{ type: "trait", ref: "disciplines.dominate", min: 1 }],
+          themes: ["compulsion"],
+          roll: { pool: ["attributes.manipulation", "disciplines.dominate"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "kvallen",
+              text: "Han lägger sig på sin säng i North End mitt på eftermiddagen och sover till kvällen. Mötet blir ett gevär kortare. Det räcker inte för att stoppa det, men Feng Lin hinner ut genom köksdörren.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:banken-natten-dominate" },
+              ],
+            },
+            failure: {
+              next: "kvallen",
+              text: "Han lyssnar, och sedan gör han det blodet i honom säger, och det är Andreas blod. Han berättar för Hank att någon försökte. Familjen vet att det finns en av de gamla som lägger sig i.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
+        {
+          id: "nora",
+          label: "Hitta Nora i natt, innan hon tar på sig kappan och går till banken.",
+          risk: "{om:boston.avtal-andreas|Det bryter avtalet med Andreas.|}",
+          intent:
+            "Hålla henne utanför det familjen har bett henne göra, utan att bryta det Andreas har lagt i henne.",
+          requires: [NORA_GHOUL],
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "kvallen",
+              text: "Hon sitter vid symaskinen med pistolen i knät och syr på en knapp som redan sitter fast. Du säger inte åt henne att stanna. Du frågar vad hennes mor skulle säga. Hon gråter, och sedan lägger hon pistolen i sylådan och stänger den. Hon säger till familjen att hon var sjuk. Andreas låtsas tro henne.",
+              effects: [
+                { type: "flag", key: "boston.nora-stannade-hemma", value: true },
+                { type: "flag", key: "boston.avtal-brutet", value: true },
+                { type: "legacy", key: "giovanni-4:holl-nora-fran-banken" },
+              ],
+            },
+            failure: {
+              next: "kvallen",
+              text: "Hon lyssnar, och hon nickar, och sedan säger hon att herr Giovanni behöver henne. Hon går. Du står kvar i hennes rum och ser på den lediga stolen vid symaskinen.",
+              effects: [{ type: "flag", key: "boston.nora-gick-till-banken", value: true }],
+            },
+          },
+        },
       ],
     },
     kvallen: {
@@ -915,6 +1033,14 @@ export const BANKEN: Story = {
         },
       ],
       notices: [
+        {
+          when: [{ type: "flag", key: "boston.nora-gick-till-banken" }],
+          text: "Nora var där. Hon sköt inte, säger Hank, hon stod bara i dörren med pistolen. Men hon var där, och familjen räknar det.",
+        },
+        {
+          when: [{ type: "flag", key: "boston.nora-stannade-hemma" }],
+          text: "Nora var inte på Columbia Trust. Hank säger det utan att se på dig: den lilla sömmerskan var sjuk. Han säger det som någon som vet att det inte var sant.",
+        },
         {
           when: [
             { type: "flag", key: "boston.motet-sker" },
