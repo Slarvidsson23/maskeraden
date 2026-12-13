@@ -53,7 +53,7 @@ export const KLOSTRET: Story = {
     salen: {
       id: "salen",
       present: AELDSTE,
-      text: "En ghoul tar din kappa och Meridie leder in dig i stora salen. Elden i den öppna spisen ger det mesta av ljuset, och mellan ljuspölarna är skuggorna djupa. Slitna men praktfulla gobelänger visar Ester och Ahasveros. Möblerna kommer från tre sekler. Lady Melisande slår upp sin solfjäder och betraktar er över kanten. Master Frazier, en väldig man med grått lockigt skägg, stoppar ett finger i boken han läser. Intisar reser sig långsamt från kuddarna. Ur skuggorna bakom henne glider Veradis fram, med ett ansikte som inte röjer något. Theron rusar in som en storm, kastar sig baklänges på en stol och stirrar på er med utstående ögon: ”Vilka är de här dårarna?” Från gården hörs hovar och en snuskig visa, och jaktsällskapet kommer in: Lord Alexandre i nattblått, Julian Sanders som genast kysser handen på närmaste dam, Vadislava som stannar i dörröppningen med ögon som flinta, och Haakon i bondkläder. Meridie vänder sig till er. ”Som jag sa: den som är av vårt slag på den här vägen har bara ett mål. Välkommen till Svarta klostret.”",
+      text: "En ghoul tar din kappa och Meridie leder in dig i stora salen. Elden i den öppna spisen ger det mesta av ljuset, och mellan ljuspölarna är skuggorna djupa. Slitna men praktfulla gobelänger visar Ester och Ahasveros. Möblerna kommer från tre sekler. Lady Melisande slår upp sin solfjäder och betraktar dig över kanten. Master Frazier, en väldig man med grått lockigt skägg, stoppar ett finger i boken han läser. Intisar reser sig långsamt från kuddarna. Ur skuggorna bakom henne glider Veradis fram, med ett ansikte som inte röjer något. Theron rusar in som en storm, kastar sig baklänges på en stol och stirrar på dig med utstående ögon: ”Vem är den här dåren?” Från gården hörs hovar och en snuskig visa, och jaktsällskapet kommer in: Lord Alexandre i nattblått, Julian Sanders som genast kysser handen på närmaste dam, Vadislava som stannar i dörröppningen med ögon som flinta, och Haakon i bondkläder. Meridie vänder sig till dig. ”Som jag sa: den som är av vårt slag på den här vägen har bara ett mål. Välkommen till Svarta klostret.”",
       choices: [
         {
           id: "lyssna",
@@ -265,7 +265,7 @@ export const KLOSTRET: Story = {
     provningen: {
       id: "provningen",
       exclusive: true,
-      text: "Det är inte du som väljer vem. En av de äldste har sett på dig sedan första natten och vet vad hen vill pröva.",
+      text: "Det är inte du som väljer vem. En av de äldste har sett på dig sedan första natten och vet redan vad som ska prövas.",
       choices: [
         {
           id: "frazier",
@@ -1354,7 +1354,7 @@ export const KLOSTRET: Story = {
     "frazier-bekannelse": {
       id: "frazier-bekannelse",
       present: ["Master Frazier", "Lord Alexandre", "Lady Meridie de Chancie"],
-      text: "Frazier hittas i sin kammare. Han får välja: berätta själv, eller bli tvingad. Han spelar oskyldig med högfärd och är nära att provocera fram en duell med Alexandre, tills ni berättar att ni vet att Ambrogino var här och hur ni fick veta det. Då bugar han ironiskt. ”Väl spelat, mina vänner. Jag får visst söka annan sysselsättning.” Ambrogino kom en natt före er, för att fråga Lord Mendel; Milanos Nosferatu hade sålt hans namn för vissa priser. Han fick också ”inbjudan” att stanna, och blev kolerisk. Frazier erbjöd honom sina tjänster mot fördelar för sitt eget handelshus. Ambrogino bar skrifter på kaldeiska, och Frazier släppte in honom i biblioteket medan de andra var vid Vaulderien. Sedan kom ni, och Frazier fick en liten bonus för att hålla er sysselsatta. ”Han vet att ni förföljer honom, och ni kom mycket närmare än han tyckte om. Vart han for vet jag inte.”",
+      text: "Frazier hittas i sin kammare. Han får välja: berätta själv, eller bli tvingad. Han spelar oskyldig med högfärd och är nära att provocera fram en duell med Alexandre, tills ni berättar att ni vet att Ambrogino var här och hur ni fick veta det. Då bugar han ironiskt. ”Väl spelat, mina vänner. Jag får visst söka annan sysselsättning.” Ambrogino kom en natt före dig, för att fråga Lord Mendel; Milanos Nosferatu hade sålt hans namn för vissa priser. Han fick också ”inbjudan” att stanna, och blev kolerisk. Frazier erbjöd honom sina tjänster mot fördelar för sitt eget handelshus. Ambrogino bar skrifter på kaldeiska, och Frazier släppte in honom i biblioteket medan de andra var vid Vaulderien. Sedan kom du, och Frazier fick en liten bonus för att hålla dig sysselsatt. ”Han vet att ni förföljer honom, och ni kom mycket närmare än han tyckte om. Vart han for vet jag inte.”",
       choices: [
         {
           id: "duell",

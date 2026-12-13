@@ -381,7 +381,7 @@ export const LEJONET: Story = {
     ordern: {
       id: "ordern",
       present: ["Hardestadt", "Rafael de Corazón", "Roderigo"],
-      text: "Kartrummet är fullt av handelsvägar och gränser som inte står på någon människas karta. ”Ni är små, omogna och naiva”, säger Hardestadt. ”Men ni ska till Lejonets värdshus, där de fredlösa gömmer sig. Anfall inte. Be att de tar er tillbaka. Säg att ni rymde genom att ta Roderigo, och att han lyder er. Låt dem inte döda honom. Ta reda på när de tänker slå mot Japheth, och berätta det för mig.” Rafael kliver fram och talar om Maskeraden med sin vackra röst: människorna får aldrig veta. Inte för er skull, utan för allas.",
+      text: "Kartrummet är fullt av handelsvägar och gränser som inte står på någon människas karta. ”Du är liten, omogen och naiv, och de andra som lever efter natten i herresätet är inte bättre”, säger Hardestadt. ”Men du ska till Lejonets värdshus, där de fredlösa gömmer sig. Anfall inte. Be att de tar tillbaka dig. Säg att du rymde genom att ta Roderigo, och att han lyder dig. Låt dem inte döda honom. Ta reda på när de tänker slå mot Japheth, och berätta det för mig.” Rafael kliver fram och talar om Maskeraden med sin vackra röst: människorna får aldrig veta. Inte för er skull, utan för allas.",
       choices: [
         {
           id: "lyda",
@@ -512,11 +512,11 @@ export const LEJONET: Story = {
     konspiratorerna: {
       id: "konspiratorerna",
       present: ["Claudius Giovanni", "Lothar", "din skapare"],
-      text: "De kommer ner från övervåningen en efter en, och den sista är din skapare. Claudius ser på er som på hundar som har sprungit hem. ”Ni rymde?” Lothar står bakom honom. Ärret i hans ansikte drar när han ser Roderigo.",
+      text: "De kommer ner från övervåningen en efter en, och den sista är din skapare. Claudius ser på dig som på en hund som har sprungit hem. ”Du rymde?” Lothar står bakom honom. Ärret i hans ansikte drar när han ser Roderigo.",
       choices: [
         {
           id: "ljuga",
-          label: "Säg att ni rymde och tog Roderigo, och att han nu lyder er.",
+          label: "Säg att du rymde och tog Roderigo, och att han nu lyder dig.",
           intent: "Göra som Hardestadt sa.",
           roll: { pool: ["attributes.manipulation", "abilities.subterfuge"], difficulty: 7 },
           outcomes: {

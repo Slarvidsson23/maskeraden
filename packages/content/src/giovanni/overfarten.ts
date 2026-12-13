@@ -292,7 +292,7 @@ export const OVERFARTEN: Story = {
     vagnen: {
       id: "vagnen",
       present: ["Lester Vance"],
-      text: "Vances ghouler, Iago och Gretchen, gör er det bekvämt. Han är ett trevligt resesällskap och erbjuder sig att visa dig London när hans ärende är klart; han nämner värdshuset Rosewood vid Piazza. Strax före gryningen drar han för luckorna. En efter en somnar ni. Du vaknar av middagssolen som silar in genom luckorna och sveder huden. Dörren står öppen. Starka händer drar ut Vance i ljuset, och han tar eld.",
+      text: "Vances ghouler, Iago och Gretchen, gör det bekvämt åt er båda. Han är ett trevligt resesällskap och erbjuder sig att visa dig London när hans ärende är klart; han nämner värdshuset Rosewood vid Piazza. Strax före gryningen drar han för luckorna. Vance somnar först, sedan du. Du vaknar av middagssolen som silar in genom luckorna och sveder huden. Dörren står öppen. Starka händer drar ut Vance i ljuset, och han tar eld.",
       choices: [
         {
           id: "hjalpa",
@@ -394,7 +394,7 @@ export const OVERFARTEN: Story = {
     },
     londonvagen: {
       id: "londonvagen",
-      text: "Det är många mil kvar till London. Du rider genom natten och når staden tre timmar före gryningen. Vance nämnde ett värdshus. Det är det enda namn du har.",
+      text: "Det är många mil kvar till London. Du tar en av hästarna som betar vid diket, rider barbacka genom natten och når staden tre timmar före gryningen. Vance nämnde ett värdshus. Det är det enda namn du har.",
       choices: [
         {
           id: "rosewood",

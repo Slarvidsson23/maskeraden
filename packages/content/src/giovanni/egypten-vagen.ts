@@ -799,7 +799,7 @@ export const ALEXANDRIA: Story = {
           outcomes: {
             success: {
               next: "END",
-              text: "De stämmer. Korset, trappan i hörnet och korsvägen där fyra vägar möts lika. Och något mer, som ingen av dem visar ensam: en bakdörr i det norra korsarmen, under sanden, där trappan går ner. Omega ser det också. Hon ser på dig som på någon som har gett mer än hon fått.",
+              text: "De stämmer. Korset, trappan i hörnet och korsvägen där fyra vägar möts lika. Och något mer, som ingen av dem visar ensam: en bakdörr i den norra korsarmen, under sanden, där trappan går ner. Omega ser det också. Hon ser på dig som på någon som har gett mer än hon fått.",
               effects: [
                 { type: "flag", key: "viktoria.alexandria", value: true },
                 { type: "flag", key: "viktoria.vet-om-bakdorren", value: true },

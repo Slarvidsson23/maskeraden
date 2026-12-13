@@ -845,12 +845,28 @@ export function threadBecause(story: Story, ctx: StoryContext): string | null {
   return line ? personalize(line, ctx.tie) : null;
 }
 
+/**
+ * Ord som beror på en flagga, mitt i en text: {om:nyckel|om sann|annars}. Mariannas sista barn är Nora eller Danny,
+ * och texten ska säga hon eller han, inte hen (granskningen 13 december). Okända nycklar räknas som falska.
+ */
+export function flagWords(text: string, ctx: Pick<StoryContext, "flags" | "legacy">): string {
+  if (!text.includes("{om:")) return text;
+  // En nyckel med kolon är ett arv ("giovanni-4:sekt-sabbat"), annars en flagga.
+  return text.replace(
+    /\{om:([a-z0-9.:_-]+)\|([^|}]*)\|([^}]*)\}/g,
+    (_, key: string, yes: string, no: string) =>
+      (key.includes(":") ? (ctx.legacy ?? []).includes(key) : ctx.flags[key]) ? yes : no,
+  );
+}
+
+/** Texten för rollen: bandets namn och flaggornas ord. */
+export function textFor(text: string, ctx: StoryContext): string {
+  return flagWords(personalize(text, ctx.tie), ctx);
+}
+
 /** Nodens text för just den här rollen: den första varianten vars villkor uppfylls, annars grundtexten. */
 export function nodeText(node: StoryNode, ctx: StoryContext): string {
-  return personalize(
-    node.variants?.find((v) => v.when.every((w) => meets(ctx, w)))?.text ?? node.text,
-    ctx.tie,
-  );
+  return textFor(node.variants?.find((v) => v.when.every((w) => meets(ctx, w)))?.text ?? node.text, ctx);
 }
 
 export type ChanceWord = "Små" | "Rimliga" | "Goda";
@@ -1040,7 +1056,7 @@ export function viewNode(
     const td = c.roll ? traitDice(ctx, c.roll.pool, story.register, c.audience) : { dice: 0, difficulty: 0 };
     choices.push({
       id: c.id,
-      label: personalize(c.label, tie),
+      label: flagWords(personalize(c.label, tie), ctx),
       available: ok,
       chance: c.roll
         ? chanceWord(poolOf(ctx, c.roll.pool) + td.dice, c.roll.difficulty + td.difficulty)
@@ -1053,8 +1069,8 @@ export function viewNode(
           }
         : null,
       ends: outs.length > 0 && outs.every((o) => o.next === "END"),
-      intent: c.intent ? personalize(c.intent, tie) : null,
-      risk: c.risk ? personalize(c.risk, tie) : null,
+      intent: c.intent ? flagWords(personalize(c.intent, tie), ctx) : null,
+      risk: c.risk ? flagWords(personalize(c.risk, tie), ctx) : null,
       locked: ok ? null : lockedHint(c, ctx),
       sin: (() => {
         // Förvarningen gäller valets synd, eller den synd det vanliga utfallet gör.
@@ -1102,7 +1118,7 @@ export function viewNode(
     notices: [
       ...(node.notices ?? [])
         .filter((n) => n.when.every((w) => meets(ctx, w)))
-        .map((n) => personalize(n.text, ctx.tie)),
+        .map((n) => textFor(n.text, ctx)),
       // Statusarna syns i hur rummet tar emot rollen, första gången i varje scen.
       ...(nodeId === story.entry ? statusNotices(ctx, story) : []),
     ],
@@ -1243,7 +1259,7 @@ export function choose(
     conscience,
     outcome: key,
     next: out.next,
-    text: out.text ? personalize(out.text, ctx.tie) : null,
+    text: out.text ? textFor(out.text, ctx) : null,
     effects,
     beast,
     minutes: out.minutes ?? null,

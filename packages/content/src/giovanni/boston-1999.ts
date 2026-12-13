@@ -86,8 +86,8 @@ export const GENEVRA: Story = {
               next: "sanningen",
               text: "Reginald väntar på dig i korridoren, med samma hatt. Han har fortfarande inte kommit ut ur skärselden, säger han, men han tror att han är nära. Han visar dig rummet så som det var: Genevra i en fåtölj, en man med glasögon och en bankirs händer som står bakom henne. Hon känner honom. Hon skrattar när han lägger händerna på hennes axlar. Sedan dricker han henne, hela, och hennes själ också. Ansiktet ser du inte. Men du ser ringen på hans hand, och du har sett den förut på Columbia Trust.",
               effects: [
-                { type: "flag", key: "boston.vet-om-mordet", value: true },
                 { type: "legacy", key: "giovanni-4:sag-mordet-genom-reginald" },
+                { type: "flag", key: "boston.mord-belagt", value: true },
               ],
             },
           },
@@ -110,8 +110,8 @@ export const GENEVRA: Story = {
               next: "sanningen",
               text: "Hon har inte åldrats en dag. Hon vet redan, förstås. Francis Milliner, säger hon, med Augustus Giovannis tillstånd från Venedig, för att Genevra hade sålt för många av familjen till Sabbat. Han är av åttonde generationen nu. Och hon vill ha betalt: när det som kom upp ur stormen kommer till staden vill hon att du står mellan det och hennes tehus. Hon säger att hon har väntat sedan 1929 på att be dig om det.",
               effects: [
-                { type: "flag", key: "boston.vet-om-mordet", value: true },
                 { type: "flag", key: "boston.effie-betald", value: true },
+                { type: "flag", key: "boston.mord-kopt", value: true },
                 { type: "legacy", key: "giovanni-4:effie-salde-mordet" },
               ],
             },
@@ -127,7 +127,7 @@ export const GENEVRA: Story = {
               next: "sanningen",
               text: "Askan är kall, men fåtöljen har fått två märken i ryggen, där någon stod och höll i den. På mattan ligger en manschettknapp i guld med initialerna F. M. och en bank på Columbia Trusts vapen. Mördaren tappade den och märkte det inte, eller brydde sig inte om det.",
               effects: [
-                { type: "flag", key: "boston.vet-om-mordet", value: true },
+                { type: "flag", key: "boston.mord-belagt", value: true },
                 {
                   type: "item",
                   key: "manschettknappen",
@@ -140,7 +140,8 @@ export const GENEVRA: Story = {
             },
             failure: {
               next: "sanningen",
-              text: "Familjen har redan varit där. Rummet luktar klorin, och fåtöljen är borta. Men nattportiern minns en äldre herre med glasögon, och en bankirs händer.",
+              text: "Familjen har redan varit där. Rummet luktar klorin, och fåtöljen är borta. Men nattportiern minns en äldre herre med glasögon och en bankirs händer, som gick ut genom personalingången strax efter tre. Det är en misstanke, inte ett namn.",
+              effects: [{ type: "flag", key: "boston.mord-misstanke", value: true }],
             },
           },
         },
@@ -151,8 +152,11 @@ export const GENEVRA: Story = {
           outcomes: {
             auto: {
               next: "sanningen",
-              text: "Ingen saknar Genevra. Men alla i familjen undrar vem som gör det härnäst, och det gör dem farliga. Efter en vecka hör du ändå vem det var: Francis Milliner, med tillstånd från Venedig. Familjens unga letar fortfarande efter en mördare de aldrig kommer att få straffa.",
-              effects: [{ type: "legacy", key: "giovanni-4:lat-familjen-sota-genevra" }],
+              text: "Ingen saknar Genevra. Men alla i familjen undrar vem som gör det härnäst, och det gör dem farliga. Efter en vecka hör du ett rykte i ett Elysium: någon säger Milliners namn och tystnar när du kommer närmare. Det är allt. Familjens unga letar fortfarande efter en mördare de aldrig kommer att få straffa.",
+              effects: [
+                { type: "legacy", key: "giovanni-4:lat-familjen-sota-genevra" },
+                { type: "flag", key: "boston.mord-rykte", value: true },
+              ],
             },
           },
         },
@@ -161,11 +165,28 @@ export const GENEVRA: Story = {
     sanningen: {
       id: "sanningen",
       present: ["Francis Milliner", "Stephano Giovanni"],
-      text: "Francis Milliner drack Genevra med Augustus tillstånd. Ingen i Boston vet det utom han, och nu du. Familjens unga letar efter mördaren i varje Elysium i staden, och de börjar titta på varandra. Stephano Giovanni har lovat att den skyldige ska brinna. Det är en hemlighet som kan spränga familjen i Boston, eller köpa dig något av den.",
-      notices: [
+      text: "Francis Milliner drack Genevra med Augustus tillstånd. Ingen i Boston vet det utom han, och nu du, och du kan visa det. Familjens unga letar efter mördaren i varje Elysium i staden, och de börjar titta på varandra. Stephano Giovanni har lovat att den skyldige ska brinna. Det är en hemlighet som kan spränga familjen i Boston, eller köpa dig något av den.",
+      variants: [
         {
-          when: [{ type: "flag", key: "boston.vet-om-mordet" }],
-          text: "Du såg det själv, eller fick det sålt till dig, eller hittade det på mattan. Det är ingen gissning.",
+          when: [
+            { type: "flag", key: "boston.mord-belagt", value: false },
+            { type: "flag", key: "boston.mord-kopt" },
+          ],
+          text: "Effie säger att det var Francis Milliner, med Augustus tillstånd. Du tror henne; hon har aldrig sålt dig en lögn. Men det du har är hennes ord, och det hon fick betalt för kan hon sälja igen. Familjens unga letar efter mördaren i varje Elysium, och Stephano Giovanni har lovat att den skyldige ska brinna. Den som får veta vad du vet kommer att fråga hur du vet det.",
+        },
+        {
+          when: [
+            { type: "flag", key: "boston.mord-belagt", value: false },
+            { type: "flag", key: "boston.mord-misstanke" },
+          ],
+          text: "En äldre herre med glasögon och en bankirs händer, och en personalingång strax efter tre. Du tror att du vet vem det var. Du kan inte visa det. Familjens unga letar efter mördaren i varje Elysium och börjar titta på varandra, och Stephano Giovanni har lovat att den skyldige ska brinna. En misstanke är farlig att säga högt, och farligare att tiga om.",
+        },
+        {
+          when: [
+            { type: "flag", key: "boston.mord-belagt", value: false },
+            { type: "flag", key: "boston.mord-rykte" },
+          ],
+          text: "Ett namn som någon sa och tystnade om. Det är allt du har, och det är vad alla andra har också. Familjens unga letar efter mördaren i varje Elysium, och Stephano Giovanni har lovat att den skyldige ska brinna. Det du säger nu blir en version bland andra.",
         },
       ],
       choices: [
@@ -176,7 +197,7 @@ export const GENEVRA: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Det ligger något i blodet efter Marianna som gör att det inte går att ljuga för det. Mariannas sista barn lyssnar utan att avbryta, och säger sedan att familjen inte kommer att straffa Milliner, för Venedig har sagt sitt. Men nu vet familjens yngsta att familjen äter sina egna med tillstånd, och det glöms inte vem som sa det.",
+              text: "Det ligger något i blodet efter Marianna som gör att det inte går att ljuga för det. {om:boston.mord-belagt|Du säger vad som hände, och hur du vet det.|Du säger vad du tror, och varför, och att du inte kan visa det.} Mariannas sista barn lyssnar utan att avbryta, och säger sedan att familjen inte kommer att straffa Milliner, för Venedig har sagt sitt. Men nu vet familjens yngsta att familjen äter sina egna med tillstånd, och det glöms inte vem som sa det.",
               effects: [
                 { type: "flag", key: "boston.genevra", value: true },
                 { type: "flag", key: "boston.berattade-om-milliner", value: true },
@@ -188,8 +209,10 @@ export const GENEVRA: Story = {
         },
         {
           id: "milliner",
-          label: "Gå till Francis Milliner och låt honom veta att du vet.",
-          intent: "Ha en av familjens mäktigaste i din hand, för det som kommer.",
+          label: "Gå till Francis Milliner och lägg fram det du kan visa.",
+          intent: "Ställa ett krav med ett belägg i handen, och ha en av familjens mäktigaste i din hand.",
+          requires: [{ type: "flag", key: "boston.mord-belagt" }],
+          lockedText: "Du behöver något du kan visa, inte bara något du har hört.",
           roll: { pool: ["attributes.manipulation", "abilities.intimidation"], difficulty: 7 },
           outcomes: {
             success: {
@@ -206,6 +229,69 @@ export const GENEVRA: Story = {
               next: "END",
               text: "Han tar emot dig och säger ingenting alls. Sedan säger han att Augustus hälsar. Du förstår att Venedig redan vet att du vet, och att det inte finns något att pressa.",
               effects: [{ type: "flag", key: "boston.genevra", value: true }, { type: "release" }],
+            },
+          },
+        },
+        {
+          id: "milliner-kopt",
+          label: "Låt Milliner förstå att du vet det Effie vet.",
+          intent: "Pressa honom med köpt kunskap, och riskera att han frågar sig var du köpte den.",
+          requires: [
+            { type: "flag", key: "boston.mord-belagt", value: false },
+            { type: "flag", key: "boston.mord-kopt" },
+          ],
+          roll: { pool: ["attributes.manipulation", "abilities.intimidation"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Han förnekar ingenting, men han frågar inte heller vad det kostar. Han frågar vem som sålde det. Du svarar inte. Han ler, för han vet redan att det bara finns en i staden som säljer sådant. Du har honom i handen, och han har Effies namn i sin.",
+              effects: [
+                { type: "flag", key: "boston.genevra", value: true },
+                { type: "flag", key: "boston.milliner-i-handen", value: true },
+                { type: "flag", key: "boston.effie-utsatt", value: true },
+                { type: "legacy", key: "giovanni-4:har-milliner-i-handen" },
+                { type: "release" },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Han låter dig tala till slut. Sedan säger han att ett rykte från ett tehus inte är ett bevis, och att han ska tala med tehuset. Du har inte köpt dig något. Du har sålt Effie.",
+              effects: [
+                { type: "flag", key: "boston.genevra", value: true },
+                { type: "flag", key: "boston.effie-utsatt", value: true },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
+          id: "milliner-misstanke",
+          label: "Berätta för Milliner vad du misstänker, och se hur han tar det.",
+          intent: "Inte anklaga, bara läsa honom, och få en misstanke bekräftad eller avfärdad.",
+          requires: [
+            { type: "flag", key: "boston.mord-belagt", value: false },
+            { type: "flag", key: "boston.mord-kopt", value: false },
+          ],
+          roll: { pool: ["attributes.perception", "abilities.empathy"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Du säger det som en fråga, och han svarar som en bankir: med en kalkyl. Men handen som ligger på skrivbordet slutar röra sig en sekund för tidigt, och han ser på sin egen manschett. Nu vet du. Han vet att du vet. Ingen av er har något att visa den andra.",
+              effects: [
+                { type: "flag", key: "boston.genevra", value: true },
+                { type: "flag", key: "boston.mord-belagt", value: true },
+                { type: "legacy", key: "giovanni-4:last-milliner" },
+                { type: "release" },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Han lyssnar artigt och tackar för omtanken. Du lär dig ingenting av hans ansikte. När du går har du gett en av familjens mäktigaste anledning att undra vad mer du gissar om.",
+              effects: [
+                { type: "flag", key: "boston.genevra", value: true },
+                { type: "flag", key: "boston.milliner-vaksam", value: true },
+                { type: "release" },
+              ],
             },
           },
         },
@@ -321,7 +407,7 @@ export const KULTEN: Story = {
             },
             failure: {
               next: "planen",
-              text: "Hon ser på dig och säger att mästaren vet vem du är. Du satt vid hans sons bord i Karpaterna, säger hon, och du kom för sent till trädgården. Sedan blåser hon ut ljusen.",
+              text: "Hon ser på dig och säger att mästaren vet vem du är. Du satt vid Claudius bord i Karpaterna, säger hon, och du kom för sent till trädgården. Sedan blåser hon ut ljusen.",
               effects: [{ type: "willpower", amount: -1 }],
             },
           },
@@ -395,7 +481,7 @@ export const KULTEN: Story = {
             },
             failure: {
               next: "lagerhuset",
-              text: "Fingeravtrycket hamnar på valvet, men Stephano tror inte på det. Han låter det passera, och den unga vampyren förstår att någon försökte. När du ber om ett möte vid Fort Point kommer hen, för att se vem.",
+              text: "Fingeravtrycket hamnar på valvet, men Stephano tror inte på det. Han låter det passera, och den unga vampyren förstår att någon försökte. När du ber om ett möte vid Fort Point kommer {om:boston.nora-mariannas-barn|hon|han}, för att se vem.",
               effects: [{ type: "flag", key: "boston.satte-dit", value: true }],
             },
           },
@@ -408,7 +494,7 @@ export const KULTEN: Story = {
           outcomes: {
             success: {
               next: "lagerhuset",
-              text: "Hen tar emot dig på en bar i North End som en gång var Röda mattan. Hen lyssnar. Sedan säger hen att hen ska komma till Fort Point. Inte för de gamlas skull. För Mariannas.",
+              text: "{om:boston.nora-mariannas-barn|Hon|Han} tar emot dig på en bar i North End som en gång var Röda mattan. {om:boston.nora-mariannas-barn|Hon|Han} lyssnar. Sedan säger {om:boston.nora-mariannas-barn|hon|han} att {om:boston.nora-mariannas-barn|hon|han} ska komma till Fort Point. Inte för de gamlas skull. För Mariannas.",
               effects: [
                 { type: "flag", key: "boston.bad-direkt", value: true },
                 { type: "legacy", key: "giovanni-4:bad-om-hjalp-oppet" },
@@ -416,7 +502,7 @@ export const KULTEN: Story = {
             },
             failure: {
               next: "lagerhuset",
-              text: "Hen lyssnar, och sedan säger hen att familjen är familjen. Men hen tar emot kortet med telefonnumret till lagerhuset vid Fort Point, och hen slänger det inte.",
+              text: "{om:boston.nora-mariannas-barn|Hon|Han} lyssnar, och sedan säger {om:boston.nora-mariannas-barn|hon|han} att familjen är familjen. Men {om:boston.nora-mariannas-barn|hon|han} tar emot kortet med telefonnumret till lagerhuset vid Fort Point, och {om:boston.nora-mariannas-barn|hon|han} slänger det inte.",
               effects: [{ type: "flag", key: "boston.bad-direkt", value: true }],
             },
           },
@@ -469,6 +555,10 @@ export const KULTEN: Story = {
       text: "Lagerhuset vid Fort Point är tomt och kallt, med kanalen svart utanför fönstren. Två andra av Isaks barn väntar där, äldste som satt vid samma bord som du för fem hundra år sedan eller som har jagat familjen lika länge. De ser på dörren. Mariannas sista barn kommer in, ensam, med händerna synliga. Danny Russo är fortfarande tjugotvå. Han frågar vad ni vill, och han frågar det som någon som redan vet.",
       variants: [
         {
+          when: [NORA_MARIANNAS, { type: "flag", key: "boston.utan-nekromantiker" }],
+          text: "Lagerhuset vid Fort Point är tomt och kallt, med kanalen svart utanför fönstren. Två andra av Isaks barn väntar där med dig. Ni lägger ut Mariannas papper på en lastpall och läser i ljuset från en ficklampa, och efter en timme går dörren upp. Det är Nora. Hon har hört att ni försöker utan henne, och hon vet varför: för att du inte litade på att hon fortfarande var sin egen. Hon säger det rakt ut, och sedan frågar hon om ni tänker låta henne hjälpa till eller bara låta henne se på när ni misslyckas.",
+        },
+        {
           when: [NORA_MARIANNAS],
           text: "Lagerhuset vid Fort Point är tomt och kallt, med kanalen svart utanför fönstren. Två andra av Isaks barn väntar där, äldste som satt vid samma bord som du för fem hundra år sedan eller som har jagat familjen lika länge. Nora kommer in, ensam, med händerna synliga. Hon har klippt håret kort igen, som 1929. Hon ser på dig länge, och sedan frågar hon vad ni vill, som någon som redan vet.",
         },
@@ -480,11 +570,11 @@ export const KULTEN: Story = {
       notices: [
         {
           when: [{ type: "flag", key: "boston.bad-direkt" }],
-          text: "Det var du som bad, öppet, utan något att pressa med. Det är därför hen kom ensam.",
+          text: "Det var du som bad, öppet, utan något att pressa med. Det är därför {om:boston.nora-mariannas-barn|hon|han} kom ensam.",
         },
         {
           when: [{ type: "flag", key: "boston.erbjod-tavlan" }],
-          text: "Det första hen frågar om är tavlan. Inte om ritualen. Om tavlan.",
+          text: "Det första {om:boston.nora-mariannas-barn|hon|han} frågar om är tavlan. Inte om ritualen. Om tavlan.",
         },
         {
           when: [{ type: "flag", key: "boston.satte-dit" }],
@@ -503,7 +593,7 @@ export const KULTEN: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Det blir tyst. Sedan nickar Mariannas barn, långsamt. Inte för er skull, säger hen. För att hon skrev ritualen, och för att familjen inte förtjänar att dö av den sjukan hon försökte bota. Ni börjar läsa tillsammans samma natt.",
+              text: "Det blir tyst. Sedan nickar Mariannas barn, långsamt. Inte för er skull, säger {om:boston.nora-mariannas-barn|hon|han}. För att hon skrev ritualen, och för att familjen inte förtjänar att dö av den sjukan hon försökte bota. Ni börjar läsa tillsammans samma natt.",
               effects: [
                 { type: "flag", key: "boston.kulten", value: true },
                 { type: "flag", key: "boston.nekromantiker-med", value: true },
@@ -516,13 +606,14 @@ export const KULTEN: Story = {
         {
           id: "rentvagning",
           label:
-            "Lova att rentvå hen hos familjen när det är över, och ge namnet på den som förfalskade avtrycket.",
-          intent: "Köpa hjälpen med det enda hen behöver, och offra den som gjorde ditt smutsiga arbete.",
+            "Lova att rentvå {om:boston.nora-mariannas-barn|henne|honom} hos familjen när det är över, och ge namnet på den som förfalskade avtrycket.",
+          intent:
+            "Köpa hjälpen med det enda {om:boston.nora-mariannas-barn|hon|han} behöver, och offra den som gjorde ditt smutsiga arbete.",
           requires: [{ type: "flag", key: "boston.satte-dit" }],
           outcomes: {
             auto: {
               next: "END",
-              text: "Hen tar emot namnet på polisteknikern som en betalning. Hen vet vad det betyder för henne. Hen säger att hen ska hjälpa er, och att hen aldrig kommer att förlåta er. Båda delarna är sanna.",
+              text: "{om:boston.nora-mariannas-barn|Hon|Han} tar emot namnet på polisteknikern som en betalning. {om:boston.nora-mariannas-barn|Hon|Han} vet vad det betyder för teknikern. {om:boston.nora-mariannas-barn|Hon|Han} säger att {om:boston.nora-mariannas-barn|hon|han} ska hjälpa er, och att {om:boston.nora-mariannas-barn|hon|han} aldrig kommer att förlåta er. Båda delarna är sanna.",
               effects: [
                 { type: "flag", key: "boston.kulten", value: true },
                 { type: "flag", key: "boston.nekromantiker-med", value: true },
@@ -544,7 +635,7 @@ export const KULTEN: Story = {
           id: "medaljongen",
           label: "Lägg medaljongen på lastpallen mellan er.",
           intent: "Påminna henne om vem hon var innan familjen, och vem som såg henne först.",
-          requires: [NORA_MARIANNAS],
+          requires: [NORA_MARIANNAS, { type: "item", key: "noras-medaljong" }],
           outcomes: {
             auto: {
               next: "END",
@@ -553,6 +644,28 @@ export const KULTEN: Story = {
                 { type: "flag", key: "boston.kulten", value: true },
                 { type: "flag", key: "boston.nekromantiker-med", value: true },
                 { type: "flag", key: "boston.nora-forsonad", value: true },
+                { type: "item", key: "noras-medaljong", drop: true },
+                { type: "flag", key: "boston.medaljongen-hos-nora", value: true },
+                { type: "legacy", key: "giovanni-4:nora-kom-for-medaljongens-skull" },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
+          id: "hennes-medaljong",
+          label: "Fråga om medaljongen hon bär om halsen.",
+          intent: "Låta henne säga själv vad den har betytt, när det är hon som har burit den.",
+          requires: [NORA_MARIANNAS, { type: "item", key: "noras-medaljong", value: false }],
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon tar fram den ur blusen. Silvret är nött tunt där tummen har vilat i sjuttio år. Hon öppnar den inte. Hon säger att hon har burit ditt ansikte närmare hjärtat än sitt eget, och att hon fortfarande inte vet om det var ett skydd eller en kedja. Sedan stänger hon handen om den och säger att ni kan börja läsa. Hon stannar.",
+              effects: [
+                { type: "flag", key: "boston.kulten", value: true },
+                { type: "flag", key: "boston.nekromantiker-med", value: true },
+                { type: "flag", key: "boston.nora-forsonad", value: true },
+                { type: "flag", key: "boston.medaljongen-hos-nora", value: true },
                 { type: "legacy", key: "giovanni-4:nora-kom-for-medaljongens-skull" },
                 { type: "release" },
               ],
@@ -561,12 +674,12 @@ export const KULTEN: Story = {
         },
         {
           id: "lamna",
-          label: "Säg att ni klarar er utan, och låt hen gå.",
+          label: "Säg att ni klarar er utan, och låt {om:boston.nora-mariannas-barn|henne|honom} gå.",
           intent: "Inte lägga de gamlas sista strid i händerna på familjen.",
           outcomes: {
             auto: {
               next: "END",
-              text: "Hen går, och dörren slår igen. De två andra ser på dig som om du har dömt dem till döden. Kanske har du det. Ni läser vidare i ljuset från ficklampan, långsamt, medan staden ovanför börjar brinna.",
+              text: "{om:boston.nora-mariannas-barn|Hon|Han} går, och dörren slår igen. De två andra ser på dig som om du har dömt dem till döden. Kanske har du det. Ni läser vidare i ljuset från ficklampan, långsamt, medan staden ovanför börjar brinna.",
               effects: [
                 { type: "flag", key: "boston.kulten", value: true },
                 { type: "flag", key: "boston.nekromantiker-med", value: false },
@@ -626,8 +739,19 @@ export const SLUTET: Story = {
           text: "Kevin, pojken från tunneln, ringer till ditt hus en kväll. Han vet inte varför han har numret. Han säger att hans mor hälsar.",
         },
         {
-          when: [{ type: "flag", key: "boston.effie-betald" }],
+          when: [
+            { type: "flag", key: "boston.effie-betald" },
+            { type: "flag", key: "boston.effie-utsatt", value: false },
+          ],
           text: "Effie Fengs tehus i Chinatown står kvar när kvarteren runt omkring brinner. Du står vid dörren en natt när andarna kommer, som du lovade. De går förbi.",
+        },
+        {
+          when: [{ type: "flag", key: "boston.effie-utsatt" }],
+          text: "Effie Fengs tehus i Chinatown är stängt. Någon från Columbia Trust köpte huset i oktober. Hon har skickat ett kort utan avsändare: Du betalade med mitt namn. Jag hoppas att det räckte.",
+        },
+        {
+          when: [{ type: "flag", key: "boston.milliner-vaksam" }],
+          text: "Francis Milliner har låtit dig följas sedan natten på Columbia Trust. Två män i grå rockar, aldrig samma två. Han vill veta vad mer du gissar.",
         },
       ],
       choices: [
@@ -706,7 +830,7 @@ export const SLUTET: Story = {
     ritualen: {
       id: "ritualen",
       present: ["Cappadocius", "Danny Russo"],
-      text: "Mariannas ritual har tre delar. Först måste Cappadocius dras in i de dödas värld, där han kan nås; det gör en ande som kan ge en fjättra, och Mariannas barn tvingar den att lyda. Sedan får han fjättran, och enligt Mariannas ord måste fjättran vara en av dem som deltar i ritualen. Och sist måste alla som deltar säga samma ord med en enda röst, runt honom. Han håller sig inte stilla, så ni ställer er vid stadsgränsen, en på varje väg ut ur staden, med varsin mobiltelefon. Andan som ska ge honom fjättran väntar. Det enda som återstår är att bestämma vem som ska vara fjättran. Han kommer att försöka döda den.",
+      text: "Mariannas ritual har tre delar. Först måste Cappadocius dras in i de dödas värld, där han kan nås; det gör en ande som kan ge en fjättra, och Mariannas barn tvingar den att lyda. Sedan får han fjättran, och enligt Mariannas ord måste fjättran vara en av dem som deltar i ritualen. Och sist måste alla som deltar säga samma ord med en enda röst, runt honom. Han håller sig inte stilla, så ni ställer er vid stadsgränsen, en på varje väg ut ur staden, med varsin mobiltelefon. Anden som ska ge honom fjättran väntar. Det enda som återstår är att bestämma vem som ska vara fjättran. Han kommer att försöka döda den.",
       variants: [
         {
           when: [{ type: "flag", key: "boston.nekromantiker-med", value: false }],
@@ -716,7 +840,7 @@ export const SLUTET: Story = {
       notices: [
         {
           when: [{ type: "flag", key: "boston.reginald" }],
-          text: "Andan som ska ge honom fjättran är Reginald. Han har följt dig sedan 1929 och tror fortfarande att han är i skärselden. Han säger att det här är det sista han behöver göra innan han får gå vidare. Han ser glad ut.",
+          text: "Anden som ska ge honom fjättran är Reginald. Han har följt dig sedan 1929 och tror fortfarande att han är i skärselden. Han säger att det här är det sista han behöver göra innan han får gå vidare. Han ser glad ut.",
         },
         {
           when: [NORA_MARIANNAS],
@@ -736,7 +860,7 @@ export const SLUTET: Story = {
           outcomes: {
             success: {
               next: "slutet",
-              text: "När han får fjättran känner du honom: fem tusen år av väntan, och ett ljus han har sett och inte kan sluta se. Han försöker riva sig loss genom dig. Du håller. I telefonen säger ni orden med en röst: Jag befaller dig att gå och återvända till hjulets gång, och må Gud sända dig på din rätta resa. Han slutar dra. Han är borta. Du ligger på asfalten vid Route 1 och lever.",
+              text: "När han får fjättran känner du honom: fem tusen år av väntan, och ett ljus han har sett och inte kan sluta se. Han försöker riva sig loss genom dig. Du håller. I telefonen säger ni orden med en röst, Mariannas ord om att gå vidare och inte vända om, och fyra röster blir en. Han slutar dra. Han är borta. Du ligger på asfalten vid Route 1 och lever.",
               effects: [
                 { type: "flag", key: "boston.cappadocius-vilar", value: true },
                 { type: "legacy", key: "giovanni-4:var-fjattran" },
@@ -745,8 +869,9 @@ export const SLUTET: Story = {
             },
             failure: {
               next: "slutet",
-              text: "Han river i dig som en storm i ett segel, och du släpper nästan. Det är de andras röster i telefonen som håller dig kvar. Orden sägs. Han är borta. Men det tog något av dig som inte kommer tillbaka, och du blöder ur ögonen när det ljusnar.",
+              text: "Han river i dig som en storm i ett segel, och du släpper nästan. Det är de andras röster i telefonen som håller dig kvar. Orden sägs. Han är borta. Men det tog något av dig som inte kommer tillbaka, och du blöder ur ögonen när det ljusnar. När du ser dig om efter andarna vid vägkanten finns det inga. Det är inte för att de har gått.",
               effects: [
+                { type: "flag", key: "boston.fjattran-sargad", value: true },
                 { type: "flag", key: "boston.cappadocius-vilar", value: true },
                 { type: "legacy", key: "giovanni-4:var-fjattran" },
                 { type: "willpower", amount: -2 },
@@ -763,7 +888,7 @@ export const SLUTET: Story = {
           outcomes: {
             auto: {
               next: "slutet",
-              text: "Hen tar emot fjättran som om hen hade väntat på den hela livet. När Cappadocius försöker riva sig loss håller hen, och i telefonen säger ni orden med en röst. Han är borta. Mariannas barn lever. Men i andra änden av linjen blir det tyst länge, och när rösten kommer tillbaka är den äldre.",
+              text: "{om:boston.nora-mariannas-barn|Hon|Han} tar emot fjättran som om {om:boston.nora-mariannas-barn|hon|han} hade väntat på den hela livet. När Cappadocius försöker riva sig loss håller {om:boston.nora-mariannas-barn|hon|han}, och i telefonen säger ni orden med en röst. Han är borta. Mariannas barn lever. Men i andra änden av linjen blir det tyst länge, och när rösten kommer tillbaka är den äldre.",
               effects: [
                 { type: "flag", key: "boston.cappadocius-vilar", value: true },
                 { type: "flag", key: "boston.barnet-bar-fjattran", value: true },
@@ -783,13 +908,14 @@ export const SLUTET: Story = {
               effects: [
                 { type: "flag", key: "boston.cappadocius-vilar", value: true },
                 { type: "legacy", key: "giovanni-4:en-av-isaks-barn-dog" },
+                { type: "flag", key: "boston.en-gammal-dog", value: true },
               ],
             },
           },
         },
         {
           id: "anden",
-          label: "Låt andan som ger fjättran ta den själv, om den vill.",
+          label: "Låt anden som ger fjättran ta den själv, om den vill.",
           intent: "Ge den döde ett val, och skona de levande om det går.",
           roll: { pool: ["attributes.charisma", "abilities.occult"], difficulty: 7 },
           outcomes: {
@@ -803,8 +929,9 @@ export const SLUTET: Story = {
             },
             failure: {
               next: "slutet",
-              text: "Den vill, men det räcker inte; fjättran måste vara en av dem som säger orden. Det blir du, i sista stund. Han river i dig. Orden sägs. Han är borta, och du ligger kvar på vägen.",
+              text: "Den vill, men det räcker inte; fjättran måste vara en av dem som säger orden. Det blir du, i sista stund, utan att du hann förbereda dig. Han river i dig. Orden sägs. Han är borta, och du ligger kvar på vägen och hör ingenting från de dödas sida, bara trafiken.",
               effects: [
+                { type: "flag", key: "boston.fjattran-sargad", value: true },
                 { type: "flag", key: "boston.cappadocius-vilar", value: true },
                 { type: "legacy", key: "giovanni-4:var-fjattran" },
                 { type: "willpower", amount: -2 },
@@ -817,11 +944,11 @@ export const SLUTET: Story = {
     slutet: {
       id: "slutet",
       present: ["Danny Russo"],
-      text: "Det har gått fem hundra femtiofem år sedan Claudius Giovanni dukade ett bord för tretton gäster. Cappadocius är borta, till sin vila eller till något annat. Familjen Giovanni har Boston, och den har Venedig och resten av världen. Isaks barn är färre än någonsin. Ingen har sagt till dig vad ödet var, det som Durga Syn talade om i borgen i Karpaterna. Kanske var det det här: att stå vid en motorväg med en telefon och säga orden när det behövdes. Kanske finns det inget öde, bara det man gjorde.",
+      text: "{om:boston.fjattran-sargad|Du ser inte längre de döda. Där de brukade stå vid vägkanten är det bara vägkant. |}{om:boston.en-gammal-dog|Vid en av de fyra vägarna står en tom bil med telefonen kvar på sätet. |}{om:boston.barnet-bar-fjattran|Mariannas barn ringer inte tillbaka den första natten. |}Det har gått fem hundra femtiofem år sedan Claudius Giovanni dukade ett bord för tretton gäster. Cappadocius är borta, till sin vila eller till något annat. Familjen Giovanni har Boston, och den har Venedig och resten av världen. Isaks barn är färre än någonsin. Ingen har sagt till dig vad ödet var, det som Durga Syn talade om i borgen i Karpaterna. Kanske var det det här: att stå vid en motorväg med en telefon och säga orden när det behövdes. Kanske finns det inget öde, bara det man gjorde.",
       variants: [
         {
           when: [NY_I_BOSTON],
-          text: "Det har gått sjuttio år sedan en kvinna ropade ditt namn på ett sjukhus i Boston. Cappadocius är borta, till sin vila eller till något annat. Familjen Giovanni har Boston, och den har Venedig och resten av världen. De gamla som kallade sig Isaks barn är färre än någonsin, och du är en av dem nu, fast du aldrig satt vid deras bord. Ingen har sagt till dig vad deras öde var. Kanske var det det här: att stå vid en motorväg med en telefon och säga orden när det behövdes.",
+          text: "{om:boston.fjattran-sargad|Du ser inte längre de döda. Där de brukade stå vid vägkanten är det bara vägkant. |}{om:boston.en-gammal-dog|Vid en av de fyra vägarna står en tom bil med telefonen kvar på sätet. |}{om:boston.barnet-bar-fjattran|Mariannas barn ringer inte tillbaka den första natten. |}Det har gått sjuttio år sedan en kvinna ropade ditt namn på ett sjukhus i Boston. Cappadocius är borta, till sin vila eller till något annat. Familjen Giovanni har Boston, och den har Venedig och resten av världen. De gamla som kallade sig Isaks barn är färre än någonsin, och du är en av dem nu, fast du aldrig satt vid deras bord. Ingen har sagt till dig vad deras öde var. Kanske var det det här: att stå vid en motorväg med en telefon och säga orden när det behövdes.",
         },
       ],
       notices: [
@@ -830,12 +957,15 @@ export const SLUTET: Story = {
           text: "Den första natten efter ritualen är andarna i Boston tysta, för första gången på femtio år. Familjens nekromantiker hör sina tjänare tydligt igen, och ingen av dem vet vem de ska tacka.",
         },
         {
-          when: [{ type: "flag", key: "boston.nora-forsonad" }],
-          text: "Nora ringer dig nästa natt. Hon har medaljongen nu, du lämnade den på lastpallen. Hon säger att hon ska ge den till sitt barnbarns dotter, när den dagen kommer.",
+          when: [
+            { type: "flag", key: "boston.nora-forsonad" },
+            { type: "flag", key: "boston.medaljongen-hos-nora" },
+          ],
+          text: "Nora ringer dig nästa natt. {om:giovanni-4:nora-kom-for-medaljongens-skull|Medaljongen är hennes nu, oavsett vem som bar den sist.|} Hon säger att hon ska ge den till sitt barnbarns dotter, när den dagen kommer, och att hon tänker berätta varför.",
         },
         {
           when: [{ type: "flag", key: "boston.barnet-bar-fjattran" }],
-          text: "Mariannas barn sover i tre nätter efter ritualen. När hen vaknar kan hen se de döda utan att försöka, alla, hela tiden, och hen säger att Cappadocius sista ord var ett tack.",
+          text: "Mariannas barn sover i tre nätter efter ritualen. När {om:boston.nora-mariannas-barn|hon|han} vaknar kan {om:boston.nora-mariannas-barn|hon|han} se de döda utan att försöka, alla, hela tiden, och {om:boston.nora-mariannas-barn|hon|han} säger att Cappadocius sista ord var ett tack.",
         },
         {
           when: [{ type: "flag", key: "boston.stod-med-prinsen" }],
@@ -862,7 +992,11 @@ export const SLUTET: Story = {
         {
           id: "stanna",
           label: "Stanna i Boston, och håll ett öga på familjen.",
-          intent: "Fortsätta det du har gjort i fem hundra år, för att någon måste.",
+          intent: "Fortsätta vakta, för att någon måste.",
+          requires: [{ type: "flag", key: "boston.fjattran-sargad", value: false }],
+          showWhenUnavailable: true,
+          lockedText:
+            "Du ser inte längre de döda. Den som vakar över familjen Giovanni behöver kunna se dem.",
           outcomes: {
             auto: {
               next: "END",
@@ -926,13 +1060,46 @@ export const SLUTET: Story = {
           },
         },
         {
+          id: "familjen-barnet",
+          label: "Låt Mariannas barn föra dig till familjen, och tala för er båda.",
+          intent: "Använda att den som bar fjättran är familjens egen, och se om det räcker för en fred.",
+          requires: [{ type: "flag", key: "boston.barnet-bar-fjattran" }],
+          roll: { pool: ["attributes.charisma", "abilities.etiquette"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Stephano tar emot er i S:t Leonard. Det är Mariannas barn som talar först, med den äldre rösten från telefonen, och Stephano lyssnar som man lyssnar på någon som har sett något man själv aldrig kommer att se. Ni skakar inte hand. Ni sitter vid samma bord, och ingen av er är maten. Det är första gången. Krönikan är slut.",
+              effects: [
+                { type: "flag", key: "boston.del4-slut", value: true },
+                { type: "legacy", key: "giovanni-4:slot-fred-med-familjen" },
+                { type: "legacy", key: "giovanni-4:del-iv-slut" },
+                { type: "legacy_seal", part: 4 },
+                { type: "release" },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Stephano lyssnar på Mariannas barn och säger att familjen inte tar emot villkor från sina egna. Men han säger det utan att höja rösten, och han ser inte på dig när han säger det. Det är början på något, eller slutet. Krönikan är slut.",
+              effects: [
+                { type: "flag", key: "boston.del4-slut", value: true },
+                { type: "legacy", key: "giovanni-4:bad-om-fred" },
+                { type: "legacy", key: "giovanni-4:del-iv-slut" },
+                { type: "legacy_seal", part: 4 },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
           id: "resa",
-          label: "Res till Karpaterna, där det började.",
-          intent: "Se platsen där banketten hölls, en sista gång.",
+          label:
+            "{om:giovanni-1:del-i-slut|Res till Karpaterna, där det började.|Res till Karpaterna, där de andra säger att det började.}",
+          intent:
+            "{om:giovanni-1:del-i-slut|Se platsen där banketten hölls, en sista gång.|Gå i fotspåren efter dem som satt vid bordet, och se det de har berättat om.}",
           outcomes: {
             auto: {
               next: "END",
-              text: "Herresätet tre timmar in i skogen är en ruin nu, och skogen har vuxit in i salen där tretton gäster en gång satt till bords. Värdshuset Röda lammet nedanför passet är ett pensionat för vandrare. Du tar ett rum för en natt och sitter i fönstret och ser på bergen. Du minns vad du åt den kvällen, innan du förstod vad du var bjuden på. Krönikan är slut.",
+              text: "Herresätet tre timmar in i skogen är en ruin nu, och skogen har vuxit in i salen där tretton gäster en gång satt till bords. Värdshuset Röda lammet nedanför passet är ett pensionat för vandrare. {om:giovanni-1:del-i-slut|Du tar ett rum för en natt och sitter i fönstret och ser på bergen. Du minns vad du åt den kvällen, innan du förstod vad du var bjuden på.|Värdinnan är ättling till en värd som hette Sigismund, säger hon, och hon visar dig utan att du frågar var den långa bordsskivan stod och vilken stol som alltid var dukad för en till. Du har aldrig varit här. Ändå vet du var du ska sätta dig.} Krönikan är slut.",
               effects: [
                 { type: "flag", key: "boston.del4-slut", value: true },
                 { type: "legacy", key: "giovanni-4:reste-till-karpaterna" },

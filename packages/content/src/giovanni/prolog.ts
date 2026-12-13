@@ -47,7 +47,7 @@ export const KARPATERNA_PROLOGUE: readonly CalibrationQuestion[] = [
       {
         id: "bonde",
         label: "En som har burit vapen åt andra och fått mindre tillbaka än hon gav.",
-        clans: { brujah: 2, gangrel: 1 },
+        clans: { brujah: 2, gangrel: 2 },
         estate: "bonde",
       },
     ],
@@ -69,7 +69,7 @@ export const KARPATERNA_PROLOGUE: readonly CalibrationQuestion[] = [
       {
         id: "minns",
         label: "Lägger hans ansikte på minnet. Det kommer en annan dag.",
-        clans: { nosferatu: 2, brujah: 1 },
+        clans: { nosferatu: 3 },
       },
       { id: "betalar", label: "Ger drängen ett mynt när ingen ser.", clans: { toreador: 1, ventrue: 1 } },
     ],
@@ -86,7 +86,7 @@ export const KARPATERNA_PROLOGUE: readonly CalibrationQuestion[] = [
       {
         id: "se",
         label: "Jag ville se hur de lever, de som aldrig behöver fråga vad något kostar.",
-        clans: { brujah: 2, nosferatu: 1 },
+        clans: { nosferatu: 2, brujah: 1 },
       },
       {
         id: "utvald",
@@ -96,7 +96,7 @@ export const KARPATERNA_PROLOGUE: readonly CalibrationQuestion[] = [
       {
         id: "okant",
         label: "Det okända har alltid dragit mer än det kända skrämt.",
-        clans: { malkavian: 2, gangrel: 1 },
+        clans: { malkavian: 2, gangrel: 2 },
       },
     ],
   },
@@ -110,7 +110,7 @@ export const KARPATERNA_PROLOGUE: readonly CalibrationQuestion[] = [
       {
         id: "kunskap",
         label: "Det jag vet. Ingen kan ta det ifrån mig.",
-        clans: { tremere: 2, malkavian: 1 },
+        clans: { tremere: 2, nosferatu: 1, malkavian: 1 },
       },
     ],
   },

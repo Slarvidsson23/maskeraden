@@ -849,7 +849,7 @@ export const VALET: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Del I är slut. Det du gjorde följer med.",
+              text: "Du går ut genom klosterporten medan munkarna fortfarande ber för den som inte längre finns. Ingen frågar var du stod. Någon kommer att fråga, om hundra år eller två, men inte i natt.",
               effects: endOfPart([]),
             },
           },
@@ -861,7 +861,7 @@ export const VALET: Story = {
           outcomes: {
             auto: {
               next: "END",
-              text: "Ni står bredvid varandra tills gryningen tvingar er ner i katakomberna. Ingen av er säger något. Del I är slut. Det du gjorde följer med.",
+              text: "Ni står bredvid varandra tills gryningen tvingar er ner i katakomberna. Ingen av er säger något. Hon håller din hand som om den vore det enda i trädgården som fortfarande är varmt, fast ingen av er är det längre.",
               effects: endOfPart([{ type: "legacy", key: "giovanni-1:stannade-hos-marianna" }]),
             },
           },

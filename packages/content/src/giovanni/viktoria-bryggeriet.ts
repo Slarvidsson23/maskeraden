@@ -43,7 +43,7 @@ export const BRYGGERIET: Story = {
   nodes: {
     bryggeriet: {
       id: "bryggeriet",
-      text: "Southwark är ett fabriksdistrikt som arbetar hela natten, med garverier, öppna marknader och bryggerier. Dunsirns är det största. Väktare går runt det, och alla ingångar utom en lastkaj på baksidan är låsta. Det mesta av huset är tillverkning: grå arbetare som tappar och packar öl ur väldiga kar, med en myrstacks effektivitet. Världen har förändrats mycket sedan fjortonhundratalet. Kontoren ligger i den andra änden.",
+      text: "Southwark är ett fabriksdistrikt som arbetar hela natten, med garverier, öppna marknader och bryggerier. Dunsirns är det största. Väktare går runt det, och alla ingångar utom en lastkaj på baksidan är låsta. Det mesta av huset är tillverkning: grå arbetare som tappar och packar öl ur väldiga kar, med en myrstacks effektivitet. Ångan går aldrig ur maskinerna, och ingen här har tid att se upp när du går förbi. Kontoren ligger i den andra änden.",
       notices: [
         {
           when: [SER_DE_DODA],

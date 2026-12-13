@@ -86,7 +86,7 @@ export const KALLELSEN: Story = {
         {
           id: "vanta",
           label: "Vänta vid grinden.",
-          intent: "Låta den som kallade dig visa att hen vet att du är här.",
+          intent: "Låta den som kallade dig visa att de vet att du är här.",
           outcomes: {
             auto: {
               next: "salongen",
@@ -155,7 +155,7 @@ export const KALLELSEN: Story = {
     },
     katakomberna: {
       id: "katakomberna",
-      text: "Efter en stund kommer en rad tjänare in. Två rullar undan en persisk matta, två lyfter en golvsten med en järnring i. Under den är det mörkt. Ghoulen som går först har en låga dansande i handflatan, och ni går ner i katakomberna som slingrar sig mil efter mil under Rom. De svänger och vänder så många gånger att du förstår att det är meningen.",
+      text: "Efter en stund kommer en rad tjänare in. Två rullar undan en persisk matta, två lyfter en golvsten med en järnring i. Under den är det mörkt. Ghoulen som går först har en låga dansande i handflatan, och du går ner i katakomberna som slingrar sig mil efter mil under Rom. De svänger och vänder så många gånger att du förstår att det är meningen.",
       choices: [
         {
           id: "folja",
@@ -243,7 +243,7 @@ export const KALLELSEN: Story = {
     gravkammaren: {
       id: "gravkammaren",
       present: GRUNDARNA,
-      text: "Gången öppnar sig i en kammare med facklor i väggarna. Det är inte trä som brinner i dem utan lårben. Väggarna är fulla av gravnischer, och benen är sorterade i högar i hörnen, skallar för sig och ryggkotor för sig. Vid ett runt bord med skifferskiva sitter sju vampyrer. Du har aldrig sett dem, men du vet vilka de är. Grundarna av Camarillan. De ser trötta ut, som om drömmen de byggt blev något sämre än de tänkt sig. Josef von Bauren, krökt i en munkkåpa, talar först: era klaners äldste har nämnt era namn. Han säger inte om det är en belöning eller ett straff.",
+      text: "Gången öppnar sig i en kammare med facklor i väggarna. Det är inte trä som brinner i dem utan lårben. Väggarna är fulla av gravnischer, och benen är sorterade i högar i hörnen, skallar för sig och ryggkotor för sig. Vid ett runt bord med skifferskiva sitter sju vampyrer. Du har aldrig sett dem, men du vet vilka de är. Grundarna av Camarillan. De ser trötta ut, som om drömmen de byggt blev något sämre än de tänkt sig. Josef von Bauren, krökt i en munkkåpa, talar först: din klans äldste har nämnt ditt namn. Han säger inte om det är en belöning eller ett straff.",
       variants: [
         {
           when: [ALLIERAD],
@@ -267,7 +267,7 @@ export const KALLELSEN: Story = {
         },
         {
           id: "fraga",
-          label: "Fråga rakt ut vad de vill dig.",
+          label: "Fråga rakt ut vad de vill med dig.",
           intent: "Inte låta dem bestämma takten.",
           outcomes: {
             auto: {
@@ -392,7 +392,7 @@ export const KALLELSEN: Story = {
     camilla: {
       id: "camilla",
       present: GRUNDARNA,
-      text: "Ghoulerna kommer tillbaka för att leda er upp. När du är på väg ut brister Camilla, som har suttit tyst i sin vita särk hela kvällen, ut i ett gällt skratt. Också de andra Grundarna rycker till. ”Fem hundra år!” skriker hon. ”Ett halvt årtusende innan det döda helgonet får vila. Min stackars älskade Cappadocius, bara tre sekler till innan du får vila i ljuset.” Skrattet följer dig in i mörkret.",
+      text: "Ghoulerna kommer tillbaka för att leda dig upp. När du är på väg ut brister Camilla, som har suttit tyst i sin vita särk hela kvällen, ut i ett gällt skratt. Också de andra Grundarna rycker till. ”Fem hundra år!” skriker hon. ”Ett halvt årtusende innan det döda helgonet får vila. Min stackars älskade Cappadocius, bara tre sekler till innan du får vila i ljuset.” Skrattet följer dig in i mörkret.",
       choices: [
         {
           id: "ga",
