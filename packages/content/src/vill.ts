@@ -23,6 +23,9 @@ export const WANTS: Readonly<Record<string, string>> = {
   "din skapare": "Att barnet hen gjorde i panik inte blir ett hot.",
   Japheth: "Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta.",
   Cappadocius: "Att få veta vad döden är, också om det kostar honom livet.",
+  "Lady Jadviga Almanov":
+    "Att få äran för att ha fällt Claudius, och att Hardestadt inte tar den ifrån henne.",
+  Marianna: "Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu.",
   Stråtrövaren:
     "Att få gå hem med livet i behåll, och att aldrig mer ta betalt av en man med ärr i ansiktet.",
   "Jadvigas tjänare":

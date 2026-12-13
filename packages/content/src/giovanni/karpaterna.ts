@@ -9,6 +9,7 @@
 import type { Story } from "../../../rules-engine/src/index.ts";
 import { MIDDAGEN } from "./middagen.ts";
 import { BORGEN, LEJONET } from "./borgen.ts";
+import { VALET } from "./valet.ts";
 
 /** Resescenen mellan värdshuset och borgen. Startas av vägen, och slutar med att rollen är framme eller vänder. */
 export const VAGEN_TILL_BORGEN: Story = {
@@ -138,7 +139,7 @@ export const VAGEN_TILL_BORGEN: Story = {
   },
 };
 
-export const KARPATERNA_STORIES: readonly Story[] = [VAGEN_TILL_BORGEN, MIDDAGEN, BORGEN, LEJONET];
+export const KARPATERNA_STORIES: readonly Story[] = [VAGEN_TILL_BORGEN, MIDDAGEN, BORGEN, LEJONET, VALET];
 
 /** Platserna i Karpaterna 1444, med samma slug som i mallen (supabase/templates/karpaterna-1444.sql). */
 export const KARPATERNA_PLACES: Readonly<
