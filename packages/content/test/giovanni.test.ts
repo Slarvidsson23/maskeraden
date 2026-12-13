@@ -14,6 +14,7 @@ import {
 import { ENSEMBLE_CAST, GUESTS, KARPATERNA_OPEN_CLANS, KARPATERNA_PROLOGUE } from "../src/giovanni/prolog.ts";
 import { HARROWING, MIDDAGEN, SIRES } from "../src/giovanni/middagen.ts";
 import { BORGEN, LEJONET } from "../src/giovanni/borgen.ts";
+import { VALET } from "../src/giovanni/valet.ts";
 
 const sheet = (): Sheet =>
   ({
@@ -71,6 +72,7 @@ function play(
     const flags = { ...ctx.flags };
     let conditions = [...(ctx.conditions ?? [])];
     const seen = { ...(ctx.ensemble?.middagen ?? {}) };
+    let items = [...(ctx.items ?? [])];
     for (const e of step.effects) {
       if (e.type === "flag") flags[e.key] = e.value;
       if (e.type === "condition")
@@ -84,8 +86,13 @@ function play(
           named: !!e.name || !!seen[e.member]?.named,
         };
       if (e.type === "fate" && seen[e.member]) seen[e.member] = { ...seen[e.member]!, fate: e.fate };
+      if (e.type === "item" && e.give !== false)
+        items = [
+          ...items.filter((i) => i.key !== e.key),
+          { key: e.key, state: e.state ?? items.find((i) => i.key === e.key)?.state ?? "dormant", wear: 0 },
+        ];
     }
-    ctx = { ...ctx, flags, conditions, ensemble: { middagen: seen } };
+    ctx = { ...ctx, flags, conditions, items, ensemble: { middagen: seen } };
     node = step.next;
   }
   return { visited, effects, ctx, at, ended: node === "END" };
@@ -246,5 +253,66 @@ describe("akt II (G7)", () => {
     expect(run.ended).toBe(true);
     expect(run.effects).toContainEqual(expect.objectContaining({ type: "move", place: "klostret" }));
     expect(run.effects).toContainEqual({ type: "flag", key: "karpaterna.akt2-klostret", value: true });
+  });
+});
+
+describe("akt III (G7)", () => {
+  const start = { flags: { "karpaterna.akt2-klostret": true } };
+
+  it("valet hänger ihop och slutar del I med förseglat arv", () => {
+    expect(validateStory(VALET)).toEqual([]);
+    const run = play(
+      "brujah",
+      (node, ids) => (node === "veckan" ? "tradgarden" : calm(node, ids)),
+      VALET,
+      start,
+    );
+    expect(run.ended).toBe(true);
+    expect(run.effects).toContainEqual({ type: "legacy_seal", part: 1 });
+    expect(run.effects).toContainEqual({ type: "legacy", key: "giovanni-1:del-i-slut" });
+  });
+
+  it("den som får svepningen av Japheth kan gå in i Maelströmmen, och den som inte har den kan inte", () => {
+    const withShroud = play(
+      "gangrel",
+      (node, ids) =>
+        node === "veckan"
+          ? ids.includes("japheth")
+            ? "japheth"
+            : "tradgarden"
+          : node === "japheth"
+            ? "vill-att-du-lever"
+            : node === "cappadocius"
+              ? "svepningen"
+              : calm(node, ids),
+      VALET,
+      start,
+    );
+    expect(withShroud.visited).toContain("maelstrommen");
+    expect(withShroud.effects).toContainEqual(expect.objectContaining({ type: "item", key: "svepningen" }));
+    const without = play(
+      "gangrel",
+      (node, ids) => (node === "veckan" ? "tradgarden" : calm(node, ids)),
+      VALET,
+      start,
+    );
+    const shroud = viewNode(VALET, "cappadocius", without.at.cappadocius!)!.choices.find(
+      (c) => c.id === "svepningen",
+    )!;
+    expect(shroud.available).toBe(false);
+    expect(shroud.locked).toBe("Du har inget som skyddar din själ.");
+  });
+
+  it("veckans besök går att göra en gång var, och navet leder alltid till trädgården", () => {
+    const run = play(
+      "nosferatu",
+      (node, ids) =>
+        node === "veckan" ? (ids.find((i) => i !== "tradgarden") ?? "tradgarden") : calm(node, ids),
+      VALET,
+      start,
+    );
+    expect(run.ended).toBe(true);
+    for (const v of ["grundarna", "claudius", "durga", "japheth", "marianna"])
+      expect(run.visited).toContain(v);
   });
 });

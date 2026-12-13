@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-151 berättelser, 744 val. 29 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+152 berättelser, 774 val. 32 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1506,6 +1506,41 @@ Inga.
 | konspiratorerna | Säg som det är: att Grundarna skickade er. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | – | – | val |
 | planen | Ta emot budet. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | – | – | val |
 | bakhallet | Ta dig ut genom elden. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | slag |
-| klostret | Framför Claudius bud. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | – | val |
-| klostret | Varna honom: Claudius kommer inte för att be om förlåtelse. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | – | val |
+| klostret | Framför Claudius bud. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | valet | val |
+| klostret | Varna honom: Claudius kommer inte för att be om förlåtelse. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | valet | val |
+
+## Valet (valet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| veckan | Rid till borgen och tala med Grundarna. | – | – | – | karpaterna.v-grundarna | – | val |
+| veckan | Rid till Lejonets värdshus med budet att Cappadocius tar emot honom. | – | – | – | karpaterna.v-claudius | – | val |
+| veckan | Leta upp Durga Syn. | – | – | – | karpaterna.v-durga | – | val |
+| veckan | Gå ner i katakomberna till Japheth. | – | – | – | karpaterna.v-japheth | – | val |
+| veckan | Sök upp den nya novisen som fastar i cellen längst bort. | – | – | – | karpaterna.v-marianna | – | val |
+| veckan | Den sjunde natten: gå till trädgården. | – | – | – | – | – | val |
+| grundarna | Säg att du står med dem. | Hardestadt, Mästarinnan Fanchon | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. | – | – | – | val |
+| grundarna | Lyssna, och lova ingenting. | Hardestadt, Mästarinnan Fanchon | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. | – | – | – | val |
+| jadviga | Berätta för henne vad Hardestadt bad dig göra. | Lady Jadviga Almanov | Att få äran för att ha fällt Claudius, och att Hardestadt inte tar den ifrån henne. | – | – | – | val |
+| jadviga | Gör som Hardestadt sa. | Lady Jadviga Almanov | Att få äran för att ha fällt Claudius, och att Hardestadt inte tar den ifrån henne. | Synd 2: Förintade Lady Jadviga på Hardestadts order. | karpaterna.jadviga | – | samvete |
+| jadviga | Gå därifrån utan att göra något. | Lady Jadviga Almanov | Att få äran för att ha fällt Claudius, och att Hardestadt inte tar den ifrån henne. | – | – | – | val |
+| claudius | Berätta det han vill veta. | Claudius Giovanni, Lothar | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | – | – | val |
+| claudius | Ge honom fel vaktschema. | Claudius Giovanni, Lothar | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | – | – | slag |
+| durga | Tacka henne och gå. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
+| japheth | Säg att du vill att han ska leva. | Japheth | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. | – | – | – | val |
+| japheth | Fråga varför han inte flyr. | Japheth | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. | – | – | – | val |
+| marianna | Säg att du är glad att hon lever. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| marianna | Fråga vad Claudius gav henne. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| tradgarden | Stå kvar och se på. | Japheth, Augustus Giovanni, Marianna, munkarna | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| kyssen | Kasta dig mellan Claudius och Japheth. | Japheth, Claudius Giovanni, Augustus Giovanni | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | slag |
+| kyssen | Slåss på Grundarnas sida. | Japheth, Claudius Giovanni, Augustus Giovanni | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | val |
+| kyssen | Ställ dig i ringen runt Claudius. | Japheth, Claudius Giovanni, Augustus Giovanni | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | Synd 3: Höll Grundarna borta medan Claudius drack Japheths själ. | karpaterna.japheth | – | samvete |
+| kyssen | Rör dig inte. | Japheth, Claudius Giovanni, Augustus Giovanni | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | val |
+| cappadocius | Svep svepningen om dig och gå in i vinden. | Cappadocius, Augustus Giovanni, Claudius Giovanni | Att få veta vad döden är, också om det kostar honom livet. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | val |
+| cappadocius | Tvinga dig fram genom vinden med ren styrka. | Cappadocius, Augustus Giovanni, Claudius Giovanni | Att få veta vad döden är, också om det kostar honom livet. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | slag |
+| cappadocius | Stanna där du är. | Cappadocius, Augustus Giovanni, Claudius Giovanni | Att få veta vad döden är, också om det kostar honom livet. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | val |
+| maelstrommen | Ställ dig mellan Augustus och gnistan. | Cappadocius, Augustus Giovanni | Att få veta vad döden är, också om det kostar honom livet. | – | – | – | slag |
+| maelstrommen | Drick själv av den gamle medan det finns något kvar. | Cappadocius, Augustus Giovanni | Att få veta vad döden är, också om det kostar honom livet. | Synd 1: Drack av Cappadocius i Maelströmmen. | karpaterna.cappadocius | – | samvete |
+| slutet | Gå ut ur trädgården innan någon frågar var du stod. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.del1-slut | – | val |
+| slutet | Stanna hos Marianna. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.del1-slut | – | val |
 
