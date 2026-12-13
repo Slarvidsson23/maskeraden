@@ -33,6 +33,8 @@ export interface MyCharacter {
   status: string;
   true_clan: string | null;
   true_generation: number | null;
+  /** Förvandlad i Giovannikrönikan, men ingen har förklarat disciplinerna än. */
+  disciplines_locked?: boolean;
   /** Hovets syn på rollen: ny, gäst, erkänd eller nekad. */
   court_standing?: "newcomer" | "guest" | "recognized" | "denied";
   /** Hur hovet räknar rollens ålder; inte blodets. */

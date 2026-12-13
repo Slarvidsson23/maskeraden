@@ -71,10 +71,11 @@ import { CourtView } from "./views/CourtView.tsx";
 import { StaffView } from "./views/StaffView.tsx";
 import { CreatorView, GuestStart } from "./views/CreatorView.tsx";
 import { GiovanniStart } from "./views/GiovanniStart.tsx";
+import { PersonRegister, useRegister } from "./views/Registret.tsx";
 import { Mellanspel } from "./views/Mellanspel.tsx";
 import { INTERLUDES, NEXT_PART, PART_OF_ERA } from "@maskeraden/content";
 import { Startsida } from "./views/Startsida.tsx";
-import { gameOf, type GameId, rememberCharacter, rememberedCharacter } from "./lib/spel.ts";
+import { gameOf, type GameId, giovanniTime, rememberCharacter, rememberedCharacter } from "./lib/spel.ts";
 import { HuntPanel } from "./views/HuntPanel.tsx";
 import { HavenView } from "./views/HavenView.tsx";
 import { RorelserView } from "./views/RorelserView.tsx";
@@ -395,6 +396,13 @@ function Game(props: { session: SessionState }) {
   );
   // Berättelserna läses i alla vyer: högerspalten visar vägar vidare var spelaren än är.
   const stories = useStories(supabase, active?.id ?? null, tick + viewSeq);
+  // Personregistret i Giovannikrönikan, för Människorna (feedbacken 13 december).
+  const register = useRegister(
+    supabase,
+    active?.id ?? null,
+    `${tick}:${view}`,
+    !!active && gameOf(active) === "giovanni" && view === "contacts",
+  );
   const traces = usePersonTraces(supabase, active?.id ?? null, stories.stories);
   // Ambitionen och människan frågas efter rollens första avslutade scen, vilken öppning hon än tog. Förut var
   // frågan bunden till Nadja: den syntes bara medan listan laddades och aldrig för den som tog klanens egen
@@ -549,6 +557,12 @@ function Game(props: { session: SessionState }) {
   const client = supabase;
   const persona = active?.persona.find((p) => p.is_primary) ?? active?.persona[0];
   const clan = CLANS.find((c) => c === active?.true_clan);
+  // Giovannikrönikan har ingen natträkning och inget hov; före förvandlingen är rollen en människa (feedback 13 december).
+  const giovanni = !!active && gameOf(active) === "giovanni";
+  const mortal = giovanni && active?.kind === "mortal_pc";
+  const giovanniWhen = giovanni
+    ? giovanniTime(stories.current?.storyId ?? null, stories.stories ?? [], profile.year)
+    : null;
   const sheet = active?.character_sheet ?? null;
   const bloodMax = active?.true_generation ? generationLimits(active.true_generation).maxBlood : undefined;
 
@@ -601,8 +615,10 @@ function Game(props: { session: SessionState }) {
             hoursMax={night?.hours_max ?? null}
             onGo={goTo}
             syncing={syncing !== null || !compassFresh}
+            giovanni={giovanni}
           />
         }
+        eraLine={giovanniWhen}
         power={
           active &&
           profile.modules.businesses && (
@@ -618,7 +634,7 @@ function Game(props: { session: SessionState }) {
         }
         preparing={syncing === "night"}
         rest={
-          active && mode === "solo" ? (
+          active && mode === "solo" && !giovanni ? (
             <RestButton
               client={client}
               characterId={active.id}
@@ -652,6 +668,7 @@ function Game(props: { session: SessionState }) {
                 characterId={active.id}
                 paper={paper}
                 tick={tick}
+                era={giovanniWhen}
                 onOpen={(v, t) => {
                   if (v === "inbox" && t) setInboxTab(t as InboxTab);
                   setView(v as ViewId);
@@ -934,6 +951,8 @@ function Game(props: { session: SessionState }) {
           sheet={fullSheet}
           ledger={ledger}
           onChanged={refresh}
+          mortal={mortal}
+          disciplinesLocked={!!active.disciplines_locked}
         />
         <FeatsCard client={client} characterId={active.id} />
         {active.kind === "vampire" && (
@@ -945,7 +964,7 @@ function Game(props: { session: SessionState }) {
             standing={active.court_standing}
           />
         )}
-        {mode === "solo" && (
+        {mode === "solo" && !giovanni && (
           <RestartCard
             client={client}
             characterId={active.id}
@@ -954,7 +973,7 @@ function Game(props: { session: SessionState }) {
             onDone={refresh}
           />
         )}
-        <HumanityCard client={client} character={active} humanity={fullSheet?.humanity ?? 7} />
+        {!mortal && <HumanityCard client={client} character={active} humanity={fullSheet?.humanity ?? 7} />}
         <AccountCard
           client={client}
           signum={account?.signum ?? null}
@@ -962,13 +981,15 @@ function Game(props: { session: SessionState }) {
         />
         <PromisesCard client={client} characterId={active.id} refresh={pilotTick} onGo={goTo} />
         <PaverkadeCard client={client} characterId={active.id} refresh={pilotTick} />
-        <PersonasPanel
-          client={client}
-          characterId={active.id}
-          personas={personas}
-          canMask={(sheet?.disciplines?.obfuscate ?? 0) >= 3}
-          onChanged={refresh}
-        />
+        {!giovanni && (
+          <PersonasPanel
+            client={client}
+            characterId={active.id}
+            personas={personas}
+            canMask={(sheet?.disciplines?.obfuscate ?? 0) >= 3}
+            onChanged={refresh}
+          />
+        )}
         <SettingsPanel client={client} characterId={active.id} settings={settings} onChanged={refresh} />
       </>
     );
@@ -1139,7 +1160,20 @@ function Game(props: { session: SessionState }) {
             </button>
           ))}
         </nav>
-        {contactsTab === "people" && (
+        {contactsTab === "people" && giovanni && (
+          <section>
+            <div className="overline">Människorna</div>
+            <h1 className="t-display-l" style={{ margin: "6px 0 8px" }}>
+              De du har mött
+            </h1>
+            <p className="t-prose-small muted" style={{ maxWidth: 680, marginTop: 0 }}>
+              Första gången ser du hur någon ser ut. Varje gång ni möts igen förstår du mer: vad de vill, vad
+              de döljer, vad de har blivit. Vila muspekaren på ett namn i en scen för att se det du vet.
+            </p>
+            <PersonRegister people={register} />
+          </section>
+        )}
+        {contactsTab === "people" && !giovanni && (
           <>
             <ContactsView
               client={client}
@@ -1288,7 +1322,10 @@ function Game(props: { session: SessionState }) {
               ? {
                   name: persona.display_name,
                   clan,
-                  blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : undefined,
+                  mortal,
+                  when: giovanniWhen,
+                  blood:
+                    !mortal && sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : undefined,
                   capital,
                   here: scene ? scene.place.name : null,
                 }
@@ -1299,10 +1336,12 @@ function Game(props: { session: SessionState }) {
           onSignOut={() => void client.auth.signOut()}
           onHome={() => choose(null)}
           nightProgress={nightProgress(new Date())}
-          hoursLeft={active ? (night?.hours_left ?? null) : null}
-          hoursMax={active ? (night?.hours_max ?? null) : null}
+          hoursLeft={active && !giovanni ? (night?.hours_left ?? null) : null}
+          hoursMax={active && !giovanni ? (night?.hours_max ?? null) : null}
           chapterNight={
-            active && compass ? { night: compass.chapter.night, nights: compass.chapter.nights } : null
+            active && compass && !giovanni
+              ? { night: compass.chapter.night, nights: compass.chapter.nights }
+              : null
           }
           syncing={syncing !== null}
           onLots={active ? () => setTour("valkommen") : undefined}

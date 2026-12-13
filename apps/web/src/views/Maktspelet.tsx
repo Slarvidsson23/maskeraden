@@ -149,22 +149,36 @@ export function FactionsPanel(props: { client: SupabaseClient; characterId: stri
 /** Klanerna, steg för steg: det alla vet, det man hör och det klanen vet om sig själv. */
 export function ClansPanel(props: { client: SupabaseClient; characterId: string }) {
   const [clans, setClans] = useState<ClanCard[] | null>(null);
+  const [mortal, setMortal] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    void callFn<{ clans: ClanCard[] }>(
+    void callFn<{ clans: ClanCard[]; mortal?: boolean }>(
       props.client,
       "characters/clans",
       {},
       { characterId: props.characterId },
-    ).then((r) => (r.ok ? setClans(r.data.clans) : setError(r.error.detail)));
+    ).then((r) => {
+      if (!r.ok) return setError(r.error.detail);
+      setClans(r.data.clans);
+      setMortal(!!r.data.mortal);
+    });
   }, [props.client, props.characterId]);
   if (error) return <p role="alert">{error}</p>;
   if (!clans) return <p className="muted">Hämtar…</p>;
+  // En människa vet inte att klanerna finns (feedbacken 13 december).
+  if (mortal && clans.length === 0)
+    return (
+      <p className="t-prose-small muted" style={{ margin: 0, maxWidth: 680 }}>
+        Du har hört sägner om dem som inte dör: i krogarna, i kyrkan, från gamla kvinnor vid elden. Mer än så
+        vet du inte. Ännu.
+      </p>
+    );
   return (
     <div className="mk-col" style={{ gap: 16 }}>
       <p className="t-prose-small muted" style={{ margin: 0, maxWidth: 680 }}>
-        Din egen klan känner du inifrån. De andra lär du känna genom dem du möter: när du har noterat vilken
-        klan två personer hör till hör du mer om den. Klaner du aldrig har mött finns inte här än.
+        {mortal
+          ? "Det du har hört om dem som inte dör. Mer får du veta om du överlever."
+          : "Din egen klan känner du inifrån. De andra lär du känna genom dem du möter: när du har noterat vilken klan två personer hör till hör du mer om den. Klaner du aldrig har mött finns inte här än."}
       </p>
       <div className="card-grid">
         {clans.map((c) => (

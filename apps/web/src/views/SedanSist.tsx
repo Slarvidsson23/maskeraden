@@ -102,6 +102,9 @@ function readSeen(characterId: string): string | null {
   }
 }
 
+/** Vinterhamns ram, som inte hör hemma i Giovannikrönikan. */
+const GIOVANNI_HIDDEN = ["night.awake", "night.hungry", "character.created", "night.rested"];
+
 export function SedanSist(props: {
   client: SupabaseClient;
   characterId: string;
@@ -109,6 +112,11 @@ export function SedanSist(props: {
   tick: unknown;
   /** Gå till vyn där notisen kan följas upp. */
   onOpen: (view: string, tab?: string) => void;
+  /**
+   * Giovannikrönikan: berättelsens plats och år i stället för dagens datum, och utan Vinterhamns notiser om att
+   * vakna, blodet natten tar och att rollen har kommit till staden (feedbacken 13 december).
+   */
+  era?: string | null;
 }) {
   const [seen, setSeen] = useState<string | null>(() => readSeen(props.characterId));
   const [obs, setObs] = useState<Observation[] | null>(null);
@@ -125,13 +133,14 @@ export function SedanSist(props: {
       .then(({ data }) => setObs((data ?? []) as Observation[]));
   }, [props.client, props.characterId, seen, props.tick]);
   if (!obs) return null;
+  const shown = props.era ? obs.filter((o) => !GIOVANNI_HIDDEN.includes(o.template)) : obs;
   // De tio senaste, i tre högar. Det som inte hör till någon av dem står sist.
-  const mine = obs.filter((o) => MINE.includes(o.template));
-  const others = obs.filter((o) => OTHERS.includes(o.template));
-  const rest = obs.filter((o) => !MINE.includes(o.template) && !OTHERS.includes(o.template));
+  const mine = shown.filter((o) => MINE.includes(o.template));
+  const others = shown.filter((o) => OTHERS.includes(o.template));
+  const rest = shown.filter((o) => !MINE.includes(o.template) && !OTHERS.includes(o.template));
   // Tidningen står kvar på sin plats längre ner. Här står bara att staden har en egen version.
   const city = seen ? props.paper.filter((n) => n.created_at > seen).length : 0;
-  if (obs.length + city === 0) return null;
+  if (shown.length + city === 0) return null;
   const done = () => {
     const now = new Date().toISOString();
     try {
@@ -150,7 +159,7 @@ export function SedanSist(props: {
           <Tag tone={c.tone} icon={c.icon}>
             {c.label}
           </Tag>
-          <span className="t-ui-caption muted">{when(o.observed_at)}</span>
+          <span className="t-ui-caption muted">{props.era ?? when(o.observed_at)}</span>
         </div>
         <span className="t-prose-small">{render(o).text}</span>
         {to && to.label && (

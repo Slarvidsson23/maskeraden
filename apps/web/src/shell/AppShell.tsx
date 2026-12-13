@@ -68,6 +68,10 @@ export interface ShellCharacter {
   capital?: number;
   /** Platsen rollen står på just nu, om hon står någonstans. */
   here?: string | null;
+  /** Giovannikrönikan: platsen och året i stället för Vinterhamns natträkning, t.ex. "Boston, hösten 1959". */
+  when?: string | null;
+  /** En människa före förvandlingen: inget blod och ingen klan att visa. */
+  mortal?: boolean;
 }
 
 /**
@@ -165,10 +169,12 @@ export function AppShell(props: {
           onClick={() => onNavigate("sheet")}
           title="Öppna rollformuläret"
         >
-          <ClanMark clan={character.clan} />
+          {character.mortal ? null : <ClanMark clan={character.clan} />}
           <span>{character.name}</span>
+          {character.mortal && <span className="muted"> · människa</span>}
         </button>
       )}
+      {character?.when && <span>{character.when}</span>}
       {props.chapterNight && (
         <span>
           Natt {props.chapterNight.night} av {props.chapterNight.nights}

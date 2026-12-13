@@ -1,5 +1,6 @@
 import { RECOGNITION_HELP, RECOGNITION_LEVELS } from "@maskeraden/rules-engine";
 import { useMultiplayer } from "../lib/mode.ts";
+import { useProfile } from "../lib/moduler.ts";
 import { Term } from "../shell/Term.tsx";
 import { RecognitionEye, Tag } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -21,6 +22,7 @@ export function ContactsView(props: {
   links?: Link[];
   onChanged: () => void;
 }) {
+  const giovanni = useProfile().era !== "nutid";
   const [editing, setEditing] = useState<string | null>(null);
   const multiplayer = useMultiplayer();
   const [nickname, setNickname] = useState("");
@@ -76,9 +78,9 @@ export function ContactsView(props: {
         De du känner igen
       </h1>
       <p className="t-prose-small muted" style={{ maxWidth: 680, marginTop: 0 }}>
-        Det du vet om andra står under varje person. Mer får du veta genom att skugga dem: var de jagar, var
-        de bor, vad de äger och vem bland de levande de håller av. Det du vet kan du pressa dem med, eller
-        sälja, eller ge till hovet som bevis.
+        {giovanni
+          ? "Det du vet om andra står under varje person. Det växer för varje gång ni möts: första gången ser du hur de ser ut, sedan lär du dig vad de vill och vad de döljer."
+          : "Det du vet om andra står under varje person. Mer får du veta genom att skugga dem: var de jagar, var de bor, vad de äger och vem bland de levande de håller av. Det du vet kan du pressa dem med, eller sälja, eller ge till hovet som bevis."}
       </p>
       {multiplayer && (
         <BlackmailPanel client={props.client} characterId={props.characterId} onChanged={props.onChanged} />

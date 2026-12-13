@@ -14,8 +14,8 @@ import { deny } from "./result.ts";
 import type { Rng } from "./rng.ts";
 import type { Attribute, Sheet } from "./sheet.ts";
 import { physicalBonus } from "./physical.ts";
-import { TRAIT_LABEL } from "./catalog.ts";
-import { type EraId, type Estate, LANGUAGE_LABEL } from "./epok.ts";
+import { ABILITY_GROUPS, TRAIT_LABEL } from "./catalog.ts";
+import { type EraId, ERA_ABILITY_GROUPS, type Estate, LANGUAGE_LABEL } from "./epok.ts";
 import {
   conscienceCheck,
   personalize,
@@ -891,6 +891,11 @@ export interface ChoiceView {
   locked: string | null;
   /** En förvarning när valet kan kosta rollen hennes mänsklighet. Under tröskeln märker hon inget. */
   sin: string | null;
+  /**
+   * Egenskaperna slaget bygger på, med sin kategori, så att valet kan märkas i färg (feedbacken 13 december: "visa
+   * vilket värde som används före klick"). Null utan slag.
+   */
+  traits: TraitTag[] | null;
   /** Förutsättningarna, för den som vill väga oddsen: vad som slås och mot vad. Visas först på begäran. */
   helps: string | null;
   /** Bindande: bekräftas med egen knapp, och spelaren ser vem som hör det. */
@@ -903,6 +908,49 @@ export interface ChoiceView {
   tends: string[] | null;
   /** Löftet valet bryter, när rollen har gett det. Visas före valet. */
   breaks: string | null;
+}
+
+export type TraitTagKind =
+  "fysisk" | "social" | "mental" | "talang" | "fardighet" | "kunskap" | "disciplin" | "dygd" | "ovrigt";
+
+export interface TraitTag {
+  ref: string;
+  label: string;
+  kind: TraitTagKind;
+}
+
+const ATTRIBUTE_TAG_KIND: Record<string, TraitTagKind> = {
+  strength: "fysisk",
+  dexterity: "fysisk",
+  stamina: "fysisk",
+  charisma: "social",
+  manipulation: "social",
+  appearance: "social",
+  perception: "mental",
+  intelligence: "mental",
+  wits: "mental",
+};
+
+/** Kategorin för en egenskap i ett slag: attributets slag, förmågans grupp, disciplin eller dygd. */
+export function traitKind(ref: string): TraitTagKind {
+  const [group, key = ""] = ref.split(".");
+  if (group === "attributes") return ATTRIBUTE_TAG_KIND[key] ?? "ovrigt";
+  if (group === "disciplines") return "disciplin";
+  if (group === "virtues" || key === "willpower" || key === "humanity") return "dygd";
+  if (group === "abilities") {
+    const has = (g: "talents" | "skills" | "knowledges") =>
+      (ABILITY_GROUPS[g] as readonly string[]).includes(key) ||
+      ((ERA_ABILITY_GROUPS as Record<string, readonly string[]>)[g] ?? []).includes(key);
+    if (has("talents")) return "talang";
+    if (has("skills")) return "fardighet";
+    if (has("knowledges")) return "kunskap";
+  }
+  return "ovrigt";
+}
+
+/** Tärningar i ord: "1 tärning", "3 tärningar". Samma böjning överallt (feedbacken: hjälpraden sa "1 tärningar"). */
+export function diceWord(n: number): string {
+  return `${n} ${n === 1 ? "tärning" : "tärningar"}`;
 }
 
 /** Vad ett val brukar leda till, läst ur det vanliga utfallet. Bara riktningen, aldrig detaljerna. */
@@ -1033,9 +1081,16 @@ export function viewNode(
           ? `Du är hungrig. Sviker Självbehärskningen säger Odjuret: ${personalize(c.beast.label, tie)}`
           : null,
       tends: story.register === "court" ? tendsOf(c) : null,
+      traits: c.roll
+        ? c.roll.pool.map((r) => ({
+            ref: r,
+            label: TRAIT_LABEL[r.split(".")[1] ?? ""] ?? r,
+            kind: traitKind(r),
+          }))
+        : null,
       helps: c.roll
         ? `${c.roll.pool.map((r) => TRAIT_LABEL[r.split(".")[1] ?? ""] ?? r).join(" + ")} mot ${c.roll.difficulty + td.difficulty}. ` +
-          `Du slår ${poolOf(ctx, c.roll.pool) + td.dice} tärningar.` +
+          `Du slår ${diceWord(Math.max(1, poolOf(ctx, c.roll.pool) + td.dice))}.` +
           (td.dice || td.difficulty ? " Dina egenskaper räknas in." : "")
         : null,
     });

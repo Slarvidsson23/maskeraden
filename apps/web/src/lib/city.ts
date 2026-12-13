@@ -212,6 +212,8 @@ export interface StoryChoice {
   roll: boolean;
   /** Tärningarna och svårigheten, när valet kräver ett slag. Saknas i äldre svar. */
   dice?: { pool: number; difficulty: number } | null;
+  /** Egenskaperna i slaget med sin kategori, för färgmärkningen. Saknas i äldre svar. */
+  traits?: { ref: string; label: string; kind: string }[] | null;
   /** Avslutar valet berättelsen? */
   ends: boolean;
   intent: string | null;
@@ -243,7 +245,18 @@ export interface CourtBrief {
   risks: string[];
 }
 
+/** En person i Giovannikrönikans register: det rollen vet, steg för steg. */
+export interface Kannedom {
+  namn: string;
+  moten: number;
+  niva: number;
+  vet: string[];
+  forst: string;
+}
+
 export interface StoryView {
+  /** Personregistret: första mötet, eller det nya rollen förstår när de möts igen. */
+  introductions?: { namn: string; slag: "forsta" | "mer"; text: string }[];
   /** En låst berättelse (G4): Gå därifrån finns inte förrän låset släpper. */
   locked?: boolean;
   /** En perspektivscen: spelaren är en bifigur i natt. */

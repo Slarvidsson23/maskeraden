@@ -2,6 +2,7 @@
  * Spelen på startsidan. Varje rollperson har sin egen krönika, och krönikans epok avgör vilket spel det är: nutid
  * är Vinterhamn, äldre epoker är Giovannikrönikan. Samma regel står i databasen (game_of).
  */
+import { tidFor, tidText } from "@maskeraden/content";
 import type { MyCharacter } from "./session.ts";
 
 export type GameId = "vinterhamn" | "giovanni";
@@ -58,4 +59,20 @@ export function rememberCharacter(id: string | null): void {
   } catch {
     // Utan lagring väljer spelaren på startsidan varje gång.
   }
+}
+
+/**
+ * Platsen och året i Giovannikrönikan: den pågående berättelsen, annars nästa låsta steg, annars epokens år
+ * (feedbacken 13 december: "Eran och klockan förblir 1929").
+ */
+export function giovanniTime(
+  currentId: string | null,
+  stories: readonly { id: string; locked?: boolean; status: string }[],
+  year: number,
+): string {
+  const next = stories.find(
+    (s) => s.locked && (s.status === "paused" || s.status === "open" || s.status === "active"),
+  );
+  const t = tidFor(currentId) ?? tidFor(next?.id ?? null);
+  return t ? tidText(t) : String(year);
 }
