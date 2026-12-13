@@ -501,14 +501,14 @@ isOneToOne: false
                   ]
                 },"character": {
                   Row: {
-                    "account_id": string | null,"active_persona_id": string | null,"age_tier": string,"ambition": string | null,"chronicle_id": string,"concept": string | null,"consequence_from": string | null,"consequence_level": number,"consequence_pending": number | null,"content_limits": NonNullable<Json>,"convictions": NonNullable<Json>,"court_standing": string,"created_at": string,"domitor_character_id": string | null,"estate": string | null,"gender": string | null,"guest_until": string | null,"id": string,"is_npc": boolean,"kind": string,"languages": (string)[],"literate": boolean,"origin": Json | null,"status": string,"temp_generation": number | null,"temp_generation_until": string | null,"tie_name": string | null,"tie_relation": string | null,"tie_state": string | null,"tie_threat": boolean,"true_clan": string | null,"true_generation": number | null,"true_sect": string | null,"updated_at": string,"vows_chosen_at": string | null
+                    "account_id": string | null,"active_persona_id": string | null,"age_tier": string,"ambition": string | null,"chronicle_id": string,"concept": string | null,"consequence_from": string | null,"consequence_level": number,"consequence_pending": number | null,"content_limits": NonNullable<Json>,"convictions": NonNullable<Json>,"court_standing": string,"created_at": string,"domitor_character_id": string | null,"estate": string | null,"gender": string | null,"guest_until": string | null,"id": string,"is_npc": boolean,"kind": string,"languages": (string)[],"literate": boolean,"origin": Json | null,"previous_character_id": string | null,"status": string,"temp_generation": number | null,"temp_generation_until": string | null,"tie_name": string | null,"tie_relation": string | null,"tie_state": string | null,"tie_threat": boolean,"true_clan": string | null,"true_generation": number | null,"true_sect": string | null,"updated_at": string,"vows_chosen_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id"?: string | null,"active_persona_id"?: string | null,"age_tier"?: string,"ambition"?: string | null,"chronicle_id": string,"concept"?: string | null,"consequence_from"?: string | null,"consequence_level"?: number,"consequence_pending"?: number | null,"content_limits"?: NonNullable<Json>,"convictions"?: NonNullable<Json>,"court_standing"?: string,"created_at"?: string,"domitor_character_id"?: string | null,"estate"?: string | null,"gender"?: string | null,"guest_until"?: string | null,"id"?: string,"is_npc"?: boolean,"kind": string,"languages"?: (string)[],"literate"?: boolean,"origin"?: Json | null,"status"?: string,"temp_generation"?: number | null,"temp_generation_until"?: string | null,"tie_name"?: string | null,"tie_relation"?: string | null,"tie_state"?: string | null,"tie_threat"?: boolean,"true_clan"?: string | null,"true_generation"?: number | null,"true_sect"?: string | null,"updated_at"?: string,"vows_chosen_at"?: string | null
+                    "account_id"?: string | null,"active_persona_id"?: string | null,"age_tier"?: string,"ambition"?: string | null,"chronicle_id": string,"concept"?: string | null,"consequence_from"?: string | null,"consequence_level"?: number,"consequence_pending"?: number | null,"content_limits"?: NonNullable<Json>,"convictions"?: NonNullable<Json>,"court_standing"?: string,"created_at"?: string,"domitor_character_id"?: string | null,"estate"?: string | null,"gender"?: string | null,"guest_until"?: string | null,"id"?: string,"is_npc"?: boolean,"kind": string,"languages"?: (string)[],"literate"?: boolean,"origin"?: Json | null,"previous_character_id"?: string | null,"status"?: string,"temp_generation"?: number | null,"temp_generation_until"?: string | null,"tie_name"?: string | null,"tie_relation"?: string | null,"tie_state"?: string | null,"tie_threat"?: boolean,"true_clan"?: string | null,"true_generation"?: number | null,"true_sect"?: string | null,"updated_at"?: string,"vows_chosen_at"?: string | null
                   }
                   Update: {
-                    "account_id"?: string | null,"active_persona_id"?: string | null,"age_tier"?: string,"ambition"?: string | null,"chronicle_id"?: string,"concept"?: string | null,"consequence_from"?: string | null,"consequence_level"?: number,"consequence_pending"?: number | null,"content_limits"?: NonNullable<Json>,"convictions"?: NonNullable<Json>,"court_standing"?: string,"created_at"?: string,"domitor_character_id"?: string | null,"estate"?: string | null,"gender"?: string | null,"guest_until"?: string | null,"id"?: string,"is_npc"?: boolean,"kind"?: string,"languages"?: (string)[],"literate"?: boolean,"origin"?: Json | null,"status"?: string,"temp_generation"?: number | null,"temp_generation_until"?: string | null,"tie_name"?: string | null,"tie_relation"?: string | null,"tie_state"?: string | null,"tie_threat"?: boolean,"true_clan"?: string | null,"true_generation"?: number | null,"true_sect"?: string | null,"updated_at"?: string,"vows_chosen_at"?: string | null
+                    "account_id"?: string | null,"active_persona_id"?: string | null,"age_tier"?: string,"ambition"?: string | null,"chronicle_id"?: string,"concept"?: string | null,"consequence_from"?: string | null,"consequence_level"?: number,"consequence_pending"?: number | null,"content_limits"?: NonNullable<Json>,"convictions"?: NonNullable<Json>,"court_standing"?: string,"created_at"?: string,"domitor_character_id"?: string | null,"estate"?: string | null,"gender"?: string | null,"guest_until"?: string | null,"id"?: string,"is_npc"?: boolean,"kind"?: string,"languages"?: (string)[],"literate"?: boolean,"origin"?: Json | null,"previous_character_id"?: string | null,"status"?: string,"temp_generation"?: number | null,"temp_generation_until"?: string | null,"tie_name"?: string | null,"tie_relation"?: string | null,"tie_state"?: string | null,"tie_threat"?: boolean,"true_clan"?: string | null,"true_generation"?: number | null,"true_sect"?: string | null,"updated_at"?: string,"vows_chosen_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -532,6 +532,12 @@ isOneToOne: false
     },{
       foreignKeyName: "character_domitor_character_id_fkey"
       columns: ["domitor_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "character_previous_character_id_fkey"
+      columns: ["previous_character_id"]
 isOneToOne: false
       referencedRelation: "character"
       referencedColumns: ["id"]
@@ -1367,6 +1373,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"item": {
+                  Row: {
+                    "chronicle_id": string,"description": string,"holder_character_id": string | null,"id": string,"key": string,"name": string,"place_id": string | null,"state": string,"updated_at": string,"wear": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"description"?: string,"holder_character_id"?: string | null,"id"?: string,"key": string,"name": string,"place_id"?: string | null,"state"?: string,"updated_at"?: string,"wear"?: number
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"description"?: string,"holder_character_id"?: string | null,"id"?: string,"key"?: string,"name"?: string,"place_id"?: string | null,"state"?: string,"updated_at"?: string,"wear"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "item_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "item_holder_character_id_fkey"
+      columns: ["holder_character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "item_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "place"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"knowledge_entry": {
                   Row: {
                     "certainty": string,"field": string,"id": string,"learned_at": string,"observer_character_id": string,"persona_id": string,"source": string,"value": string
@@ -1407,6 +1445,32 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "knowledge_item_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"legacy_key": {
+                  Row: {
+                    "account_id": string,"character_id": string,"id": number,"key": string,"recorded_at": string,"sealed_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"character_id": string,"id"?: never,"key": string,"recorded_at"?: string,"sealed_at"?: string | null
+                  }
+                  Update: {
+                    "account_id"?: string,"character_id"?: string,"id"?: never,"key"?: string,"recorded_at"?: string,"sealed_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "legacy_key_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "account"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "legacy_key_character_id_fkey"
       columns: ["character_id"]
 isOneToOne: false
       referencedRelation: "character"
@@ -2114,6 +2178,26 @@ isOneToOne: false
       columns: ["scene_id"]
 isOneToOne: false
       referencedRelation: "scene"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"progeny": {
+                  Row: {
+                    "character_id": string,"clan": string | null,"created_at": string,"fate": string,"id": string,"name": string,"note": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"clan"?: string | null,"created_at"?: string,"fate"?: string,"id"?: string,"name": string,"note"?: string
+                  }
+                  Update: {
+                    "character_id"?: string,"clan"?: string | null,"created_at"?: string,"fate"?: string,"id"?: string,"name"?: string,"note"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "progeny_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
       referencedColumns: ["id"]
     }
                   ]
@@ -3599,6 +3683,9 @@ isOneToOne: false
 "apply_story_effects_base":
 { Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
                            },
+"apply_story_effects_fore_arv":
+{ Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
+                           },
 "apply_story_effects_fore_resor":
 { Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
                            },
@@ -4032,6 +4119,9 @@ isOneToOne: false
 "leave_scene":
 { Args: { "p_character": string,"p_scene": string }; Returns: undefined
                            },
+"legacy_for":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "legacy_keys":
 { Args: { "p_chronicle": string }; Returns: Json
                            },
@@ -4105,7 +4195,13 @@ isOneToOne: false
 "my_flags":
 { Args: { "p_character": string }; Returns: Json
                            },
+"my_items":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_knowledge":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_legacy":
 { Args: { "p_character": string }; Returns: Json
                            },
 "my_letters":
@@ -4135,6 +4231,9 @@ isOneToOne: false
 { Args: { "p_character": string }; Returns: {
               "closes_at": string,"id": string,"is_elysium": boolean,"kind": string,"mood": string,"name": string,"rules": Json,"slug": string
             }[]
+                           },
+"my_progeny":
+{ Args: { "p_character": string }; Returns: Json
                            },
 "my_promises":
 { Args: { "p_character": string }; Returns: Json

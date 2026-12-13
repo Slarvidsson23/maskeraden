@@ -42,6 +42,7 @@ import {
   threadBecause,
   type StoryContext,
   type StoryWorld,
+  type ItemState,
   viewNode,
 } from "../../../packages/rules-engine/src/index.ts";
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
@@ -73,6 +74,8 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     { data: broken },
     statusIds,
     inner,
+    { data: legacy },
+    { data: items },
   ] = await Promise.all([
     db
       .from("character")
@@ -99,6 +102,9 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     statusIdsOf(db, characterId).catch(() => [] as string[]),
     // Det inre livet: det som kommer tillbaka, och det Odjuret har lärt sig.
     innerTracesOf(db, characterId).catch(() => ({ traces: [], deedCounts: {} })),
+    // Arvet från tidigare delar och föremålen rollen har (G6).
+    db.rpc("legacy_for", { p_character: characterId }),
+    db.from("item").select("key, state, wear").eq("holder_character_id", characterId),
   ]);
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;
@@ -152,6 +158,12 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
       estate: isEstate(c.estate) ? c.estate : null,
       // Krönikans epok: en berättelse erbjuds bara i sin egen epok.
       era: eraOf((c.chronicle as unknown as { era: string | null } | null)?.era).id,
+      legacy: (legacy as string[] | null) ?? [],
+      items: (items ?? []).map((i) => ({
+        key: i.key as string,
+        state: i.state as ItemState,
+        wear: Number(i.wear),
+      })),
     },
     bloodMax: generationLimits(c.temp_generation ?? c.true_generation ?? 13).maxBlood,
     chronicleId: c.chronicle_id,

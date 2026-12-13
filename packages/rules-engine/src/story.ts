@@ -123,6 +123,11 @@ export type Condition =
   | { type: "literate"; value?: boolean }
   /** Rollens stånd: bonde, borgare, präst eller adel. Rollen utan stånd (nutid) uppfyller det aldrig. */
   | { type: "estate"; estates: readonly Estate[] }
+  /* Arvet (G6). */
+  /** En arvsnyckel från en tidigare del, eller från rollen själv (giovanni-1: …). */
+  | { type: "legacy"; key: string; value?: boolean }
+  /** Rollen har föremålet, eventuellt i ett av tillstånden. Ett förstört föremål räknas inte som att ha det. */
+  | { type: "item"; key: string; states?: readonly ItemState[]; value?: boolean }
   /** Minst ett av villkoren: flera vägar in till samma scen (tredje omtestet). */
   | { type: "any"; of: readonly Condition[] };
 
@@ -174,6 +179,11 @@ export const EMPTY_WORLD: StoryWorld = {
   areas: {},
   offices: {},
 };
+
+/** Ett föremåls tillstånd. */
+export type ItemState = "dormant" | "active" | "worn" | "destroyed";
+/** Ett barns öde. */
+export type ProgenyFate = "alive" | "torpor" | "missing" | "dead";
 
 /** Varför rollen flyttades. travel: hon reste själv. */
 export type MoveReason = "travel" | "kidnapped" | "unconscious" | "dominated" | "summoned" | "moved";
@@ -320,6 +330,27 @@ export type Effect =
   | { type: "move"; place: string; reason?: MoveReason; note?: string }
   /** Resescenens slut: framme, eller (`back`) tillbaka dit resan började. */
   | { type: "arrive"; back?: boolean; note?: string }
+  /* Arvet (G6). */
+  /** En arvsnyckel för en senare del: giovanni-1: till giovanni-4:, till exempel "giovanni-1:sida:grundarna". */
+  | { type: "legacy"; key: string }
+  /** Delen är slut: rollens arvsnycklar (för delen, eller alla) förseglas så att nästa del kan läsa dem. */
+  | { type: "legacy_seal"; part?: 1 | 2 | 3 | 4 }
+  /**
+   * Ett föremål med tillstånd och slitage. Utan `give: false` får rollen det; `drop` lämnar det ifrån sig. `wear`
+   * lägger till slitage (vid tio är det förstört).
+   */
+  | {
+      type: "item";
+      key: string;
+      name?: string;
+      description?: string;
+      state?: ItemState;
+      wear?: number;
+      give?: boolean;
+      drop?: boolean;
+    }
+  /** Rollens avkomma: ett nytt barn, eller ett nytt öde för ett som finns. */
+  | { type: "progeny"; name: string; clan?: string; fate?: ProgenyFate; note?: string }
   /**
    * En tjänst med en bifigur, överenskommen i berättelsen. `npc_owes`: bifiguren står i skuld till rollen.
    * `owes_npc`: rollen står i skuld till bifiguren. Gäller direkt och syns under Hov, Tjänster.
@@ -548,6 +579,10 @@ export interface StoryContext {
   estate?: Estate | null;
   /** Krönikans epok. Saknas den: nutid. */
   era?: EraId;
+  /** Arvsnycklarna rollen läser (G6). */
+  legacy?: readonly string[];
+  /** Föremålen rollen har (G6). */
+  items?: readonly { key: string; state: ItemState; wear: number }[];
 }
 
 /** Får spelaren möta valet med sina innehållsgränser? "Tonas ned" tillåter, "Inte alls" döljer. */
@@ -586,7 +621,18 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
     case "knows":
       return world(ctx).knowledge.includes(c.key) === (c.value ?? true);
     case "holds":
-      return world(ctx).evidence.includes(c.key) === (c.value ?? true);
+      // Bevis eller föremål (G6): svepningen är inget bevis, men rollen har den.
+      return (
+        (world(ctx).evidence.includes(c.key) ||
+          (ctx.items ?? []).some((i) => i.key === c.key && i.state !== "destroyed")) === (c.value ?? true)
+      );
+    case "legacy":
+      return (ctx.legacy ?? []).includes(c.key) === (c.value ?? true);
+    case "item": {
+      const it = (ctx.items ?? []).find((i) => i.key === c.key && i.state !== "destroyed");
+      const has = !!it && (!c.states || c.states.includes(it.state));
+      return has === (c.value ?? true);
+    }
     case "business": {
       const b = world(ctx).businesses?.[c.slug];
       if (!b) return false;
