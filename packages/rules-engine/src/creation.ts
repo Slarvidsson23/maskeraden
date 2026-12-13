@@ -474,6 +474,14 @@ const CLAN_START_DISCIPLINES: Record<ClanId, Partial<Record<Discipline, number>>
   malkavian: { auspex: 2, obfuscate: 1 },
   tremere: { auspex: 1, dominate: 1, thaumaturgy: 1 },
   gangrel: { protean: 2, fortitude: 1 },
+  // Bifigursklanerna (fas 9): för bifigurer och senare delar av Giovannikrönikan.
+  assamite: { quietus: 2, celerity: 1 },
+  followers_of_set: { serpentis: 2, presence: 1 },
+  giovanni: { necromancy: 2, dominate: 1 },
+  lasombra: { obtenebration: 2, dominate: 1 },
+  ravnos: { chimerstry: 2, fortitude: 1 },
+  tzimisce: { vicissitude: 2, auspex: 1 },
+  cappadocian: { mortis: 2, auspex: 1 },
 };
 
 /** Fördelar `budget` punkter på `keys` i ordning: först upp till 3, sedan resten jämnt, utan att gå över `cap`. */

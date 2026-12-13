@@ -48,3 +48,8 @@ export * from "./moral.ts";
 export * from "./epok.ts";
 export * from "./vinjett.ts";
 export * from "./kalibrering.ts";
+export * from "./blodsband.ts";
+export * from "./diableri.ts";
+export * from "./eld.ts";
+export * from "./vagar.ts";
+export * from "./forvandling.ts";

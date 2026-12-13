@@ -199,6 +199,16 @@ Deno.serve(async (req) => {
   }
 
   if (path === "/preview" || path === "/") {
+    // Låsta discipliner (G5, T57): den nyss förvandlade vet ännu inte vad blodet kan.
+    const { data: me } = await serviceClient()
+      .from("character")
+      .select("kind, disciplines_locked")
+      .eq("id", characterId)
+      .single();
+    if (me?.kind === "mortal_pc" || me?.disciplines_locked)
+      return problem("DENIED", "Du vet ännu inte vad ditt blod kan. Någon måste visa dig först.", {
+        reason: "DISCIPLINES_LOCKED",
+      });
     const intent = parseIntent(body);
     if (typeof intent === "string") return problem("BAD_REQUEST", intent);
     const key = req.headers.get("Idempotency-Key");

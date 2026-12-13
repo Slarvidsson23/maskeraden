@@ -91,6 +91,8 @@ import {
   s0Run,
   CONCEPT_CONVICTIONS,
   type S0Character,
+  freebiesAllowed,
+  type CharacterKind,
 } from "../../../packages/rules-engine/src/index.ts";
 import {
   BONDS,
@@ -368,10 +370,24 @@ async function buyXp(req: Request, b: Record<string, unknown>): Promise<Response
   if (!GROUPS.includes(group)) return problem("BAD_REQUEST", "Okänd grupp.");
   const db = serviceClient();
   const [{ data: c }, { data: s }] = await Promise.all([
-    db.from("character").select("true_clan, true_generation, temp_generation").eq("id", characterId).single(),
+    db
+      .from("character")
+      .select("true_clan, true_generation, temp_generation, kind, disciplines_locked")
+      .eq("id", characterId)
+      .single(),
     db.from("character_sheet").select("*").eq("character_id", characterId).single(),
   ]);
   if (!c || !s) return problem("NOT_FOUND", "Rollpersonen finns inte.");
+  // En människa kan inte köpa vampyrens egenskaper förrän hon är förvandlad (T56).
+  if (!freebiesAllowed(c.kind as CharacterKind))
+    return problem("DENIED", "Du är fortfarande människa. Det här kommer först efter förvandlingen.", {
+      reason: "MORTAL",
+    });
+  // Låsta discipliner går inte att höja heller (T57).
+  if (group === "disciplines" && c.disciplines_locked)
+    return problem("DENIED", "Du vet ännu inte vad ditt blod kan. Någon måste visa dig först.", {
+      reason: "DISCIPLINES_LOCKED",
+    });
   const gen = c.true_generation ?? 13;
   const cap = generationLimits(gen).maxTrait;
   let current: number;

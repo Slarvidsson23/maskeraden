@@ -267,6 +267,76 @@ export const DISCIPLINE_HELP: Record<Discipline, DisciplineHelp> = {
       { name: "Kokande blod", text: "Koka blodet i någons ådror." },
     ],
   },
+  obtenebration: {
+    text: "Makt över skuggorna och mörkret självt. Lasombras disciplin.",
+    levels: [
+      { name: "Skuggspel", text: "Få skuggor att röra sig och växa." },
+      { name: "Nattens slöja", text: "Fylla ett rum med ett mörker som släcker ljud och ljus." },
+      { name: "Avgrundens armar", text: "Låta skuggorna gripa tag." },
+      { name: "Svart metamorfos", text: "Bli halvt av skugga, kall och svår att träffa." },
+      { name: "Skuggkropp", text: "Bli en skugga bland skuggor." },
+    ],
+  },
+  vicissitude: {
+    text: "Att forma kött och ben som lera. Tzimisces disciplin.",
+    levels: [
+      { name: "Föränderligt anlete", text: "Ändra sitt eget ansikte och sin röst." },
+      { name: "Kött som lera", text: "Forma andras kött med händerna." },
+      { name: "Ben som lera", text: "Forma ben, också till vapen." },
+      { name: "Den fruktansvärda formen", text: "Bli en krigsform av ben och senor." },
+      { name: "Blodets form", text: "Bli blod, och tillbaka igen." },
+    ],
+  },
+  serpentis: {
+    text: "Ormens gåvor: blicken, tungan och huden. Sets efterföljares disciplin.",
+    levels: [
+      { name: "Ormens öga", text: "En blick som håller den den möter stilla." },
+      { name: "Ormens tunga", text: "En kluven tunga som slår som en huggorm." },
+      { name: "Mumiens hud", text: "En seg, torr hud som tål det mesta." },
+      { name: "Ormens form", text: "Bli en stor orm." },
+      { name: "Hjärtat av mörker", text: "Ta ut sitt hjärta och gömma det." },
+    ],
+  },
+  quietus: {
+    text: "Tystnad, gift och död. Assamiternas disciplin.",
+    levels: [
+      { name: "Tystnaden", text: "Ingen hör det som sker nära dig." },
+      { name: "Svagheten", text: "En beröring som tar kraften ur en kropp." },
+      { name: "Sjukdomen", text: "En beröring som lämnar sjukdom efter sig." },
+      { name: "Bagdads kyss", text: "Blod som blir gift på ett vapen." },
+      { name: "Blodets gift", text: "Ditt blod bränner den som dricker det." },
+    ],
+  },
+  chimerstry: {
+    text: "Illusioner som lurar alla sinnen. Ravnos disciplin.",
+    levels: [
+      { name: "Irrbloss", text: "Ett litet synintryck eller ljud som inte finns." },
+      { name: "Hägring", text: "En stillastående bild som verkar verklig." },
+      { name: "Uppenbarelse", text: "En bild som rör sig och talar." },
+      { name: "Beständighet", text: "En illusion som stannar kvar." },
+      { name: "Fruktansvärd verklighet", text: "En illusion som kan skada." },
+    ],
+  },
+  necromancy: {
+    text: "Makt över de dödas andar. Giovannis disciplin, med vägar och ritualer.",
+    levels: [
+      { name: "De dödas röst", text: "Höra och tala med andar." },
+      { name: "Kallelse", text: "Kalla en ande till sig." },
+      { name: "Tvång", text: "Tvinga en ande att lyda." },
+      { name: "Andens fängelse", text: "Binda en ande i ett föremål eller en kropp." },
+      { name: "Uppståndelsen", text: "Låta en ande ta en kropp i besittning." },
+    ],
+  },
+  mortis: {
+    text: "Dödens och förruttnelsens gåvor. Kappadociernas disciplin.",
+    levels: [
+      { name: "Gravens färg", text: "Se ut som en död, eller få en död att se levande ut." },
+      { name: "Dödsstelhet", text: "En beröring som stelnar en kropp." },
+      { name: "Förruttnelsens beröring", text: "Låta det levande förfalla." },
+      { name: "Skenbar död", text: "Ligga som död, utan att vara det." },
+      { name: "Liket reser sig", text: "Låta en död kropp resa sig och lyda." },
+    ],
+  },
 };
 
 /** Vad nivån betyder för den som har disciplinen på `level`. */
