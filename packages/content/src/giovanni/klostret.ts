@@ -6,8 +6,8 @@
  * Mendel, källarna där Intisar har en hemlighet, mörka gångar där något viskar, Master Fraziers svek, och en ung
  * kvinna med rött hår som också söker skrifterna. Akten slutar när rollen vet vem i London som kan läsa kaldeiska.
  *
- * Texten är skriven på nytt nära boken. Strykningar: Lady Melisandes ängel är en vuxen sångare, inte ett barn, och
- * inget i scenen är sexuellt. Intisars straff berättas utan tortyrens detaljer.
+ * Texten är skriven på nytt nära boken. Melisandes rum är sinnligt och grymt, och Intisars straff skildras så som
+ * Sabbat utför det. Melisandes ängel är en vuxen sångare: inga barn som offer.
  */
 import type { Condition, Story } from "../../../rules-engine/src/index.ts";
 import { FOES } from "../../../rules-engine/src/index.ts";
@@ -41,7 +41,7 @@ export const KLOSTRET: Story = {
   type: "personal",
   register: "private",
   area: "jura",
-  themes: ["violence", "torture", "sexual"],
+  themes: ["violence", "torture", "sexual", "body_horror"],
   hours: 0,
   cooldown: "once",
   requires: [
@@ -1304,7 +1304,7 @@ export const KLOSTRET: Story = {
     domen: {
       id: "domen",
       present: ["Lord Alexandre", "Lady Meridie de Chancie", "Vadislava", "Intisar", "Master Frazier"],
-      text: "När de äldste ser kammaren anklagar de Intisar. Sabbat kräver rätten att förhöra och straffa henne, och Frazier och Meridie ger den utan mycket diskussion. Du får vara med. Det är brutalt; Vadislava och Alexandre kan smärtan utan och innan, och den som tror på sin mänsklighet ser det inte ostraffat. Till slut berättar Intisar varför. Hon var en prästinna hos Isis och förvandlades av sina egna fiender. Hon sökte helvetets hjälp för att fördärva Setiterna inifrån, som hämnd. Det förklarar. Det ursäktar inte. De äldste diskuterar straffet.",
+      text: "När de äldste ser kammaren anklagar de Intisar. Sabbat kräver rätten att förhöra och straffa henne, och Frazier och Meridie ger den utan mycket diskussion. Du får vara med. De binder henne vid altaret hon själv byggde. Vadislava lägger händerna på henne som en krukmakare lägger dem på lera, och köttet under fingrarna ger efter och flyter: en kind som drar sig ut över ett öga, fingrar som växer ihop. Alexandre ställer frågorna lågt och artigt, och han väntar tålmodigt mellan skriken. Ingen av dem har bråttom. Den som tror på sin mänsklighet ser det inte ostraffat, och du märker att du har slutat titta på Intisar och börjat titta på deras händer. Till slut berättar hon varför, med en mun som inte längre sitter där den ska. Hon var en prästinna hos Isis och förvandlades av sina egna fiender. Hon sökte helvetets hjälp för att fördärva Setiterna inifrån, som hämnd. Det förklarar. Det ursäktar inte. De äldste diskuterar straffet.",
       choices: [
         {
           id: "nad",

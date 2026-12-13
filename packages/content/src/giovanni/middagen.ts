@@ -7,8 +7,9 @@
  * middagen, tappningen, Pauls prov och anfallet. Skivan har Brujah (Marchettus) och Ventrue (Jadviga); övriga klaner
  * får ersättningen tills G7 skriver deras vinjetter.
  *
- * Strykningar enligt specifikationens tabell: inget sexuellt inslag hos Jadviga eller bland värdarna, ingen nakenhet
- * när Marianna förs fram, tjänaren är vuxen. Det obehagliga kommer av valen, inte av smärta för sin egen skull.
+ * Tonen följer boken (spelarens beslut 13 december): värdarnas lekar är grymma och ibland sexuella, Marianna visas
+ * upp som en vara, och tjänaren under piskan är en vuxen man med gamla ärr. Inget skildras för sin egen skull;
+ * det obehagliga ska bära scenen och valen.
  */
 import {
   type Effect,
@@ -154,7 +155,7 @@ export const MIDDAGEN: Story = {
   type: "personal",
   register: "private",
   area: "karpaterna",
-  themes: ["violence", "torture", "compulsion", "harassment"],
+  themes: ["violence", "torture", "compulsion", "harassment", "sexual"],
   hours: 0,
   cooldown: "once",
   requires: [{ type: "flag", key: "karpaterna.anfallet", value: false }],
@@ -648,7 +649,7 @@ export const MIDDAGEN: Story = {
     piskan: {
       id: "piskan",
       ensemble: E,
-      text: "Hon hämtar en tjänare, en vuxen man med böjd nacke, och befaller honom att knäböja. Sedan räcker hon dig en piska. ”Visa mig att du duger att befalla andra.” Tjänaren ser upp på dig. Han säger ingenting, men hans ögon ber.",
+      text: "Hon knäpper med fingrarna, och en tjänare kommer fram: en vuxen man med böjd nacke och händer som har burit ved hela livet. Hon befaller honom att dra av sig skjortan och knäböja. Hans rygg är redan full av ärr, vita och upphöjda, i rader som någon har lagt med omsorg. Sedan räcker hon dig piskan. Den är av flätat läder med knutar i ändarna, och skaftet är varmt av hennes hand. ”Visa mig att du duger att befalla andra.” Tjänaren ser upp på dig över axeln. Han säger ingenting. Han har gjort det här förut, och han vet hur det brukar sluta för den som säger nej.",
       choices: [
         {
           id: "sla",
@@ -912,6 +913,29 @@ export const MIDDAGEN: Story = {
             },
           },
         },
+        {
+          id: "trappan",
+          themes: ["compulsion", "sexual"],
+          label: "Han viskar att det finns ett rum en trappa upp. Säg nej, och mena det.",
+          intent: "Hålla kvar din kropp och din vilja när en av dem har bestämt sig för att ta båda.",
+          roll: { pool: ["virtues.self_control", "attributes.wits"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "wenceslas-glaset",
+              text: "Du säger nej, högt nog för att det hörs vid bordet. Hans fingrar stelnar mot din hals. Något i hans blick trycker mot din vilja, och du trycker tillbaka, och det håller. Han släpper dig med ett skratt som är för högt och säger att det var ett skämt. Du vet att det inte var det, och han vet att du vet.",
+              effects: [{ type: "legacy", key: "giovanni-1:sa-nej-till-wenceslas" }],
+            },
+            failure: {
+              next: "wenceslas-glaset",
+              text: "Du säger nej, och han hör det inte. Hans ögon blir stora och nära, och nejet blir litet och långt borta. Du går uppför trappan bredvid honom utan att ha bestämt dig för det. Det som händer i rummet minns du i bitar: hans händer som tar av dig, hans mun mot din hals, ljuset som fladdrar. När du kommer ner igen sitter din krage snett och någon har knäppt den åt dig. Ingen vid bordet ser upp. Du förstår att det är för att de har sett det förut.",
+              effects: [
+                { type: "condition", kind: "dominated", by: "Sir Wenceslas" },
+                { type: "willpower", amount: -1 },
+                { type: "legacy", key: "giovanni-1:wenceslas-tog-dig" },
+              ],
+            },
+          },
+        },
       ],
     },
     "wenceslas-glaset": {
@@ -1172,7 +1196,7 @@ export const MIDDAGEN: Story = {
     uppenbarelsen: {
       id: "uppenbarelsen",
       ensemble: E,
-      text: "”Nu ska ni få veta vår hemlighet”, säger Claudius. ”Ni är våra lamm. Ni är inte här för att bli serverade. Ni är här för att serveras.” Värdarna fnissar artigt. Han ser på flickan bredvid sig. ”Marianna. Kom upp på bordet.” Som i sömnen stiger hon upp på ett stort tomt fat vid bordets ände. Han spänner en metallkrage om hennes hals, med ett hål i, sticker in en juvelprydd dolk och sätter en tapp i hålet. Marianna står så stilla att någon längre bort börjar äta igen. När Claudius prövar kragen med tummen märker du att hon väntar på att få höra sitt eget namn. Längre bort står Paul med ryggen mot dörren, i en ny rock och i en ny rock, men med sin egen gamla stövel på det dåliga benet.",
+      text: "”Nu ska ni få veta vår hemlighet”, säger Claudius. ”Ni är våra lamm. Ni är inte här för att bli serverade. Ni är här för att serveras.” Värdarna fnissar artigt. Han ser på flickan bredvid sig. ”Marianna. Kom upp på bordet.” Som i sömnen stiger hon upp på ett stort tomt fat vid bordets ände. Två tjänare lossar hennes klänning och låter den falla till fatet, och hon står i bara särken i ljusets sken medan värdarna ser på henne som man ser på ett djur som ska säljas: höfter, hals, hud. Ingen säger något fult. Det behövs inte. Claudius spänner en metallkrage om hennes hals, med ett hål i, sticker in en juvelprydd dolk och sätter en tapp i hålet. Hon står så stilla att någon längre bort börjar äta igen. När han prövar kragen med tummen märker du att hon väntar på att få höra sitt eget namn. Längre bort står Paul med ryggen mot dörren, i en ny rock, men med sin egen gamla stövel på det dåliga benet.",
       // Banketten (redaktionella genomgången 13 december): tre separata följder, vem rollen såg, varningen till
       // Paul och vilken utväg hon hittade. Inget om räddning förrän det har avgjorts.
       choices: [

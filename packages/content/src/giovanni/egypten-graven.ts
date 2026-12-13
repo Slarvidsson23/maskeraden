@@ -8,7 +8,8 @@
  * fresken av Kappadocius död finns en trappa till en sprucken stentavla: Anexhexeton, gudomens allvetande. Alexei
  * vill ha den. Marianna vill att ingen ska ha den. Del III slutar här, och arvet med prefixet giovanni-3: förseglas.
  *
- * Duats tortyrkammare skildras inte. Prövningen är vågen och fjädern, inte det som finns bakom dörrarna.
+ * Duats tortyrkammare skildras: dörrarna längs gången, fången som dömdes för ett leende och Alexeis bord. Prövningen
+ * är fortfarande vågen, men rollen får se vad som väntar den som väger fel.
  */
 import type { Effect, Story } from "../../../rules-engine/src/index.ts";
 import { NY_AELDSTE, SABBAT } from "./viktoria-gemensamt.ts";
@@ -25,7 +26,7 @@ export const ELDHOVET: Story = {
   type: "personal",
   register: "court",
   area: "egypten",
-  themes: ["violence"],
+  themes: ["violence", "torture", "body_horror"],
   hours: 0,
   cooldown: "once",
   requires: [
@@ -347,7 +348,7 @@ export const ELDHOVET: Story = {
     duat: {
       id: "duat",
       present: ["Alexei"],
-      text: "Den fjärde natten tar de dig ner i Duat, de dödas land, som Setiterna har byggt under sitt hov. Det är Alexeis rike. Det finns dörrar längs gången, och från några av dem hörs ljud som du väljer att inte tänka på. Gången slutar i ett runt rum av grovhuggen sten. Från taket hänger en väldig våg. I den ena skålen ligger en stor vit fjäder. Den andra skålen är tom och väntar på dig. Det är Maats våg, säger Alexei. Hjärtat vägs mot sanningen. Den som är tyngre faller.",
+      text: "Den fjärde natten tar de dig ner i Duat, de dödas land, som Setiterna har byggt under sitt hov. Det är Alexeis rike. Det finns dörrar längs gången, en del med galler. Bakom ett av dem hänger en man i en ställning som drar honom isär en tum i taget, och en skrivare sitter bredvid och för protokoll över vad han säger. I en kista med lufthål ligger en ung tempelslav som dömdes till en månads plåga och sedan döden, för att han log i Sobeks närvaro. Han log inte. Han hade ont i en tand. Allt luktar järn och myrra, och flugorna här nere är stora som tummar. Gången slutar i ett runt rum av grovhuggen sten. Från taket hänger en väldig våg. I den ena skålen ligger en stor vit fjäder. Den andra skålen är tom och väntar på dig. Det är Maats våg, säger Alexei. Hjärtat vägs mot sanningen. Den som är tyngre faller.",
       variants: [
         {
           when: [{ type: "flag", key: "viktoria.rossellini-fria", value: false }],
@@ -368,7 +369,7 @@ export const ELDHOVET: Story = {
             },
             failure: {
               next: "priset",
-              text: "Skålen sjunker till golvet, och golvet ger efter. Det som händer efter det minns du bara i bitar, och bitarna vill du inte ha. När du vaknar sitter Alexei bredvid dig och antecknar. Du klarade provet, säger han. Ingen sa att man klarar det genom att väga lätt.",
+              text: "Skålen sjunker till golvet, och golvet ger efter. Du vaknar fastspänd på ett bord av sten, och Alexei arbetar med dig som en bildhuggare arbetar med marmor. Han formar inte för att skada. Han formar för att se: en revben som böjs utåt, huden över bröstet som dras isär och läggs tillbaka, ditt ansikte som han tar av och sätter på igen, lite fel. Han förklarar hela tiden vad han gör, vänligt, som en lärare. Mot gryningen lägger han tillbaka allt där det satt. Det mesta. När du vaknar nästa natt sitter han bredvid dig och antecknar. Du klarade provet, säger han. Ingen sa att man klarar det genom att väga lätt.",
               effects: [fordarv, { type: "blood", amount: -3 }],
             },
           },
@@ -385,6 +386,22 @@ export const ELDHOVET: Story = {
               effects: [
                 { type: "flag", key: "viktoria.alexei-avtal", value: true },
                 { type: "legacy", key: "giovanni-3:avtal-med-alexei" },
+              ],
+            },
+          },
+        },
+        {
+          id: "slaven",
+          label: "Stanna vid kistan och lägg handen på locket.",
+          intent: "Göra något för pojken som log, fast det inte ändrar någonting för dig själv.",
+          requires: [{ type: "flag", key: "viktoria.trostade-slaven", value: false }],
+          outcomes: {
+            auto: {
+              next: "duat",
+              text: "Han hör dig och slutar andas av rädsla. Du talar till honom genom lufthålen, länge, om vad som helst: floden, en stad där ingen behöver le på rätt sätt. Alexei låter dig hålla på. När du reser dig säger han att pojken nu kommer att vara rädd för vänlighet också, resten av den månad han har kvar. Det är det mest intressanta du har gjort hittills, säger han.",
+              effects: [
+                { type: "flag", key: "viktoria.trostade-slaven", value: true },
+                { type: "legacy", key: "giovanni-3:trostade-tempelslaven" },
               ],
             },
           },

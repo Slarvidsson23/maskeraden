@@ -228,7 +228,7 @@ export const RATTSLOTTET: Story = {
   type: "personal",
   register: "street",
   area: "london",
-  themes: ["violence"],
+  themes: ["violence", "torture"],
   hours: 0,
   cooldown: "once",
   requires: [
@@ -274,7 +274,7 @@ export const RATTSLOTTET: Story = {
     teatern: {
       id: "teatern",
       present: ["Marron"],
-      text: "En dörrvakt i en uniform med lagade guldgaloner och två mässingsknappar som inte hör till de andra släpper in dig, och en blodfattig pojke leder dig uppför en trappa till en salong som är bullrig och starkt upplyst. Arbetare, huliganer, bohemer och anarkistiska intellektuella dricker öl och billigt vin. På scenen spelas en burlesk: en revolutionär planterar en bomb i ett skåp, en godsägare letar efter det som tickar, kroppsdelar flyger och publiken jublar. Den som kan Kains politik ser att det är en nidbild av Camarillan. Akten slutar med att en skådespelare som liknar Valerius klumpigt försöker hänga sig, under skratt. Men den som ser noga ser att mannen verkligen hänger sig. Hans ögon rullar av skräck när snaran dras åt. Vid ett bord sitter Marron, en liten vampyr med mustasch i röd överrock, och ser på dig.",
+      text: "En dörrvakt i en uniform med lagade guldgaloner och två mässingsknappar som inte hör till de andra släpper in dig, och en blodfattig pojke leder dig uppför en trappa till en salong som är bullrig och starkt upplyst. Arbetare, huliganer, bohemer och anarkistiska intellektuella dricker öl och billigt vin. På scenen spelas en burlesk: en revolutionär planterar en bomb i ett skåp, en godsägare letar efter det som tickar, kroppsdelar flyger och publiken jublar. Den som kan Kains politik ser att det är en nidbild av Camarillan. Akten slutar med att en skådespelare som liknar Valerius klumpigt försöker hänga sig, under skratt. Men den som ser noga ser att mannen verkligen hänger sig. Hans ögon rullar av skräck när snaran dras åt. Nästa nummer är värre. En man med käken fastsydd med ståltråd släpas in, och en Sabbatvampyr med kirurgförkläde river loss tråden inför publiken och håller upp käken som en trofé. Sedan förs en ung kvinna fram som håller ett dött spädbarn mot bröstet, med tomma ögon; hon kröns med en pappkrona och hälsas som drottning Viktoria, och salongen reser sig och sjunger. Sist kommer fångarna, med läpparna hopsydda, och publiken får kasta det de vill på dem tills de slutar röra sig. Folk skrattar för att de tror att det är teater. Vid ett bord sitter Marron, en liten vampyr med mustasch i röd överrock, och ser på dig, inte på scenen.",
       choices: [
         {
           id: "radda",

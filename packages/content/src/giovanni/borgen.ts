@@ -7,8 +7,8 @@
  * Lejonet: Hardestadts order, stråtrövarna på vägen, återseendet med konspiratörerna på Lejonets värdshus, planen mot
  * Japheth, broder Clements bakhåll och ankomsten till S:t Timoteus kloster.
  *
- * Texten är skriven på nytt nära boken. Strykningar: barnet på Lejonets värdshus finns inte med; Rafaels intresse för
- * en fånge är borta. Det mörka kommer av valen.
+ * Texten är skriven på nytt nära boken. Förhörsrummet och Hardestadts verktyg skildras, utan att smärtan blir ett
+ * skådespel. Barnet på Lejonets värdshus finns inte med: inga barn som offer.
  */
 import type { Story } from "../../../rules-engine/src/index.ts";
 
@@ -143,7 +143,7 @@ export const BORGEN: Story = {
     forhoret: {
       id: "forhoret",
       present: GRUNDARNA,
-      text: "När månen har gått upp slås dörren upp. En lång, kraftig man med mörkt hår och intensiva ögon kliver in, följd av sex andra. ”Se här, de stora konspiratörerna”, säger Hardestadt och bugar spefullt. ”Straffet för ert brott mot Kains traditioner är en långsam död i solen. Men svarar ni sanningsenligt kan jag erbjuda en snabb och smärtfri. Ett beundransvärt erbjudande.” Hans handske är full av vassa piggar.",
+      text: "När månen har gått upp slås dörren upp. En lång, kraftig man med mörkt hår och intensiva ögon kliver in, följd av sex andra. ”Se här, de stora konspiratörerna”, säger Hardestadt och bugar spefullt. ”Straffet för ert brott mot Kains traditioner är en långsam död i solen. Men svarar ni sanningsenligt kan jag erbjuda en snabb och smärtfri. Ett beundransvärt erbjudande.” Han tar er en i taget till ett rum längre in i berget. Där inne hänger tänger, krokar och tunna knivar på väggen i prydliga rader, som verktyg i en verkstad, och golvet lutar mot en ränna i mitten. Durga Syn sitter på en pall i hörnet med ett par tärningar i handen. Hans handske är full av vassa piggar, och den första frågan ställer han med den mot din kind.",
       variants: [
         {
           when: [{ type: "legacy", key: "giovanni-1:piskade-tjanaren" }],
