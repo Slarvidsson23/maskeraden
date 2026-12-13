@@ -146,6 +146,8 @@ export function NightMargin(props: {
   hoursMax?: number | null;
   onGo?: (to: string) => void;
   syncing?: boolean;
+  /** Giovannikrönikan: inget hov och ingen stad som räknar Maskeraden, bara människan. */
+  giovanni?: boolean;
 }) {
   const c = props.compass;
   if (!c) return null;
@@ -188,13 +190,15 @@ export function NightMargin(props: {
       <section className="marginal-del" aria-label="Människan">
         <div className="marginal-rubrik">Människan</div>
         <p className="marginal-text">
-          Mänsklighet {c.truth.humanity}: {h.word.toLowerCase()}. Maskeraden i staden:{" "}
-          {exposureWord(c.truth.exposure)}.
+          Mänsklighet {c.truth.humanity}: {h.word.toLowerCase()}.
+          {!props.giovanni && <> Maskeraden i staden: {exposureWord(c.truth.exposure)}.</>}
         </p>
-        <details className="marginal-mer">
-          <summary>Vad hovet tror om dig</summary>
-          <MasqueradeBox compass={c} />
-        </details>
+        {!props.giovanni && (
+          <details className="marginal-mer">
+            <summary>Vad hovet tror om dig</summary>
+            <MasqueradeBox compass={c} />
+          </details>
+        )}
       </section>
     </div>
   );

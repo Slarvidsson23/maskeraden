@@ -58,6 +58,8 @@ export function TonightView(props: {
   preparing?: boolean;
   /** Gå till vila (bara i en egen stad, där spelaren avslutar natten själv). */
   rest?: React.ReactNode;
+  /** Giovannikrönikan: platsen och året för det rollen står i, t.ex. "Boston, hösten 1959". */
+  eraLine?: string | null;
   /** Gå till en annan vy, till exempel från listan över det som går att göra utan timmar. */
   onNavigate?: (v: ViewId) => void;
   onCreate: () => void;
@@ -96,7 +98,7 @@ export function TonightView(props: {
         <SanctionBanner sanctions={props.sanctions ?? []} />
         <div className="overline natt-overrubrik">
           {elsewhere
-            ? `Giovannikrönikan · ${profile.eraName}, ${profile.year}`
+            ? `Giovannikrönikan · ${props.eraLine ?? `${profile.eraName}, ${profile.year}`}`
             : props.season
               ? `Säsong ${roman(props.season.number)} · ${props.season.title} · kapitel ${props.season.chapter}`
               : "Vinterhamn"}

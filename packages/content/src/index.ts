@@ -50,3 +50,7 @@ export * from "./giovanni/mellanspel.ts";
 export { EUROPA_PLACES, EUROPA_STORIES } from "./giovanni/europa.ts";
 export { VIKTORIANSK_PLACES, VIKTORIANSK_STORIES } from "./giovanni/viktoriansk.ts";
 export { BOSTON_PLACES, BOSTON_STORIES } from "./giovanni/boston.ts";
+export * from "./giovanni/tider.ts";
+export * from "./giovanni/klaner-gamla.ts";
+export * from "./giovanni/personer.ts";
+export * from "./giovanni/registret.ts";

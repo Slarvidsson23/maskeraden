@@ -82,6 +82,8 @@ const VIEW_MODULE: Partial<Record<ViewId, keyof RuleModules>> = {
   phone: "phone",
   businesses: "businesses",
   court: "court",
+  // Tillhållen i Giovannikrönikan hör till berättelserna, inte till en egen sida (feedbacken 13 december).
+  haven: "hunting",
 };
 
 /** Finns sidan i krönikans epok? */

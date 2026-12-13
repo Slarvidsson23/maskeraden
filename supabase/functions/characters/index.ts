@@ -99,6 +99,7 @@ import {
 import {
   BONDS,
   CLAN_LORE,
+  CLAN_LORE_GAMLA,
   FACTIONS,
   NPCS,
   personBySlug,
@@ -117,6 +118,7 @@ import {
   retainerReport,
   recruitMemory,
   clanStep,
+  clanStepGammal,
   factionLevel,
   absenceLine,
   storyById,
@@ -1275,7 +1277,11 @@ async function factionsOf(db: Db, characterId: string) {
 /** Klanerna, steg för steg. Bara stegen rollen har nått skickas. */
 async function clansOf(db: Db, characterId: string) {
   const [{ data: ch }, { data: entries }, { data: items }] = await Promise.all([
-    db.from("character").select("true_clan").eq("id", characterId).single(),
+    db
+      .from("character")
+      .select("true_clan, kind, chronicle:chronicle_id (era)")
+      .eq("id", characterId)
+      .single(),
     db
       .from("knowledge_entry")
       .select("persona_id, value")
@@ -1285,21 +1291,28 @@ async function clansOf(db: Db, characterId: string) {
   ]);
   const own = (ch?.true_clan as string | null) ?? null;
   const keys = new Set((items ?? []).map((i) => i.key as string));
+  // Giovannikrönikan: de gamla nätternas klaner, och ingen klan alls för en människa (feedbacken 13 december).
+  const era = (ch?.chronicle as { era?: string | null } | null)?.era ?? "nutid";
+  const old = era !== "nutid";
+  const mortal = ch?.kind === "mortal_pc";
   return {
-    clans: CLAN_LORE.flatMap((c) => {
+    mortal,
+    clans: (old ? CLAN_LORE_GAMLA : CLAN_LORE).flatMap((c) => {
       const noted = new Set(
         (entries ?? [])
           .filter((e) => String(e.value).toLowerCase().includes(c.name.toLowerCase()))
           .map((e) => e.persona_id as string),
       ).size;
-      const step = clanStep(c, own, noted, keys.has(`klan.${c.slug}`));
+      const step = old
+        ? clanStepGammal(c, own, noted, keys.has(`klan.${c.slug}`), mortal)
+        : clanStep(c, own, noted, keys.has(`klan.${c.slug}`));
       if (step === 0) return [];
       return [
         {
           slug: c.slug,
           name: c.name,
           epithet: c.epithet,
-          own: c.slug === own,
+          own: !mortal && c.slug === own,
           step,
           steps: c.steps.slice(0, step),
         },

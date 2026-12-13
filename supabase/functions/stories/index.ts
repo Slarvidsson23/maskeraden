@@ -20,6 +20,10 @@ import {
   STORIES,
   storyById,
   unseenEvents,
+  besoktaNoder,
+  introduktioner,
+  type KordaBerattelse,
+  registret,
 } from "../../../packages/content/src/index.ts";
 import {
   type AppliedEffect,
@@ -321,6 +325,14 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
         });
         return { voice: voices[0] ?? null, voices };
       })(),
+      // Personregistret (Giovannikrönikan): första mötet med en person, eller det nya rollen förstår när de möts
+      // igen i en ny berättelse. Räknas ur de andra berättelserna rollen har spelat.
+      introductions: introduktioner(
+        registret([...(runs ?? [])].reverse().filter((r) => r.id !== run.id) as KordaBerattelse[], storyById),
+        story,
+        besoktaNoder(run as KordaBerattelse),
+        run.node_id,
+      ),
       ...view,
     };
   };
@@ -413,6 +425,9 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
   }
 
   if (path === "/current") return json({ current: currentView() });
+  // Personregistret i Giovannikrönikan: alla rollen har mött och vad hon vet om dem.
+  if (path === "/people")
+    return json({ people: registret([...(runs ?? [])].reverse() as KordaBerattelse[], storyById) });
 
   // Res längs en väg (G3). Utan resescen är rollen framme direkt; med resescen börjar berättelsen, och dess slut
   // (effekten arrive) avgör var hon hamnar.

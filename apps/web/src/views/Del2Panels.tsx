@@ -855,7 +855,7 @@ export function SettingsPanel(props: {
       <div className="mk-card mk-col">
         <div className="t-ui-label">Officiell berättelse</div>
         <p className="t-ui-caption muted">
-          Det du säger om dig själv vid hovet. Den som vet ditt namn kan läsa den.
+          Det du säger om dig själv till andra. Den som vet ditt namn kan läsa den.
         </p>
         <textarea
           className="field"

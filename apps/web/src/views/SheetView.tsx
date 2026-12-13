@@ -40,11 +40,11 @@ function Pips({ value, max = 5, label }: { value: number; max?: number; label: s
 }
 
 /** Blod som flaskor, Vilja som stenar, Mänsklighet som ett ljus (designsystemets Mätare). */
-export function Meters(props: { sheet: FullSheet; bloodMax: number }) {
+export function Meters(props: { sheet: FullSheet; bloodMax: number; mortal?: boolean }) {
   const { sheet, bloodMax } = props;
   return (
     <div className="meters" data-lots="matare">
-      <div className="mk-card">
+      <div className="mk-card" hidden={props.mortal}>
         <div className="meter-lab">
           <Term k="blood" title="Blod" text={BLOOD_HELP}>
             Blod
@@ -171,6 +171,10 @@ export function SheetView(props: {
   sheet: FullSheet | null;
   ledger: { type: string; amount: number; note: string; created_at: string }[];
   onChanged: () => void;
+  /** Giovannikrönikan före förvandlingen: en människa, utan klan, generation, blod och discipliner. */
+  mortal?: boolean;
+  /** Förvandlad men ännu utan förklaring: disciplinerna finns i blodet men rollen vet inte vad de är. */
+  disciplinesLocked?: boolean;
 }) {
   const { sheet } = props;
   // Förmågorna är krönikans epoks: ingen Datorer i 1444, men Ridning och Teologi.
@@ -291,7 +295,7 @@ export function SheetView(props: {
   return (
     <section>
       <div className="mk-row">
-        <ClanMark clan={props.clan as Clan} />
+        {!props.mortal && <ClanMark clan={props.clan as Clan} />}
         <div>
           <div className="overline">Rollformulär</div>
           <h1 className="t-display-l" style={{ margin: 0 }}>
@@ -301,10 +305,21 @@ export function SheetView(props: {
       </div>
       <Overtygelser client={props.client} characterId={props.characterId} />
       <p className="t-ui-body muted">
-        {clan?.name} ·{" "}
-        <Term k="generation" title="Generation">
-          Generation {props.generation}
-        </Term>{" "}
+        {props.mortal ? (
+          <Term
+            title="Människa"
+            text="Du lever. Hjärtat slår, du äter och du åldras. Det du blir vid middagen vet du inte än."
+          >
+            Människa
+          </Term>
+        ) : (
+          <>
+            {clan?.name} ·{" "}
+            <Term k="generation" title="Generation">
+              Generation {props.generation}
+            </Term>
+          </>
+        )}{" "}
         ·{" "}
         <Term title="Natur" text={`Den du är innerst inne. ${ARCHETYPES[sheet.nature ?? ""] ?? ""}`}>
           {ARCHETYPE_LABEL[sheet.nature ?? ""] ?? sheet.nature}
@@ -314,7 +329,7 @@ export function SheetView(props: {
           {ARCHETYPE_LABEL[sheet.demeanor ?? ""] ?? sheet.demeanor}
         </Term>
       </p>
-      <Meters sheet={sheet} bloodMax={props.bloodMax} />
+      <Meters sheet={sheet} bloodMax={props.bloodMax} mortal={props.mortal} />
       <Wounds
         client={props.client}
         characterId={props.characterId}
@@ -377,12 +392,20 @@ export function SheetView(props: {
             {abilityRows(g).map(line)}
           </div>
         ))}
-        <div className="mk-card">
-          <h2 className="t-ui-heading" style={{ margin: "0 0 4px" }}>
-            Discipliner
-          </h2>
-          {discRows.map(line)}
-        </div>
+        {!props.mortal && (
+          <div className="mk-card">
+            <h2 className="t-ui-heading" style={{ margin: "0 0 4px" }}>
+              Discipliner
+            </h2>
+            {props.disciplinesLocked ? (
+              <p className="t-prose-small muted" style={{ margin: 0 }}>
+                Något har vaknat i blodet, men ingen har sagt dig vad det är. Det kommer.
+              </p>
+            ) : (
+              discRows.map(line)
+            )}
+          </div>
+        )}
         <div className="mk-card">
           <h2 className="t-ui-heading" style={{ margin: "0 0 4px" }}>
             Dygder och mer

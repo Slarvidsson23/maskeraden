@@ -2308,3 +2308,136 @@ button.mk-card:hover,
 [id^="place-"] {
   scroll-margin-top: 72px;
 }
+
+/*
+ * Marginaler i textrutorna (spelarens feedback 13 december): texten ska aldrig ligga mot rutans kant. Scensidan,
+ * valets rader under knappen, det bara rollen märker och de inre rösterna får luft på båda sidor.
+ */
+.scen-sidan,
+.story-card {
+  padding-inline: var(--space-4);
+}
+.story-card .story-choice-meta,
+.story-card .story-choice-helps,
+.story-card .story-beast {
+  padding-inline: 16px;
+}
+.story-notices {
+  padding: var(--space-3) var(--space-4);
+}
+.inner-voice {
+  padding-inline: var(--space-3);
+}
+.story-binding {
+  padding: var(--space-3) var(--space-4);
+}
+@media (max-width: 720px) {
+  .scen-sidan,
+  .story-card {
+    padding-inline: var(--space-3);
+  }
+}
+
+/*
+ * Färgmärkta egenskaper på valen: attributets slag, förmågans grupp, disciplin eller dygd. Färgen säger kategorin,
+ * namnet säger egenskapen, så att märkningen aldrig bygger på färg ensam.
+ */
+.trait-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.trait-chip {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid currentColor;
+  font: 500 12px/1.6 var(--font-ui);
+  letter-spacing: 0.02em;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.trait-fysisk {
+  color: var(--blood-text);
+}
+.trait-social {
+  color: var(--brass);
+}
+.trait-mental {
+  color: var(--frost);
+}
+.trait-talang {
+  color: var(--amber);
+}
+.trait-fardighet {
+  color: var(--sage);
+}
+.trait-kunskap {
+  color: var(--moon);
+}
+.trait-disciplin {
+  color: var(--clan-tremere);
+}
+.trait-dygd,
+.trait-ovrigt {
+  color: var(--ink-muted);
+}
+
+/* Personregistret: namn som visar det rollen vet vid hovring eller fokus, och första möten skrivna i scenen. */
+.reg-namn {
+  position: relative;
+  border-bottom: 1px dotted var(--brass);
+  cursor: help;
+}
+.reg-namn:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+.reg-tips {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  width: min(360px, 80vw);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-float);
+  font: 400 15px/1.5 var(--font-prose);
+  color: var(--ink);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 120ms;
+  pointer-events: none;
+}
+.reg-namn:hover .reg-tips,
+.reg-namn:focus .reg-tips {
+  visibility: visible;
+  opacity: 1;
+}
+.reg-tips b {
+  display: block;
+  font-family: var(--font-display);
+  margin-bottom: 2px;
+}
+.reg-intro {
+  margin: 4px 0 12px;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--brass);
+}
+.reg-intro p {
+  margin: 0 0 8px;
+  font-style: italic;
+}
+.reg-intro-namn {
+  font-style: normal;
+  font-weight: 600;
+}
+.reg-lista {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+}

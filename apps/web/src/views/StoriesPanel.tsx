@@ -8,7 +8,22 @@ import { STORY } from "../lib/taggar.ts";
 import type { CourtBrief, JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
 import { when } from "../lib/templates.ts";
 import { PeopleText, usePeople } from "./Personakter.tsx";
+import { Introductions, RegisterText, useRegister } from "./Registret.tsx";
+import { useProfile } from "../lib/moduler.ts";
 import { ArchiveSection, useEnding } from "./Slutet.tsx";
+
+/** Färgmärkningens namn, för skärmläsare och muspekaren. */
+const TRAIT_KIND_LABEL: Record<string, string> = {
+  fysisk: "Fysiskt attribut",
+  social: "Socialt attribut",
+  mental: "Mentalt attribut",
+  talang: "Talang",
+  fardighet: "Färdighet",
+  kunskap: "Kunskap",
+  disciplin: "Disciplin",
+  dygd: "Dygd",
+  ovrigt: "Egenskap",
+};
 
 const CHANCE_CLASS: Record<string, string> = {
   Goda: "chip-brass",
@@ -132,6 +147,14 @@ export function StoriesPanel(props: {
   const running = props.current?.runId ?? null;
   // Människorna rollen har mött: deras namn i texten blir länkar till akten.
   const people = usePeople(props.client, props.characterId, running);
+  // Giovannikrönikan: personregistret i stället för Vinterhamns personakter (feedbacken 13 december).
+  const giovanni = useProfile().era !== "nutid";
+  const register = useRegister(
+    props.client,
+    props.characterId,
+    `${props.current?.storyId ?? ""}:${props.current?.revision ?? 0}`,
+    giovanni,
+  );
   const archive = useEnding(scope === "city" ? props.client : null, props.characterId, running);
   // När en story börjar, till exempel från I natt, ska den synas och få fokus på sin rubrik.
   useEffect(() => {
@@ -474,8 +497,13 @@ export function StoriesPanel(props: {
             )}
             {c.brief && <BriefCard brief={c.brief} />}
             <p className="t-prose" style={{ maxWidth: "65ch" }}>
-              <PeopleText text={c.text} people={people} onOpen={(slug) => props.onGo?.(`person:${slug}`)} />
+              {giovanni ? (
+                <RegisterText text={c.text} people={register} />
+              ) : (
+                <PeopleText text={c.text} people={people} onOpen={(slug) => props.onGo?.(`person:${slug}`)} />
+              )}
             </p>
+            {giovanni && <Introductions items={c.introductions} />}
             {c.notices && c.notices.length > 0 && (
               <aside className="story-notices" aria-label="Det bara du lägger märke till">
                 {c.notices.map((n) => (
@@ -521,6 +549,19 @@ export function StoriesPanel(props: {
                   </button>
                   <div id={`choice-${ch.id}-meta`} className="t-ui-caption story-choice-meta">
                     {ch.intent && <span>{ch.intent} </span>}
+                    {ch.traits && ch.traits.length > 0 && (
+                      <span className="trait-chips" aria-label="Det som slås">
+                        {ch.traits.map((t) => (
+                          <span
+                            key={t.ref}
+                            className={`trait-chip trait-${t.kind}`}
+                            title={TRAIT_KIND_LABEL[t.kind]}
+                          >
+                            {t.label}
+                          </span>
+                        ))}
+                      </span>
+                    )}
                     {ch.available ? (
                       ch.roll ? (
                         <span className={`chip ${CHANCE_CLASS[ch.chance ?? "Rimliga"]}`}>
@@ -570,7 +611,7 @@ export function StoriesPanel(props: {
                           {ch.binding.confirm}
                         </button>
                         <button className="btn btn-quiet" disabled={busy} onClick={() => setConfirming(null)}>
-                          Inte än
+                          Tillbaka till valen
                         </button>
                       </div>
                     </div>
@@ -587,7 +628,7 @@ export function StoriesPanel(props: {
             <p className="t-ui-caption scen-vantar" aria-live="polite">
               {picking
                 ? picking.slow
-                  ? "Det tar längre tid än vanligt. Valet är skickat och räknas bara en gång."
+                  ? "Spelservern arbetar fortfarande. Valet är mottaget och räknas bara en gång, så stanna kvar."
                   : picking.roll
                     ? "Tärningarna rullas och valet sparas …"
                     : "Valet sparas …"
