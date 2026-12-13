@@ -551,6 +551,31 @@ export const KAMMARHERREN: Story = {
             },
           },
         },
+        {
+          id: "auspex",
+          label: "Se det hon ser, i fönstret bakom henne.",
+          intent: "Pröva om hennes spöke är ett spöke, eller något annat.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: 1 }],
+          roll: { pool: ["attributes.perception", "disciplines.auspex"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "staden",
+              text: "I glaset står en man som inte är hennes älskare. Hans ansikte är för magert och hans händer har tatueringar som en spiral. Han ser på henne, inte på dig, och sedan är han borta. Du vet nu att det hon ser är verkligt, och att det har ett ärende.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:kammarherren-victoria-auspex" },
+              ],
+            },
+            failure: {
+              next: "staden",
+              text: "I glaset står du själv, och bakom dig står något som har ditt ansikte och ler. Du vänder dig om. Det finns ingen där. Victoria frågar vad du såg, och du vet inte vad du ska säga.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "willpower", amount: -1 },
+              ],
+            },
+          },
+        },
       ],
     },
     pachard: {

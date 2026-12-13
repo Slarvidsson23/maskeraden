@@ -138,6 +138,28 @@ export const VISKGALLERIET: Story = {
             },
           },
         },
+        {
+          id: "presence",
+          label: "Låt Astor höra att du inte är en av hennes hjord.",
+          intent: "Möta hennes musik med din egen närvaro, så att samtalet blir mellan jämlikar.",
+          requires: [{ type: "trait", ref: "disciplines.presence", min: 1 }],
+          roll: { pool: ["attributes.appearance", "disciplines.presence"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "astor",
+              text: "Hon spelar vidare, men långsammare. När sista tonen tystnar ser hon upp och nickar, en gång, som man nickar åt en motspelare. Resten av kvällen talar hon till dig, inte om dig.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:viskgalleriet-konservatoriet-presence" },
+              ],
+            },
+            failure: {
+              next: "astor",
+              text: "Hennes musik tar din närvaro och spelar med den, som en katt med en fjäder. Tjänarna skrattar tyst. Hon ger dig samma erbjudande som alla andra får, och lite mindre.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
       ],
     },
     astor: {
@@ -358,6 +380,29 @@ export const RATTSLOTTET: Story = {
             auto: {
               next: "vinden",
               text: "Marron reser sig genast. Bakom dig skrattar publiken. Du ser inte efter varför.",
+            },
+          },
+        },
+        {
+          id: "dominate",
+          label: "Säg åt mannen vid snaran att kliva ner, och mena det.",
+          intent: "Rädda honom utan att någon i publiken förstår varför han slutade.",
+          requires: [{ type: "trait", ref: "disciplines.dominate", min: 1 }],
+          themes: ["compulsion"],
+          roll: { pool: ["attributes.manipulation", "disciplines.dominate"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "vinden",
+              text: "Han ser på dig över scenkanten, och något i honom lyder. Han kliver ner från pallen mitt i en replik, och publiken skrattar för att de tror att det hör till. Marron skrattar inte.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:rattslottet-teatern-dominate" },
+              ],
+            },
+            failure: {
+              next: "vinden",
+              text: "Han ser på dig, men det han ser är bara ännu en i publiken. Hans ögon rullar tillbaka mot snaran. Marron reser sig från sitt bord och ser vem det var som försökte.",
+              effects: [{ type: "blood", amount: -1 }],
             },
           },
         },

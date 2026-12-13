@@ -88,7 +88,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     db
       .from("character")
       .select(
-        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat, concept, convictions, languages, literate, estate, chronicle:chronicle_id (era)",
+        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, disciplines_locked, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat, concept, convictions, languages, literate, estate, chronicle:chronicle_id (era)",
       )
       .eq("id", characterId)
       .single(),
@@ -125,7 +125,11 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
   const virtues = (s.virtues ?? {}) as Record<string, number>;
   return {
     ctx: {
-      sheet: toSheet(c as CharacterRow, s as SheetRow),
+      // Låsta discipliner (Giovannikrönikan, före förklaringen i borgen) finns i blodet men inte i valen.
+      sheet: (() => {
+        const sh = toSheet(c as CharacterRow, s as SheetRow);
+        return (c as { disciplines_locked?: boolean }).disciplines_locked ? { ...sh, disciplines: {} } : sh;
+      })(),
       clan: c.true_clan ?? "",
       selfControl: Number(virtues.self_control ?? 1),
       virtues,

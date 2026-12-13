@@ -252,6 +252,28 @@ export const TRETTIO_AR: Story = {
             },
           },
         },
+        {
+          id: "presence",
+          label: "Låt Teresa lita på dig, mer än hon borde.",
+          intent: "Göra henne till din, inte familjens, innan Jason hinner fram.",
+          requires: [{ type: "trait", ref: "disciplines.presence", min: 1 }],
+          roll: { pool: ["attributes.charisma", "disciplines.presence"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "kriget",
+              text: "Hon lägger ner pennan och ser på dig som om hon har känt dig hela livet. Hon kommer att skriva din version. Du vet inte om det är en gåva eller en stöld.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:trettio_ar-teresa-presence" },
+              ],
+            },
+            failure: {
+              next: "kriget",
+              text: "Hon lägger ner pennan och ser på dig. Sedan skriver hon något i marginalen och stryker under det två gånger. Hon har märkt att du försökte, och det är det mest intressanta hon har skrivit på länge.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
       ],
     },
     kriget: {
@@ -499,6 +521,31 @@ export const HAMNEN: Story = {
               next: "efter",
               text: "Du tappar bort lastbilen vid Haymarket, i en trafikstockning som ingen kunde ha planerat. Eller som någon planerade.",
               effects: [{ type: "flag", key: "boston.tavlan-familjen", value: true }],
+            },
+          },
+        },
+        {
+          id: "auspex",
+          label: "Läs lådan med händerna, som du läser människor.",
+          intent: "Veta vem som har haft den sedan Alexandria, innan du väljer vad du gör.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: 1 }],
+          roll: { pool: ["attributes.perception", "disciplines.auspex"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "efter",
+              text: "Cederträt minns. Rosauras handskar, en tullare i Neapel, ett skepp som läckte, och sist Andreas, som lade handen på locket och inte öppnade det. Det är originalet.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:hamnen-kajen-auspex" },
+              ],
+            },
+            failure: {
+              next: "efter",
+              text: "Cederträt minns för mycket: havet, en man som dog i lastrummet, och något under locket som vänder sig mot din hand. Du drar den till dig. Hank ser att du gjorde det.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "willpower", amount: -1 },
+              ],
             },
           },
         },

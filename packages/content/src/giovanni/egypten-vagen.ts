@@ -367,6 +367,29 @@ export const KAIRO: Story = {
             },
           },
         },
+        {
+          id: "dominate",
+          label: "Lägg handen på Biggs arm och säg åt honom att glömma att han såg dig.",
+          intent: "Inte lämna ett spår i basaren som syskonen Rossellini kan köpa.",
+          requires: [{ type: "trait", ref: "disciplines.dominate", min: 3 }],
+          themes: ["compulsion"],
+          roll: { pool: ["attributes.manipulation", "disciplines.dominate"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "huset",
+              text: "Han blinkar, och sedan säljer han en karta till en tysk turist som om du aldrig har funnits. Ingen kommer att köpa ditt namn av honom.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:kairo-basaren-dominate" },
+              ],
+            },
+            failure: {
+              next: "huset",
+              text: "Han blinkar, och sedan ser han på din hand på hans arm och drar sig undan. Han vet inte vad du försökte göra, men han vet att du försökte något. Priset på allt han vet om dig har just stigit.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
       ],
     },
     huset: {
@@ -774,6 +797,31 @@ export const ALEXANDRIA: Story = {
               next: "skriftrullen",
               text: "Det blir alldeles tyst i öknen. En av kvinnorna drar en pil, och Omega lägger handen på hennes arm. Hon frågar hur du vet. Du berättar. Hon är tyst länge. Sedan säger hon att Giovanni är fiende i alla fall, och att ingen som ljuger säger något sådant. Men hon kommer att minnas att det var du som sa det.",
               effects: [{ type: "legacy", key: "giovanni-3:berattade-om-lamian" }],
+            },
+          },
+        },
+        {
+          id: "auspex",
+          label: "Se på Omega medan hon frågar, inte på frågorna.",
+          intent: "Veta om hon prövar dig eller räddar dig.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: 1 }],
+          roll: { pool: ["attributes.perception", "disciplines.auspex"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "skriftrullen",
+              text: "Kring henne finns ett lugnt, gammalt ljus, som sand som har legat stilla i tusen år. Hon frågar inte för att fånga dig. Hon frågar för att höra om du ljuger för dig själv.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:alexandria-lilim-auspex" },
+              ],
+            },
+            failure: {
+              next: "skriftrullen",
+              text: "Hennes ljus är för gammalt för dina ögon. Det bländar, och när du ser igen ler hon. Hon frågar samma fråga en tredje gång.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "willpower", amount: -1 },
+              ],
             },
           },
         },

@@ -111,6 +111,28 @@ export const KRYPTAN: Story = {
             },
           },
         },
+        {
+          id: "obfuscate",
+          label: "Gå ner i kryptan utan att någon ser dig.",
+          intent: "Komma nära Ambrogino innan han vet att du är där.",
+          requires: [{ type: "trait", ref: "disciplines.obfuscate", min: 1 }],
+          roll: { pool: ["attributes.dexterity", "disciplines.obfuscate"], difficulty: 8 },
+          outcomes: {
+            success: {
+              next: "graven",
+              text: "Du går nedför trappan som en skugga går. Lucretia ser rakt genom dig. Ambrogino läser vidare, och du står så nära att du kan läsa runorna över hans axel.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:kryptan-nedgangen-obfuscate" },
+              ],
+            },
+            failure: {
+              next: "graven",
+              text: "Lucretia ser rakt genom dig, och sedan säger hon ditt namn, lugnt, utan att vända på huvudet. Hon har lärt sig att lyssna efter det man inte ser.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
       ],
     },
     oppna: {

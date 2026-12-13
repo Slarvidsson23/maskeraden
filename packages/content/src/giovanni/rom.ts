@@ -387,6 +387,31 @@ export const KALLELSEN: Story = {
             },
           },
         },
+        {
+          id: "auspex",
+          label: "Lyssna efter det hon inte säger, under det hon säger.",
+          intent: "Veta vad Fanchon egentligen fruktar att texten ska göra.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: 1 }],
+          roll: { pool: ["attributes.perception", "disciplines.auspex"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "camilla",
+              text: "Hennes röst är jämn, men under den hör du hur hon räknar. Hon är inte rädd för Giovanni. Hon är rädd för att Hardestadt ska få texten först. Du sparar det.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:kallelsen-fanchon-auspex" },
+              ],
+            },
+            failure: {
+              next: "camilla",
+              text: "Under hennes röst hör du alla de andras samtidigt, sju röster som gräver i dig, och någon av dem märker att du lyssnar. Adana de Sforza vänder huvudet och ser rakt på dig.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "willpower", amount: -1 },
+              ],
+            },
+          },
+        },
       ],
     },
     camilla: {

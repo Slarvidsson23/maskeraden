@@ -168,6 +168,31 @@ export const BRYGGERIET: Story = {
             },
           },
         },
+        {
+          id: "auspex",
+          label: "Rör vid huvudboken och läs den som en sak, inte som siffror.",
+          intent: "Se vem som skrev den sista raden, och vad den kostade dem.",
+          requires: [{ type: "trait", ref: "disciplines.auspex", min: 1 }],
+          roll: { pool: ["attributes.perception", "disciplines.auspex"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "tradgarden",
+              text: "Pappret minns. Du ser Catherines hand som skriver, darrande, och en annan hand som vilar på hennes axel medan hon gör det. Raden hon skrev är ett namn, och det är hennes eget.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-kraft:bryggeriet-kontoret-auspex" },
+              ],
+            },
+            failure: {
+              next: "tradgarden",
+              text: "Pappret minns för mycket: hundra händer, tusen siffror, en arbetare som föll i ett kar och aldrig kom upp. Du drar tillbaka handen som från en spis.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "willpower", amount: -1 },
+              ],
+            },
+          },
+        },
       ],
     },
     tradgarden: {
