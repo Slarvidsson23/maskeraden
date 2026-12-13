@@ -30,6 +30,8 @@ export interface InterludeOption {
   requires?: string;
   /** Svaret syns inte för den som har den här arvsnyckeln. */
   unless?: string;
+  /** Platsen (slug i mallen) rollen vaknar på efter det här svaret, i stället för mellanspelets. */
+  arrival?: string;
 }
 
 export interface InterludeQuestion {
@@ -55,6 +57,23 @@ export interface Interlude {
   intro: string;
   questions: readonly InterludeQuestion[];
   outro: string;
+  /** Platsen (slug i mallen) rollen vaknar på. Ett svar kan ange en annan. */
+  arrival: string;
+  /**
+   * Hur länge rollen har varit vampyr efter hoppet, för åldersklassen. Saknas det räknas bara hoppets år, som
+   * mellan del I och II där rollen var nyss förvandlad.
+   */
+  undeadYears?: number;
+}
+
+/** Platsen rollen vaknar på: det sista svaret som anger en, annars mellanspelets. */
+export function arrivalOf(interlude: Interlude, chosen: readonly InterludeOption[]): string {
+  return [...chosen].reverse().find((o) => o.arrival)?.arrival ?? interlude.arrival;
+}
+
+/** Åldersklassen efter mellanspelet. */
+export function ageTierOf(interlude: Interlude): AgeTier {
+  return ageTierAfter(interlude.undeadYears ?? interlude.years);
 }
 
 export type PointKind =

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   ageTierAfter,
+  ageTierOf,
+  arrivalOf,
   applyInterlude,
   checkInterludeAnswers,
   grantPoints,
@@ -123,6 +125,28 @@ describe("mellanspelet (G8)", () => {
     expect(s.abilities.brawl).toBe(5);
   });
 
+  it("vaknar där det sista svaret säger, och åldras med alla sina år (G10)", () => {
+    const base = {
+      id: "prov",
+      from: 2,
+      to: 3,
+      template: "viktoriansk-1848",
+      era: "1848" as const,
+      years: 182,
+      freebies: 45,
+      moveLimit: 4,
+      arrival: "elysiet-vid-seine",
+      title: "",
+      intro: "",
+      outro: "",
+      questions: [],
+    };
+    expect(arrivalOf(base, [{ id: "a", label: "", text: "" }])).toBe("elysiet-vid-seine");
+    expect(arrivalOf(base, [{ id: "a", label: "", text: "", arrival: "st-katharine" }])).toBe("st-katharine");
+    expect(ageTierOf(base)).toBe("ancilla");
+    expect(ageTierOf({ ...base, undeadYears: 404 })).toBe("elder");
+  });
+
   it("åldras och slits med åren", () => {
     expect(ageTierAfter(0)).toBe("fledgling");
     expect(ageTierAfter(222)).toBe("ancilla");
@@ -142,6 +166,7 @@ describe("mellanspelet (G8)", () => {
       years: 222,
       freebies: 30,
       moveLimit: 3,
+      arrival: "casa-hardestadt",
       title: "",
       intro: "",
       outro: "",

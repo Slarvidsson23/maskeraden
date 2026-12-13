@@ -407,7 +407,11 @@ export function render(o: Observation): Line {
         text: `${cap(label(o, "host"))} bjuder in dig till ${s(p.title)}, ${when(s(p.starts_at))}.`,
       };
     case "story.ended":
-      return { kind: "notice", text: `${s(p.title)}: ${s(p.text)}` };
+      // Ett slut utan egen text (äldre slut i Giovannikrönikan) säger bara att berättelsen är över.
+      return {
+        kind: "notice",
+        text: s(p.text).trim() ? `${s(p.title)}: ${s(p.text)}` : `${s(p.title)} är över.`,
+      };
     case "merit.decided":
       return {
         kind: "notice",

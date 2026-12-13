@@ -10,7 +10,7 @@
 import { ABILITY_GROUPS, type AbilityGroup, TRAIT_LABEL } from "./catalog.ts";
 import type { Story, TraitRef } from "./story.ts";
 
-export const ERA_IDS = ["nutid", "1444", "1666"] as const;
+export const ERA_IDS = ["nutid", "1444", "1666", "1848"] as const;
 export type EraId = (typeof ERA_IDS)[number];
 
 /** Modulerna en krönika kan ha. false betyder att modulen är avstängd. */
@@ -104,6 +104,29 @@ export const ERAS: Record<EraId, EraInfo> = {
     id: "1666",
     name: "Tidigmodern tid",
     year: 1666,
+    modules: {
+      phone: false,
+      news: "pamfletter",
+      currency: "pund",
+      businesses: false,
+      court: false,
+      hunting: false,
+      calendar: "akter",
+    },
+    abilities: {
+      talents: ABILITY_GROUPS.talents,
+      skills: [...ABILITY_GROUPS.skills, ...ERA_ABILITY_GROUPS.skills],
+      knowledges: [
+        ...without(ABILITY_GROUPS.knowledges, ["computer", "technology"]),
+        ...ERA_ABILITY_GROUPS.knowledges,
+      ],
+    },
+  },
+  // Del III: London 1848 och Egypten 1882. Ångmaskiner och järnvägar, men inga datorer och ingen elektronik.
+  "1848": {
+    id: "1848",
+    name: "Viktoriansk tid",
+    year: 1848,
     modules: {
       phone: false,
       news: "pamfletter",

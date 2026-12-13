@@ -32,8 +32,8 @@ export function GiovanniStart(props: {
   guest?: boolean;
   onCreated: () => void;
   onCancel: () => void;
-  /** Börja i del II med en ny rollperson (G8). */
-  onPartTwo?: () => void;
+  /** Börja i del II eller III med en ny rollperson (G8, G10). */
+  onPart?: (part: 2 | 3) => void;
 }) {
   const [answers, setAnswers] = useState<string[]>([]);
   const [name, setName] = useState("");
@@ -75,7 +75,7 @@ export function GiovanniStart(props: {
         {PARTS.map((p, i) => (
           <li key={p.title} className={i === 0 ? "t-body" : "t-ui-caption"}>
             <strong>{p.title}</strong> ({p.years}). {p.line}
-            {i > 1 && " Kommer senare."}
+            {i > 2 && " Kommer senare."}
           </li>
         ))}
       </ol>
@@ -83,11 +83,15 @@ export function GiovanniStart(props: {
         Det du väljer följer med från del till del. Du börjar som människa, och det är inte säkert att du
         slutar som en.
       </p>
-      {props.onPartTwo && (
+      {props.onPart && (
         <p className="t-prose-small" style={{ margin: 0 }}>
-          Du kan också börja i del II, 1666, med en ny rollperson i någon av de tretton klanerna.{" "}
-          <button type="button" className="btn btn-quiet" onClick={props.onPartTwo}>
+          Du kan också börja i del II, 1666, med en ny rollperson i någon av de tretton klanerna, eller i del
+          III, 1848, som en äldste i Camarillan eller Sabbat.{" "}
+          <button type="button" className="btn btn-quiet" onClick={() => props.onPart!(2)}>
             Börja i del II
+          </button>{" "}
+          <button type="button" className="btn btn-quiet" onClick={() => props.onPart!(3)}>
+            Börja i del III
           </button>
         </p>
       )}

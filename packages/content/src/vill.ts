@@ -6,6 +6,45 @@
 import { NPCS } from "./npcs.ts";
 
 export const WANTS: Readonly<Record<string, string>> = {
+  // Giovannikrönikan, del III (G10).
+  Marcel: "Hämnd på dem som lämnade honom, och att få veta vad som hände med hans hustru.",
+  Carlyle: "Att hans herre har vad han behöver innan han vet att han behöver det.",
+  "Lady Anne Bowesley":
+    "Att skaparen håller London, och att hon själv inte står i vägen när han inte gör det.",
+  Tjuvskyttarna: "Att få gå hem till sina familjer med alla fingrar kvar.",
+  "Hortense Holden":
+    "Att London tror att han slog tillbaka Sabbat ensam, och att hans barn inte gör honom till åtlöje.",
+  "Victoria Ash": "Att bli tagen på allvar, och att slippa se sin döde älskare i varje fönster.",
+  "Monsieur Pachard": "Att Tremere slipper be Ventrue om något, och att få läsa Sargonfragmentet.",
+  "Fader Coughlin": "Att få sova, och att hans företrädare får vila i det goda namn han förtjänar.",
+  "Alice Seymour": "Att se greve Dunlop falla, och att ha lite roligt medan det händer.",
+  "Lady Astor": "Att London faller för Sabbat när hon har byggt färdigt, inte en dag förr.",
+  "Doktor Streck": "Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer.",
+  Marron: "En publik som skrattar, och en pjäs som ingen glömmer.",
+  "Skådespelaren i Råttslottet": "Att komma ner från scenen levande.",
+  "Catherine Baker": "Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror.",
+  "Lucretia Giovanni": "En motståndare som kan hålla en klinga, och sin herres tacksamhet.",
+  "John Dunsirn": "Att Ambrogino får det han söker, och att Dunsirns får behålla sitt bryggeri.",
+  "Greve Dunlop": "Att Mithras hus faller, och att London till sist är fritt för en skotte.",
+  "Fångarna i blodhusen": "Att komma ut.",
+  "Ambrogino Giovanni": "Gudomen, och att ingen förstår vad han gör förrän det är gjort.",
+  "Mukhtar Bey":
+    "Att Kairo förblir en stad där alla som håller hans lagar får leva, och att Setiterna stannar på andra stranden.",
+  "Hank Biggs": "Pengar, en drink, och att ingen frågar varför han lämnade England.",
+  "Rosaura Rossellini":
+    "Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det.",
+  "Baldesar Rossellini": "Att komma hem till Italien, och att syster slutar säga åt honom vad han ska göra.",
+  "Kenneth Stahl": "Att romarna reser hem igen och lämnar hans affärer i fred.",
+  Ionna: "Att hennes hov får drömma ostört, och att ingen ljuger för henne under hennes eget tak.",
+  Antonius: "Att föra rätt gäster till prinsessan, och fel gäster ut ur labyrinten.",
+  Omega: "Att Giovanni betalar för Lamias död, och att kulten får finnas kvar utan att ormarna ser den.",
+  "Jocalos budbärare":
+    "Att föra fram sin herres ord, och att främlingarna kommer till Eldhovet av egen vilja.",
+  Glycon: "Att se främlingarna falla, en liten bit i taget.",
+  Alexei: "Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam.",
+  Sobek: "Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val.",
+  Neferu: "Att allt som är gammalt i Egypten förblir Sets, och att främlingarna lär sig det.",
+  "Slavarna i Eldhovet": "Att stå kvar på brädet när partiet är slut.",
   // Giovannikrönikan, del II (G9).
   Bernini: "Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det.",
   "Alfonse D'Sarcina":
@@ -39,7 +78,8 @@ export const WANTS: Readonly<Record<string, string>> = {
   "Lester Vance":
     "Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå.",
   "Charles Robin": "Delägare till sitt värdshus, och att herrskapet trivs.",
-  "Joseph Gaiman": "Att Vance kommer fram, och att Rose klarar sig.",
+  "Joseph Gaiman":
+    "Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London.",
   "Prins Mithras": "Fred i sin stad, Maskeraden hel och Tremere under kontroll.",
   Valerius: "Prinsens förtroende, och smuts på hertigparet Amber.",
   "Geoffrey Leigh": "En rak jakt, Violetta och vildmarken.",

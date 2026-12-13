@@ -32,6 +32,7 @@ import {
 } from "../src/index.ts";
 import { KARPATERNA_PLACES } from "../src/giovanni/karpaterna.ts";
 import { EUROPA_PLACES } from "../src/giovanni/europa.ts";
+import { VIKTORIANSK_PLACES } from "../src/giovanni/viktoriansk.ts";
 
 const sheet = (over: Partial<Sheet> = {}): Sheet => ({
   kind: "vampire",
@@ -639,7 +640,10 @@ describe("följden för den som drabbades (korrigeringsplanen 12 dec)", () => {
     for (const { s, c, e } of all)
       if (e.type === "affected" && e.place !== "hemma")
         expect(
-          PLACES[e.place] ?? KARPATERNA_PLACES[e.place] ?? EUROPA_PLACES[e.place],
+          PLACES[e.place] ??
+            KARPATERNA_PLACES[e.place] ??
+            EUROPA_PLACES[e.place] ??
+            VIKTORIANSK_PLACES[e.place],
           `${s.id}/${c.id}`,
         ).toBeDefined();
   });
