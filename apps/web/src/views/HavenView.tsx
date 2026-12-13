@@ -1,7 +1,7 @@
 import type React from "react";
 import { RetainersPanel } from "./Tjanare.tsx";
 import {
-  ABILITY_GROUPS,
+  eraAbilities,
   HUNT_METHODS,
   TRAIT_LABEL,
   type HuntMethodId,
@@ -14,6 +14,7 @@ import type { Haven, Lore, Routine, Training } from "../lib/city.ts";
 import type { HuntingGround } from "../lib/game.ts";
 import { untilNextNightText } from "../lib/natten.ts";
 import { Toast, type ToastMessage } from "../shell/Toast.tsx";
+import { useProfile } from "../lib/moduler.ts";
 
 const FIELDS: {
   id: "security" | "discretion" | "daylight" | "storage";
@@ -30,7 +31,8 @@ const ROOMS: { id: "training" | "library"; label: string; help: string }[] = [
   { id: "training", label: "Övningsrum", help: "+1 tärning när du övar färdigheter och talanger." },
   { id: "library", label: "Bibliotek", help: "+1 tärning när du studerar kunskaper." },
 ];
-const ABILITIES = Object.values(ABILITY_GROUPS).flat() as string[];
+/** Förmågorna som går att öva i krönikans epok. */
+const useAbilities = () => eraAbilities(useProfile().era);
 const name = (k: string) => TRAIT_LABEL[k] ?? k;
 
 /** Tillhållet, träningen, rutinerna och det du har lärt dig om staden. */
@@ -322,6 +324,7 @@ function CreateHaven(props: {
 }
 
 function Train(props: { training: Training[]; hoursLeft: number | null; busy: boolean; call: Call }) {
+  const ABILITIES = useAbilities();
   const [ability, setAbility] = useState("");
   return (
     <>
@@ -387,6 +390,7 @@ export function trainingText(label: string, d: Record<string, unknown>): string 
 }
 
 function Routines(props: { routines: Routine[]; grounds: HuntingGround[]; busy: boolean; call: Call }) {
+  const ABILITIES = useAbilities();
   const [kind, setKind] = useState<"hunt" | "train" | "business">("hunt");
   const [areaId, setAreaId] = useState("");
   const [method, setMethod] = useState<HuntMethodId>("streetwise");

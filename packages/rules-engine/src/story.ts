@@ -15,6 +15,7 @@ import type { Rng } from "./rng.ts";
 import type { Attribute, Sheet } from "./sheet.ts";
 import { physicalBonus } from "./physical.ts";
 import { TRAIT_LABEL } from "./catalog.ts";
+import { type Estate, LANGUAGE_LABEL } from "./epok.ts";
 import {
   conscienceCheck,
   personalize,
@@ -115,6 +116,13 @@ export type Condition =
   | { type: "status"; statuses: readonly string[]; value?: boolean }
   /** Hungerns nivå 0–10 (10 är mätt), som en andel av blodpoolen. */
   | { type: "hunger"; min?: number; max?: number }
+  /* Epoken (G2): språk, läskunnighet och stånd. */
+  /** Rollen talar språket (nyckel ur LANGUAGE_LABEL, till exempel italienska eller latin). */
+  | { type: "language"; lang: string }
+  /** Rollen kan läsa och skriva. Okänt räknas som ja, som i nutid. */
+  | { type: "literate"; value?: boolean }
+  /** Rollens stånd: bonde, borgare, präst eller adel. Rollen utan stånd (nutid) uppfyller det aldrig. */
+  | { type: "estate"; estates: readonly Estate[] }
   /** Minst ett av villkoren: flera vägar in till samma scen (tredje omtestet). */
   | { type: "any"; of: readonly Condition[] };
 
@@ -518,6 +526,12 @@ export interface StoryContext {
   deedCounts?: Readonly<Record<string, number>>;
   /** Det rollen tror på, och hur det står till med det (overtygelser.ts). */
   convictions?: readonly { key: string; state: "lever" | "sviktar" | "brusten" }[];
+  /** Språken rollen talar, modersmålet först (epok.ts). */
+  languages?: readonly string[];
+  /** Kan rollen läsa och skriva? Saknas det: ja. */
+  literate?: boolean;
+  /** Rollens stånd i äldre epoker. Null i nutid. */
+  estate?: Estate | null;
 }
 
 /** Får spelaren möta valet med sina innehållsgränser? "Tonas ned" tillåter, "Inte alls" döljer. */
@@ -647,6 +661,12 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       );
       return (c.min === undefined || lvl >= c.min) && (c.max === undefined || lvl <= c.max);
     }
+    case "language":
+      return (ctx.languages ?? []).includes(c.lang);
+    case "literate":
+      return (ctx.literate ?? true) === (c.value ?? true);
+    case "estate":
+      return !!ctx.estate && c.estates.includes(ctx.estate);
     case "any":
       return c.of.some((x) => meets(ctx, x));
   }
@@ -773,6 +793,12 @@ function lockedHint(c: Choice, ctx: StoryContext): string | null {
       return unmet.value === false ? "Bara utan eget tillhåll." : "Kräver ett eget tillhåll.";
     case "clan":
       return "Inte för din klan.";
+    case "language":
+      return `Kräver att du talar ${LANGUAGE_LABEL[unmet.lang] ?? unmet.lang}.`;
+    case "literate":
+      return unmet.value === false ? "Bara för den som inte kan läsa." : "Kräver att du kan läsa.";
+    case "estate":
+      return "Inte för någon av ditt stånd.";
     case "humanity":
       return unmet.min !== undefined && ctx.sheet.humanity < unmet.min
         ? "Du minns inte längre hur man gör."

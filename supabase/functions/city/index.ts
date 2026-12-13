@@ -13,7 +13,7 @@
 //   POST /city/meeting        { title, description?, placeId? | newPlace + mood?, startsAt, hours, visibility, invite? }
 //   POST /city/search         { sceneId }                    Undersök platsen du är på. 1 timme
 import {
-  ABILITY_GROUPS,
+  abilityInEra,
   cryptoRng,
   canSeek,
   HUNT_METHODS,
@@ -30,6 +30,7 @@ import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shar
 import { touchNight } from "../_shared/night.ts";
 import { toSheet, type CharacterRow, type SheetRow } from "../_shared/sheet.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
+import { eraOfCharacter } from "../_shared/moduler.ts";
 
 const isId = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
 const text = (v: unknown, min: number, max: number): string | null => {
@@ -37,7 +38,6 @@ const text = (v: unknown, min: number, max: number): string | null => {
   const t = v.trim();
   return t.length >= min && t.length <= max ? t : null;
 };
-const ABILITIES = Object.values(ABILITY_GROUPS).flat() as string[];
 
 /** Vad som slås när tillhållet förbättras. Svårigheten stiger med nivån. */
 const HAVEN_ROLL: Record<string, [Attribute, string]> = {
@@ -124,7 +124,9 @@ Deno.serve(async (req) => {
     }
     case "/train": {
       const ability = String(b.ability);
-      if (!ABILITIES.includes(ability)) return problem("BAD_REQUEST", "Okänd förmåga.");
+      // Bara förmågor som finns i krönikans epok går att öva.
+      if (!abilityInEra(ability, await eraOfCharacter(db, characterId)))
+        return problem("BAD_REQUEST", "Okänd förmåga.");
       const [sheet, { data: haven }] = await Promise.all([
         loadSheet(),
         db.from("haven").select("rooms").eq("character_id", characterId).maybeSingle(),
@@ -169,7 +171,8 @@ Deno.serve(async (req) => {
       } else if (kind === "business") {
         params = { style: p.style === "manipulation" ? "manipulation" : "intelligence" };
       } else if (kind === "train") {
-        if (!ABILITIES.includes(String(p.ability))) return problem("BAD_REQUEST", "Okänd förmåga.");
+        if (!abilityInEra(String(p.ability), await eraOfCharacter(db, characterId)))
+          return problem("BAD_REQUEST", "Okänd förmåga.");
         params = { ability: p.ability };
       } else return problem("BAD_REQUEST", "Okänd rutin.");
       const { data, error } = await db.rpc("save_routine", {

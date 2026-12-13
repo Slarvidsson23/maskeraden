@@ -2,6 +2,7 @@ import { hungerStage } from "@maskeraden/rules-engine";
 import { ClanMark, type Clan } from "@maskeraden/ui";
 import { BUILD_ID } from "../lib/bygg.ts";
 import type { ReactNode } from "react";
+import { useProfile, viewAllowed } from "../lib/moduler.ts";
 
 export type ViewId =
   | "tonight"
@@ -105,11 +106,17 @@ export function AppShell(props: {
   const part = partOf(view);
   const pages =
     view === "staff" ? [...part.pages, { view: "staff" as ViewId, label: "Personal" }] : part.pages;
-  const subPages =
+  // Sidor vars modul är avstängd i krönikans epok (telefonen, rörelserna, hovet) syns inte.
+  const { modules } = useProfile();
+  const subPages = (
     part.id === "du" && props.staff && view !== "staff"
       ? [...pages, { view: "staff" as ViewId, label: "Personal" }]
-      : pages;
-  const count = (p: (typeof PARTS)[number]) => p.pages.reduce((n, x) => n + (props.badges?.[x.view] ?? 0), 0);
+      : pages
+  ).filter((x) => viewAllowed(x.view, modules));
+  const count = (p: (typeof PARTS)[number]) =>
+    p.pages
+      .filter((x) => viewAllowed(x.view, modules))
+      .reduce((n, x) => n + (props.badges?.[x.view] ?? 0), 0);
   const isFresh = (p: (typeof PARTS)[number]) => p.pages.some((x) => props.fresh?.[x.view]);
   const partLink = (p: (typeof PARTS)[number], where: "head" | "tabs") => {
     const on = p.id === part.id;

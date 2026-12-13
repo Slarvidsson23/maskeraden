@@ -209,3 +209,65 @@ export function storyEraProblems(story: Story, era: EraId): string[] {
         `${where} använder ${abilityName(ref.slice(10), era)} (${ref}), som inte finns i ${ERAS[era].name.toLowerCase()}`,
     );
 }
+
+/* Stånd (G2). I äldre epoker har rollen ett stånd. Det påverkar svarsförslagen, bifigurernas första inställning och
+   vilka val som är passande: en bonde som talar till en adelsman som till en jämlike tar en risk, men inget förbjuds. */
+export const ESTATES = ["bonde", "borgare", "prast", "adel"] as const;
+export type Estate = (typeof ESTATES)[number];
+export const ESTATE_LABEL: Record<Estate, string> = {
+  bonde: "Bonde",
+  borgare: "Borgare",
+  prast: "Präst",
+  adel: "Adel",
+};
+export function isEstate(x: unknown): x is Estate {
+  return typeof x === "string" && (ESTATES as readonly string[]).includes(x);
+}
+
+/* Språk och läskunnighet (G2). Nycklarna är språkens namn i gemener, och namnen visas i villkorens förklaringar.
+   Del I kräver italienska och läskunnighet för Mariannas lappar; del II latin, kaldeiska och franska. */
+export const LANGUAGE_LABEL: Record<string, string> = {
+  svenska: "svenska",
+  italienska: "italienska",
+  latin: "latin",
+  franska: "franska",
+  tyska: "tyska",
+  engelska: "engelska",
+  grekiska: "grekiska",
+  ungerska: "ungerska",
+  rumanska: "rumänska",
+  kaldeiska: "kaldeiska",
+  arabiska: "arabiska",
+  hebreiska: "hebreiska",
+};
+export const LANGUAGE_KEY_RE = /^[a-z]{2,24}$/;
+
+/**
+ * Kan rollen läsa och skriva? I nutid alla. I äldre epoker den som har minst en punkt i Språk (linguistics): den
+ * första punkten är läs- och skrivkunnighet på modersmålet.
+ */
+export function literacyFor(era: EraId, linguistics: number): boolean {
+  return !abilityInEra("linguistics", era) || linguistics >= 1;
+}
+
+/** Hur många språk utöver modersmålet rollen kan ha: varje punkt i Språk efter den första ger ett. Nutid: inga gränser. */
+export function extraLanguageSlots(era: EraId, linguistics: number): number {
+  return abilityInEra("linguistics", era) ? Math.max(0, linguistics - 1) : Infinity;
+}
+
+/** Problem med rollens språk: modersmålet först, inga dubbletter, giltiga nycklar och inte fler än Språk ger. */
+export function languageProblems(era: EraId, linguistics: number, languages: readonly string[]): string[] {
+  const out: string[] = [];
+  if (languages.length === 0) out.push("Rollen behöver ett modersmål.");
+  if (new Set(languages).size !== languages.length) out.push("Samma språk två gånger.");
+  for (const l of languages) if (!LANGUAGE_KEY_RE.test(l)) out.push(`Okänt språk: ${l}.`);
+  const extra = Math.max(0, languages.length - 1);
+  const slots = extraLanguageSlots(era, linguistics);
+  if (extra > slots)
+    out.push(
+      slots === 0
+        ? "Bara modersmålet: varje punkt i Språk efter den första ger ett språk till."
+        : `Högst ${slots} språk utöver modersmålet med Språk ${linguistics}.`,
+    );
+  return out;
+}

@@ -31,6 +31,7 @@ import {
   innerVoices,
   aftermathLine,
   isDenied,
+  isEstate,
   personalize,
   resultNotes,
   deedsFromEffects,
@@ -74,7 +75,7 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
     db
       .from("character")
       .select(
-        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat, concept, convictions",
+        "id, kind, chronicle_id, true_clan, true_generation, temp_generation, domitor_character_id, content_limits, ambition, tie_name, tie_relation, tie_state, tie_threat, concept, convictions, languages, literate, estate",
       )
       .eq("id", characterId)
       .single(),
@@ -143,6 +144,10 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
             state: x.state,
           }))
         : [],
+      // Epoken: språken, läskunnigheten och ståndet (G2).
+      languages: Array.isArray(c.languages) ? (c.languages as string[]) : ["svenska"],
+      literate: c.literate !== false,
+      estate: isEstate(c.estate) ? c.estate : null,
     },
     bloodMax: generationLimits(c.temp_generation ?? c.true_generation ?? 13).maxBlood,
     chronicleId: c.chronicle_id,
