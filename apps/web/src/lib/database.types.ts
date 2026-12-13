@@ -645,17 +645,23 @@ isOneToOne: true
                   ]
                 },"chronicle": {
                   Row: {
-                    "created_at": string,"id": string,"mode": string,"name": string,"open_clans": (string)[],"slug": string,"solo_date": string | null,"timezone": string,"updated_at": string
+                    "created_at": string,"era": string,"id": string,"mode": string,"name": string,"open_clans": (string)[],"slug": string,"solo_date": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"mode"?: string,"name": string,"open_clans"?: (string)[],"slug": string,"solo_date"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "created_at"?: string,"era"?: string,"id"?: string,"mode"?: string,"name": string,"open_clans"?: (string)[],"slug": string,"solo_date"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"mode"?: string,"name"?: string,"open_clans"?: (string)[],"slug"?: string,"solo_date"?: string | null,"timezone"?: string,"updated_at"?: string
+                    "created_at"?: string,"era"?: string,"id"?: string,"mode"?: string,"name"?: string,"open_clans"?: (string)[],"slug"?: string,"solo_date"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "chronicle_era_fkey"
+      columns: ["era"]
+isOneToOne: false
+      referencedRelation: "era"
+      referencedColumns: ["slug"]
+    }
                   ]
                 },"clan_prestige": {
                   Row: {
@@ -994,6 +1000,20 @@ isOneToOne: false
       referencedRelation: "character"
       referencedColumns: ["id"]
     }
+                  ]
+                },"era": {
+                  Row: {
+                    "default_modules": NonNullable<Json>,"name": string,"slug": string,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "default_modules": NonNullable<Json>,"name": string,"slug": string,"year": number
+                  }
+                  Update: {
+                    "default_modules"?: NonNullable<Json>,"name"?: string,"slug"?: string,"year"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"event": {
                   Row: {
@@ -2359,6 +2379,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"rule_profile": {
+                  Row: {
+                    "chronicle_id": string,"modules": NonNullable<Json>,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chronicle_id": string,"modules"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "chronicle_id"?: string,"modules"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rule_profile_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: true
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"rumor": {
                   Row: {
                     "chronicle_id": string,"created_at": string,"id": string
@@ -3351,17 +3391,23 @@ isOneToOne: false
                   ]
                 },"world_template": {
                   Row: {
-                    "id": number,"script": string,"updated_at": string
+                    "era": string,"id_prefix": string,"script": string,"slug": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: number,"script": string,"updated_at"?: string
+                    "era": string,"id_prefix": string,"script": string,"slug": string,"updated_at"?: string
                   }
                   Update: {
-                    "id"?: number,"script"?: string,"updated_at"?: string
+                    "era"?: string,"id_prefix"?: string,"script"?: string,"slug"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "world_template_era_fkey"
+      columns: ["era"]
+isOneToOne: false
+      referencedRelation: "era"
+      referencedColumns: ["slug"]
+    }
                   ]
                 },"xp_ledger": {
                   Row: {
@@ -3492,7 +3538,7 @@ isOneToOne: false
 { Args: { "p_action": string,"p_boon": string,"p_character": string,"p_from": string,"p_negative_marker": boolean,"p_text": string,"p_to": string,"p_transfer_persona": string }; Returns: Json
                            },
 "build_world":
-{ Args: Record<PropertyKey, never>; Returns: string
+{ Args: { "p_template"?: string }; Returns: string
                            },
 "business_acquire":
 { Args: { "p_character": string,"p_slug": string }; Returns: Json
@@ -3579,7 +3625,10 @@ isOneToOne: false
 { Args: { "p_chronicle": string }; Returns: string
                            },
 "chronicle_for_new_character":
-{ Args: Record<PropertyKey, never>; Returns: string
+{ Args: { "p_template"?: string }; Returns: string
+                           },
+"chronicle_modules":
+{ Args: { "p_chronicle": string }; Returns: Json
                            },
 "city_hour":
 { Args: { "p_at"?: string }; Returns: number
@@ -3986,6 +4035,9 @@ isOneToOne: false
 { Args: { "p_character": string }; Returns: Json
                            },
 "my_retainers":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_rule_profile":
 { Args: { "p_character": string }; Returns: Json
                            },
 "my_rumors":
