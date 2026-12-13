@@ -15,6 +15,21 @@ import {
   VIKTORIANSK_NAMES,
   VIKTORIANSK_OPEN_CLANS,
 } from "./mellanspel-iii.ts";
+import {
+  BOSTON_CLAN_HINT,
+  BOSTON_NAMES,
+  BOSTON_OPEN_CLANS,
+  DEL_III_TILL_IV,
+  NY_I_DEL_IV,
+} from "./mellanspel-iv.ts";
+
+export {
+  BOSTON_CLAN_HINT,
+  BOSTON_NAMES,
+  BOSTON_OPEN_CLANS,
+  DEL_III_TILL_IV,
+  NY_I_DEL_IV,
+} from "./mellanspel-iv.ts";
 
 export {
   DEL_II_TILL_III,
@@ -288,13 +303,17 @@ export const NY_I_DEL_II: Interlude = {
 };
 
 /** Mellanspelet som leder till en del, för den som har spelat förra delen till slut. */
-export const INTERLUDES: Readonly<Record<number, Interlude>> = { 2: DEL_I_TILL_II, 3: DEL_II_TILL_III };
+export const INTERLUDES: Readonly<Record<number, Interlude>> = {
+  2: DEL_I_TILL_II,
+  3: DEL_II_TILL_III,
+  4: DEL_III_TILL_IV,
+};
 
 /** Delen som följer efter en epok, för den som har spelat den till slut. */
-export const NEXT_PART: Readonly<Record<string, number>> = { "1444": 2, "1666": 3 };
+export const NEXT_PART: Readonly<Record<string, number>> = { "1444": 2, "1666": 3, "1848": 4 };
 
 /** Delen en epok hör till. */
-export const PART_OF_ERA: Readonly<Record<string, number>> = { "1444": 1, "1666": 2, "1848": 3 };
+export const PART_OF_ERA: Readonly<Record<string, number>> = { "1444": 1, "1666": 2, "1848": 3, "1929": 4 };
 
 /** Att börja en senare del med en ny rollperson: mellanspelet, klanerna, en mening om varje och gästernas namn. */
 export interface NewInPart {
@@ -322,6 +341,14 @@ export const NEW_IN_PART: Readonly<Record<number, NewInPart>> = {
     clans: VIKTORIANSK_OPEN_CLANS,
     hints: VIKTORIANSK_CLAN_HINT,
     names: VIKTORIANSK_NAMES,
+    language: "engelska",
+  },
+  4: {
+    part: 4,
+    interlude: NY_I_DEL_IV,
+    clans: BOSTON_OPEN_CLANS,
+    hints: BOSTON_CLAN_HINT,
+    names: BOSTON_NAMES,
     language: "engelska",
   },
 };

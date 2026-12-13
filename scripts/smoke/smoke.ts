@@ -11,6 +11,7 @@ import { interludeOptions, questionAsked, quickstart } from "../../packages/rule
 import {
   DEL_I_TILL_II,
   DEL_II_TILL_III,
+  DEL_III_TILL_IV,
   KARPATERNA_PROLOGUE,
   NY_I_DEL_II,
 } from "../../packages/content/src/index.ts";
@@ -1690,6 +1691,51 @@ async function giovanni(run: string) {
     part3,
   );
 
+  // Mellanspelet till del IV: det första svaret på varje fråga. Del IV är krönikans sista del.
+  const open3 = await g.rpc("my_part_done", { p_character: III });
+  check(open3.data === 3, "Giovanni: del III är spelad, och omgången kan gå vidare", open3.data);
+  const legacy4 = ((await g.rpc("my_legacy", { p_character: III })).data as string[] | null) ?? [];
+  const pick4 = Object.fromEntries(
+    DEL_III_TILL_IV.questions
+      .filter((q) => questionAsked(q, legacy4))
+      .map((q) => [q.id, interludeOptions(q, legacy4)[0]!.id]),
+  );
+  const carried4 = await fn<{ id: string }>(g, "characters", {
+    interlude: { from: III, answers: pick4, purchases: [{ kind: "willpower", dots: 1 }] },
+  });
+  check(carried4.status === 201, "Giovanni: rollen går vidare till del IV", carried4);
+  const IV = carried4.data.id;
+  const row4 = await g.from("character").select("age_tier, previous_character_id").eq("id", IV).single();
+  check(
+    row4.data?.age_tier === "elder" && row4.data?.previous_character_id === III,
+    "Giovanni: i del IV är hon fortfarande en äldste, och raden pekar bakåt till del III",
+    row4.data,
+  );
+  const part4 = await playAll(g, IV, "Del IV", 900);
+  console.log(`  del IV spelades: ${part4.join(", ")}`);
+  const done4 = await g.rpc("my_part_done", { p_character: IV });
+  check(done4.data === 4, "Giovanni: del IV spelas till slut genom servern", { done: done4.data, part4 });
+  for (const s of [
+    "sjukhuset",
+    "massan",
+    "roda-mattan",
+    "banken",
+    "trettio-ar",
+    "hamnen",
+    "rattegangen",
+    "kyrkan",
+    "genevra",
+    "kulten",
+    "till-var-och-en-som-segrar",
+  ])
+    check(part4.includes(s), `Giovanni: del IV går genom ${s}`, part4);
+  const leg4 = ((await g.rpc("my_legacy", { p_character: IV })).data as string[] | null) ?? [];
+  check(
+    leg4.includes("giovanni-4:del-iv-slut") && leg4.includes("giovanni-3:del-iii-slut"),
+    "Giovanni: arvet från del III följer med, och del IV förseglas",
+    leg4.filter((k) => k.includes("slut")),
+  );
+
   // En ny rollperson i del II, utan arv.
   const other = await player(`h-${run}@example.com`);
   check(
@@ -1778,5 +1824,51 @@ async function giovanni(run: string) {
     elrow.data?.age_tier === "elder",
     "Giovanni: den nya rollpersonen i del III är en äldste",
     elrow.data,
+  );
+
+  // En ny äldste i del IV. Giovanni går inte att välja: det är familjen hon ska möta.
+  const noGio = await fn(other, "characters", {
+    giovanni: {
+      part: 4,
+      clan: "giovanni",
+      name: "Prudence",
+      answers: { fodd: "branden", sekten: "oberoende" },
+    },
+  });
+  check(noGio.status === 400, "Giovanni: klanen Giovanni går inte att välja i del IV", noGio);
+  const boston = await fn<{ id: string; clan: string }>(other, "characters", {
+    giovanni: {
+      part: 4,
+      clan: "nosferatu",
+      name: "Prudence",
+      estate: "borgare",
+      answers: { fodd: "branden", sekten: "oberoende" },
+      purchases: [{ kind: "discipline", key: "obfuscate", dots: 1 }],
+    },
+    gender: "kvinna",
+  });
+  check(
+    boston.status === 201 && boston.data.clan === "nosferatu",
+    "Giovanni: en ny Nosferatu börjar i del IV",
+    boston,
+  );
+  const bl = await fn<{ stories?: { id: string; status: string }[] }>(
+    other,
+    "stories/list",
+    {},
+    { characterId: boston.data.id },
+  );
+  check(
+    (bl.data.stories ?? []).some((s) => s.id === "sjukhuset" && s.status === "open") &&
+      !(bl.data.stories ?? []).some((s) => s.id === "viskgalleriet" || s.id === "justitiarien"),
+    "Giovanni: den nya äldsten i Boston börjar på sjukhuset, och ser inget ur 1848",
+    bl.data.stories?.map((s) => s.id),
+  );
+  const bleg =
+    ((await other.rpc("my_legacy", { p_character: boston.data.id })).data as string[] | null) ?? [];
+  check(
+    bleg.includes("giovanni-4:nya-aldste") && !bleg.includes("giovanni-3:sekt-sabbat"),
+    "Giovanni: nya äldste i del IV, och inget arv från någon annans del III",
+    bleg,
   );
 }

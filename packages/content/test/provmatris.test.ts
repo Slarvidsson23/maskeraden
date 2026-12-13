@@ -8,7 +8,7 @@ import { STORIES } from "../src/index.ts";
  * öppna ett av dem, för det har spelaren själv gjort. Två val räknas som samma mål om de leder till samma nod med
  * samma följder; "samma mål med extra tärningar räknas fortfarande som samma utväg".
  *
- * Transport, omställning och korta berättelsepassager räknas inte. Listan nedan är krönikans vändpunkter.
+ * Transport, omställning och korta berättelsepassager räknas inte. Listan nedan är krönikans vändpunkter, del I–IV.
  */
 const VANDPUNKTER: readonly string[] = [
   // Del I
@@ -63,6 +63,31 @@ const VANDPUNKTER: readonly string[] = [
   "eldhovet/forsta",
   "eldhovet/schacket",
   "lasarus-grav/blodet",
+  // Del IV
+  "sjukhuset/avdelningen",
+  "sjukhuset/vaknar",
+  "massan/kyrkan",
+  "massan/trappan",
+  "roda-mattan/klubben",
+  "roda-mattan/razzian",
+  "banken/natten",
+  "banken/kvallen",
+  "trettio-ar/teresa",
+  "trettio-ar/kriget",
+  "hamnen/kajen",
+  "hamnen/efter",
+  "rattegangen/aren",
+  "rattegangen/ladan",
+  "kyrkan/kyrkan",
+  "kyrkan/kyssen",
+  "genevra/aren",
+  "genevra/sanningen",
+  "kulten/tunneln",
+  "kulten/planen",
+  "kulten/lagerhuset",
+  "till-var-och-en-som-segrar/kriget",
+  "till-var-och-en-som-segrar/ritualen",
+  "till-var-och-en-som-segrar/slutet",
 ];
 
 /** Krav som rollen bär med sig från skapandet, inte från sina val: klan och discipliner, språk, gods och föremål. */

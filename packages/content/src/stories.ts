@@ -38,6 +38,7 @@ import { INGANGAR } from "./ingangar.ts";
 import { TRILOGI_S2_STORIES, TRILOGI_STORIES } from "./trilogi.ts";
 import { KARPATERNA_STORIES } from "./giovanni/karpaterna.ts";
 import { VIKTORIANSK_STORIES } from "./giovanni/viktoriansk.ts";
+import { BOSTON_STORIES } from "./giovanni/boston.ts";
 import { EUROPA_STORIES } from "./giovanni/europa.ts";
 
 export const MANNEN_PA_POLLAREN: Story = {
@@ -590,6 +591,7 @@ export const STORIES: readonly Story[] = [
   ...KARPATERNA_STORIES,
   ...EUROPA_STORIES,
   ...VIKTORIANSK_STORIES,
+  ...BOSTON_STORIES,
 ];
 
 export function storyById(id: string): Story | undefined {

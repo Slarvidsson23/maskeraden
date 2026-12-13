@@ -10,7 +10,7 @@
 import { ABILITY_GROUPS, type AbilityGroup, TRAIT_LABEL } from "./catalog.ts";
 import type { Story, TraitRef } from "./story.ts";
 
-export const ERA_IDS = ["nutid", "1444", "1666", "1848"] as const;
+export const ERA_IDS = ["nutid", "1444", "1666", "1848", "1929"] as const;
 export type EraId = (typeof ERA_IDS)[number];
 
 /** Modulerna en krönika kan ha. false betyder att modulen är avstängd. */
@@ -19,8 +19,8 @@ export interface RuleModules {
   phone: boolean;
   /** Nyhetsflödet: stadens tidning, skvaller på värdshuset eller pamfletter. */
   news: "tidning" | "skvaller" | "pamfletter" | false;
-  /** Valutan som visas: kronor (K), dukater eller pund. */
-  currency: "K" | "dukater" | "pund";
+  /** Valutan som visas: kronor (K), dukater, pund eller dollar. */
+  currency: "K" | "dukater" | "pund" | "dollar";
   /** Rörelser (verksamheter). */
   businesses: boolean;
   /** Hovet och ämbetsvalen. */
@@ -143,6 +143,26 @@ export const ERAS: Record<EraId, EraInfo> = {
         ...without(ABILITY_GROUPS.knowledges, ["computer", "technology"]),
         ...ERA_ABILITY_GROUPS.knowledges,
       ],
+    },
+  },
+  // Del IV: Boston 1929–1999. Telefoner och bilar, sedan flyg och datorer; krönikan följer en stad i sjuttio år.
+  "1929": {
+    id: "1929",
+    name: "Nittonhundratalet",
+    year: 1929,
+    modules: {
+      phone: false,
+      news: "tidning",
+      currency: "dollar",
+      businesses: false,
+      court: false,
+      hunting: false,
+      calendar: "akter",
+    },
+    abilities: {
+      talents: ABILITY_GROUPS.talents,
+      skills: ABILITY_GROUPS.skills,
+      knowledges: ABILITY_GROUPS.knowledges,
     },
   },
 };

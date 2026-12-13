@@ -22,7 +22,11 @@ const PARTS: { title: string; years: string; line: string }[] = [
     years: "1848–1882",
     line: "London och Egypten, som en av de äldre.",
   },
-  { title: "Del IV. Den nya sjukan", years: "1929–1999", line: "Boston, och någon du har varit." },
+  {
+    title: "Del IV. Den nya sjukan",
+    years: "1929–1999",
+    line: "Boston i sjuttio år, och en kvinna som bär ditt ansikte.",
+  },
 ];
 
 export function GiovanniStart(props: {
@@ -32,8 +36,8 @@ export function GiovanniStart(props: {
   guest?: boolean;
   onCreated: () => void;
   onCancel: () => void;
-  /** Börja i del II eller III med en ny rollperson (G8, G10). */
-  onPart?: (part: 2 | 3) => void;
+  /** Börja i del II, III eller IV med en ny rollperson. */
+  onPart?: (part: 2 | 3 | 4) => void;
 }) {
   const [answers, setAnswers] = useState<string[]>([]);
   const [name, setName] = useState("");
@@ -75,7 +79,6 @@ export function GiovanniStart(props: {
         {PARTS.map((p, i) => (
           <li key={p.title} className={i === 0 ? "t-body" : "t-ui-caption"}>
             <strong>{p.title}</strong> ({p.years}). {p.line}
-            {i > 2 && " Kommer senare."}
           </li>
         ))}
       </ol>
@@ -85,13 +88,16 @@ export function GiovanniStart(props: {
       </p>
       {props.onPart && (
         <p className="t-prose-small" style={{ margin: 0 }}>
-          Du kan också börja i del II, 1666, med en ny rollperson i någon av de tretton klanerna, eller i del
-          III, 1848, som en äldste i Camarillan eller Sabbat.{" "}
+          Du kan också börja i del II, 1666, med en ny rollperson i någon av de tretton klanerna, i del III,
+          1848, som en äldste i Camarillan eller Sabbat, eller i del IV, 1929, som en äldste i Boston.{" "}
           <button type="button" className="btn btn-quiet" onClick={() => props.onPart!(2)}>
             Börja i del II
           </button>{" "}
           <button type="button" className="btn btn-quiet" onClick={() => props.onPart!(3)}>
             Börja i del III
+          </button>{" "}
+          <button type="button" className="btn btn-quiet" onClick={() => props.onPart!(4)}>
+            Börja i del IV
           </button>
         </p>
       )}
