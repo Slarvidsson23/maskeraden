@@ -543,6 +543,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"character_condition": {
+                  Row: {
+                    "by_label": string | null,"character_id": string,"ended_at": string | null,"id": number,"kind": string,"started_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "by_label"?: string | null,"character_id": string,"ended_at"?: string | null,"id"?: never,"kind": string,"started_at"?: string
+                  }
+                  Update: {
+                    "by_label"?: string | null,"character_id"?: string,"ended_at"?: string | null,"id"?: never,"kind"?: string,"started_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "character_condition_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"character_empire": {
                   Row: {
                     "character_id": string,"heat": number,"last_pressure": NonNullable<Json>,"updated_at": string
@@ -987,6 +1007,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "ending_archive_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ensemble_fate": {
+                  Row: {
+                    "changed_at": string,"chronicle_id": string,"ensemble": string,"fate": string,"member": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed_at"?: string,"chronicle_id": string,"ensemble": string,"fate"?: string,"member": string
+                  }
+                  Update: {
+                    "changed_at"?: string,"chronicle_id"?: string,"ensemble"?: string,"fate"?: string,"member"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ensemble_fate_chronicle_id_fkey"
+      columns: ["chronicle_id"]
+isOneToOne: false
+      referencedRelation: "chronicle"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ensemble_seen": {
+                  Row: {
+                    "character_id": string,"ensemble": string,"member": string,"named": boolean,"seen_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "character_id": string,"ensemble": string,"member": string,"named"?: boolean,"seen_at"?: string
+                  }
+                  Update: {
+                    "character_id"?: string,"ensemble"?: string,"member"?: string,"named"?: boolean,"seen_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ensemble_seen_character_id_fkey"
       columns: ["character_id"]
 isOneToOne: false
       referencedRelation: "character"
@@ -3317,14 +3377,14 @@ isOneToOne: false
                   ]
                 },"story_run": {
                   Row: {
-                    "chapter_id": string | null,"character_id": string,"ended_at": string | null,"id": string,"log": NonNullable<Json>,"node_id": string,"revision": number,"started_at": string,"status": string,"story_id": string,"story_version": number
+                    "chapter_id": string | null,"character_id": string,"ended_at": string | null,"id": string,"locked": boolean,"log": NonNullable<Json>,"node_id": string,"revision": number,"started_at": string,"status": string,"story_id": string,"story_version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "chapter_id"?: string | null,"character_id": string,"ended_at"?: string | null,"id"?: string,"log"?: NonNullable<Json>,"node_id": string,"revision"?: number,"started_at"?: string,"status"?: string,"story_id": string,"story_version": number
+                    "chapter_id"?: string | null,"character_id": string,"ended_at"?: string | null,"id"?: string,"locked"?: boolean,"log"?: NonNullable<Json>,"node_id": string,"revision"?: number,"started_at"?: string,"status"?: string,"story_id": string,"story_version": number
                   }
                   Update: {
-                    "chapter_id"?: string | null,"character_id"?: string,"ended_at"?: string | null,"id"?: string,"log"?: NonNullable<Json>,"node_id"?: string,"revision"?: number,"started_at"?: string,"status"?: string,"story_id"?: string,"story_version"?: number
+                    "chapter_id"?: string | null,"character_id"?: string,"ended_at"?: string | null,"id"?: string,"locked"?: boolean,"log"?: NonNullable<Json>,"node_id"?: string,"revision"?: number,"started_at"?: string,"status"?: string,"story_id"?: string,"story_version"?: number
                   }
                   Relationships: [
                     {
@@ -3686,6 +3746,9 @@ isOneToOne: false
 "apply_story_effects_fore_arv":
 { Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
                            },
+"apply_story_effects_fore_middagen":
+{ Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
+                           },
 "apply_story_effects_fore_resor":
 { Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
                            },
@@ -3986,6 +4049,9 @@ isOneToOne: false
 "enqueue_night_work":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"ensemble_for":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "enter_side_room":
 { Args: { "p_character": string,"p_name": string,"p_room_scene": string,"p_scene": string }; Returns: undefined
                            },
@@ -4182,6 +4248,9 @@ isOneToOne: false
 { Args: { "p_character": string }; Returns: Json
                            },
 "my_empire":
+{ Args: { "p_character": string }; Returns: Json
+                           },
+"my_ensemble":
 { Args: { "p_character": string }; Returns: Json
                            },
 "my_evidence":
@@ -4717,6 +4786,9 @@ isOneToOne: false
                            },
 "story_back":
 { Args: { "p_character": string,"p_run": string }; Returns: string
+                           },
+"story_locked":
+{ Args: { "p_character": string }; Returns: boolean
                            },
 "story_step":
 { Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_from"?: string,"p_key"?: string,"p_next": string,"p_revision"?: number,"p_roll": Json,"p_run": string,"p_text": string,"p_title": string }; Returns: Json
