@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { webProblems } from "../../rules-engine/src/index.ts";
+import { storyEraProblems, webProblems } from "../../rules-engine/src/index.ts";
 import { STORIES } from "../src/stories.ts";
 
 describe("uppdragsväven", () => {
   it("har inga återvändsgränder, inga spår ut i tomma intet och inga upprepade scener", () => {
     expect(webProblems(STORIES)).toEqual([]);
+  });
+
+  it("Vinterhamns berättelser använder bara förmågor som finns i nutid", () => {
+    expect(STORIES.flatMap((s) => storyEraProblems(s, "nutid"))).toEqual([]);
   });
 
   it("Brödet får sitt svar ur stadens lott: listan ger ett belägg om säljaren, och sheriffen prövar det", () => {
