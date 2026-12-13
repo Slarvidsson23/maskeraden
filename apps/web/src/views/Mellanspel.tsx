@@ -50,6 +50,7 @@ type Mode =
   | { kind: "new"; guest: boolean };
 
 const label = (k: string) => TRAIT_LABEL[k] ?? k;
+const ROMAN: Record<number, string> = { 1: "I", 2: "II", 3: "III", 4: "IV" };
 
 /** Raderna i poängbutiken, med nyckel och grupp. */
 function rows(
@@ -229,7 +230,9 @@ export function Mellanspel(props: {
   return (
     <section className="mk-col" style={{ gap: 20, maxWidth: "70ch" }} aria-labelledby="mellanspel-rubrik">
       <div className="overline">
-        Giovannikrönikan · mellan del {interlude.from || "–"} och del {interlude.to}
+        {props.mode.kind === "new"
+          ? `Giovannikrönikan · del ${ROMAN[interlude.to]}`
+          : `Giovannikrönikan · mellan del ${ROMAN[interlude.from]} och del ${ROMAN[interlude.to]}`}
       </div>
       <h1 id="mellanspel-rubrik" className="t-display-l" style={{ margin: 0 }}>
         {interlude.title}
