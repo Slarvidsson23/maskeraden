@@ -217,8 +217,11 @@ export const KAIRO: Story = {
           outcomes: {
             auto: {
               next: "basaren",
-              text: "Han nickar som om han hade väntat sig det och inte hade väntat sig det. Hans folk kommer att se efter dig, säger han. Det betyder båda sakerna.",
-              effects: [{ type: "legacy", key: "giovanni-3:mukhtar-beys-gast" }],
+              text: "Han nickar som om han hade väntat sig det och inte hade väntat sig det. Hans folk kommer att se efter dig, säger han. Det betyder båda sakerna. Innan du går för en tjänare in en ung man som vet vad som väntas av honom och inte är rädd. Det är prinsens gästfrihet.",
+              effects: [
+                { type: "legacy", key: "giovanni-3:mukhtar-beys-gast" },
+                { type: "blood", amount: 4 },
+              ],
             },
           },
         },
@@ -445,8 +448,11 @@ export const ALEXANDRIA: Story = {
           outcomes: {
             auto: {
               next: "lilim",
-              text: "Hon kommenterar inget. Men hon säger att Setiterna har ett hov nära Luxor som de kallar Eldhovet, att de vet mer om de gamla gravarna än någon annan och att de aldrig ger bort något. Och att den du letar efter kanske letar efter dig också. Det kommer en gäst till dig, säger hon. Var artig mot henne.",
-              effects: [{ type: "legacy", key: "giovanni-3:sanning-for-ionna" }],
+              text: "Hon kommenterar inget, men hon låter Antonius bära fram en bägare till dig, och blodet i den är varmt och sött. Hon säger att Setiterna har ett hov nära Luxor som de kallar Eldhovet, att de vet mer om de gamla gravarna än någon annan och att de aldrig ger bort något. Och att den du letar efter kanske letar efter dig också. Det kommer en gäst till dig, säger hon. Var artig mot henne.",
+              effects: [
+                { type: "legacy", key: "giovanni-3:sanning-for-ionna" },
+                { type: "blood", amount: 3 },
+              ],
             },
           },
         },
