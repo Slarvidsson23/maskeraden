@@ -21,6 +21,9 @@ import { KALLELSEN } from "../src/giovanni/rom.ts";
 import { SPARET } from "../src/giovanni/spaaret.ts";
 import { KLOSTRET } from "../src/giovanni/klostret.ts";
 import { VAGEN_TILL_KLOSTRET } from "../src/giovanni/basel.ts";
+import { OVERFARTEN } from "../src/giovanni/overfarten.ts";
+import { LONDON } from "../src/giovanni/london.ts";
+import { BRANDEN } from "../src/giovanni/branden.ts";
 
 const sheet = (): SheetPoints => ({
   attributes: {
@@ -193,5 +196,45 @@ describe("Svarta klostret", () => {
       expect(c.outcomes.auto!.effects).toContainEqual(
         expect.objectContaining({ type: "move", place: "svarta-klostret" }),
       );
+  });
+});
+
+describe("Gnistan", () => {
+  it("överfarten slutar i London, på Rosewood", () => {
+    const fx = OVERFARTEN.nodes.londonvagen!.choices[0]!.outcomes.auto!.effects!;
+    expect(fx).toContainEqual(expect.objectContaining({ type: "move", place: "rosewood" }));
+    expect(fx).toContainEqual({ type: "release" });
+  });
+
+  it("London har alltid en väg till finalen", () => {
+    const vidare = LONDON.nodes.staden!.choices.find((c) => c.id === "vidare")!;
+    expect(vidare.requires ?? []).toEqual([]);
+    expect(vidare.outcomes.auto!.effects).toContainEqual({
+      type: "flag",
+      key: "europa.akt3-finalen",
+      value: true,
+    });
+  });
+
+  it("elden kommer ändå: den som släcker Mallottes hus ser branden börja på Pudding Lane", () => {
+    for (const c of BRANDEN.nodes.elden!.choices) {
+      const outs = Object.values(c.outcomes).filter(Boolean);
+      for (const o of outs) expect(["pudding-lane", "branden"]).toContain(o!.next);
+    }
+    expect(BRANDEN.nodes["pudding-lane"]!.choices[0]!.outcomes.auto!.next).toBe("branden");
+  });
+
+  it("varje slut på del II skriver och förseglar arvet", () => {
+    for (const c of BRANDEN.nodes.slutet!.choices) {
+      const fx = c.outcomes.auto!.effects!;
+      expect(fx).toContainEqual({ type: "legacy", key: "giovanni-2:del-ii-slut" });
+      expect(fx).toContainEqual({ type: "legacy_seal", part: 2 });
+      expect(fx).toContainEqual({ type: "release" });
+    }
+  });
+
+  it("svepningen kan bara bäras in i elden av den som har den", () => {
+    const c = BRANDEN.nodes.uppstigningen!.choices.find((x) => x.id === "svepningen")!;
+    expect(c.requires).toEqual([{ type: "item", key: "svepningen" }]);
   });
 });

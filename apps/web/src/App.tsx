@@ -162,7 +162,9 @@ function Game(props: { session: SessionState }) {
   useEffect(() => {
     if (!characters || !supabase) return;
     const client = supabase;
-    const olds = characters.filter((c) => c.status === "active" && c.chronicle?.era === "1444");
+    const olds = characters.filter(
+      (c) => c.status === "active" && (c.chronicle?.era === "1444" || c.chronicle?.era === "1666"),
+    );
     if (!olds.length) return;
     let gone = false;
     void Promise.all(

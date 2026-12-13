@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-156 berättelser, 942 val. 34 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+159 berättelser, 1018 val. 35 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1730,5 +1730,96 @@ Inga.
 | frazier-bekannelse | Låt de äldste döma honom. | Master Frazier, Lord Alexandre, Lady Meridie de Chancie | Att hans handelshus vinner, vilken sekt som än gör det. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | – | – | val |
 | stanna | Stanna. Ta skapelseriterna och gå över till Sabbat. | – | – | – | – | – | val |
 | stanna | Tacka nej. Du är den du är. | – | – | – | – | – | val |
-| avfarden | Res mot Calais. | – | – | – | europa.akt2-slut | – | val |
+| avfarden | Res mot Calais. | – | – | – | europa.akt2-slut | overfarten | val |
+
+## Överfarten (overfarten)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| calais | Tala med Vance om poesi och filosofi. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
+| calais | Fråga Vance vem som skapade honom. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
+| dimman | Gå främst när de äntrar. | – | – | – | – | – | slag |
+| dimman | Försök skingra dimman. | – | – | – | – | – | slag |
+| dimman | Säg åt Burr att vända och fly. | – | – | – | – | – | val |
+| segern | Låt besättningen leva. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
+| segern | Pressa Norge på vem som skickade honom. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | slag |
+| dover | Åk med Vance. | Lester Vance | Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
+| dover | Stanna i Dover över dagen och res nästa natt. | Lester Vance | Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
+| vagnen | Försök hålla kvar honom. | Lester Vance | Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | slag |
+| vagnen | Kryp ihop under filtarna och ligg stilla. | Lester Vance | Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
+| vagkanten | Undersök brottet på axlarna. | – | – | – | – | – | slag |
+| vagkanten | Ta medaljongen och diktboken. | – | – | – | – | – | val |
+| vagkanten | Lägg handen på vagnsdörren och se vem som rörde den. | – | – | – | – | – | val |
+| londonvagen | Rid till värdshuset Rosewood vid Piazza. | – | – | – | europa.akt3-london | london-1666 | val |
+
+## London (london-1666)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| rosewood | Berätta vad som hände på vägen. | Charles Robin, Joseph Gaiman | Delägare till sitt värdshus, och att herrskapet trivs. Att Vance kommer fram, och att Rose klarar sig. | – | – | – | val |
+| rosewood | Säg att du inte vet vem Vance är. | Charles Robin, Joseph Gaiman | Delägare till sitt värdshus, och att herrskapet trivs. Att Vance kommer fram, och att Rose klarar sig. | – | – | – | val |
+| prinsen | Svara på allt, sant och undergivet. | Prins Mithras, Valerius, Geoffrey Leigh, Violetta | Fred i sin stad, Maskeraden hel och Tremere under kontroll. Prinsens förtroende, och smuts på hertigparet Amber. En rak jakt, Violetta och vildmarken. Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | – | – | val |
+| prinsen | Säg att du inte är skyldig honom några svar. | Prins Mithras, Valerius, Geoffrey Leigh, Violetta | Fred i sin stad, Maskeraden hel och Tremere under kontroll. Prinsens förtroende, och smuts på hertigparet Amber. En rak jakt, Violetta och vildmarken. Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | – | – | val |
+| violetta | Svara att du är lojal mot Camarillan. | Violetta, Prins Mithras | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Fred i sin stad, Maskeraden hel och Tremere under kontroll. | – | – | – | val |
+| violetta | Säg att du tjänar dig själv. | Violetta, Prins Mithras | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Fred i sin stad, Maskeraden hel och Tremere under kontroll. | – | – | – | val |
+| hopkins | Håll fast Rose innan hon gör det värre. | Rose, Dr Hopkins, Joseph Gaiman | Att häxjägaren får betala för hennes far. Nya syndare att hänga, och pengarna som kommer med dem. Att Vance kommer fram, och att Rose klarar sig. | – | – | – | val |
+| hopkins | Ställ dig mellan Rose och Hopkins och låt honom se vad du är. | Rose, Dr Hopkins, Joseph Gaiman | Att häxjägaren får betala för hennes far. Nya syndare att hänga, och pengarna som kommer med dem. Att Vance kommer fram, och att Rose klarar sig. | – | europa.rose-hopkins | – | slag |
+| hopkins | Se på från ditt bord. | Rose, Dr Hopkins, Joseph Gaiman | Att häxjägaren får betala för hennes far. Nya syndare att hänga, och pengarna som kommer med dem. Att Vance kommer fram, och att Rose klarar sig. | – | – | – | val |
+| staden | Gå till Kungens teater på Drury Lane, dit Justitiarien har bett dig komma. | – | – | – | europa.l-elysium | – | val |
+| staden | Gå till de venetianska bankhusen på Lombard Street. | – | – | – | europa.l-lombard | – | val |
+| staden | Gå till krogen Röda björnen. | – | – | – | europa.l-bjornen | – | val |
+| staden | Gå till Andre Mallottes hus på Strand. | – | – | – | europa.l-mallotte | – | val |
+| staden | Håll vakt utanför Mallottes hus resten av natten. | – | – | – | europa.l-vakt | – | val |
+| staden | Försök knäcka chiffret i papperet från Mallottes skrivbord. | – | – | – | europa.l-chiffer | – | val |
+| staden | Svara på prinsens bud: Valerius är försvunnen. | – | – | – | europa.l-valerius | – | val |
+| staden | Gå till Justitiarien med det du vet. | – | – | – | europa.akt3-finalen | branden | val |
+| elysium | Berätta allt: Grundarna, Rom, klostret, Ambrogino. | Violetta, Geoffrey Leigh | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. | – | – | – | val |
+| elysium | Säg så lite som möjligt. | Violetta, Geoffrey Leigh | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. | – | – | – | val |
+| elysium | Ge henne Vances medaljong och diktbok. | Violetta, Geoffrey Leigh | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. | – | – | – | val |
+| gillespi | Gå, och låt honom tro att du trodde honom. | Gillespi | Att Ambrogino lämnar London, och att hans egna affärer överlever det. | – | – | – | val |
+| gillespi | Pressa honom, med våld om det behövs. | Gillespi | Att Ambrogino lämnar London, och att hans egna affärer överlever det. | – | – | – | slag |
+| bjornen | Bjud dem på något och prata. | Catherine, Tobias Leveler, Snee | Att aldrig bli lämnad igen, och att ingen får veta vad de gjorde. Att hans vänner klarar sig, och att tyrannerna får betala. Att mardrömmarna slutar, och att England är som det var. | – | – | – | val |
+| bjornen | Se på dem med andra ögon. | Catherine, Tobias Leveler, Snee | Att aldrig bli lämnad igen, och att ingen får veta vad de gjorde. Att hans vänner klarar sig, och att tyrannerna får betala. Att mardrömmarna slutar, och att England är som det var. | – | – | – | slag |
+| mallotte | Svara att du gärna jagar, och se vart han vill komma. | Andre Mallotte, Freia, Frigga | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | – | – | val |
+| mallotte | Säg att du inte jagar för nöjes skull. | Andre Mallotte, Freia, Frigga | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | – | – | val |
+| mallotte-lukten | Ursäkta dig och smyg ner i källaren. | Andre Mallotte, Freia, Frigga | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | – | – | slag |
+| mallotte-lukten | Håll honom kvar i samtal och se på papperen på skrivbordet. | Andre Mallotte, Freia, Frigga | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | europa.lilith | – | slag |
+| mallotte-lukten | Tacka för blodet och gå. | Andre Mallotte, Freia, Frigga | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | – | – | val |
+| buren | Kräv att han lämnar henne till dig. | Rose, Andre Mallotte, Freia, Frigga | Att häxjägaren får betala för hennes far. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | europa.rose | branden | slag |
+| buren | Lämna henne. Hon är hans barn enligt lagen. | Rose, Andre Mallotte, Freia, Frigga | Att häxjägaren får betala för hennes far. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | – | – | val |
+| vakten | Gå in efter henne. | Andre Mallotte | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | – | europa.lilith | – | val |
+| vakten | Stanna ute och se vad som händer. | Andre Mallotte | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | – | – | – | val |
+| jocalo | Ställ dig i vägen när han går. | Greve Jocalo | Skrifterna, eller den som håller dem. | – | – | – | val |
+| jocalo | Låt honom gå, och kom ihåg hur han såg ut. | Greve Jocalo | Skrifterna, eller den som håller dem. | – | – | – | val |
+| chiffret | Sitt uppe och knäck det. | – | – | – | – | – | slag |
+| valerius | Låt honom tala. | – | – | – | – | – | val |
+| valerius | Anfall honom. | – | – | – | – | – | val |
+| tralen | Brotta ner honom och håll honom. | Snee | Att mardrömmarna slutar, och att England är som det var. | – | – | – | slag |
+| skarabeen | Fånga den. | – | – | – | europa.skarabe | branden | slag |
+
+## Branden (branden)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| hittebarnen | Be Violetta ge dem en natts försprång, om de hjälper dig. | Violetta, Geoffrey Leigh, Catherine, Tobias Leveler | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. Att aldrig bli lämnad igen, och att ingen får veta vad de gjorde. Att hans vänner klarar sig, och att tyrannerna får betala. | – | – | – | val |
+| hittebarnen | Låt Gangrel göra upp med dem. | Violetta, Geoffrey Leigh, Catherine, Tobias Leveler | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. Att aldrig bli lämnad igen, och att ingen får veta vad de gjorde. Att hans vänner klarar sig, och att tyrannerna får betala. | – | – | – | val |
+| gillespi | Lägg till ett eget bud till Ambrogino. | Violetta, Gillespi | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Att Ambrogino lämnar London, och att hans egna affärer överlever det. | – | – | – | val |
+| gillespi | Låt henne sköta det. | Violetta, Gillespi | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Att Ambrogino lämnar London, och att hans egna affärer överlever det. | – | – | – | val |
+| prinsen | Fråga honom vad Camarillan är värd, för honom. | Prins Mithras | Fred i sin stad, Maskeraden hel och Tremere under kontroll. | – | – | – | val |
+| prinsen | Låt honom vara. | Prins Mithras | Fred i sin stad, Maskeraden hel och Tremere under kontroll. | – | – | – | val |
+| uppstigningen | Slå till, med allt du har. | Violetta, Andre Mallotte | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | – | – | – | slag |
+| uppstigningen | Svep Japheths svepning om dig och gå rakt in i hettan. | Violetta, Andre Mallotte | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | – | – | – | val |
+| uppstigningen | Dra Violetta och Gaiman bakom dig, bort från elden. | Violetta, Andre Mallotte | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | – | – | – | slag |
+| marianna | Följ i hennes kölvatten, genom elden. | Marianna, Andre Mallotte | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | – | – | – | slag |
+| marianna | Stanna och se. | Marianna, Andre Mallotte | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | – | – | – | val |
+| elden | Väck grannarna och släck elden. | – | – | – | – | – | slag |
+| elden | Låt det brinna. Det som fanns där inne ska inte finnas. | – | – | – | – | – | val |
+| pudding-lane | Se röken stiga över staden. | – | – | – | – | – | val |
+| branden | Hjälp Rose att ta sin hämnd. | Dr Hopkins | Nya syndare att hänga, och pengarna som kommer med dem. | Synd 3: Hjälpte Rose att döda häxjägaren Hopkins i röken efter branden. | europa.hopkins | – | samvete |
+| branden | Hindra Rose. | – | – | – | – | – | val |
+| branden | Skingra pöbeln innan den hittar fler att hänga. | – | – | – | – | – | slag |
+| branden | Låt staden brinna färdigt, och se. | – | – | – | – | – | val |
+| slutet | Lova henne vänskap. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
+| slutet | Säg att ni går var för sig, men inte mot varandra. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
+| slutet | Kräv att få veta allt hon vet. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
 

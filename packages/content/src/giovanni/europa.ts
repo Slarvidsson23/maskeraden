@@ -7,8 +7,19 @@ import { KALLELSEN } from "./rom.ts";
 import { SPARET } from "./spaaret.ts";
 import { VAGEN_TILL_KLOSTRET } from "./basel.ts";
 import { KLOSTRET } from "./klostret.ts";
+import { OVERFARTEN } from "./overfarten.ts";
+import { LONDON } from "./london.ts";
+import { BRANDEN } from "./branden.ts";
 
-export const EUROPA_STORIES: readonly Story[] = [KALLELSEN, SPARET, VAGEN_TILL_KLOSTRET, KLOSTRET];
+export const EUROPA_STORIES: readonly Story[] = [
+  KALLELSEN,
+  SPARET,
+  VAGEN_TILL_KLOSTRET,
+  KLOSTRET,
+  OVERFARTEN,
+  LONDON,
+  BRANDEN,
+];
 
 export const EUROPA_PLACES: Readonly<
   Record<string, { slug: string; name: string; area: string; where: string }>
