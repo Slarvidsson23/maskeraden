@@ -566,12 +566,31 @@ export const VALET: Story = {
           intent: "Inte avslöja var du står förrän du måste.",
           outcomes: { auto: { next: "kyssen" } },
         },
+        {
+          id: "varna",
+          label: "Ropa en varning till Japheth innan Claudius reser sig.",
+          intent: "Ge Japheth ett ögonblick att se det komma, och visa alla i grottan var du står.",
+          outcomes: {
+            auto: {
+              next: "kyssen",
+              text: "Ditt rop ekar i grottan. Japheth vänder huvudet mot dig, och han förstår, och han ler som en man som redan har förlåtit. Claudius ser också på dig. Nu vet han vad du är.",
+              effects: [
+                { type: "legacy", key: "giovanni-1:varnade-japheth" },
+                { type: "flag", key: "karpaterna.ropade-varning", value: true },
+              ],
+            },
+          },
+        },
       ],
     },
     kyssen: {
       id: "kyssen",
       present: ["Japheth", "Claudius Giovanni", "Augustus Giovanni"],
       notices: [
+        {
+          when: [{ type: "flag", key: "karpaterna.ropade-varning" }],
+          text: "Japheth hörde din varning. Han reser sig inte, och han flyr inte. Men han lägger handen på Claudius axel innan kyssen, som för att säga att han vet, och Claudius tvekar ett andetag för länge.",
+        },
         {
           when: [{ type: "flag", key: "karpaterna.japheth-dra" }],
           text: "Du sa till honom att du skulle dra honom därifrån. Han ser på dig nu, och han ber dig inte låta bli.",

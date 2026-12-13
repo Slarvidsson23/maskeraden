@@ -166,6 +166,28 @@ export const KRYPTAN: Story = {
             },
           },
         },
+        {
+          id: "ghoulen",
+          label: "Låt Ambroginos ghoul lyfta hällen åt dig, mot att han får gå härifrån levande.",
+          intent: "Spara krafterna och ge en tjänare en väg ut, och låta honom veta vad som finns där nere.",
+          outcomes: {
+            auto: {
+              next: "graven",
+              text: "Han heter Silas, och hans herre lämnade honom här när luften öppnade sig. Han lyfter hällen med en hävstång och en gammal grävares vana, och han ser ner i mörkret innan du hinner hindra honom. Sedan går han, som ni kom överens om. Han vet nu vad som ligger där nere, och han har ingen herre att berätta det för.",
+              effects: [
+                { type: "legacy", key: "giovanni-3:slappte-silas" },
+                {
+                  type: "affected",
+                  person: "Silas",
+                  key: "viktoria.silas",
+                  kind: "hjalp",
+                  place: "sacred-heart",
+                  note: "Silas, Ambroginos övergivna ghoul, fick gå levande ur kryptan mot att han lyfte hällen.",
+                },
+              ],
+            },
+          },
+        },
       ],
     },
     graven: {

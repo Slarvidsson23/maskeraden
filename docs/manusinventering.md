@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-173 berättelser, 1241 val. 40 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+173 berättelser, 1262 val. 40 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1376,9 +1376,11 @@ Inga.
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
 | passet | Stanna och se dig omkring innan du går fram till kärran. | – | – | – | – | – | slag |
+| passet | Gå tillbaka till värdshuset och väck dem som ska samma väg. | – | – | – | – | – | val |
 | passet | Vänd om. Borgen finns kvar i morgon. | – | – | – | – | – | val |
 | runt | Ta fårstigen förbi dem. | – | – | – | – | – | slag |
 | bakhallet | Gå igenom dem. | – | – | – | – | – | slag |
+| bakhallet | Förhandla om fri väg, och fråga vem som betalar dem för att stå här. | – | – | – | – | – | slag |
 | bakhallet | Ge honom börsen men inte namnet. | – | – | – | – | – | val |
 | bakhallet | Spring tillbaka nerför vägen. | – | – | – | – | – | val |
 
@@ -1445,7 +1447,9 @@ Inga.
 | casmir-avsatsen | Klättra in igen. | – | – | – | – | – | val |
 | leopold | Följ med till bordet. | – | – | – | – | – | val |
 | middagen | Sitt kvar och lyssna. | – | – | – | – | – | val |
-| middagen | Res dig och gå mot dörren. | – | – | – | – | – | val |
+| middagen | Gå mot dörren medan de fortfarande skålar. | – | – | Misslyckas du tar din värd din vilja. | karpaterna.dorren-olast | – | slag |
+| middagen | Låt din värd se dig lyda. Ge Paul ert tecken under bordet. | – | – | – | karpaterna.paul-tecken | – | slag |
+| middagen | Säg högt, inför alla, att din värd håller din vilja. | – | – | – | – | – | val |
 | talet | Ta yxan. | – | – | – | – | – | slag |
 | talet | Rör dig inte. | – | – | – | – | – | val |
 | bagaren | Drick ur bägaren. | – | – | – | – | – | val |
@@ -1511,8 +1515,11 @@ Inga.
 | fangen | Drick av honom. | Stråtrövaren | Att få gå hem med livet i behåll, och att aldrig mer ta betalt av en man med ärr i ansiktet. | Synd 7: Drack av en tillfångatagen stråtrövare. | karpaterna.stratrovaren | – | samvete |
 | lejonet | Sätt dig vid det tomma bordet och vänta. | – | – | – | – | – | val |
 | konspiratorerna | Säg att ni rymde och tog Roderigo, och att han nu lyder er. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | – | – | slag |
+| konspiratorerna | Säg att Grundarna skickade er, och begär fri lejd åt Roderigo. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | karpaterna.roderigo-lejd | – | slag |
 | konspiratorerna | Säg som det är: att Grundarna skickade er. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | – | – | val |
 | planen | Ta emot budet. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | – | – | val |
+| planen | Ta emot budet, och se till att det förseglade brevet går förlorat på vägen. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | karpaterna.klostret-varnat | – | slag |
+| planen | Ta emot budet, men be att få veta vad det betyder att han kommer ensam. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | – | – | slag |
 | bakhallet | Ta dig ut genom elden. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | slag |
 | klostret | Framför Claudius bud. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | valet | val |
 | klostret | Varna honom: Claudius kommer inte för att be om förlåtelse. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | valet | val |
@@ -1548,6 +1555,7 @@ Inga.
 | marianna | Fråga vad Claudius gav henne. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
 | tradgarden | Led ut munkarna medan Claudius knäböjer, som du lovade Japheth. | munkarna, Japheth, Augustus Giovanni, Marianna | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.munkarna-ute | – | val |
 | tradgarden | Stå kvar och se på. | Japheth, Augustus Giovanni, Marianna, munkarna | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| tradgarden | Ropa en varning till Japheth innan Claudius reser sig. | Japheth, Augustus Giovanni, Marianna, munkarna | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.ropade-varning | – | val |
 | kyssen | Kasta dig mellan Claudius och Japheth. | Japheth, Claudius Giovanni, Augustus Giovanni | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | slag |
 | kyssen | Slåss på Grundarnas sida. | Japheth, Claudius Giovanni, Augustus Giovanni | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | val |
 | kyssen | Ställ dig i ringen runt Claudius. | Japheth, Claudius Giovanni, Augustus Giovanni | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | Synd 3: Höll Grundarna borta medan Claudius drack Japheths själ. | karpaterna.japheth | – | samvete |
@@ -1619,10 +1627,12 @@ Inga.
 | cloaca | Lägg en ordentlig hög mynt på gatstenen och säg högt att du betalar för upplysningar. | Madame Kloak | Att veta mer än alla andra, och att få se de fina herrarna be. | – | – | – | val |
 | cloaca | Stå emot handen som rör sig mot börsen. | Madame Kloak | Att veta mer än alla andra, och att få se de fina herrarna be. | – | – | – | slag |
 | cloaca-saljer | Tacka och gå. | Madame Kloak | Att veta mer än alla andra, och att få se de fina herrarna be. | – | europa.spar-basel, europa.spar-bernini, europa.spar-mal | – | val |
+| cloaca-saljer | Ta hennes uppgift och kontrollera den mot hamnens handelsbok. | Madame Kloak | Att veta mer än alla andra, och att få se de fina herrarna be. | – | europa.spar-basel, europa.spar-bernini, europa.spar-mal, europa.vagnens-namn | – | slag |
 | cloaca-saljer | Be henne visa vägen till Bernini. | Madame Kloak | Att veta mer än alla andra, och att få se de fina herrarna be. | – | europa.spar-basel, europa.spar-bernini, europa.spar-mal | – | val |
 | mario | Låt honom berätta om kusinen. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | europa.spar-basel, europa.spar-mal | – | val |
 | mario | Se på honom med andra ögon medan han talar. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | europa.spar-basel, europa.spar-mal | – | slag |
 | mario-kartan | Ta kartan och guldet. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | europa.karta | – | val |
+| mario-kartan | Ta kartan, och säg att han får kräva en tjänst av dig i gengäld. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | europa.karta, europa.mario-tjanst | – | val |
 | mario-kartan | Ta kartan men lämna guldet. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | europa.karta | – | val |
 | mario-kartan | Tacka nej till allt. | Mario Giovanni | Att kusinen Ambrogino misslyckas, och att det ser ut som någon annans förtjänst. | – | – | – | val |
 | bernini | Låt honom förstå att du kan ge honom det han vill ha. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | val |
@@ -1659,6 +1669,7 @@ Inga.
 | vagen | Se på ryttaren med andra ögon. | – | – | – | – | – | val |
 | vagen | Vänta och lyssna. | – | – | – | – | – | val |
 | vagen | Hoppa av vagnen och följ mannen in i skogen. | Gerold | Att komma bort från slottet där herrarna dricker av sitt folk, och aldrig mer höra ett jakthorn. | – | europa.gerold | – | slag |
+| vagen | Kasta din kappa till mannen genom fönstret medan vagnen rullar förbi. | – | – | – | – | – | val |
 | ryttarna | Res vidare uppför berget. | – | – | – | – | – | val |
 | ankomsten | Presentera dig först. | Lady Meridie de Chancie | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | europa.akt2-ankomst | svarta-klostret | val |
 | ankomsten | Fråga genast efter Ambrogino Giovanni. | Lady Meridie de Chancie | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | europa.akt2-ankomst | svarta-klostret | val |
@@ -1774,6 +1785,7 @@ Inga.
 | dimman | Säg åt Burr att vända och fly. | – | – | – | – | – | val |
 | segern | Låt besättningen leva. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
 | segern | Pressa Norge på vem som skickade honom. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | slag |
+| segern | Gör anspråk på kapten Norge som din fånge, innan Burr tar honom. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | slag |
 | dover | Åk med Vance. | Lester Vance | Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
 | dover | Stanna i Dover över dagen och res nästa natt. | Lester Vance | Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
 | vagnen | Försök hålla kvar honom. | Lester Vance | Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | slag |
@@ -1859,6 +1871,7 @@ Inga.
 | branden | Låt staden brinna färdigt, och se. | – | – | – | – | – | val |
 | ludgate | Låt Rose välja. | Rose | Att häxjägaren får betala för hennes far. | – | europa.rose-valet | – | val |
 | ludgate | Säg till henne att han förtjänar det. | Dr Hopkins, Rose | Nya syndare att hänga, och pengarna som kommer med dem. Att häxjägaren får betala för hennes far. | Synd 3: Hjälpte Rose att döda häxjägaren Hopkins i röken efter branden. | europa.hopkins | – | samvete |
+| ludgate | Ta Rose därifrån innan hon hinner välja. | Rose | Att häxjägaren får betala för hennes far. | – | europa.rose-valet | – | val |
 | slutet | Lova henne vänskap. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
 | slutet | Säg att ni går var för sig, men inte mot varandra. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
 | slutet | Kräv att få veta allt hon vet. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
@@ -1947,8 +1960,10 @@ Inga.
 | kontoret | Tala till henne lugnt, så att hon inte blir rädd. | Catherine Baker | Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | – | viktoria.catherine, viktoria.nottingham | anfallet | slag |
 | kontoret | Läs hennes tankar där hon sitter. | Catherine Baker | Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | – | viktoria.nottingham | anfallet | val |
 | kontoret | Låt henne vara, och leta i arkivet bredvid. | Catherine Baker | Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | – | viktoria.nottingham | anfallet | slag |
+| kontoret | Säg åt henne att gå hem i kväll, och inte komma tillbaka. | Catherine Baker | Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | – | viktoria.catherine-skyddad | anfallet | val |
 | tradgarden | Följ ljusen. | – | – | – | – | – | val |
 | tradgarden | Vänd om. Irrbloss leder ingen rätt. | – | – | – | – | – | val |
+| tradgarden | Stanna på gången och säg högt att du vet vem som bär ljusen. | – | – | – | – | – | slag |
 | retratten | Gå tillbaka till bryggeriet och få ut köpehandlingen själv. | – | – | – | viktoria.bryggeriet, viktoria.nottingham, viktoria.dunsirn-varnad | anfallet, festen | slag |
 | retratten | Hinn ikapp Catherine Baker innan hon försvinner. | – | – | – | – | – | val |
 | huvudboken | Ta boken i ditt namn, och ge henne en säker adress. | Catherine Baker | Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | Den som äger bryggeriet kan ta reda på vem som tog boken. | viktoria.bryggeriet, viktoria.nottingham, viktoria.catherine-skyddad, viktoria.catherine-bok | anfallet, festen | val |
@@ -2006,6 +2021,7 @@ Inga.
 | oppna | Läs runorna och gör ritualen själv. | – | – | – | – | – | slag |
 | oppna | Skicka efter Monsieur Pachard, som du lovade fragmentet. | – | – | – | – | – | val |
 | oppna | Lyft hällen med kraft. | – | – | – | – | – | slag |
+| oppna | Låt Ambroginos ghoul lyfta hällen åt dig, mot att han får gå härifrån levande. | Silas | Att komma levande ur kryptan, och slippa en herre som lämnar honom kvar. | – | viktoria.silas | – | val |
 | graven | Läs brevet själv. | – | – | – | – | – | val |
 | graven | Tyd det du kan, ord för ord. | – | – | – | – | – | slag |
 | brevet | Ta brevet, och lämna graven som den är. | – | – | – | – | – | val |
@@ -2020,6 +2036,7 @@ Inga.
 |---|---|---|---|---|---|---|---|
 | aren | Be om lov att se kryptan den natten. | – | – | – | – | – | val |
 | aren | Ta dig ner i kryptan utan att fråga någon. | – | – | – | – | – | slag |
+| aren | Betala kyrkvaktaren för en natt med nyckeln och inga frågor. | – | – | – | – | – | val |
 | kartan | Rita av den medan den syns. | – | – | – | viktoria.ritade-kartan | – | slag |
 | kartan | Rita två kopior, och skicka den ena till någon du litar på. | – | – | – | viktoria.ritade-kartan | – | slag |
 | kartan | Låt Monsieur Pachard tolka kartan, mot insyn i det du hittar. | – | – | – | viktoria.ritade-kartan | – | val |
@@ -2038,9 +2055,11 @@ Inga.
 | basaren | Låt honom förstå vad som händer med den som säljer samma sak två gånger. | Hank Biggs | Pengar, en drink, och att ingen frågar varför han lämnade England. | – | viktoria.biggs-salde | – | slag |
 | huset | Gå in genom dörren och säg att Augie skickade dig. | – | – | – | viktoria.rossellini-varnade | – | slag |
 | huset | Ta dig upp längs baksidan, utan att någon ser. | – | – | – | viktoria.rossellini-varnade | – | slag |
+| huset | Vänta i gränden en natt och se vem som går in och ut. | – | – | – | – | – | slag |
 | rossellini | Säg till dem att Marianna är under ditt skydd. | Rosaura Rossellini, Baldesar Rossellini, Kenneth Stahl | Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. Att komma hem till Italien, och att syster slutar säga åt honom vad han ska göra. Att romarna reser hem igen och lämnar hans affärer i fred. | – | viktoria.kairo | alexandria | slag |
 | rossellini | Visa Rosaura en bit av kartan, mot vapenvila och hennes version av vad hon vet. | Rosaura Rossellini, Baldesar Rossellini, Kenneth Stahl | Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. Att komma hem till Italien, och att syster slutar säga åt honom vad han ska göra. Att romarna reser hem igen och lämnar hans affärer i fred. | – | viktoria.kairo | alexandria | slag |
 | rossellini | Föreslå vapenvila. Ni är båda främlingar här. | Rosaura Rossellini, Baldesar Rossellini, Kenneth Stahl | Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. Att komma hem till Italien, och att syster slutar säga åt honom vad han ska göra. Att romarna reser hem igen och lämnar hans affärer i fred. | – | viktoria.kairo | alexandria | slag |
+| rossellini | Gå därifrån utan att säga något, och följ dem senare. | Rosaura Rossellini, Baldesar Rossellini, Kenneth Stahl | Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. Att komma hem till Italien, och att syster slutar säga åt honom vad han ska göra. Att romarna reser hem igen och lämnar hans affärer i fred. | – | viktoria.kairo | alexandria | slag |
 
 ## Alexandria (alexandria)
 
@@ -2067,6 +2086,7 @@ Inga.
 | oknen | Stå emot dem. | – | – | – | – | – | slag |
 | oknen | Tänd eld på kamelernas packning och håll dem borta med den. | – | – | – | – | – | slag |
 | oknen | Smält ner i sanden och vänta tills de går. | – | – | – | – | – | val |
+| oknen | Släpp kamelerna åt dem, och gå vidare till fots medan de äter. | – | – | – | – | – | val |
 | nilen | Bjud dem att sitta ner, och fråga vad de egentligen vill. | Jocalos budbärare, Glycon | Att föra fram sin herres ord, och att främlingarna kommer till Eldhovet av egen vilja. Att se främlingarna falla, en liten bit i taget. | – | viktoria.mot-setiterna | – | val |
 | nilen | Gå tillbaka till din hytt. | Jocalos budbärare, Glycon | Att föra fram sin herres ord, och att främlingarna kommer till Eldhovet av egen vilja. Att se främlingarna falla, en liten bit i taget. | – | – | – | val |
 | luxor | Följ dem frivilligt. | Jocalos budbärare, Glycon, Alexei | Att föra fram sin herres ord, och att främlingarna kommer till Eldhovet av egen vilja. Att se främlingarna falla, en liten bit i taget. Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. | – | viktoria.luxor | eldhovet | val |
@@ -2085,6 +2105,7 @@ Inga.
 | tronsalen | Gå fram till buren och tala med Marianna. | Sobek, Neferu, Rosaura Rossellini, Baldesar Rossellini, Marianna | Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att allt som är gammalt i Egypten förblir Sets, och att främlingarna lär sig det. Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. Att komma hem till Italien, och att syster slutar säga åt honom vad han ska göra. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.talade-med-marianna | – | val |
 | forsta | Drick ur guldbägaren. | – | – | – | – | – | val |
 | forsta | Låt bägaren stå. | – | – | – | – | – | slag |
+| forsta | Häll ut bägaren vid statyns fötter, som ett offer åt guden och inte åt värden. | – | – | – | – | – | slag |
 | schacket | Sätt dig och spela. | Slavarna i Eldhovet, Sobek, Rosaura Rossellini | Att stå kvar på brädet när partiet är slut. Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. | Synd 4: Spelade schack med dömda människor som pjäser, där varje tagen pjäs dödades. | viktoria.vann-schacket, viktoria.schacket | – | samvete |
 | schacket | Spela, men för att vinna friheten åt en namngiven pjäs: den unge européen på kungens ruta. | Slavarna i Eldhovet, Sobek, Rosaura Rossellini | Att stå kvar på brädet när partiet är slut. Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. | Synd 4: Spelade schack med dömda människor som pjäser, för att vinna en av dem fri. | viktoria.vann-schacket, viktoria.schacket | – | samvete |
 | schacket | Vägra spela, och erbjud dig själv som insats i stället: ett förhör, inför hovet. | Slavarna i Eldhovet, Sobek, Rosaura Rossellini | Att stå kvar på brädet när partiet är slut. Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. | – | viktoria.schacket | – | slag |

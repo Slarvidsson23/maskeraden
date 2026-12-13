@@ -10,6 +10,7 @@ export const WANTS: Readonly<Record<string, string>> = {
   "Matrosen Dick": "Att komma hem till Dover levande, och att någon tror på det han hörde.",
   Anna: "Att få veta var hennes mor är, och att slippa bli nästa på torget.",
   Gerold: "Att komma bort från slottet där herrarna dricker av sitt folk, och aldrig mer höra ett jakthorn.",
+  Silas: "Att komma levande ur kryptan, och slippa en herre som lämnar honom kvar.",
   Ilona: "Att komma ut ur kedjorna med tungan kvar, och att ingen annan betalar för det.",
   "De märkta på Ludgate": "Att komma över floden innan pöbeln hittar deras dörr.",
   Tjänsteflickan: "Att få gå ur rummet innan någon ber henne om något hon inte kan säga nej till.",

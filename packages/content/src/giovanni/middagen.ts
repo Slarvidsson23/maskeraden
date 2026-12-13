@@ -1037,15 +1037,63 @@ export const MIDDAGEN: Story = {
         },
         {
           id: "dorren",
-          label: "Res dig och gå mot dörren.",
-          intent: "Komma härifrån innan det är för sent.",
+          label: "Gå mot dörren medan de fortfarande skålar.",
+          intent: "Lämna en väg öppen, åt dig eller åt någon annan, innan din värd märker det.",
+          risk: "Misslyckas du tar din värd din vilja.",
           requires: [{ type: "condition", kind: "dominated", value: false }],
           showWhenUnavailable: true,
+          roll: { pool: ["attributes.dexterity", "abilities.stealth"], difficulty: 7 },
           outcomes: {
-            auto: {
+            success: {
+              next: "talet",
+              text: "Medan bägarna lyfts för Claudius är du vid dörren. Du hinner lyfta bommen ur sina hakar och lägga den i skuggan bakom en kista, innan din värd säger ditt namn, mjukt, och dina ben går tillbaka till stolen. Ingen har sett bommen. Dörren är olåst.",
+              effects: [
+                { type: "flag", key: "karpaterna.dorren-olast", value: true },
+                { type: "legacy", key: "giovanni-1:lyfte-bommen" },
+                { type: "condition", kind: "dominated", by: "din värd" },
+              ],
+            },
+            failure: {
               next: "talet",
               text: "Du hinner två steg. Din värd säger ditt namn, mjukt, och dina ben går tillbaka till stolen av sig själva. Du sätter dig. Du kan inte låta bli.",
               effects: [{ type: "condition", kind: "dominated", by: "din värd" }],
+            },
+          },
+        },
+        {
+          id: "tecken",
+          label: "Låt din värd se dig lyda. Ge Paul ert tecken under bordet.",
+          intent: "Dölja det du tänker göra, och låta Paul veta att du minns löftet.",
+          requires: [{ type: "flag", key: "karpaterna.paul-lofte" }],
+          roll: { pool: ["attributes.wits", "abilities.subterfuge"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "talet",
+              text: "Du sänker blicken och lyfter din bägare när de andra gör det, som ett får i ledet. Under bordet knackar du tre gånger med knogen mot benet, som ni kom överens om i Röda lammet. Längst ner vid väggen ser Paul upp.",
+              effects: [
+                { type: "flag", key: "karpaterna.paul-tecken", value: true },
+                { type: "legacy", key: "giovanni-1:gav-paul-tecknet" },
+              ],
+            },
+            failure: {
+              next: "talet",
+              text: "Din värd ser din hand röra sig under bordet och ler. Han säger inget. Men Paul har sett det också, och han har förstått vad det betydde, även om din värd inte förstår vad du tänker göra.",
+              effects: [{ type: "flag", key: "karpaterna.paul-tecken", value: true }],
+            },
+          },
+        },
+        {
+          id: "avsloja",
+          label: "Säg högt, inför alla, att din värd håller din vilja.",
+          intent: "Förlora utrymme inför värden, men låta någon vid bordet veta varför du inte kan ge dig.",
+          outcomes: {
+            auto: {
+              next: "talet",
+              text: "Det blir tyst runt ditt bord. Din värd skrattar, som åt ett barns påhitt, och säger ditt namn så att du tystnar mitt i ordet. Men längst ner i salen har kusken Roderigo stannat med en karaff i handen. Han har hört det. Han kommer att minnas varför du inte kunde ge dig.",
+              effects: [
+                { type: "legacy", key: "giovanni-1:avslojade-vardens-grepp" },
+                { type: "condition", kind: "dominated", by: "din värd" },
+              ],
             },
           },
         },
@@ -1184,6 +1232,10 @@ export const MIDDAGEN: Story = {
       ensemble: E,
       text: "”Vänta!” ropar Claudius. ”Först ska vår nyaste soldat visa sin trohet.” Två vakter för in Paul, haltande, i Giovannis livré. Claudius räcker honom dolken och pekar på dig. ”Genomborra vårt offerlamm.” Paul blir vit i ansiktet.",
       variants: [
+        {
+          when: [{ type: "flag", key: "karpaterna.paul-tecken" }],
+          text: "”Vänta!” ropar Claudius. ”Först ska vår nyaste soldat visa sin trohet.” Två vakter för in Paul, haltande, i Giovannis livré. Claudius räcker honom dolken och pekar på dig. ”Genomborra vårt offerlamm.” Paul tar dolken. Han knackar tre gånger med knogen mot skaftet, och han ser på dig. Sedan sänker han den.",
+        },
         {
           when: [{ type: "flag", key: "karpaterna.paul-varnad" }],
           text: "”Vänta!” ropar Claudius. ”Först ska vår nyaste soldat visa sin trohet.” Två vakter för in Paul, haltande, i Giovannis livré. Claudius räcker honom dolken och pekar på dig. ”Genomborra vårt offerlamm.” Paul står med kragen i händerna så länge att en tjänare till slut måste rycka den ur dem. Han ser på dig hela tiden. Claudius ser på honom.",
@@ -1347,6 +1399,12 @@ export const MIDDAGEN: Story = {
       id: "striden",
       ensemble: E,
       text: "Dörren splittras. Beväpnade män väller in under ett baner med en enda röd ros, och många av dem har huggtänder. Deras ledare är en jätte med blänkande tänder. Den näst högste känner du igen: det är Roderigo, kusken. ”Förstör dem, men lämna minst en vid liv till förhör!” ryter jätten. ”Ge er, era förrädiska hundar!” ropar Roderigo. ”Herren Hardestadt skonar den som ger sig nu!” Runt omkring dig dör de andra gästerna, nyss förvandlade, en efter en.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "karpaterna.dorren-olast" }],
+          text: "De första kom inte genom den splittrade dörren utan genom den du lämnade olåst; bommen ligger kvar bakom kistan där du lade den. Roderigo ser på den, och sedan på dig.",
+        },
+      ],
       choices: [
         {
           id: "sla",

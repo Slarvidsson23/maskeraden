@@ -533,6 +533,28 @@ export const LEJONET: Story = {
           },
         },
         {
+          id: "lejd",
+          label: "Säg att Grundarna skickade er, och begär fri lejd åt Roderigo.",
+          intent: "Skydda Roderigo för stunden, och visa Claudius att Grundarna har en avhoppare.",
+          roll: { pool: ["attributes.charisma", "abilities.etiquette"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "planen",
+              text: "Claudius skrattar åt Hardestadts dumhet, och han lovar inför Lothar att kusken inte ska röras så länge han kör åt er. Lothar ser på Roderigo som på en hund han ska hämta senare. Men han har hört löftet.",
+              effects: [
+                { type: "flag", key: "karpaterna.roderigo-lejd", value: true },
+                { type: "legacy", key: "giovanni-1:roderigo-fick-lejd" },
+                { type: "legacy", key: "giovanni-1:sa-sanningen-till-claudius" },
+              ],
+            },
+            failure: {
+              next: "planen",
+              text: "Claudius skrattar, men han lovar ingenting. Roderigo får stanna, säger han, så länge han är användbar. Roderigo ser på dig, och han vet att du försökte.",
+              effects: [{ type: "legacy", key: "giovanni-1:sa-sanningen-till-claudius" }],
+            },
+          },
+        },
+        {
           id: "sanning",
           label: "Säg som det är: att Grundarna skickade er.",
           intent: "Inte vara någons hund.",
@@ -562,12 +584,63 @@ export const LEJONET: Story = {
             },
           },
         },
+        {
+          id: "tappa",
+          label: "Ta emot budet, och se till att det förseglade brevet går förlorat på vägen.",
+          intent: "Varna klostret själv, och riskera hela täckhistorien.",
+          roll: { pool: ["attributes.dexterity", "abilities.stealth"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "bakhallet",
+              text: "Vid ett vadställe glider brevet ur din hand och flyter bort med strömmen, och Roderigo ser det hända. Han säger ingenting. Du har inget brev att visa nu, bara det du själv säger när du kommer fram.",
+              effects: [
+                { type: "flag", key: "karpaterna.klostret-varnat", value: true },
+                { type: "legacy", key: "giovanni-1:tappade-claudius-brev" },
+              ],
+            },
+            failure: {
+              next: "bakhallet",
+              text: "Du släpper brevet vid vadstället, men Roderigo fiskar upp det ur vattnet och ger dig det tillbaka, blött men helt. Han ser länge på dig. ”Ni tappade det här”, säger han. Han vet att du inte gjorde det.",
+              effects: [{ type: "legacy", key: "giovanni-1:bar-claudius-bud" }],
+            },
+          },
+        },
+        {
+          id: "villkor",
+          label: "Ta emot budet, men be att få veta vad det betyder att han kommer ensam.",
+          intent: "Få Claudius att säga mer än han ville, inför Lothar.",
+          roll: { pool: ["attributes.wits", "abilities.etiquette"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "bakhallet",
+              text: "Claudius blir glad över frågan, som en lärare åt en elev. Ensam betyder utan Augustus synliga, säger han. Augustus kommer att vara där. Japheth kommer att se honom först när det är för sent. Lothar ser i golvet. Han tycker inte att du borde ha fått veta det.",
+              effects: [
+                { type: "legacy", key: "giovanni-1:bar-claudius-bud" },
+                { type: "legacy", key: "giovanni-1:visste-om-augustus" },
+              ],
+            },
+            failure: {
+              next: "bakhallet",
+              text: "”Ensam betyder ensam”, säger Claudius, och slutar le. Du har frågat en gång för mycket.",
+              effects: [
+                { type: "legacy", key: "giovanni-1:bar-claudius-bud" },
+                { type: "legacy", key: "giovanni-1:claudius-misstror" },
+              ],
+            },
+          },
+        },
       ],
     },
     bakhallet: {
       id: "bakhallet",
       present: ["Roderigo"],
       text: "En timme från klostret fastnar ett vagnshjul i en grop som någon har grävt i vägen. När vagnen stannar kommer brinnande pilar genom luckorna. Utanför står sex tempelriddare och en munk med vilt hår. ”Jag varnade er!” skriker broder Clement. ”Jag sa åt er att undvika de dödas länder! Nu har ni ätit av deras ondska!” Riddarna slungar stenar inlindade i trasor som droppar av vigvatten.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "karpaterna.roderigo-lejd" }],
+          text: "Roderigo hoppar ner från kuskbocken och ställer sig vid din sida. Claudius lejd gäller så länge han kör åt dig, och han tänker se till att det är länge.",
+        },
+      ],
       choices: [
         {
           id: "elden",
@@ -599,6 +672,12 @@ export const LEJONET: Story = {
       id: "klostret",
       present: ["Japheth", "Cappadocius"],
       text: "S:t Timoteus kloster ligger i en trädgård som är frodig också om natten, med silvervita blommor i månskenet och doft av läkeörter. Ett dussin munkar mässar på gården. En ung munk leder er ner i katakomberna, förbi rader av kistor, till ett rum som lyser utan att någon låga syns. Vid den bortre väggen står tre stolar. I den mittersta sitter en man som ser ut som ett lik, och som ser på dig som om han redan visste att du skulle komma.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "karpaterna.klostret-varnat" }],
+          text: "Du har inget brev. Du säger vad Claudius sa, och sedan säger du vad du tror att han menar. Japheth ser på munkarna på gården, och två av dem går ut genom porten innan du har talat klart.",
+        },
+      ],
       choices: [
         {
           id: "budet",

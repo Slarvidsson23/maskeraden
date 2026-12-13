@@ -483,6 +483,28 @@ export const BRANDEN: Story = {
             },
           },
         },
+        {
+          id: "ta-henne",
+          label: "Ta Rose därifrån innan hon hinner välja.",
+          intent: "Skona henne från ett beslut hon kommer att bära, och ta det ifrån henne.",
+          outcomes: {
+            auto: {
+              next: "slutet",
+              text: "Du tar hennes arm och går, och hon låter dig, de första stegen. Sedan sliter hon sig. Hon säger att du inte hade rätt. Hon säger också, efter en stund, att hon inte vet vad hon hade gjort. Hopkins lever. Det var inte hennes val, och det kommer hon att minnas.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:tog-rose-fran-ludgate" },
+                {
+                  type: "affected",
+                  person: "Rose",
+                  key: "europa.rose-valet",
+                  kind: "mote",
+                  place: "strand",
+                  note: "Rose fördes bort från Ludgate innan hon hann välja vad som skulle hända med häxjägaren.",
+                },
+              ],
+            },
+          },
+        },
       ],
     },
     slutet: {
