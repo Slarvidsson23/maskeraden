@@ -731,6 +731,10 @@ export const LASARUS_GRAV: Story = {
       present: ["Marianna"],
       notices: [
         {
+          when: [{ type: "legacy", key: "giovanni-3:lamnade-marianna-i-buren" }],
+          text: "I gryningen står någon i dörröppningen till kupolen, med sand i håret och blod på händerna efter ett galler som inte längre finns. Det är Marianna. Hon har tagit sig ut ur Eldhovet själv. Hon ser på dig, och på skålarna, och hon säger bara: Du valde det här framför mig. Jag ville se vad det var värt.",
+        },
+        {
           when: [{ type: "flag", key: "viktoria.tavlan-krossad" }],
           text: "Bitarna av tavlan ligger utspridda över golvet. Ingen kommer att lägga ihop dem igen.",
         },

@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-184 berättelser, 1414 val. 42 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+184 berättelser, 1415 val. 42 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -2297,6 +2297,7 @@ Inga.
 | aren | Gå igenom hotellrummet själv, innan familjen städar det. | Genevra | Att sälja det hon vet dyrt, och överleva familjen en gång till. | – | boston.mord-belagt, boston.mord-misstanke | – | slag |
 | aren | Låt familjen sköta sina egna döda. | Genevra | Att sälja det hon vet dyrt, och överleva familjen en gång till. | – | boston.mord-rykte | – | val |
 | aren | Rör vid stolen där hon satt, och se vad den minns. | Genevra | Att sälja det hon vet dyrt, och överleva familjen en gång till. | – | – | – | slag |
+| aren | Gå till hotellet och leta efter det hon ville sälja. | Genevra | Att sälja det hon vet dyrt, och överleva familjen en gång till. | – | – | – | val |
 | sanningen | Berätta för Mariannas sista barn vem det var. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.berattade-om-milliner | kulten | val |
 | sanningen | Gå till Francis Milliner och lägg fram det du kan visa. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.milliner-i-handen | kulten | slag |
 | sanningen | Låt Milliner förstå att du vet det Effie vet. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.milliner-i-handen, boston.effie-utsatt | kulten | slag |
