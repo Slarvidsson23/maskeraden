@@ -2,8 +2,8 @@
  * Krönikans epok och moduler (G2). Epoken bestämmer vad som finns i spelet: telefonen, rörelserna, hovet och så
  * vidare. En avstängd modul syns inte i appen, och servern svarar MODULE_OFF om någon frågar ändå.
  *
- * Tills svaret kommer gäller nutid, som har alla moduler på. Vinterhamn ser därför ut som förut, utan att något
- * blinkar fram och försvinner.
+ * Tills svaret kommer gäller epoken rollens krönika har. Vinterhamn ser därför ut som förut, och Giovannikrönikan
+ * visar aldrig Vinterhamns moduler medan sidan laddar.
  */
 import { type EraId, eraOf, modulesFor, type RuleModules } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -43,13 +43,25 @@ export function profileFrom(data: unknown): Profile {
   };
 }
 
-export function useProfileLoader(client: SupabaseClient | null, characterId: string | null): Profile {
-  const [profile, setProfile] = useState<Profile>(NUTID);
+/** Epokens profil utan krönikans egna ändringar: det som gäller tills svaret från servern har kommit. */
+export function profileOfEra(era: string | null | undefined): Profile {
+  const e = eraOf(era);
+  return { era: e.id, eraName: e.name, year: e.year, modules: modulesFor(e.id, null) };
+}
+
+/**
+ * Rollens profil. Tills servern har svarat gäller epoken rollens krönika har (eraHint), så att en rollperson i
+ * Giovannikrönikan aldrig ser Vinterhamns hov, telefon eller jakt medan sidan laddar (provspelet 13 december).
+ */
+export function useProfileLoader(
+  client: SupabaseClient | null,
+  characterId: string | null,
+  eraHint?: string | null,
+): Profile {
+  const [profile, setProfile] = useState<Profile>(() => profileOfEra(eraHint));
   useEffect(() => {
-    if (!client || !characterId) {
-      setProfile(NUTID);
-      return;
-    }
+    setProfile(profileOfEra(eraHint));
+    if (!client || !characterId) return;
     let live = true;
     void rpc(client, "my_rule_profile", { p_character: characterId }).then(({ data }) => {
       if (live) setProfile(profileFrom(data));
@@ -57,7 +69,7 @@ export function useProfileLoader(client: SupabaseClient | null, characterId: str
     return () => {
       live = false;
     };
-  }, [client, characterId]);
+  }, [client, characterId, eraHint]);
   return profile;
 }
 

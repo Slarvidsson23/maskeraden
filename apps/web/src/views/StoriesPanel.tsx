@@ -50,6 +50,8 @@ export function StoriesPanel(props: {
   finaleItem?: string;
   /** Scenens sista sida får en egen adress, och tas bort när spelaren går tillbaka till staden. */
   onFinaleRoute?: (storyId: string | null) => void;
+  /** Delen är spelad till slut och nästa del finns: knappen till mellanspelet, direkt i slutvyn. */
+  nextPart?: { label: string; onClick: () => void } | null;
 }) {
   const scope = props.scope ?? "city";
   const [busy, setBusy] = useState(false);
@@ -389,6 +391,13 @@ export function StoriesPanel(props: {
           onGo={props.onGo}
         />
       )}
+      {!c && finale && props.nextPart && (
+        <div className="mk-row" style={{ gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+          <button className="btn btn-primary" onClick={props.nextPart.onClick}>
+            {props.nextPart.label}
+          </button>
+        </div>
+      )}
       {!c && finale && (
         <div className="mk-row" style={{ gap: 8, marginTop: 12, flexWrap: "wrap" }}>
           <button className="btn" onClick={closeResult}>
@@ -515,7 +524,9 @@ export function StoriesPanel(props: {
                     {ch.available ? (
                       ch.roll ? (
                         <span className={`chip ${CHANCE_CLASS[ch.chance ?? "Rimliga"]}`}>
-                          Slag · {ch.chance} chanser
+                          {ch.dice
+                            ? `${ch.dice.pool} ${ch.dice.pool === 1 ? "tärning" : "tärningar"} mot ${ch.dice.difficulty} · ${ch.chance} chanser`
+                            : `Slag · ${ch.chance} chanser`}
                         </span>
                       ) : (
                         <span className="chip">Inget slag</span>

@@ -4636,6 +4636,9 @@ isOneToOne: false
 "reveal_in_scene":
 { Args: { "p_character": string,"p_scene": string }; Returns: undefined
                            },
+"round_open":
+{ Args: { "p_character": string }; Returns: boolean
+                           },
 "routine_business":
 { Args: { "p_capital": number,"p_character": string,"p_line": Json,"p_night": string,"p_pause": string,"p_routine": string }; Returns: boolean
                            },

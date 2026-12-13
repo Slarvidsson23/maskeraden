@@ -20,6 +20,7 @@ import {
   grantPoints,
   type Interlude,
   interludeOptions,
+  questionAsked,
   type PointMove,
   quickstart,
   type SheetPoints,
@@ -229,7 +230,7 @@ export function Mellanspel(props: {
     props.onDone();
   }
 
-  const q = interlude.questions.find((x) => !answers[x.id]);
+  const q = interlude.questions.find((x) => questionAsked(x, legacy ?? []) && !answers[x.id]);
   const lastChosen = chosen.at(-1);
   const names = entry?.names[gender] ?? [];
   const readyToStart = props.mode.kind === "carry" || (clan && name.trim().length >= 2);

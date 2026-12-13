@@ -210,6 +210,8 @@ export interface StoryChoice {
   chance: "Små" | "Rimliga" | "Goda" | null;
   /** Kräver valet ett slag? */
   roll: boolean;
+  /** Tärningarna och svårigheten, när valet kräver ett slag. Saknas i äldre svar. */
+  dice?: { pool: number; difficulty: number } | null;
   /** Avslutar valet berättelsen? */
   ends: boolean;
   intent: string | null;

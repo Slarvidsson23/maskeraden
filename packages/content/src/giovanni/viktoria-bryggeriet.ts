@@ -168,11 +168,170 @@ export const BRYGGERIET: Story = {
         {
           id: "vanda",
           label: "Vänd om. Irrbloss leder ingen rätt.",
-          intent: "Inte följa det som vill bli följt.",
+          intent: "Inte följa det som vill bli följt, och komma härifrån med det du har.",
+          outcomes: {
+            // En verklig reträtt (redaktionella genomgången 13 december): den som vänder möter inte Lucretia.
+            auto: {
+              next: "retratten",
+              text: "Du vänder ryggen åt ljusen. Bakom dig slocknar de ett efter ett, som om någon blev besviken.",
+            },
+          },
+        },
+      ],
+    },
+    retratten: {
+      id: "retratten",
+      text: "Snön har täckt dina spår. Uppe i huset lyser ett fönster, och någon rör sig där. Du har det du hittade på bryggeriet, och natten är inte slut. Längre bort på gatan går en kvinna i grå klänning med en bok under armen, fort, som den som har bestämt sig för något: Catherine Baker, på väg från kontoret.",
+      choices: [
+        {
+          id: "lastkajen",
+          label: "Gå tillbaka till bryggeriet och få ut köpehandlingen själv.",
+          intent: "Ha beviset i handen, inte bara i minnet.",
+          roll: { pool: ["attributes.dexterity", "abilities.stealth"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Lastkajen är lika tom som förut. Köpehandlingen med Marcus Giovannis darriga namn ligger där den låg, och nu ligger den innanför din rock. Lucretia och Ambrogino får ha trädgården för sig själva i natt.",
+              effects: [
+                { type: "flag", key: "viktoria.bryggeriet", value: true },
+                { type: "flag", key: "viktoria.nottingham", value: true },
+                {
+                  type: "item",
+                  key: "kopehandlingen",
+                  name: "Köpehandlingen från Nottingham Dale",
+                  description:
+                    "Kyrkans mark, såld till Dunsirns bryggeri, med Marcus Giovannis darriga namnteckning.",
+                  state: "dormant",
+                },
+                { type: "legacy", key: "giovanni-3:tog-kopehandlingen" },
+                { type: "release" },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "En av andarna står vid lastkajen nu, och den ser dig. Du drar dig undan innan den hinner följa efter. Det du vet har du kvar. Papperet blir kvar i skåpet, och Dunsirn vet att någon var där.",
+              effects: [
+                { type: "flag", key: "viktoria.bryggeriet", value: true },
+                { type: "flag", key: "viktoria.dunsirn-varnad", value: true },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
+          id: "catherine",
+          label: "Hinn ikapp Catherine Baker innan hon försvinner.",
+          intent: "Höra vad hon har bestämt sig för, och vad boken under armen är.",
+          outcomes: { auto: { next: "huvudboken" } },
+        },
+      ],
+    },
+    huvudboken: {
+      id: "huvudboken",
+      present: ["Catherine Baker"],
+      text: "Hon stannar under en gaslykta när du säger hennes namn, och hon blir inte förvånad. Hon har väntat sig att någon skulle komma. Hon öppnar den rena huvudboken så att du ska se att hon har fört in samma summa två gånger. Här finns inget brott, säger hon. Sedan drar hon fram en lös sida ur kappfodret. Det finns det i den andra boken. Jag vill veta vem som får den, om jag måste lämna kontoret.",
+      variants: [
+        {
+          when: [{ type: "flag", key: "viktoria.catherine", value: false }],
+          text: "Hon stannar under en gaslykta när du säger hennes namn och tar ett steg bakåt. Du är främlingen från kontoret, säger hon, och hon vet inte om hon ska springa. Hon gör det inte. Hon öppnar den rena huvudboken så att du ska se att hon har fört in samma summa två gånger. Här finns inget brott, säger hon. Sedan drar hon fram en lös sida ur kappfodret. Det finns det i den andra boken. Jag vill veta vem som får den, om jag måste lämna kontoret.",
+        },
+      ],
+      choices: [
+        {
+          id: "ta",
+          label: "Ta boken i ditt namn, och ge henne en säker adress.",
+          intent: "Bära risken själv, och hålla henne utanför.",
+          risk: "Den som äger bryggeriet kan ta reda på vem som tog boken.",
           outcomes: {
             auto: {
-              next: "alskaren",
-              text: "Du vänder dig om, och det står redan framför dig.",
+              next: "END",
+              text: "Du skriver en adress på baksidan av hennes egen räkning: ett hus där ingen frågar. Hon läser den två gånger och stoppar den i handsken. Boken är din nu, och med den skulden om någon kommer och frågar efter den.",
+              effects: [
+                { type: "flag", key: "viktoria.bryggeriet", value: true },
+                { type: "flag", key: "viktoria.nottingham", value: true },
+                { type: "flag", key: "viktoria.catherine-skyddad", value: true },
+                {
+                  type: "item",
+                  key: "andra-huvudboken",
+                  name: "Den andra huvudboken",
+                  description:
+                    "Dunsirns verkliga räkenskaper: virke, mark och ett hus i Nottingham Dale som inte syns i den rena boken.",
+                  state: "dormant",
+                },
+                { type: "legacy", key: "giovanni-3:tog-catherines-bok" },
+                {
+                  type: "affected",
+                  person: "Catherine Baker",
+                  key: "viktoria.catherine-bok",
+                  kind: "hjalp",
+                  place: "southwark",
+                  note: "Catherine Baker fick en säker adress, och någon annan bar boken och risken.",
+                },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
+          id: "folja",
+          label: "Låt henne bestämma vem som ska få den, och följ med henne dit.",
+          intent: "Göra henne till den som avgör, med dig bredvid.",
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Hon väljer en präst i Southwark som hon litar på, och ni går dit genom snön. Det tar resten av natten. Prästen tar emot boken och lovar att lämna den bara till henne eller till dig. Hon ser på dig i dörren. Om det händer något i Nottingham Dale, säger hon, så vill hon vara där.",
+              effects: [
+                { type: "flag", key: "viktoria.bryggeriet", value: true },
+                { type: "flag", key: "viktoria.nottingham", value: true },
+                { type: "flag", key: "viktoria.catherine", value: true },
+                { type: "flag", key: "viktoria.catherine-skyddad", value: true },
+                { type: "legacy", key: "giovanni-3:foljde-catherine" },
+                {
+                  type: "affected",
+                  person: "Catherine Baker",
+                  key: "viktoria.catherine-bok",
+                  kind: "hjalp",
+                  place: "southwark",
+                  note: "Catherine Baker bestämde själv vem som skulle få boken, och någon gick med henne dit.",
+                },
+                { type: "release" },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Hon litar inte på dig, inte nog. Hon tackar och går ensam. Du ser henne försvinna i snön med boken under armen. Var hon tar vägen vet du inte.",
+              effects: [
+                { type: "flag", key: "viktoria.bryggeriet", value: true },
+                { type: "flag", key: "viktoria.catherine", value: true },
+                { type: "release" },
+              ],
+            },
+          },
+        },
+        {
+          id: "lasa",
+          label: "Läs bara de två posterna, och låt henne behålla boken.",
+          intent: "Veta det du behöver i natt, utan att dra in henne mer.",
+          roll: { pool: ["attributes.perception", "abilities.investigation"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Två poster: virke i mängder ingen förklarar, och ett hus på kyrkans gamla mark i Nottingham Dale. Det räcker. Du ger henne boken tillbaka, och hon går hem som om ingenting har hänt. Hon har det inte lätt att låtsas.",
+              effects: [
+                { type: "flag", key: "viktoria.bryggeriet", value: true },
+                { type: "flag", key: "viktoria.nottingham", value: true },
+                { type: "release" },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Siffrorna flyter ihop i lyktans ljus, och du läser fel datum. Du vet att det finns ett hus i Nottingham Dale. Du vet inte när det blir fullt.",
+              effects: [
+                { type: "flag", key: "viktoria.bryggeriet", value: true },
+                { type: "flag", key: "viktoria.nottingham", value: true },
+                { type: "release" },
+              ],
             },
           },
         },

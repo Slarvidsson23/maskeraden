@@ -196,7 +196,7 @@ export const VALET: Story = {
     claudius: {
       id: "claudius",
       present: ["Claudius Giovanni", "Lothar"],
-      text: "Claudius tar emot budet som om det vore en present. ”Han tar emot mig! Den gamle är en helgon, Gud bevare honom.” Han frågar vad du har sett i klostret, vilka munkar som vakar om nätterna och var de sover. Lothar står bakom honom och ser på dig hela tiden.",
+      text: "Claudius tar emot budet som om det vore en present. ”Han tar emot mig! Den gamle är ett helgon, Gud bevare honom.” Han frågar vad du har sett i klostret, vilka munkar som vakar om nätterna och var de sover. Lothar står bakom honom och ser på dig hela tiden.",
       choices: [
         {
           id: "beratta",
@@ -497,13 +497,32 @@ export const VALET: Story = {
         },
         {
           id: "dricka-sjalv",
-          label: "Drick själv av den gamle medan det finns något kvar.",
-          intent: "Ta det ingen annan ska få.",
+          label: "Grip efter en flisa av den gamle medan det finns något kvar.",
+          intent: "Ta en bit av det som Augustus vill ha allt av.",
+          risk: "Det som tas här kommer aldrig tillbaka till honom. Och någon i strömmen ser vem som tog.",
           sin: { level: 1, act: "Drack av Cappadocius i Maelströmmen." },
           roll: { pool: ["virtues.self_control"], difficulty: 8 },
-          alwaysCaught: true,
+          // Ingen garanterad förlust längre (redaktionella genomgången 13 december): ett lyckat slag ger en flisa
+          // med en skuld, ett misslyckat ger det gamla utfallet.
           outcomes: {
-            success: { next: "slutet", sin: { level: 1, act: "Drack av Cappadocius i Maelströmmen." } },
+            success: {
+              next: "slutet",
+              sin: { level: 1, act: "Drack av Cappadocius i Maelströmmen." },
+              text: "Du sluter handen om en flisa av gnistan, inte mer än en droppe, och den bränner sig in i handflatan. Augustus ser det. Han ser dig. Det du har tagit sitter kvar i dig som en andra puls, och någon i strömmen av själar har lagt märke till dig. En av de döda kommer att vilja ha något tillbaka.",
+              effects: [
+                {
+                  type: "affected",
+                  person: "Cappadocius",
+                  key: "karpaterna.cappadocius",
+                  kind: "skada",
+                  place: "klostret",
+                  note: "Det du tog av honom kommer aldrig tillbaka till honom, var han än är.",
+                },
+                { type: "legacy", key: "giovanni-1:flisa-av-cappadocius" },
+                { type: "legacy", key: "giovanni-1:skuld-till-de-doda" },
+                { type: "legacy", key: "giovanni-1:cappadocius-sjal-fangad" },
+              ],
+            },
             failure: {
               next: "slutet",
               sin: { level: 1, act: "Drack av Cappadocius i Maelströmmen." },
@@ -518,6 +537,38 @@ export const VALET: Story = {
                   note: "Det du tog av honom kommer aldrig tillbaka till honom, var han än är.",
                 },
                 { type: "legacy", key: "giovanni-1:drack-av-cappadocius" },
+                { type: "legacy", key: "giovanni-1:cappadocius-sjal-fangad" },
+              ],
+            },
+          },
+        },
+        {
+          id: "dra-ut",
+          label: "Släpp gnistan, och dra Marianna ur strömmen innan den tar henne med.",
+          intent: "Rädda den som går att rädda, i stället för den som inte går.",
+          roll: { pool: ["attributes.strength", "virtues.courage"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "slutet",
+              text: "Hon har redan börjat lösas upp i kanterna, som de andra själarna. Du tar henne i handlederna och drar, och strömmen släpper henne med ett ljud som en våg. Bakom er sluter Augustus handen om gnistan. Marianna ser på dig. Hon vet vad du lät bli för hennes skull.",
+              effects: [
+                { type: "legacy", key: "giovanni-1:drog-marianna-ur-stromen" },
+                { type: "legacy", key: "giovanni-1:cappadocius-sjal-fangad" },
+                {
+                  type: "affected",
+                  person: "Marianna",
+                  key: "karpaterna.marianna-stromen",
+                  kind: "hjalp",
+                  place: "klostret",
+                  note: "Marianna drogs ur strömmen av själar i Maelströmmen, av någon som släppte gnistan för hennes skull.",
+                },
+              ],
+            },
+            failure: {
+              next: "slutet",
+              text: "Du får tag i hennes ärm, och den rinner mellan fingrarna som rök. Men hon ser dig försöka. Strömmen kastar ut er båda åt varsitt håll, och Augustus sluter handen om gnistan.",
+              effects: [
+                { type: "legacy", key: "giovanni-1:forsokte-dra-ut-marianna" },
                 { type: "legacy", key: "giovanni-1:cappadocius-sjal-fangad" },
               ],
             },

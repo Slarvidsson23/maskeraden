@@ -95,8 +95,9 @@ export const JUSTITIARIEN: Story = {
           outcomes: {
             auto: {
               next: "berattelsen",
-              text: "Blodsbandet till hans flock sitter i honom som en krok, och han vrider sig när din vilja drar åt andra hållet. Det gör ont. Men han talar.",
+              text: "Blodsbandet till hans flock sitter i honom som en krok, och han vrider sig när din vilja drar åt andra hållet. Det gör ont. Men han talar, och han säger mer än han vet att han säger: flocken som skickade honom samlas i ett lagerhus i Agar Town, i London, när det är dags. Efteråt ser han inte på dig. Han kommer aldrig att hjälpa dig av egen vilja.",
               effects: [
+                { type: "flag", key: "viktoria.marcel-tvingad", value: true },
                 {
                   type: "affected",
                   person: "Marcel",
@@ -104,6 +105,33 @@ export const JUSTITIARIEN: Story = {
                   kind: "skada",
                   place: "elysiet-vid-seine",
                   note: "Marcel tvingades tala mot Vinculums band, och vred sig av smärta medan han gjorde det.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "protokollet",
+          label: "Skriv under på att Justitiarien dömer honom, och kräv hans protokoll som betalning.",
+          intent: "Få officiellt underlag och Violettas stöd, på lagens sida.",
+          binding: {
+            confirm: "Skriv under",
+            witnesses: "Violetta och hennes vakter ser din namnteckning. Marcel ser den också.",
+          },
+          outcomes: {
+            auto: {
+              next: "london",
+              text: "Du skriver under. Violettas sekreterare ger dig en avskrift av allt han har sagt i förhör: namn, platser, och ett lagerhus i Agar Town i London där flocken möts. Marcel förs ut utan att se på dig. I morgon bitti ställs han i solen. Violetta ler mot dig som mot en kollega.",
+              effects: [
+                { type: "flag", key: "viktoria.marcel-protokoll", value: true },
+                { type: "legacy", key: "giovanni-3:skrev-under-marcels-dom" },
+                {
+                  type: "affected",
+                  person: "Marcel",
+                  key: "viktoria.marcel-dom",
+                  kind: "skada",
+                  place: "elysiet-vid-seine",
+                  note: "Marcel ställdes i solen efter en dom som en äldste hade skrivit under, mot hans protokoll.",
                 },
               ],
             },
@@ -152,12 +180,30 @@ export const JUSTITIARIEN: Story = {
         },
         {
           id: "hustrun",
-          label: "Fråga honom vad som hände med hustrun.",
-          intent: "Förstå vad han har kvar att förlora.",
+          label: "Lova honom att du söker upp hans hustru, om han hjälper dig.",
+          intent: "Få honom att tala av egen vilja, mot ett löfte du måste hålla.",
+          requires: [{ type: "flag", key: "viktoria.marcel-tvingad", value: false }],
+          roll: { pool: ["attributes.charisma", "abilities.empathy"], difficulty: 6 },
           outcomes: {
-            auto: {
+            success: {
               next: "london",
-              text: "Han vet inte. Han har inte vågat gå till fängelset. Han har stått utanför murarna två nätter och lyssnat. Violetta ger ett tecken, och vakterna för ut honom. I morgon bitti ska han ställas i solen. Han ser sig om efter dig i dörren.",
+              text: "Han tror dig. Det syns. Han berättar det han inte sa till Violetta: flocken som skickade honom har vänner i London, i ett lagerhus i Agar Town, och de unga som var med i Paris ska dit. Han säger hustruns namn, Jeanne, och vilket fängelse hon sitter i. Violetta ger ett tecken, och vakterna för ut honom. I dörren ser han sig om efter dig, och det är inte rädsla i blicken längre.",
+              effects: [
+                { type: "flag", key: "viktoria.marcel-kalla", value: true },
+                { type: "legacy", key: "giovanni-3:lovade-marcels-hustru" },
+                {
+                  type: "affected",
+                  person: "Marcel",
+                  key: "viktoria.marcel-hustrun",
+                  kind: "lofte",
+                  place: "elysiet-vid-seine",
+                  note: "Marcel fick löftet att någon skulle söka upp hans hustru Jeanne i fängelset.",
+                },
+              ],
+            },
+            failure: {
+              next: "london",
+              text: "Han tror dig inte. Varför skulle han? Han säger att han inte vet var hon är och att han har stått utanför murarna två nätter och lyssnat. Violetta ger ett tecken, och vakterna för ut honom.",
               effects: [{ type: "legacy", key: "giovanni-3:fragade-om-marcels-hustru" }],
             },
           },

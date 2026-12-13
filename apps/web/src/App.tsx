@@ -9,7 +9,7 @@ import { ProfileContext, useProfileLoader, viewAllowed } from "./lib/moduler.ts"
 import { FeatsCard } from "./views/Bedrifter.tsx";
 import { useCallback, useEffect, useState } from "react";
 import { CLANS as CLAN_INFO, type ClanId, generationLimits } from "@maskeraden/rules-engine";
-import type { Clan } from "@maskeraden/ui";
+import { CLAN_IDS, type Clan } from "@maskeraden/ui";
 import { AppShell, type ViewId } from "./shell/AppShell.tsx";
 import { Toast, type ToastMessage } from "./shell/Toast.tsx";
 import { Lotsen, lotsSeen, markLotsSeen, type TourId } from "./shell/Lotsen.tsx";
@@ -89,15 +89,8 @@ import { OnboardingView } from "./views/OnboardingView.tsx";
 import { PlacesView, SceneView } from "./views/SceneView.tsx";
 import { TonightView } from "./views/TonightView.tsx";
 
-const CLANS: readonly Clan[] = [
-  "brujah",
-  "toreador",
-  "ventrue",
-  "nosferatu",
-  "malkavian",
-  "tremere",
-  "gangrel",
-];
+/** Alla klaner med ett märke, också de tretton i Giovannikrönikan (provspelet: Giovanni visades som okänd). */
+const CLANS: readonly Clan[] = CLAN_IDS;
 
 /** Hur stor del av natten (18.00–06.00, lokal tid) som har gått. */
 export function nightProgress(now: Date): number {
@@ -179,18 +172,26 @@ function Game(props: { session: SessionState }) {
       gone = true;
     };
   }, [characters]);
-  const [pendingGame, setPendingGame] = useState<GameId | null>(null);
+  // En ny spelomgång väntar på att listan ska visa den. Rollpersonerna som fanns innan sparas, så att listan
+  // innan omladdningen inte väljer den förra rollpersonen (provspelet 13 december: nystart öppnade fel roll).
+  const [pending, setPending] = useState<{ game: GameId; known: Set<string> } | null>(null);
+  const pendingGame = pending?.game ?? null;
+  const setPendingGame = useCallback(
+    (game: GameId | null) =>
+      setPending(game ? { game, known: new Set((characters ?? []).map((c) => c.id)) } : null),
+    [characters],
+  );
   useEffect(() => {
-    if (!characters) return;
-    const live = characters.filter((c) => c.status === "active");
-    if (pendingGame) {
-      const newest = live.filter((c) => gameOf(c) === pendingGame).at(-1);
-      if (newest) {
-        choose(newest.id);
-        setPendingGame(null);
-      }
+    if (!characters || !pending) return;
+    const fresh = characters.filter(
+      (c) => c.status === "active" && gameOf(c) === pending.game && !pending.known.has(c.id),
+    );
+    const newest = fresh.at(-1);
+    if (newest) {
+      choose(newest.id);
+      setPending(null);
     }
-  }, [characters, pendingGame, choose]);
+  }, [characters, pending, choose]);
   const active = characters?.find((c) => c.id === chosen && c.status === "active") ?? null;
   const publicPlaces = usePlaces(signedIn ? supabase : null, active?.chronicle_id ?? null);
   const [pilotTick, setPilotTick] = useState(0);
@@ -341,7 +342,7 @@ function Game(props: { session: SessionState }) {
   // Avsnitten på sidan, för undernavigeringen och högerspalten. Läses om när vyn byts.
   const mode = useGameModeLoader(supabase, active?.id ?? null);
   // Krönikans epok och moduler. En sida vars modul är avstängd (telefonen i 1444) leder till I natt.
-  const profile = useProfileLoader(supabase, active?.id ?? null);
+  const profile = useProfileLoader(supabase, active?.id ?? null, active?.chronicle?.era ?? null);
   useEffect(() => {
     if (!viewAllowed(view, profile.modules)) setView("tonight");
   }, [view, profile.modules, setView]);
@@ -866,6 +867,14 @@ function Game(props: { session: SessionState }) {
             onFinale={setFinale}
             finaleItem={item}
             onFinaleRoute={(id) => setItem(id ? `slut-${id}` : undefined)}
+            nextPart={(() => {
+              // Delen är spelad till slut och nästa del finns: gå vidare direkt från slutvyn (provspelet 13 december).
+              const era = active?.chronicle?.era ?? "";
+              const next = NEXT_PART[era];
+              if (!active || !next || (partDone[active.id] ?? 0) < (PART_OF_ERA[era] ?? 99)) return null;
+              const roman = ["", "I", "II", "III", "IV"][next];
+              return { label: `Gå vidare till del ${roman}`, onClick: () => setCarrying(active.id) };
+            })()}
           />
         )}
       </>

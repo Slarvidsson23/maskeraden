@@ -31,6 +31,7 @@ export const ELDHOVET: Story = {
   requires: [
     { type: "flag", key: "viktoria.luxor" },
     { type: "flag", key: "viktoria.eldhovet", value: false },
+    { type: "flag", key: "viktoria.bakdorren", value: false },
   ],
   entry: "tronsalen",
   nodes: {
@@ -42,6 +43,12 @@ export const ELDHOVET: Story = {
         {
           when: [{ type: "legacy", key: "giovanni-3:tagen-till-eldhovet" }],
           text: "Du vaknar i en väldig sal huggen ur sandsten när någon tar av dig huvan. Sex statyer av män och kvinnor med ormar lindade om sig bär taket, och riktiga ormar slingrar sig över golvet. Mitt i salen brinner en grön eld. Bakom den står en tron under en kobra av sten. Framför tronen står en skallig man i grön och guld visirsdräkt: Sobek. På tronen sitter Neferu, med ett ansikte utan ålder och ögon äldre än pyramiderna. Rossellinisyskonen står på andra sidan elden, fria. Du är det inte. Och i en järnbur vid tronens fot sitter Marianna och ser på dig med bitter ironi: hon är priset.",
+        },
+      ],
+      notices: [
+        {
+          when: [{ type: "flag", key: "viktoria.marianna-villkor" }],
+          text: "Sobek nickar mot buren innan han säger något annat. Villkoret är godtaget, säger han. Marianna får tala med dig, fritt, så länge hon vill. Han hatar det.",
         },
       ],
       choices: [
@@ -385,7 +392,13 @@ export const LASARUS_GRAV: Story = {
   hours: 0,
   cooldown: "once",
   requires: [
-    { type: "flag", key: "viktoria.eldhovet" },
+    {
+      type: "any",
+      of: [
+        { type: "flag", key: "viktoria.eldhovet" },
+        { type: "flag", key: "viktoria.bakdorren" },
+      ],
+    },
     { type: "flag", key: "viktoria.del3-slut", value: false },
   ],
   entry: "slatten",
@@ -400,6 +413,14 @@ export const LASARUS_GRAV: Story = {
       ],
       text: "Sex timmars marsch genom hård öken. Sanddyner utan ett enda hus, sedan en klippig platå som ser ut som om något förstört den för länge sedan. Det blir så tyst att dina egna steg låter avlägsna. Sedan en vid, platt, rund slätt, fri från bråte som om den sparats: ett öga i stormen. Luften är laddad. Mitt på slätten reser sig en enda kulle, korsformad, och på den ligger ruinerna av en koptisk kyrka från niohundratalet. Det finns långa brännmärken i stengolvet, som efter en stor strid. En stor platt sten täcker en trappa ner.",
       variants: [
+        {
+          when: [{ type: "flag", key: "viktoria.forst-i-graven" }],
+          text: "Du är först. Bakdörren under sanden leder in i den norra korsarmen av en koptisk kyrka från niohundratalet, på en korsformad kulle mitt på en rund slätt där inga andar finns. Det är så tyst att dina egna steg låter avlägsna. Ingen har varit här på sekler. Någonstans bakom dig, i öknen, gräver syskonen Rossellini på fel ställe, och i Eldhovet sitter Marianna i en bur. Du valde det här.",
+        },
+        {
+          when: [{ type: "flag", key: "viktoria.med-rosaura" }],
+          text: "Rosaura går bredvid dig, med lampan lågt. Bakdörren under sanden leder in i den norra korsarmen av en koptisk kyrka från niohundratalet, på en korsformad kulle där inga andar finns. Hennes egna andar har stannat utanför; de vill inte in. Hennes bror går sist. Ingen av er vänder ryggen åt den andra.",
+        },
         {
           when: [{ type: "flag", key: "viktoria.marianna-fri" }],
           text: "Marianna går före dig genom öknen. Hon har varit här förut, nästan; hon vet var man gräver ner sig när gryningen kommer. Sex timmar genom hård öken, sedan en klippig platå, och sedan en vid, rund slätt, fri från bråte som ett öga i stormen. Mitt på slätten reser sig en korsformad kulle med ruinerna av en koptisk kyrka från niohundratalet. Långa brännmärken i stengolvet. En stor platt sten täcker en trappa ner. Marianna lägger handen på den och ser på dig.",
@@ -590,6 +611,10 @@ export const LASARUS_GRAV: Story = {
       text: "Kvar i den runda salen står fyra skålar med Claudius Giovannis blod. Det är gammalt, och det är starkt; lukten av det får blodet i dig att röra sig. Det är floden ur Durga Syns syn. Marianna står vid skålarna. Hon vill ha en av dem. Hon tror att det är ett vapen mot Giovanni, och hon säger att hon ska dricka det i sin egen tid.",
       variants: [
         {
+          when: [{ type: "flag", key: "viktoria.med-rosaura" }],
+          text: "Kvar i den runda salen står fyra skålar med Claudius Giovannis blod. Det är gammalt och starkt; lukten av det får blodet i dig att röra sig. Rosaura ser på skålarna och sedan på dig. Hon har rätt att välja ett fynd, enligt ert avtal. Hon har redan valt. Hennes bror står i trappan och väntar på vad du gör.",
+        },
+        {
           when: [{ type: "flag", key: "viktoria.marianna-fri", value: false }],
           text: "Kvar i den runda salen står fyra skålar med Claudius Giovannis blod. Det är gammalt och starkt; lukten av det får blodet i dig att röra sig. Det är floden ur Durga Syns syn. Du är ensam med det. I trappan bakom dig hörs steg, och en röst som säger ditt namn på italienska. Rossellini har hittat hit.",
         },
@@ -637,6 +662,30 @@ export const LASARUS_GRAV: Story = {
               text: "Hon ser på dig länge. Sedan tar hon en skål ändå, och innan du hinner röra dig har hon öppnat luften bakom sig, grå och kall, och gått in i skuggvärlden. Hennes sista ord är att du är hennes fiende nu. Du bär de tre andra skålarna ut i natten. Solen har gått ner över Egypten. Det är 1882, och det är början på något du inte ser slutet på.",
               effects: slutet([
                 { type: "legacy", key: "giovanni-3:marianna-fiende" },
+                {
+                  type: "item",
+                  key: "claudius-blod",
+                  name: "Claudius blod",
+                  description:
+                    "Tre förseglade krus med blod från Augustus Giovannis son, gammalt och starkt.",
+                  state: "dormant",
+                },
+              ]),
+            },
+          },
+        },
+        {
+          id: "avtalet",
+          label: "Låt Rosaura ta sin skål, som ni kom överens om.",
+          intent: "Hålla avtalet med en fiende, också när det kostar.",
+          requires: [{ type: "flag", key: "viktoria.med-rosaura" }],
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon tar en skål och dricker inte. Hon försluter den med vax och ger den till sin bror. Ambrogino får den, säger hon, och han kommer att veta vem som lät henne ta den. Sedan går de, utan att ha vänt ryggen åt dig en enda gång. Du bär de tre andra ut i natten. Solen har gått ner över Egypten. Det är 1882, och det är början på något du inte ser slutet på.",
+              effects: slutet([
+                { type: "legacy", key: "giovanni-3:holl-avtalet-med-rosaura" },
+                { type: "legacy", key: "giovanni-3:ambrogino-fick-en-skal" },
                 {
                   type: "item",
                   key: "claudius-blod",

@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest";
 import {
   applyInterlude,
   grantPoints,
+  checkInterludeAnswers,
   interludeOptions,
+  questionAsked,
   nodeText,
   type SheetPoints,
   type StoryContext,
@@ -71,9 +73,18 @@ describe("mellanspelen", () => {
       }
     });
 
+  it("frågan om svepningen ställs bara till den som fick den (provspelet 13 december)", () => {
+    const q = DEL_I_TILL_II.questions.find((x) => x.id === "svepningen")!;
+    expect(questionAsked(q, [])).toBe(false);
+    expect(questionAsked(q, ["giovanni-1:svepningen"])).toBe(true);
+    expect(checkInterludeAnswers(DEL_I_TILL_II, { var: "italien", vem: "ingen", vad: "vapen" }, []).ok).toBe(
+      true,
+    );
+  });
+
   it("varje fråga har ett svar för den som saknar arv och för den som har det", () => {
     for (const q of DEL_I_TILL_II.questions) {
-      expect(interludeOptions(q, []).length, q.id).toBeGreaterThan(0);
+      if (questionAsked(q, [])) expect(interludeOptions(q, []).length, q.id).toBeGreaterThan(0);
       expect(
         interludeOptions(q, ["giovanni-1:svepningen", "giovanni-1:sag-marianna"]).length,
         q.id,

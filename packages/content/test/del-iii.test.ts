@@ -12,6 +12,7 @@ import {
   type Effect,
   grantPoints,
   interludeOptions,
+  questionAsked,
   isDenied,
   type Sheet,
   type SheetPoints,
@@ -73,7 +74,7 @@ describe("mellanspelet till del III", () => {
   it("varje fråga har ett svar för den som saknar arv och för den som har det", () => {
     for (const i of [DEL_II_TILL_III, NY_I_DEL_III])
       for (const q of i.questions) {
-        expect(interludeOptions(q, []).length, q.id).toBeGreaterThan(0);
+        if (questionAsked(q, [])) expect(interludeOptions(q, []).length, q.id).toBeGreaterThan(0);
         expect(
           interludeOptions(q, [
             "giovanni-2:bar-svepningen",
@@ -87,11 +88,7 @@ describe("mellanspelet till del III", () => {
 
   it("sektvalet avgör var rollen vaknar: Paris för Camarillan, Lady Astors hus för Sabbat", () => {
     const pick = (sekt: string) =>
-      checkInterludeAnswers(
-        DEL_II_TILL_III,
-        { aren: "formogenhet", andarna: "inget", marianna: "ett-namn", sekten: sekt },
-        [],
-      );
+      checkInterludeAnswers(DEL_II_TILL_III, { aren: "formogenhet", marianna: "ett-namn", sekten: sekt }, []);
     const c = pick("camarilla");
     const s = pick("sabbat");
     expect(c.ok && s.ok).toBe(true);
@@ -99,6 +96,15 @@ describe("mellanspelet till del III", () => {
     expect(arrivalOf(DEL_II_TILL_III, s.chosen)).toBe("st-katharine");
     expect(c.chosen.flatMap((o) => o.legacy ?? [])).toContain("giovanni-3:sekt-camarilla");
     expect(s.chosen.flatMap((o) => o.legacy ?? [])).toContain("giovanni-3:sekt-sabbat");
+  });
+
+  it("Mariannas slut på brandnatten går före det som sades i klostret", () => {
+    const q = DEL_II_TILL_III.questions.find((x) => x.id === "marianna")!;
+    const ids = (legacy: string[]) => interludeOptions(q, legacy).map((o) => o.id);
+    expect(ids(["giovanni-2:marianna-fiende", "giovanni-2:marianna-van"])).toEqual(["van"]);
+    expect(ids(["giovanni-2:marianna-allierad", "giovanni-2:marianna-gick"])).toEqual(["gick"]);
+    expect(ids(["giovanni-2:marianna-pakt"])).toEqual(["pakt"]);
+    expect(ids([])).toEqual(["ett-namn"]);
   });
 
   it("del II leder till del III, och del III går att börja med en ny äldste i alla tretton klaner", () => {
@@ -233,8 +239,15 @@ describe("del III från London 1848 till Lasarus grav", () => {
         run.sekt === "giovanni-3:sekt-camarilla"
           ? ["justitiarien", "kammarherren"]
           : ["viskgalleriet", "rattslottet"];
-      expect(run.order).toEqual([...start, "bryggeriet", "festen", "anfallet", "kryptan", ...BOK_TVA]);
+      // Den som vägrar Eldhovet och tar kyrkans bakdörr går direkt till graven.
+      const bok2 = run.order.includes("eldhovet") ? BOK_TVA : BOK_TVA.filter((x) => x !== "eldhovet");
+      expect(run.order).toEqual([...start, "bryggeriet", "festen", "anfallet", "kryptan", ...bok2]);
     }
+  });
+
+  it("en del vägar går förbi Eldhovet genom kyrkans bakdörr, andra genom hovet", () => {
+    expect(runs.some((r) => !r.order.includes("eldhovet"))).toBe(true);
+    expect(runs.some((r) => r.order.includes("eldhovet"))).toBe(true);
   });
 
   it("varje väg slutar med förseglat arv för del III", () => {

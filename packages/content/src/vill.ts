@@ -6,6 +6,8 @@
 import { NPCS } from "./npcs.ts";
 
 export const WANTS: Readonly<Record<string, string>> = {
+  // Giovannikrönikan, del I: källardörren (redaktionella genomgången 13 december).
+  Paul: "Att komma hem till sin mor med båda benen, och att aldrig behöva hålla en dörr mot någon igen.",
   // Giovannikrönikan, del III (G10).
   Marcel: "Hämnd på dem som lämnade honom, och att få veta vad som hände med hans hustru.",
   Carlyle: "Att hans herre har vad han behöver innan han vet att han behöver det.",

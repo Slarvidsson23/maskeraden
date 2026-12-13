@@ -33,6 +33,10 @@ export const STJARNKARTAN: Story = {
       text: "Trettiofyra år går. London växer ut över sina gränser, och tunnelbanan gräver sig under det. Människor talar genom koppartrådar. Du har gjort det äldste gör: väntat, och haft tålamod. I februari 1882 är du tillbaka vid herrgården vid Themsen, där Kammarherrens hus står kvar. Valerius är fortfarande kammarherre. Han har inte glömt den natten då Dunlops vargar kom.",
       variants: [
         {
+          when: [{ type: "flag", key: "viktoria.valerius-utan-dig" }],
+          text: "Trettiofyra år går. London växer ut över sina gränser, och tunnelbanan gräver sig under det. Människor talar genom koppartrådar. I februari 1882 är du tillbaka vid herrgården vid Themsen. Valerius är fortfarande kammarherre, för Geoffrey Leigh stod i hans dörr den natten då Dunlops vargar kom, när du var nere i kryptan. Valerius har aldrig frågat dig var du var. Leigh har.",
+        },
+        {
           when: [{ type: "flag", key: "viktoria.valerius-lever", value: false }],
           text: "Trettiofyra år går. London växer ut över sina gränser, och tunnelbanan gräver sig under det. Människor talar genom koppartrådar. Du har gjort det äldste gör: väntat. I februari 1882 är du tillbaka vid herrgården vid Themsen. Valerius sover fortfarande, i torpor sedan den natten då Dunlops vargar kom. Det är Lady Anne Bowesley som håller London nu, och huset.",
         },
@@ -518,6 +522,63 @@ export const ALEXANDRIA: Story = {
           },
         },
         {
+          id: "avskriften",
+          label: "Visa dem din avskrift av Camdens brev.",
+          intent: "Låta Camdens ord tala, fast de är skrivna med din hand.",
+          requires: [
+            { type: "legacy", key: "giovanni-3:camdens-brev" },
+            { type: "item", key: "camdens-brev", value: false },
+          ],
+          roll: { pool: ["attributes.charisma", "abilities.academics"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "skriftrullen",
+              text: "Omega läser din avskrift långsamt och frågar efter två ord du skrev av fel. Du vet vad det stod. Det räcker för henne. Bågarna sänks, men hon säger att hon vill se originalet en dag.",
+              effects: [{ type: "legacy", key: "giovanni-3:visade-lilim-avskriften" }],
+            },
+            failure: {
+              next: "skriftrullen",
+              text: "Hon tror inte på papperet. Vem som helst kan skriva av en död man. Men hon tror på hur du talar om honom, och bågarna sänks, långsamt. Hon har rätt att pröva dig igen, säger hon, när som helst.",
+              effects: [{ type: "flag", key: "viktoria.lilim-provar", value: true }],
+            },
+          },
+        },
+        {
+          id: "sakerhet",
+          label: "Lämna ditt namn som säkerhet, och lova att aldrig säga hennes.",
+          intent: "Ge henne något att hålla dig vid, i stället för ett bevis du inte har.",
+          binding: {
+            confirm: "Ge ditt namn",
+            witnesses: "Omega och de fyra bågskyttarna hör löftet.",
+          },
+          outcomes: {
+            auto: {
+              next: "skriftrullen",
+              text: "Hon upprepar ditt namn, långsamt, som för att lägga det på minnet. Hovet kan kalla på en tjänst nu, när det vill. Bågarna sänks.",
+              effects: [
+                { type: "flag", key: "viktoria.lilim-hjalp", value: true },
+                { type: "legacy", key: "giovanni-3:lamnade-namnet-hos-lilim" },
+              ],
+            },
+          },
+        },
+        {
+          id: "rossellini",
+          label: "Ge henne det du vet om syskonen Rossellini, mot vägen.",
+          intent: "Byta kunskap mot kunskap, med Giovannis jägare som valuta.",
+          requires: [{ type: "flag", key: "viktoria.kairo" }],
+          outcomes: {
+            auto: {
+              next: "skriftrullen",
+              text: "Du berättar om huset i Kairos utkant, om Rosauras andar och om holländaren som ångrar sig. Omega lyssnar som någon som samlar namn. Två av kvinnorna går därifrån innan du är klar. Bågarna sänks.",
+              effects: [
+                { type: "flag", key: "viktoria.lilim-hjalp", value: true },
+                { type: "legacy", key: "giovanni-3:salde-rossellini-till-lilim" },
+              ],
+            },
+          },
+        },
+        {
           id: "lamian",
           label: "Säg sanningen om Lamia: det var Camarillan som dödade de sista, inte Giovanni.",
           intent: "Inte bygga en allians på en lögn de inte vet om.",
@@ -544,6 +605,31 @@ export const ALEXANDRIA: Story = {
         },
       ],
       choices: [
+        {
+          id: "jamfora",
+          label: "Lägg din teckning av stjärnkartan bredvid rullen.",
+          intent: "Se om Camdens karta och kultens skrift pekar på samma kulle.",
+          requires: [{ type: "item", key: "camdens-karta" }],
+          roll: { pool: ["attributes.intelligence", "abilities.academics"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "De stämmer. Korset, trappan i hörnet och korsvägen där fyra vägar möts lika. Och något mer, som ingen av dem visar ensam: en bakdörr i det norra korsarmen, under sanden, där trappan går ner. Omega ser det också. Hon ser på dig som på någon som har gett mer än hon fått.",
+              effects: [
+                { type: "flag", key: "viktoria.alexandria", value: true },
+                { type: "flag", key: "viktoria.vet-om-bakdorren", value: true },
+                { type: "flag", key: "viktoria.lilim-hjalp", value: true },
+                { type: "legacy", key: "giovanni-3:jamforde-kartan-med-lilim" },
+                { type: "release" },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Korset stämmer, och korsvägen. Men din teckning är för grov för resten. Du vet vilken del du måste se med egna ögon i Luxor.",
+              effects: [{ type: "flag", key: "viktoria.alexandria", value: true }, { type: "release" }],
+            },
+          },
+        },
         {
           id: "tacka",
           label: "Tacka henne, och lova att inte säga var de finns.",
@@ -737,14 +823,31 @@ export const VAGEN_TILL_LUXOR: Story = {
           },
         },
         {
-          id: "vagra",
-          label: "Säg nej. Du hittar graven själv.",
-          intent: "Inte gå in i ormarnas bo.",
-          roll: { pool: ["attributes.stamina", "virtues.courage"], difficulty: 8 },
+          id: "villkor",
+          label: "Följ med, men kräv att Marianna får tala fritt med dig innan proven börjar.",
+          intent: "Gå in som gäst med ett villkor, inte som byte.",
+          roll: { pool: ["attributes.manipulation", "abilities.etiquette"], difficulty: 7 },
           outcomes: {
             success: {
               next: "END",
-              text: "Alexei ler och bugar sig, och de går. Du har hela natten på dig att leta. Du hittar ingenting. Nästa natt står de vid korsvägen igen, och den här gången frågar de inte. Men du går på dina egna ben, och de vet det.",
+              text: "Alexei ler, som åt ett bra drag. Budbäraren nickar: villkoret är godtaget, inför vittnen. De sätter en huva över ditt huvud, artigt, och leder dig genom öknen. Järndörren slår igen bakom dig.",
+              effects: [
+                { type: "flag", key: "viktoria.luxor", value: true },
+                { type: "flag", key: "viktoria.marianna-villkor", value: true },
+                { type: "legacy", key: "giovanni-3:gick-frivilligt-till-eldhovet" },
+                { type: "legacy", key: "giovanni-3:villkor-for-eldhovet" },
+                { type: "release" },
+                {
+                  type: "move",
+                  place: "eldhovet",
+                  reason: "travel",
+                  note: "Du gick in i Eldhovet med ett villkor som hovet hade godtagit inför vittnen.",
+                },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Glycon skrattar. Villkor, säger han, ställer den som har något att ställa dem med. Men du går med av egen vilja, och det räknas. Järndörren slår igen bakom dig.",
               effects: [
                 { type: "flag", key: "viktoria.luxor", value: true },
                 { type: "legacy", key: "giovanni-3:gick-frivilligt-till-eldhovet" },
@@ -753,9 +856,37 @@ export const VAGEN_TILL_LUXOR: Story = {
                   type: "move",
                   place: "eldhovet",
                   reason: "travel",
-                  note: "Du gick in i Eldhovet efter en natt i öknen som inte gav något.",
+                  note: "Du gick in i Eldhovet med en huva över ögonen, och en järndörr slog igen bakom dig.",
                 },
               ],
+            },
+          },
+        },
+        {
+          id: "lilim",
+          label: "Vägra, och gå ut i öknen dit Lilim har lovat att visa vägen.",
+          intent: "Använda det Omega är skyldig dig, så att de inte kan hämta dig.",
+          requires: [{ type: "flag", key: "viktoria.lilim-hjalp" }],
+          outcomes: {
+            auto: {
+              next: "bakdorren",
+              text: "Alexei ser efter dig när du går, och han följer inte efter. Ute i sanden väntar en kvinna i blodröd kappa. Hon säger ingenting. Hon går före, och spåren hon lämnar fyller vinden igen bakom er.",
+              effects: [{ type: "legacy", key: "giovanni-3:lilim-visade-vagen" }],
+            },
+          },
+        },
+        {
+          id: "vagra",
+          label: "Vägra. Du går till graven på egen hand.",
+          intent: "Inte gå in i ormarnas bo, och ta risken att de inte låter dig gå.",
+          risk: "Lyckas det inte bär de dig dit.",
+          roll: { pool: ["attributes.stamina", "virtues.courage"], difficulty: 8 },
+          outcomes: {
+            // Ett lyckat nej håller (redaktionella genomgången 13 december): det leder till kyrkans bakdörr,
+            // inte till samma hov nästa natt.
+            success: {
+              next: "bakdorren",
+              text: "Alexei ler och bugar sig, och de går. Ingen följer efter, som du kan se. Du har natten på dig.",
             },
             failure: {
               next: "END",
@@ -770,6 +901,131 @@ export const VAGEN_TILL_LUXOR: Story = {
                   place: "eldhovet",
                   reason: "kidnapped",
                   note: "Setiterna bar dig in i Eldhovet med en huva över huvudet.",
+                },
+              ],
+            },
+          },
+        },
+      ],
+    },
+    bakdorren: {
+      id: "bakdorren",
+      present: ["Rosaura Rossellini"],
+      text: "Det tar två nätter. Den andra hittar du kullen, korsformad på en slätt där inga andar finns, och en dörr som ligger lägre än den borde, halvt dold av sand och skräp från den förra stormen. Någon kommer redan mot den från andra hållet. De är två, och den främsta håller lampan så att hon ser dina skor utan att du ser hennes ansikte. Det är Rosaura Rossellini och hennes bror. Det finns mer än en väg in. Du behöver bestämma om någon får följa efter.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "viktoria.vet-om-bakdorren" }],
+          text: "Det är dörren du såg på kartan, i Omegas lampljus. Du visste att den fanns. Rosaura visste det inte, för hon har grävt på fel sida.",
+        },
+        {
+          when: [{ type: "flag", key: "viktoria.lilim-provar" }],
+          text: "Högt uppe på en dyn står en kvinna i blodröd kappa och ser på er. Omega håller sitt ord: hon prövar dig. Hon gör ingenting. Ännu.",
+        },
+      ],
+      choices: [
+        {
+          id: "ensam",
+          label: "Gå in ensam, och lämna en falsk led åt syskonen.",
+          intent: "Vara först i graven, utan sällskap.",
+          roll: { pool: ["attributes.wits", "abilities.survival"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Du drar dem efter dig en bit åt fel håll, och sedan går du in genom dörren medan de gräver vid den norra armen. Du är först. Marianna sitter fortfarande i Setiternas bur, om hon sitter där, och du har valt graven före henne.",
+              effects: [
+                { type: "flag", key: "viktoria.bakdorren", value: true },
+                { type: "flag", key: "viktoria.forst-i-graven", value: true },
+                { type: "legacy", key: "giovanni-3:valde-graven-fore-marianna" },
+                { type: "release" },
+                {
+                  type: "move",
+                  place: "lasarus-kyrka",
+                  reason: "travel",
+                  note: "Du tog dig in i Lasarus kyrka genom en bakdörr under sanden, före alla andra.",
+                },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Rosaura genomskådar den falska leden, men hon är för sen. Ni kommer in samtidigt, genom varsin öppning, och hon vet att du var där först.",
+              effects: [
+                { type: "flag", key: "viktoria.bakdorren", value: true },
+                { type: "legacy", key: "giovanni-3:valde-graven-fore-marianna" },
+                { type: "release" },
+                {
+                  type: "move",
+                  place: "lasarus-kyrka",
+                  reason: "travel",
+                  note: "Du tog dig in i Lasarus kyrka genom en bakdörr under sanden, med Rosaura Rossellini i hälarna.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "rosaura",
+          label: "Gå fram till Rosaura och erbjud samarbete, i den här enda frågan.",
+          intent: "Använda hennes kunskap om vägen in, och stå bredvid en fiende i stället för mot.",
+          roll: { pool: ["attributes.manipulation", "abilities.etiquette"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Hon sänker lampan. Hon vet hur man får upp en del av vägen; hennes andar har letat i veckor. Hennes villkor är att få välja ett av fynden och att slippa bli vaktad. Ni går in tillsammans. Ingen av er vänder ryggen åt den andra.",
+              effects: [
+                { type: "flag", key: "viktoria.bakdorren", value: true },
+                { type: "flag", key: "viktoria.med-rosaura", value: true },
+                { type: "legacy", key: "giovanni-3:samarbetade-med-rosaura" },
+                {
+                  type: "affected",
+                  person: "Rosaura Rossellini",
+                  key: "viktoria.rosaura-avtal",
+                  kind: "lofte",
+                  place: "lasarus-kyrka",
+                  note: "Rosaura Rossellini fick löftet att välja ett av fynden i graven, och att inte bli vaktad.",
+                },
+                { type: "release" },
+                {
+                  type: "move",
+                  place: "lasarus-kyrka",
+                  reason: "travel",
+                  note: "Du gick in i Lasarus kyrka bredvid Rosaura Rossellini, med ett avtal mellan er.",
+                },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Hon skrattar. Hennes bror drar sin pistol. Ni kommer in i kyrkan ändå, men som fiender, och var för sig.",
+              effects: [
+                { type: "flag", key: "viktoria.bakdorren", value: true },
+                { type: "release" },
+                {
+                  type: "move",
+                  place: "lasarus-kyrka",
+                  reason: "travel",
+                  note: "Du tog dig in i Lasarus kyrka med syskonen Rossellini som fiender i mörkret.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "tillbaka",
+          label: "Vänd tillbaka till korsvägen och gå till Eldhovet ändå, för Mariannas skull.",
+          intent: "Inte lämna henne i buren för en grav.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du går tillbaka. Vid korsvägen står Alexei, som om han visste. Han frågar ingenting. Han sätter en huva över ditt huvud, artigt, och leder dig genom öknen.",
+              effects: [
+                { type: "flag", key: "viktoria.luxor", value: true },
+                { type: "legacy", key: "giovanni-3:gick-frivilligt-till-eldhovet" },
+                { type: "legacy", key: "giovanni-3:vande-for-mariannas-skull" },
+                { type: "release" },
+                {
+                  type: "move",
+                  place: "eldhovet",
+                  reason: "travel",
+                  note: "Du gick in i Eldhovet för Mariannas skull, efter att ha stått vid gravens dörr.",
                 },
               ],
             },

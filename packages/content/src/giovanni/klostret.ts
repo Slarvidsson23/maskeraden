@@ -210,12 +210,15 @@ export const KLOSTRET: Story = {
         },
         {
           id: "fraga",
-          label: "Fråga Meridie rakt ut vad hon vet om kaldeiska.",
-          intent: "Komma vidare, även om det kostar dig deras respekt.",
+          label: "Fråga Meridie rakt ut vad hon vet om kaldeiska, och res sedan.",
+          intent: "Komma vidare nu, även om det kostar dig deras respekt och det du kunde ha lärt här.",
+          risk: "Huset ser det som att du tog utan att ge. Veckan är slut när du har frågat.",
           outcomes: {
             auto: {
-              next: tillbaka,
-              text: "Hon rynkar på näsan. Det finns en lärd i London som heter Mallotte, säger hon till slut, som kan sådant. Hon har haft skäl att fråga efter böcker i hans bod. Mer vill hon inte säga om honom, och hon säger inte varför. ”Ni har inte gett oss mycket”, tillägger hon. ”Men ni har frågat artigt.”",
+              // Frågan ställs en gång och avslutar vistelsen (redaktionella genomgången: den gick att ställa om
+              // och om igen och gav samma svar).
+              next: "avfarden",
+              text: "Hon rynkar på näsan. Det finns en lärd i London som heter Mallotte, säger hon till slut, som kan sådant. Hon har haft skäl att fråga efter böcker i hans bod. Mer vill hon inte säga om honom, och hon säger inte varför. ”Ni har inte gett oss mycket”, tillägger hon. ”Men ni har frågat artigt.” Det är tydligt att samtalet är slut, och att vistelsen är det också.",
               effects: [
                 { type: "flag", key: "europa.mallotte", value: true },
                 { type: "legacy", key: "giovanni-2:meridie-gav-namnet" },
@@ -876,6 +879,10 @@ export const KLOSTRET: Story = {
       present: ["Marianna", "Mateusz Gryzbowsky"],
       text: "En halvtimme senare i biblioteket. Mateusz knackar och går in först. ”Min fru, enligt överenskommelsen.” Han kliver åt sidan. Vid bordet sitter en smal ung kvinna i en enkel svart Tudorklänning, med långt rött hår uppsatt från ansiktet. Hon tittar upp, orolig. Hon presenterar sig som Marianna och frågar vad du vill henne. När du nämner Giovanni knyter hon händerna så hårt att det blöder.",
       variants: [
+        {
+          when: [{ type: "legacy", key: "giovanni-1:drog-marianna-ur-stromen" }],
+          text: "En halvtimme senare i biblioteket. Mateusz knackar och går in först. ”Min fru, enligt överenskommelsen.” Han kliver åt sidan. Vid bordet sitter en smal ung kvinna i en enkel svart Tudorklänning, med långt rött hår uppsatt från ansiktet. Det är Marianna. Hon reser sig långsamt när hon ser dig. Hon har inte glömt vem som drog henne ur strömmen i trädgården och släppte det andra för hennes skull. Hon frågar ingenting om Giovanni. Hon frågar vad du behöver.",
+        },
         {
           when: [{ type: "legacy", key: "giovanni-1:sag-marianna" }],
           text: "En halvtimme senare i biblioteket. Mateusz knackar och går in först. ”Min fru, enligt överenskommelsen.” Han kliver åt sidan. Vid bordet sitter en smal ung kvinna i en enkel svart Tudorklänning, med långt rött hår uppsatt från ansiktet. Det är Marianna. Hon känner igen dig i samma ögonblick och rycker tillbaka. ”Du?!” Hon tror att du har kommit för att dra henne tillbaka till Giovanni.",

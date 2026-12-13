@@ -1,7 +1,39 @@
 /** Identitetsmärken: klaner, ämbeten (schackpjäser) och igenkänning. */
 import type { ReactNode } from "react";
 
-export type Clan = "brujah" | "toreador" | "ventrue" | "nosferatu" | "malkavian" | "tremere" | "gangrel";
+export type Clan =
+  | "brujah"
+  | "toreador"
+  | "ventrue"
+  | "nosferatu"
+  | "malkavian"
+  | "tremere"
+  | "gangrel"
+  | "assamite"
+  | "followers_of_set"
+  | "giovanni"
+  | "lasombra"
+  | "ravnos"
+  | "tzimisce"
+  | "cappadocian";
+
+/** Alla klaner som har ett märke. */
+export const CLAN_IDS: readonly Clan[] = [
+  "brujah",
+  "toreador",
+  "ventrue",
+  "nosferatu",
+  "malkavian",
+  "tremere",
+  "gangrel",
+  "assamite",
+  "followers_of_set",
+  "giovanni",
+  "lasombra",
+  "ravnos",
+  "tzimisce",
+  "cappadocian",
+];
 
 const CLAN_SYMBOL: Record<Clan, ReactNode> = {
   brujah: <path d="M9 7H6a4 4 0 0 0 0 8h3M15 7h3a4 4 0 0 1 0 8h-3M9 11h1.5M13.5 11H15" />,
@@ -31,6 +63,24 @@ const CLAN_SYMBOL: Record<Clan, ReactNode> = {
     </>
   ),
   gangrel: <path d="M6 4l4 16M11 4l3 16M16 4l2 16" />,
+  // Klanerna utanför Camarillan (Giovannikrönikan). De har ingen egen färg i designsystemet och tecknas i bläck.
+  assamite: <path d="M12 3v13M9 13h6M12 16v5" />,
+  followers_of_set: <path d="M5 18c3 0 3-4 6-4s3 4 6 4M8 10c0-3 2-5 4-5s4 2 4 5" />,
+  giovanni: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 6v12M9 9h6" />
+    </>
+  ),
+  lasombra: <path d="M15 4a8 8 0 1 0 0 16 6 6 0 1 1 0-16z" />,
+  ravnos: (
+    <>
+      <circle cx="12" cy="12" r="7" />
+      <path d="M12 5v14M5 12h14" />
+    </>
+  ),
+  tzimisce: <path d="M6 18c0-6 12-6 12-12M6 6c0 6 12 6 12 12" />,
+  cappadocian: <path d="M7 4h10l-5 8 5 8H7l5-8z" />,
 };
 
 export const CLAN_NAME: Record<Clan, string> = {
@@ -41,6 +91,13 @@ export const CLAN_NAME: Record<Clan, string> = {
   malkavian: "Malkavian",
   tremere: "Tremere",
   gangrel: "Gangrel",
+  assamite: "Assamit",
+  followers_of_set: "Setit",
+  giovanni: "Giovanni",
+  lasombra: "Lasombra",
+  ravnos: "Ravnos",
+  tzimisce: "Tzimisce",
+  cappadocian: "Kappadocier",
 };
 
 /**

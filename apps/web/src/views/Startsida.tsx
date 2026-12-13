@@ -59,7 +59,8 @@ export function Startsida(props: {
       <div className="mk-col" style={{ gap: 24, maxWidth: "72ch" }}>
         {GAMES.map((g) => {
           const mine = active.filter((c) => gameOf(c) === g.id);
-          const full = mine.length >= ROUNDS_PER_GAME;
+          // En omgång som har spelat den senaste delen till slut är färdig och räknas inte (som på servern).
+          const full = mine.filter((c) => !(after(c) && !after(c)!.next)).length >= ROUNDS_PER_GAME;
           return (
             <section
               key={g.id}
