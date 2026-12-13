@@ -286,9 +286,18 @@ export const KALLELSEN: Story = {
       choices: [
         {
           id: "ta",
-          label: "Ta uppdraget.",
-          intent: "Göra det de ber om, och se vad det ger.",
-          outcomes: { auto: { next: "blodsjakten" } },
+          label: "Ta uppdraget, och begär fri passage till Vatikanens bibliotek i deras namn.",
+          intent: "Få ett dokument som öppnar dörrar, och ett ansvar som alla kan se.",
+          outcomes: {
+            auto: {
+              next: "blodsjakten",
+              text: "Hardestadt skriver passet själv och förseglar det med sitt motto. Det öppnar dörrar i Rom. Det betyder också att alla i Rom kommer att veta vems ärende du går.",
+              effects: [
+                { type: "flag", key: "europa.mandat-grundarna", value: true },
+                { type: "legacy", key: "giovanni-2:grundarnas-pass" },
+              ],
+            },
+          },
         },
         {
           id: "giovanni",
@@ -303,13 +312,16 @@ export const KALLELSEN: Story = {
         },
         {
           id: "vagra",
-          label: "Säg att du inte är deras tjänare.",
-          intent: "Låta dem veta att du har ett eget huvud.",
+          label: "Säg att du utreder stölden på eget namn, och att blodsjakten är deras sak.",
+          intent: "Behålla fri hand, även om ingen backar dig när det blir farligt.",
           outcomes: {
             auto: {
               next: "blodsjakten",
               text: "Det blir tyst runt bordet. ”Ingen här har bett dig om något”, säger Hardestadt till slut. ”Du har redan rest från andra sidan Europa för att vi tänkte på dig. Tänk på det.” Tvånget i bröstet drar till, som för att visa att han har rätt.",
-              effects: [{ type: "legacy", key: "giovanni-2:trotsade-grundarna" }],
+              effects: [
+                { type: "flag", key: "europa.mandat-eget", value: true },
+                { type: "legacy", key: "giovanni-2:trotsade-grundarna" },
+              ],
             },
           },
         },

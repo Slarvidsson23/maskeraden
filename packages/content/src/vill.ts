@@ -7,6 +7,10 @@ import { NPCS } from "./npcs.ts";
 
 export const WANTS: Readonly<Record<string, string>> = {
   // Giovannikrönikan, del I: källardörren (redaktionella genomgången 13 december).
+  "Matrosen Dick": "Att komma hem till Dover levande, och att någon tror på det han hörde.",
+  Anna: "Att få veta var hennes mor är, och att slippa bli nästa på torget.",
+  Gerold: "Att komma bort från slottet där herrarna dricker av sitt folk, och aldrig mer höra ett jakthorn.",
+  Ilona: "Att komma ut ur kedjorna med tungan kvar, och att ingen annan betalar för det.",
   "De märkta på Ludgate": "Att komma över floden innan pöbeln hittar deras dörr.",
   Tjänsteflickan: "Att få gå ur rummet innan någon ber henne om något hon inte kan säga nej till.",
   Paul: "Att komma hem till sin mor med båda benen, och att aldrig behöva hålla en dörr mot någon igen.",

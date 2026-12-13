@@ -154,6 +154,35 @@ export const FESTEN: Story = {
           },
         },
         {
+          id: "tjuvskyttarna",
+          label: "Kräv att tjuvskyttarna lämnas ut till dig, inte till greven.",
+          intent: "Ge två människor en väg ut, inför bordet, och ta striden med båda herrarna.",
+          audience: "public",
+          roll: { pool: ["attributes.charisma", "abilities.leadership"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "spoket",
+              text: "Det blir tyst. Valerius ser på dig, och sedan på greven, och sedan lyfter han handen. Männen är dina. Greven bugar sig, med ett leende som visar tänderna. Du har köpt dem med ditt namn, inför vittnen, och de går ut i dimman med en ghoul som visar vägen.",
+              effects: [
+                { type: "legacy", key: "giovanni-3:kopte-tjuvskyttarna" },
+                {
+                  type: "affected",
+                  person: "Tjuvskyttarna",
+                  key: "viktoria.tjuvskyttarna-fria",
+                  kind: "hjalp",
+                  place: "valerius-herrgard",
+                  note: "De två tjuvskyttarna lämnades ut till en gäst inför bordet, och fick gå hem i stället för att bli grevens förfriskning.",
+                },
+              ],
+            },
+            failure: {
+              next: "spoket",
+              text: "Greven skrattar och frågar om London har blivit en stad där gästerna bestämmer över värdens skafferi. Valerius skrattar inte, men han ger inte efter heller. Männen blir kvar. Du har lovat något inför vittnen som du inte kunde hålla.",
+              effects: [{ type: "legacy", key: "giovanni-3:lovade-tjuvskyttarna-forgaves" }],
+            },
+          },
+        },
+        {
           id: "lata",
           label: "Låt Valerius föra sin egen fäktning.",
           intent: "Inte ta en strid som inte är din.",

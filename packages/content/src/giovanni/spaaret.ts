@@ -45,6 +45,16 @@ export const SPARET: Story = {
     staden: {
       id: "staden",
       text: "Rom om natten luktar av Tibern, som är hela stadens sopränna, och av vax från tusen kyrkor. På Corso rullar de rikas vagnar från palats till palats; i gränderna bakom dör de fattiga. Vakten i Peterskyrkans skugga har många män med verklig tro, och Leopoldsällskapet håller ett öga på allt som inte går att förklara. Det finns ingen rak väg till tjuven. Det finns platser där någon vet något.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "europa.mandat-grundarna" }],
+          text: "Hardestadts pass öppnar dörrar, men det ses också. I två krogar har man redan hört att Grundarnas ombud går runt i staden. Vittnen som vill tala med dig vill göra det med någon annan i rummet.",
+        },
+        {
+          when: [{ type: "flag", key: "europa.mandat-eget" }],
+          text: "Du går i ditt eget ärende, och ingen vet riktigt vems du är. Det gör vittnena lättare att få i tal, och det betyder att ingen kommer om det går illa.",
+        },
+      ],
       choices: [
         {
           id: "bokhandeln",

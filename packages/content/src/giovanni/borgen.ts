@@ -137,6 +137,51 @@ export const BORGEN: Story = {
           },
         },
         {
+          id: "medfangarna",
+          label: "Påminn honom om att du gav dig, och be att de andra fångarna behandlas som du.",
+          intent: "Använda det enda du har vunnit till att skydda någon annan.",
+          requires: [{ type: "legacy", key: "giovanni-1:gav-upp" }],
+          outcomes: {
+            auto: {
+              next: "durga",
+              text: "Hardestadt ser på dig som på en hund som har talat. Sedan ser han på Roderigo, som nickar en gång. Fångarna som gav sig får vatten och slipper järnstängerna. Hardestadt slår dig inte. Men han kommer att minnas att du har någon du vill skydda, och han kommer att använda det.",
+              effects: [
+                { type: "flag", key: "karpaterna.skyddade-medfangar", value: true },
+                { type: "legacy", key: "giovanni-1:bad-for-medfangarna" },
+              ],
+            },
+          },
+        },
+        {
+          id: "kedjan",
+          label: "Säg att du talar, när han har släppt kedjan på fången bredvid dig.",
+          intent: "Köpa någon annans frihet med det du vet, och stå till svars för den personen.",
+          roll: { pool: ["attributes.manipulation", "abilities.expression"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "durga",
+              text: "Han tänker efter, och sedan ger han ett tecken. Kedjan på kvinnan bredvid dig faller. Hon heter Ilona, vävardottern med den snabba tungan, och hon ser på dig när de leder ut henne. Du talar. Du står till svars för henne nu.",
+              effects: [
+                { type: "flag", key: "karpaterna.ilona-fri", value: true },
+                { type: "legacy", key: "giovanni-1:kopte-ilonas-kedja" },
+                {
+                  type: "affected",
+                  person: "Ilona",
+                  key: "karpaterna.ilona-kedjan",
+                  kind: "hjalp",
+                  place: "borgen",
+                  note: "Ilona fick kedjan släppt i Hardestadts tortyrkammare, för att en medfånge köpte det med det hon visste.",
+                },
+              ],
+            },
+            failure: {
+              next: "durga",
+              text: "Han säger nej, öppet, så att alla hör. Men kvinnan bredvid dig, Ilona, har hört att du försökte. Hon säger ingenting. Hon ser på dig.",
+              effects: [{ type: "legacy", key: "giovanni-1:forsokte-kopa-ilonas-kedja" }],
+            },
+          },
+        },
+        {
           id: "oskyldig",
           label: "Säg att du inte vet något om någon sammansvärjning.",
           intent: "Säga sanningen, fast han inte vill höra den.",
@@ -170,6 +215,16 @@ export const BORGEN: Story = {
       id: "durga",
       present: [...GRUNDARNA, "en gammal kvinna"],
       text: "Till sist kedjas alla fångar fast i tortyrkammaren. ”Gamla mor”, säger Hardestadt till en gammal kvinna i hörnet, ”vad säger du om det här packet?” Hon går från fånge till fånge och muttrar på ett språk du inte förstår. ”Vet den lilla något om en sammansvärjning mot kappadociern? Säg sanningen till gamla Durga Syn, min duva.” Hon rispar din kind med en nagel och smakar på blodet.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "karpaterna.skyddade-medfangar" }],
+          text: "Durga Syn stannar längre framför dig än framför de andra. Hon har sett vem som bad för de andra fångarna, och hon nickar för sig själv.",
+        },
+        {
+          when: [{ type: "flag", key: "karpaterna.ilona-fri" }],
+          text: "Ilona står vid dörren, fri från kedjan, och ser på när Durga Syn går från fånge till fånge. När den gamla kvinnan kommer till dig säger Ilona något på ungerska, lågt, och Durga skrattar.",
+        },
+      ],
       variants: [
         {
           when: [{ type: "flag", key: "karpaterna.synoveas-blommor" }],

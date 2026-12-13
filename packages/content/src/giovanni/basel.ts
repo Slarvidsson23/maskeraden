@@ -238,6 +238,35 @@ export const VAGEN_TILL_KLOSTRET: Story = {
           },
         },
         {
+          id: "runt",
+          label: "Gå runt folkmassan, och ta med den som kan berätta vad som hände.",
+          intent: "Rädda en människa eller åtminstone hennes vittnesmål, utan att vinna debatten.",
+          roll: { pool: ["attributes.dexterity", "abilities.stealth"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "vagen",
+              text: "Bakom kyrkan står en flicka i tolvårsåldern och gråter utan ljud. Hon är den yngre kvinnans dotter, och de letar efter henne också. Du tar henne med till vagnen. Hon berättar på vägen: det var grannen som anmälde dem, efter en tvist om en åker. Hon heter Anna. Du ser inte ansiktet på kvinnan i svart på andra sidan bålet; du hann inte se dit.",
+              effects: [
+                { type: "flag", key: "europa.anna", value: true },
+                { type: "legacy", key: "giovanni-2:tog-anna-fran-balet" },
+                {
+                  type: "affected",
+                  person: "Anna",
+                  key: "europa.anna",
+                  kind: "hjalp",
+                  place: "basel",
+                  note: "Anna, dottern till en av kvinnorna på bålet, togs bort från torget innan de hann leta upp henne också.",
+                },
+              ],
+            },
+            failure: {
+              next: "vagen",
+              text: "Du hittar flickan bakom kyrkan, men någon ser er. Du hinner bara höra vad hon har att säga, att grannen anmälde dem efter en tvist om en åker, innan hon springer. Du vet inte vart.",
+              effects: [{ type: "legacy", key: "giovanni-2:horde-annas-vittnesmal" }],
+            },
+          },
+        },
+        {
           id: "aka",
           label: "Res vidare utan att stanna.",
           intent: "Inte riskera Maskeraden för två du inte kan rädda.",
@@ -305,11 +334,48 @@ export const VAGEN_TILL_KLOSTRET: Story = {
           intent: "Låta jakten passera.",
           outcomes: { auto: { next: "ryttarna" } },
         },
+        {
+          id: "mannen",
+          label: "Hoppa av vagnen och följ mannen in i skogen.",
+          intent: "Ge den jagade ett skydd, även utan att veta vem som jagar honom.",
+          roll: { pool: ["attributes.perception", "abilities.alertness"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "ryttarna",
+              text: "Du hittar honom i en sänka under en rotvälta, och du lägger dig över honom när hovarna går förbi. Han heter Gerold, och han flydde från ett slott där herrarna dricker av sitt folk. När jakten har passerat visar du honom en väg bort från vägen. Kusken väntar på dig, svärande.",
+              effects: [
+                { type: "flag", key: "europa.gerold", value: true },
+                {
+                  type: "affected",
+                  person: "Gerold",
+                  key: "europa.gerold",
+                  kind: "hjalp",
+                  place: "basel",
+                  note: "Gerold gömdes under en rotvälta när ryttarna jagade honom genom skogen mellan Basel och bergen.",
+                },
+              ],
+            },
+            failure: {
+              next: "ryttarna",
+              text: "Skogen är för mörk, och han har sprungit för länge. Du hittar honom inte. När du kommer tillbaka till vagnen hör du jakthornet igen, närmare.",
+            },
+          },
+        },
       ],
     },
     ryttarna: {
       id: "ryttarna",
       text: "”Hur långt bak såg ni honom?” frågar ryttaren med låg kvinnoröst. Kusken svarar genast. Om du försöker säga något låtsas hon inte höra. Hon rider upp bredvid vagnen och tittar in på er, utan att svara på någon fråga, och vänder sedan hästen in i skogen i full galopp. Långt borta ljuder ett jakthorn. Fler ryttare korsar vägen bakom er: en man i påkostad nattblå jaktdräkt, och efter honom en i stråtrövarkläder med ansiktet bakom en scharlakansröd sidenhalsduk. Båda är av ditt slag. Sedan är vägen tom igen, och resten av natten går genom skogen och upp i Jurabergens förberg.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "europa.gerold" }],
+          text: "Mannen i stråtrövarkläder stannar vid vagnen och ser på leran på dina skor. Han säger ingenting. Han vet att någon gömde hans byte, och han ser länge på dig innan han rider vidare.",
+        },
+        {
+          when: [{ type: "flag", key: "europa.anna" }],
+          text: "Anna sitter hopkrupen i vagnens hörn och ser på ryttarna genom springan i gardinen. Hon frågar inte vilka de är. Hon har sett nog i natt för att veta att det finns frågor man inte ställer.",
+        },
+      ],
       choices: [
         {
           id: "vidare",
