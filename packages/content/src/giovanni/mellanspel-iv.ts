@@ -60,6 +60,40 @@ export const DEL_III_TILL_IV: Interlude = {
   title: "Fyrtiosju år",
   intro:
     "Det gick fortare än något annat halvsekel. Elektriska lampor, bilar, flygmaskiner, och ett krig i Europa där människor dog i diken i miljoner. De döda talade om en storm i sin värld efter det kriget. Sedan blev det tyst igen, och spriten blev förbjuden i Amerika, vilket bara gjorde den dyrare. Det är våren 1929. Du har varit vampyr i århundraden, och världen är yngre än den har varit någon gång.",
+  recall: [
+    {
+      legacy: "giovanni-3:valerius-foll",
+      text: "Valerius föll när Sabbat kom till London. Ingen har tagit hans plats på det sätt han hade den.",
+    },
+    {
+      legacy: "giovanni-3:vann-edmund-fri",
+      text: "Edmund, slaven du vann fri i Eldhovet, kan vara en gammal man nu, eller död.",
+    },
+    {
+      legacy: "giovanni-3:lamnade-marianna-i-buren",
+      text: "Du lämnade Marianna i en bur. Hon tog sig ut själv. Det har du aldrig kunnat glömma.",
+    },
+    {
+      legacy: "giovanni-3:marianna-krossade-tavlan",
+      text: "Du såg Marianna krossa tavlan i graven. Bitarna ligger kvar i dig.",
+    },
+    {
+      legacy: "giovanni-3:rorde-vid-claudius",
+      text: "Claudius föll till damm under din hand. Ibland vaknar du med dammet i munnen.",
+    },
+    {
+      legacy: "giovanni-3:talade-med-marianna-i-buren",
+      text: "Du talade med Marianna genom gallret i Eldhovet. Det var mer än de flesta fick.",
+    },
+    {
+      legacy: "giovanni-2:delade-vaulderien",
+      text: "Sabbats skål från Svarta klostret ligger fortfarande kvar på tungan, efter två hundra år.",
+    },
+    {
+      legacy: "giovanni-1:stannade-hos-marianna",
+      text: "I trädgården 1444 stod du bredvid Marianna. Du har gjort det på andra sätt sedan dess.",
+    },
+  ],
   questions: [
     {
       id: "aren",

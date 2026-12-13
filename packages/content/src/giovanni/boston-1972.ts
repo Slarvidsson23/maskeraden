@@ -136,6 +136,24 @@ export const RATTEGANGEN: Story = {
             },
           },
         },
+        {
+          id: "halbert",
+          label: "Ta emot åklagaren William Halbert, som har bett om att få träffa dig en natt utan vittnen.",
+          intent: "Höra vad en man som inte går att köpa vill veta om fotografierna från 1929.",
+          roll: { pool: ["attributes.manipulation", "abilities.empathy"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "ladan",
+              text: "Han kommer ensam till ett kafé i Back Bay och lägger två fotografier på bordet: Röda mattan 1929 och domstolstrappan förra veckan. Samma ansikte. Han vill inte gripa dig, säger han. Han vill förstå vad familjen är, för han har börjat drömma om dem. Du säger tillräckligt för att han ska förstå att han har rätt att vara rädd, och inte så mycket att han slutar. När han går lämnar han ett krucifix på bordet. Det är av silver.",
+              effects: [{ type: "legacy", key: "giovanni-4:talade-med-halbert" }],
+            },
+            failure: {
+              next: "ladan",
+              text: "Han kommer ensam och lägger två fotografier på bordet, och han ser dig rakt i ögonen hela tiden. Du försöker läsa honom, och han märker det. Han säger att han vet när någon försöker få honom att tro något, och att han har bestämt sig för att lita på sin rädsla i stället. Han går utan att ha druckit sitt kaffe.",
+              effects: [{ type: "legacy", key: "giovanni-4:halbert-misstror-dig" }],
+            },
+          },
+        },
       ],
     },
     ladan: {
@@ -353,6 +371,10 @@ export const KYRKAN: Story = {
       present: ["Andreas Giovanni", "Stephano Giovanni", "Marianna", "William Halbert"],
       text: "Stephano Giovanni ligger över altaret med bröstet öppnat i ett snett hugg, i dvala och i smärta. Andreas står bakom altaret med en pistol i varje hand och kavajen sönderskuren över axeln. Marianna syns inte. Hon talar från mörkret mellan bänkarna, lugnt: Jag var en flicka innan ni stal mig. Andreas skrattar och säger att hon tänker som en piga från femtonhundratalet. Då öppnas dörren, och åklagaren William Halbert står i den med ett krucifix i en silverkedja. Han trycker Andreas bakåt in i kyrkan med det och låser. Utanför läser en pojkröst latin. Smärtan kommer genom fötterna: kyrkan är helig mark nu, och ingen av de odöda kommer härifrån före gryningen. Andreas ser på dig, och för första gången ser han rädd ut.",
       notices: [
+        {
+          when: [{ type: "legacy", key: "giovanni-4:talade-med-halbert" }],
+          text: "Krucifixet Halbert bär är tvillingen till det han lämnade på kaféet. Han ser dig i dörren och nickar, en gång, som till någon han har bestämt sig för att lita på.",
+        },
         {
           when: [{ type: "flag", key: "boston.ropade-marianna" }],
           text: "Hon hörde ditt rop. Hon står inte längre där Andreas siktar; hon har flyttat sig två bänkar närmare dörren, närmare dig.",

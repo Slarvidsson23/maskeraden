@@ -2441,3 +2441,48 @@ button.mk-card:hover,
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--space-4);
 }
+
+/*
+ * Scenens lager i Giovannikrönikan: platsen och personerna i egna rutor med var sin färg, och det rollens förmågor
+ * visar under dem (feedbacken 13 december, kväll).
+ */
+.lager-ruta {
+  max-width: 65ch;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent-ruta, var(--line-strong));
+  background: color-mix(in srgb, var(--accent-ruta, var(--ink)) 8%, transparent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.lager-ruta p {
+  margin: 4px 0 0;
+}
+.lager-plats {
+  --accent-ruta: var(--sage);
+}
+.lager-person {
+  --accent-ruta: var(--brass);
+}
+.lager-person.forsta {
+  --accent-ruta: var(--amber);
+}
+.lager-rubrik {
+  font: 600 14px/1.4 var(--font-ui);
+  letter-spacing: 0.02em;
+  color: var(--accent-ruta);
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.lager-slag {
+  font-weight: 400;
+  color: var(--ink-muted);
+  text-transform: lowercase;
+}
+.lager-lasning {
+  font-style: italic;
+}
+.lager-formaga {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--frost);
+}

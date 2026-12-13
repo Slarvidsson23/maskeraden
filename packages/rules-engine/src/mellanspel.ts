@@ -77,6 +77,11 @@ export interface Interlude {
    * mellan del I och II där rollen var nyss förvandlad.
    */
   undeadYears?: number;
+  /**
+   * Det rollen bär med sig från förra delen: en mening för varje arvsnyckel hon har, före frågorna (granskningen
+   * 13 december: mellanspelen läste bara några få av rollens val).
+   */
+  recall?: readonly { legacy: string; text: string }[];
 }
 
 /** Platsen rollen vaknar på: det sista svaret som anger en, annars mellanspelets. */

@@ -24,7 +24,7 @@ export const LONDON: Story = {
   type: "personal",
   register: "private",
   area: "london",
-  themes: ["violence"],
+  themes: ["violence", "harassment"],
   hours: 0,
   cooldown: "once",
   requires: [
@@ -71,6 +71,32 @@ export const LONDON: Story = {
               next: "prinsen",
               text: "Han släpper ämnet. En halvtimme senare står prinsens män i dörren, ledda av en rödhårig Ventrue med en smal värja och en jättelik man med blodfläckar på skjortan. De ”eskorterar” dig.",
               effects: [{ type: "legacy", key: "giovanni-2:nekade-till-vance" }],
+            },
+          },
+        },
+        {
+          id: "julian",
+          label: "Ge Julian Sanders tak över huvudet i natt, som skålen i klostret kräver.",
+          intent: "Hålla ett löfte du gav med blod, och ta det som följer med.",
+          requires: [{ type: "legacy", key: "giovanni-2:delade-vaulderien" }],
+          outcomes: {
+            auto: {
+              next: "prinsen",
+              text: "Han kommer strax efter midnatt med blod på manschetten som inte är hans eget, och han kysser din hand som om ni vore på bal. Han säger inte vad han har gjort. Han sover i din garderob med dörren stängd och är borta före gryningen. På morgonen hittar Charles Robin en död vaktkarl två gator bort. Mithras folk kommer att fråga runt, och några av dem kommer att fråga om dig.",
+              effects: [{ type: "legacy", key: "giovanni-2:gav-julian-tak" }],
+            },
+          },
+        },
+        {
+          id: "julian-nej",
+          label: "Låt brevet ligga, och låt Julian Sanders klara sig själv.",
+          intent: "Inte binda dig vid Sabbat i en stad där prinsen redan ser på dig.",
+          requires: [{ type: "legacy", key: "giovanni-2:delade-vaulderien" }],
+          outcomes: {
+            auto: {
+              next: "prinsen",
+              text: "Du bränner brevet i Charles Robins kamin. Två nätter senare ser du Julian på andra sidan en gata, med ett nytt sår i ansiktet. Han lyfter på hatten, långsamt, och han ler inte.",
+              effects: [{ type: "legacy", key: "giovanni-2:nekade-julian" }],
             },
           },
         },
@@ -150,7 +176,7 @@ export const LONDON: Story = {
     hopkins: {
       id: "hopkins",
       present: ["Rose", "Dr Hopkins", "Joseph Gaiman"],
-      text: "Nästa kväll fylls krogen av köpmän som sjunger och servitriser som hanteras. En av dem, Rose, passar inte in; hon ser nedslagen ut. Sedan slås dörrarna upp. Doktor Hopkins, häxjägargeneralen, har haft en lång dag: två hängningar, två brännningar och en ”underbar omvändelse”. Han vill bara ha en kanna öl. I stället får han hett kaffe kastat i ansiktet av en skrikande servitris. Rose skriker att han mördade hennes far. ”Känner jag er, unga dam?” frågar han och ler tunt. Hon försöker riva ut hans ögon. Hans följe börjar viska ordet häxa.",
+      text: "Nästa kväll är krogen full av köpmän som sjunger för högt och tar för sig av servitriserna, en hand på en höft här, ett grepp om en handled där, och ingen säger något för att ingen någonsin har sagt något. Rose bär brickor mellan borden med blicken i golvet och axlarna uppdragna. När en kryddhandlare drar henne ner i knät tar hon sig loss utan ett ljud. Sedan slås dörrarna upp. Doktor Hopkins, häxjägargeneralen, kommer in med lera på stövlarna och sot på manschetterna. Han har haft en lång dag: två kvinnor i snaran, två på bålet och en som erkände allt han ville när han hade hållit hennes fötter över glöden. Han vill ha öl. I stället får han hett kaffe i ansiktet. Rose skriker att han hängde hennes far, och hon går på honom med naglarna. ”Känner jag er, unga dam?” frågar han med kaffe droppande från hakan och ett tunt leende. Hans följe har redan börjat viska ordet häxa.",
       choices: [
         {
           id: "halla",

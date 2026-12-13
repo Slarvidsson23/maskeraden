@@ -154,7 +154,7 @@ export const MIDDAGEN: Story = {
   type: "personal",
   register: "private",
   area: "karpaterna",
-  themes: ["violence", "torture", "compulsion"],
+  themes: ["violence", "torture", "compulsion", "harassment"],
   hours: 0,
   cooldown: "once",
   requires: [{ type: "flag", key: "karpaterna.anfallet", value: false }],
@@ -883,7 +883,7 @@ export const MIDDAGEN: Story = {
     wenceslas: {
       id: "wenceslas",
       ensemble: E,
-      text: "Sir Wenceslas bär kunglig purpur, fjäderprydd mössa och så många juveler att han klirrar när han rör sig. Han pratar om konst som om han ägde den. ”Du har något”, säger han och tar ditt ansikte mellan händerna. ”Något som kallar på mig. Är du konstnär? Visa mig. Kom, bländ mig! Sjung för maten!” En tjänare bär redan fram en luta, pensel och duk, och mejsel och sten.",
+      text: "Sir Wenceslas bär kunglig purpur, fjäderprydd mössa och så många juveler att han klirrar när han rör sig. Han pratar om konst som om han hade köpt den. ”Du har något”, säger han och tar ditt ansikte mellan händerna. Tummarna glider ner över din hals och stannar där, och han ser dig i ögonen som om han väntade på att du skulle säga nej och tycker om att du inte gör det. ”Något som kallar på mig. Är du konstnär? Visa mig. Bländ mig! Sjung för maten!” En tjänare bär redan fram en luta, pensel och duk, och mejsel och sten. Ingen vid bordet ser på er. Det är det de har lärt sig här.",
       choices: [
         {
           id: "visa",
@@ -1278,7 +1278,7 @@ export const MIDDAGEN: Story = {
     tappningen: {
       id: "tappningen",
       ensemble: E,
-      text: "Tjänarna sätter kragar och tappar på alla gästerna. Värdarna går från gäst till gäst, vrider på tapparna och provar, jämför, skrattar. Någon provar köpmannen Andras och säger att det är ett enkelt lantvin utan börd. Det är kallt i salen nu. Du blir yr. Din värd böjer sig över dig och vrider på tappen.",
+      text: "Tjänarna kommer bakifrån med läderkragar och mässingstappar. Det går fort, som när man slaktar höns: ett grepp om håret, en krage om halsen, ett stick, och tappen sitter. Värdarna reser sig och går längs bordet som gäster på en vinmarknad. De vrider på tapparna, låter det rinna i glasen, smakar, spottar ut, skrattar. Någon provar köpmannen Andras och säger högt att det är ett enkelt lantvin utan börd, och de andra värdarna skrattar så att de måste hålla sig i bordet. Barnmorskan Ottilie kräks i sitt knä. Det är kallt i salen nu, kallare för varje glas. Du blir yr, och golvet lutar. Din värd böjer sig över dig, så nära att du känner hans andedräkt mot örat, och vrider på tappen långsamt, som en man som drar ut på något han tycker om.",
       choices: [
         {
           id: "uthard",

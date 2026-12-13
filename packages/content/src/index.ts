@@ -54,3 +54,4 @@ export * from "./giovanni/tider.ts";
 export * from "./giovanni/klaner-gamla.ts";
 export * from "./giovanni/personer.ts";
 export * from "./giovanni/registret.ts";
+export * from "./giovanni/scenlager.ts";

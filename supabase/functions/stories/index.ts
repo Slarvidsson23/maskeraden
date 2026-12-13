@@ -22,6 +22,11 @@ import {
   unseenEvents,
   besoktaNoder,
   introduktioner,
+  lasningarFor,
+  personerINod,
+  platsFor,
+  rosterFor,
+  tidFor,
   type KordaBerattelse,
   registret,
 } from "../../../packages/content/src/index.ts";
@@ -46,6 +51,8 @@ import {
   storyAvailable,
   threadBecause,
   type StoryContext,
+  traitValue,
+  type TraitRef,
   type StoryWorld,
   type ItemState,
   type CharacterCondition,
@@ -62,6 +69,8 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
 
 interface Loaded {
   ctx: StoryContext;
+  /** En människa före förvandlingen (Giovannikrönikan). */
+  mortal: boolean;
   bloodMax: number;
   chronicleId: string;
   limits: Record<string, string>;
@@ -124,6 +133,8 @@ async function load(db: SupabaseClient, characterId: string): Promise<Loaded | n
   if (!c || !s) return null;
   const virtues = (s.virtues ?? {}) as Record<string, number>;
   return {
+    // En människa före förvandlingen (Giovannikrönikan): inga röster från Hungern eller Odjuret.
+    mortal: c.kind === "mortal_pc",
     ctx: {
       // Låsta discipliner (Giovannikrönikan, före förklaringen i borgen) finns i blodet men inte i valen.
       sheet: (() => {
@@ -245,6 +256,26 @@ async function hereNow(
 /** En story med ett tema som spelaren sagt nej till visas inte. */
 const allowed = (s: Story, limits: Record<string, string>) => s.themes.every((t) => limits[t] !== "no");
 
+/**
+ * Första mötena i scenen, med det rollen kan läsa i personerna med sina förmågor. Läsningarna står också för
+ * personer rollen redan känner, när de är i scenen (feedbacken 13 december, kväll).
+ */
+function withReadings(
+  ctx: StoryContext,
+  intro: { namn: string; slag: "forsta" | "mer"; text: string }[],
+  story: Story,
+  nodeId: string,
+) {
+  const trait = (r: string) => traitValue(ctx, r as TraitRef);
+  const out = intro.map((i) => ({ ...i, lasningar: lasningarFor(i.namn, trait) }));
+  for (const p of personerINod(story, nodeId)) {
+    if (out.some((o) => o.namn === p.namn)) continue;
+    const l = lasningarFor(p.namn, trait);
+    if (l.length) out.push({ namn: p.namn, slag: "mer", text: "", lasningar: l });
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -327,14 +358,37 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
           recent,
           place: story.place ?? null,
         });
+        // Giovannikrönikan: scenens egna röster, människans före förvandlingen (feedbacken 13 december, kväll).
+        if (tidFor(story.id)) {
+          const g = rosterFor(story.id, run.node_id, !!L!.mortal, (w) => meets(ctx, w)).map((v) => ({
+            id: v.name.toLowerCase(),
+            name: v.name,
+            line: v.line,
+          }));
+          return { voice: g[0] ?? null, voices: g };
+        }
         return { voice: voices[0] ?? null, voices };
       })(),
+      // Platsens ruta: hur den ser ut och känns, och det rollens förmågor visar.
+      place_note: platsFor(
+        story.id,
+        (w) => meets(ctx, w),
+        (r) => traitValue(ctx, r as TraitRef),
+      ),
       // Personregistret (Giovannikrönikan): första mötet med en person, eller det nya rollen förstår när de möts
       // igen i en ny berättelse. Räknas ur de andra berättelserna rollen har spelat.
-      introductions: introduktioner(
-        registret([...(runs ?? [])].reverse().filter((r) => r.id !== run.id) as KordaBerattelse[], storyById),
+      introductions: withReadings(
+        ctx,
+        introduktioner(
+          registret(
+            [...(runs ?? [])].reverse().filter((r) => r.id !== run.id) as KordaBerattelse[],
+            storyById,
+          ),
+          story,
+          besoktaNoder(run as KordaBerattelse),
+          run.node_id,
+        ),
         story,
-        besoktaNoder(run as KordaBerattelse),
         run.node_id,
       ),
       ...view,
