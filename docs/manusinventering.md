@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-149 berättelser, 680 val. 28 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+149 berättelser, 719 val. 28 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1388,7 +1388,9 @@ Inga.
 |---|---|---|---|---|---|---|---|
 | vardshuset | Sätt dig hos soldaten. | – | – | – | – | – | val |
 | vardshuset | Låt munken komma fram till dig. | – | – | – | – | – | val |
+| vardshuset | Lyssna när Sigismund ropar upp gästerna en efter en. | – | – | – | – | – | val |
 | vardshuset | Gå till den gamla kvinnan och lägg ett mynt i hennes skål. | – | – | – | – | – | val |
+| gasterna | Säg vem du är. | – | – | – | – | – | val |
 | paul | Lova att tala för honom. | – | – | – | karpaterna.paul-lofte | – | val |
 | paul | Säg att du inte känner herren och inte kan lova något. | – | – | – | – | – | val |
 | clement | Fråga vad han menar med ondskans boning. | – | – | – | karpaterna.clements-varning | – | val |
@@ -1406,6 +1408,11 @@ Inga.
 | vaknar-vid-bordet | Lyft huvudet från bordet. | – | – | – | – | – | val |
 | valkomnandet | Låt den rödskäggige mannen i läderrustning ta dig under armen. | – | – | – | – | – | val |
 | valkomnandet | Ta emot glaset som den storväxta damen i svart räcker dig. | – | – | – | – | – | val |
+| valkomnandet | Låt den långa kvinnan i reskappa och herrbyxor dra dig mot fönstret. | – | – | – | – | – | val |
+| valkomnandet | Följ med den bleka kvinnan med vissnade blommor i håret. | – | – | – | – | – | val |
+| valkomnandet | Gå med den beslöjade gestalten i den grå kappan. | – | – | – | – | – | val |
+| valkomnandet | Låt den gamle mannen i purpur och juveler visa dig sina tavlor. | – | – | – | – | – | val |
+| valkomnandet | Möt blicken från den korpulente mannen med det vita skägget. | – | – | – | – | – | val |
 | valkomnandet | Följ med den skallige mannen i sammetsrock som ler mot dig. | – | – | – | – | – | val |
 | marchettus | Säg att du har tänkt detsamma. | – | – | – | karpaterna.marchettus-samtal | – | val |
 | marchettus | Säg emot honom. | – | – | – | – | – | val |
@@ -1419,6 +1426,23 @@ Inga.
 | piskan | Släpp piskan. | – | – | – | karpaterna.slapp-piskan | – | val |
 | brodet | Doppa brödet. | – | – | – | – | – | val |
 | brodet | Lägg ner brödet. | – | – | – | – | – | val |
+| dimitra | Följ henne ut genom fönstret. | – | – | – | – | – | slag |
+| dimitra | Säg att du stannar inne. | – | – | – | – | – | val |
+| theophana | Säg att hon har rätt. Alla bär en mask. | – | – | – | – | – | val |
+| theophana | Säg att hon misstar sig. | – | – | – | – | – | slag |
+| theophana-dromen | Samla dig innan du går till bordet. | – | – | – | – | – | slag |
+| violetta | Säg att du har tänkt detsamma. | – | – | – | – | – | val |
+| violetta | Säg att du inte ser något vidrigt i ett vackert ansikte. | – | – | – | – | – | val |
+| violetta-spegeln | Stå kvar och se dig själv. | – | – | – | – | – | val |
+| violetta-spegeln | Slit dig loss och spring. | – | – | – | – | – | val |
+| wenceslas | Visa honom vad du kan. | – | – | – | – | – | slag |
+| wenceslas | Säg att du inte är någon konstnär. | – | – | – | – | – | val |
+| wenceslas-glaset | Fortsätt, med blodet i händerna. | – | – | – | – | – | val |
+| wenceslas-glaset | Lägg ifrån dig verket. | – | – | – | – | – | val |
+| casmir | Säg att du söker kunskapen. | – | – | – | – | – | val |
+| casmir | Säg att du inte vet något om sådant. | – | – | – | – | – | val |
+| casmir-avsatsen | Sitt kvar och se ner. | – | – | – | – | – | val |
+| casmir-avsatsen | Klättra in igen. | – | – | – | – | – | val |
 | leopold | Följ med till bordet. | – | – | – | – | – | val |
 | middagen | Sitt kvar och lyssna. | – | – | – | – | – | val |
 | middagen | Res dig och gå mot dörren. | – | – | – | – | – | val |
@@ -1432,6 +1456,21 @@ Inga.
 | paul-provet | Säg hans namn, lågt, som en påminnelse. | – | – | – | – | – | val |
 | tappningen | Uthärda. Spara krafterna. | – | – | – | – | – | val |
 | tappningen | Slit i kragen. | – | – | – | – | – | slag |
-| anfallet | Håll fast vid livet. | – | – | – | karpaterna.anfallet | – | val |
-| anfallet | Kasta dig undan medan alla skriker. | – | – | – | karpaterna.anfallet | – | val |
+| anfallet | Håll fast vid livet. | – | – | – | – | – | val |
+| anfallet | Kasta dig undan medan alla skriker. | – | – | – | – | – | val |
+| forvandlingen | Svälj. | – | – | – | – | – | val |
+| forvandlingen | Svälj. | – | – | – | – | – | val |
+| forvandlingen | Svälj. | – | – | – | – | – | val |
+| forvandlingen | Svälj. | – | – | – | – | – | val |
+| forvandlingen | Svälj. | – | – | – | – | – | val |
+| forvandlingen | Svälj. | – | – | – | – | – | val |
+| forvandlingen | Svälj. | – | – | – | – | – | val |
+| forvandlingen | Svälj. | – | – | – | – | – | val |
+| paul-i-striden | Se dig om efter Paul. | – | – | – | – | – | val |
+| paul-i-striden | Se dig om efter Paul. | – | – | – | – | – | val |
+| striden | Slåss. | – | – | – | karpaterna.anfallet | – | slag |
+| striden | Lägg ner händerna och be Roderigo om nåd. | – | – | – | – | – | val |
+| striden | Spring mot källartrappan. | – | – | – | karpaterna.anfallet | – | slag |
+| vadjan | Be att de andra gästerna skonas också. | – | – | – | karpaterna.anfallet | – | val |
+| vadjan | Säg ingenting mer. | – | – | – | karpaterna.anfallet | – | val |
 
