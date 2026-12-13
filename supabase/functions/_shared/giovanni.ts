@@ -11,7 +11,11 @@ import {
   quickstart,
   validateCreation,
 } from "../../../packages/rules-engine/src/index.ts";
-import { KARPATERNA_OPEN_CLANS, KARPATERNA_PROLOGUE } from "../../../packages/content/src/index.ts";
+import {
+  KARPATERNA_NAMES,
+  KARPATERNA_OPEN_CLANS,
+  KARPATERNA_PROLOGUE,
+} from "../../../packages/content/src/index.ts";
 import { json, problem } from "./http.ts";
 import { dbError } from "./supabase.ts";
 
@@ -29,6 +33,7 @@ export async function createGiovanni(
   input: Record<string, unknown>,
   gender: string | null,
   limits: Record<string, string>,
+  guest = false,
 ): Promise<Response> {
   const answers = Array.isArray(input.answers)
     ? input.answers.filter((x): x is string => typeof x === "string").slice(0, 10)
@@ -36,6 +41,9 @@ export async function createGiovanni(
   const name = typeof input.name === "string" ? input.name.trim() : "";
   if (name.length < 2 || name.length > 60)
     return problem("BAD_REQUEST", "Namnet ska vara 2–60 tecken.", { field: "giovanni.name" });
+  // En gäst skriver inget eget namn: hon väljer ett ur listan.
+  if (guest && ![...KARPATERNA_NAMES.kvinna, ...KARPATERNA_NAMES.man].includes(name))
+    return problem("BAD_REQUEST", "Välj ett av namnen.", { field: "giovanni.name" });
   const result = calibrate(KARPATERNA_PROLOGUE, answers, KARPATERNA_OPEN_CLANS);
   if (!result.done || !result.clan)
     return problem("BAD_REQUEST", result.error ?? "Förberättelsen är inte klar.");
