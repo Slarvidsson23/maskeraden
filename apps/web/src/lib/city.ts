@@ -256,7 +256,14 @@ export interface Kannedom {
 
 export interface StoryView {
   /** Personregistret: första mötet, eller det nya rollen förstår när de möts igen. */
-  introductions?: { namn: string; slag: "forsta" | "mer"; text: string }[];
+  introductions?: {
+    namn: string;
+    slag: "forsta" | "mer";
+    text: string;
+    lasningar?: { namn: string; text: string }[];
+  }[];
+  /** Platsens ruta (Giovannikrönikan): hur den ser ut och känns, och det rollens förmågor visar. */
+  place_note?: { namn: string; text: string; lasningar: { namn: string; text: string }[] } | null;
   /** En låst berättelse (G4): Gå därifrån finns inte förrän låset släpper. */
   locked?: boolean;
   /** En perspektivscen: spelaren är en bifigur i natt. */

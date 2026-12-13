@@ -251,6 +251,20 @@ export function Mellanspel(props: {
           <p className="t-prose" style={{ margin: 0 }}>
             {interlude.intro}
           </p>
+          {(() => {
+            // Det rollen bär med sig från förra delen (granskningen: mellanspelen läste för få av hennes val).
+            const minns = (interlude.recall ?? []).filter((r) => (legacy ?? []).includes(r.legacy));
+            return minns.length > 0 ? (
+              <aside className="lager-ruta lager-person" aria-label="Det du bär med dig">
+                <div className="lager-rubrik">Det du bär med dig</div>
+                {minns.map((r) => (
+                  <p key={r.legacy} className="t-prose-small">
+                    {r.text}
+                  </p>
+                ))}
+              </aside>
+            ) : null;
+          })()}
           {props.mode.kind === "new" && (
             <div className="mk-col" style={{ gap: 14 }}>
               <fieldset className="mk-col" style={{ gap: 6, border: 0, padding: 0 }}>

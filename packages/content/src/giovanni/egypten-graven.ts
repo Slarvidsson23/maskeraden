@@ -82,7 +82,7 @@ export const ELDHOVET: Story = {
     },
     forsta: {
       id: "forsta",
-      text: "Gästrummen är överdådiga: en flygel med egna våningar runt en gemensam sal. I mitten står en guldstaty av en muskulös man med schakalhuvud och ett långt spjut, omgiven av eldar och en källa. Där finns parfymerat vatten att tvätta sig i, böcker och instrument. Och ormar överallt; de kommer och går genom hål i väggarna. Väggarna är täckta av hieroglyfer. En slav som aldrig ser upp bär in blod i guldbägare. Det har en kryddig eftersmak.",
+      text: "Gästrummen är byggda för att man ska glömma att de är en fängelsecell: våningar av sandsten kring en sal med en guldstaty av en man med schakalhuvud, eldar i skålar och en källa som luktar myrra. Ormar glider in och ut genom hål i väggarna, och ingen här bryr sig om dem. Hieroglyferna på väggarna berättar om offer. En slav kommer in utan att lyfta blicken. Hans rygg är full av ärr, gamla och nya, och han bär blod i en guldbägare. Det är varmt. Det har en kryddig eftersmak, och du vet att det tappades ur någon för en timme sedan.",
       notices: [
         {
           when: [{ type: "trait", ref: "disciplines.thaumaturgy", min: 3 }],

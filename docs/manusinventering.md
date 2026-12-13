@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-184 berättelser, 1415 val. 42 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+184 berättelser, 1419 val. 42 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1820,6 +1820,8 @@ Inga.
 |---|---|---|---|---|---|---|---|
 | rosewood | Berätta vad som hände på vägen. | Charles Robin, Joseph Gaiman | Delägare till sitt värdshus, och att herrskapet trivs. Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. | – | – | – | val |
 | rosewood | Säg att du inte vet vem Vance är. | Charles Robin, Joseph Gaiman | Delägare till sitt värdshus, och att herrskapet trivs. Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. | – | – | – | val |
+| rosewood | Ge Julian Sanders tak över huvudet i natt, som skålen i klostret kräver. | Charles Robin, Joseph Gaiman | Delägare till sitt värdshus, och att herrskapet trivs. Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. | – | – | – | val |
+| rosewood | Låt brevet ligga, och låt Julian Sanders klara sig själv. | Charles Robin, Joseph Gaiman | Delägare till sitt värdshus, och att herrskapet trivs. Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. | – | – | – | val |
 | prinsen | Svara på allt, sant och undergivet. | Prins Mithras, Valerius, Geoffrey Leigh, Violetta | Fred i sin stad, Maskeraden hel och Tremere under kontroll. Prinsens förtroende, och smuts på hertigparet Amber. En rak jakt, Violetta och vildmarken. Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | – | – | val |
 | prinsen | Säg att du inte är skyldig honom några svar. | Prins Mithras, Valerius, Geoffrey Leigh, Violetta | Fred i sin stad, Maskeraden hel och Tremere under kontroll. Prinsens förtroende, och smuts på hertigparet Amber. En rak jakt, Violetta och vildmarken. Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | – | – | val |
 | violetta | Svara att du är lojal mot Camarillan. | Violetta, Prins Mithras | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Fred i sin stad, Maskeraden hel och Tremere under kontroll. | – | – | – | val |
@@ -2064,6 +2066,7 @@ Inga.
 | aren | Be om lov att se kryptan den natten. | – | – | – | – | – | val |
 | aren | Ta dig ner i kryptan utan att fråga någon. | – | – | – | – | – | slag |
 | aren | Betala kyrkvaktaren för en natt med nyckeln och inga frågor. | – | – | – | – | – | val |
+| aren | Svara Geoffrey Leigh när han frågar var du var natten då Dunlops vargar kom. | – | – | – | – | – | val |
 | kartan | Rita av den medan den syns. | – | – | – | viktoria.ritade-kartan | – | slag |
 | kartan | Rita två kopior, och skicka den ena till någon du litar på. | – | – | – | viktoria.ritade-kartan | – | slag |
 | kartan | Låt Monsieur Pachard tolka kartan, mot insyn i det du hittar. | – | – | – | viktoria.ritade-kartan | – | val |
@@ -2266,6 +2269,7 @@ Inga.
 | aren | Låt Teresa Powers ge dem det. Hennes namn håller i en domstol. | Teresa Powers, William Halbert, Terrance Monk | Att skriva den sanna historien om maffian i New England, och att någon vill höra den. Att döma familjen Giovanni, vad det än kostar honom. Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | boston.teresa-vittnar, boston.teresa-vittnet | – | val |
 | aren | Håll dig utanför. Människornas domstolar har aldrig dömt en Giovanni. | William Halbert, Terrance Monk | Att döma familjen Giovanni, vad det än kostar honom. Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | – | – | val |
 | aren | Sök upp Noras dotter Lucia på advokatbyrån på State Street. | William Halbert, Terrance Monk | Att döma familjen Giovanni, vad det än kostar honom. Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | boston.talade-med-lucia | – | val |
+| aren | Ta emot åklagaren William Halbert, som har bett om att få träffa dig en natt utan vittnen. | William Halbert, Terrance Monk | Att döma familjen Giovanni, vad det än kostar honom. Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | – | – | slag |
 | ladan | Förhör dem utan att röra deras sinnen, och låt dem gå tillbaka till familjen efteråt. | Terrance Monk | Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | boston.ladan-klar, boston.vittnena-skonade | kyrkan | slag |
 | ladan | Låt dem köpa sin frihet från familjen med det enda familjen vill ha: Marianna. | Marianna, Terrance Monk | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | boston.ladan-klar, boston.salde-marianna, boston.marianna-sald | kyrkan | val |
 | ladan | Erbjud den som vill ditt blod, för att bryta Andreas band. | Terrance Monk | Att få sina vittnen till domstolen levande, och slippa förstå sådant han inte kan förklara. | – | boston.ladan-klar, boston.brot-banden-1972 | kyrkan | slag |

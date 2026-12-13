@@ -647,7 +647,7 @@ export function themesAllowed(themes: readonly string[] | undefined, ctx: StoryC
   return (themes ?? []).every((t) => ctx.limits?.[t] !== "no");
 }
 
-function traitValue(ctx: StoryContext, ref: TraitRef): number {
+export function traitValue(ctx: StoryContext, ref: TraitRef): number {
   const [group, key] = ref.split(".") as [string, string];
   if (group === "attributes") return ctx.sheet.attributes[key as keyof Sheet["attributes"]] ?? 0;
   if (group === "abilities") return ctx.sheet.abilities[key] ?? 0;

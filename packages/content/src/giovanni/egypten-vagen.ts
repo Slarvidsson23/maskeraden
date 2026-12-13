@@ -100,6 +100,18 @@ export const STJARNKARTAN: Story = {
             },
           },
         },
+        {
+          id: "leigh",
+          label: "Svara Geoffrey Leigh när han frågar var du var natten då Dunlops vargar kom.",
+          intent: "Säga sanningen om 1848 till prinsens jägare, och se vad han gör med den.",
+          outcomes: {
+            auto: {
+              next: "kartan",
+              text: "Han frågar det i trappan, lågt, som en jägare frågar efter spår. Du berättar var du stod och vad du valde att rädda. Han lyssnar utan att avbryta. Sedan säger han att han har undrat i trettiofyra år, och att han hellre hade velat höra en lögn, för då hade han haft någon att jaga. Han följer med dig till kyrkan ändå.",
+              effects: [{ type: "legacy", key: "giovanni-3:berattade-for-leigh" }],
+            },
+          },
+        },
       ],
     },
     kartan: {

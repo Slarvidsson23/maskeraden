@@ -62,6 +62,40 @@ export const DEL_II_TILL_III: Interlude = {
   title: "Ett hundra åttiotvå år",
   intro:
     "London byggdes upp igen i sten, och sedan blev det större än något du sett. En revolution i Amerika, en i Frankrike och en kejsare som gick till Moskva och tillbaka. Ångmaskiner, järnvägar och gaslyktor. Människorna som du kände har varit döda i sex generationer. Det är hösten 1848, och du är en av de gamla nu. De unga ser på dig så som du en gång såg på Grundarna.",
+  recall: [
+    {
+      legacy: "giovanni-2:delade-vaulderien",
+      text: "Sabbats skål ligger kvar på tungan. Några av dem kallar dig fortfarande syster eller bror.",
+    },
+    {
+      legacy: "giovanni-2:lat-mallottes-hus-brinna",
+      text: "Du lät Mallottes hus brinna. Staden som byggdes upp efteråt är av sten, och den minns inte.",
+    },
+    {
+      legacy: "giovanni-2:raddade-rose",
+      text: "Rose levde efter branden. Du vet inte om hon fortfarande gör det.",
+    },
+    {
+      legacy: "giovanni-2:lamnade-rose",
+      text: "Du lämnade Rose vid Ludgate. Det är ett av de få beslut du har ångrat.",
+    },
+    {
+      legacy: "giovanni-2:ansiktet-pa-gobelangen",
+      text: "Du har sett ditt ansikte i en väv som var äldre än du. Du har inte slutat undra vem som vävde den.",
+    },
+    {
+      legacy: "giovanni-2:foljde-marios-karta",
+      text: "Du följde Marios karta en gång. Någon ville att du skulle komma fram, och snabbt.",
+    },
+    {
+      legacy: "giovanni-2:egen-vag-norrut",
+      text: "Du gick din egen väg över bergen en gång, och ingen visste var du var. Det har varit din vana sedan dess.",
+    },
+    {
+      legacy: "giovanni-2:rose-drack-ditt-blod",
+      text: "Rose drack ditt blod. Hon är bunden till dig, eller var det, beroende på hur länge en människa lever.",
+    },
+  ],
   questions: [
     {
       id: "aren",

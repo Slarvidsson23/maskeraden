@@ -52,6 +52,40 @@ export const DEL_I_TILL_II: Interlude = {
   title: "Två hundra tjugotvå år",
   intro:
     "Klostret i dalen brann aldrig ner. Det glömdes bort, vilket är värre. Du lämnade det en natt utan att se dig om, och sedan gick åren. Turkarna tog Konstantinopel. Någon tryckte en bibel med lösa typer. Ett skepp kom tillbaka från andra sidan havet med guld och sjukdomar. Det är februari 1666 nu, och du har inte varit den du var på länge.",
+  recall: [
+    {
+      legacy: "giovanni-1:bad-for-gasterna",
+      text: "Du minns att du bad för de andra gästerna i Hardestadts källare, och att det inte räckte för alla.",
+    },
+    {
+      legacy: "giovanni-1:raddade-clement",
+      text: "Någonstans finns en munk som heter Clement och som lever för att du ropade hans namn.",
+    },
+    {
+      legacy: "giovanni-1:clement-dog",
+      text: "Du ser fortfarande Clement vid gropen i vägen, med munnen öppen som om han inte var färdig.",
+    },
+    {
+      legacy: "giovanni-1:forintade-jadviga",
+      text: "Lady Jadviga var den första du förintade. Hennes aska smakade ingenting.",
+    },
+    {
+      legacy: "giovanni-1:viskade-ett-namn-i-agget",
+      text: "Du viskade ett namn mot ett ägg, och du vet inte om du har fått tillbaka det.",
+    },
+    {
+      legacy: "giovanni-1:stannade-hos-marianna",
+      text: "Du stod bredvid Marianna i trädgården tills gryningen. Ni har inte talats vid sedan dess.",
+    },
+    {
+      legacy: "giovanni-1:skrek-mot-solen",
+      text: "Du skrek när solstrålen kom krypande i cellen. Du har aldrig berättat det för någon.",
+    },
+    {
+      legacy: "giovanni-1:fick-order-om-jadviga",
+      text: "Hardestadts order ligger kvar i dig som en sten i en sko.",
+    },
+  ],
   questions: [
     {
       id: "var",

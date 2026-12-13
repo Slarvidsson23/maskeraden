@@ -8,7 +8,7 @@ import { STORY } from "../lib/taggar.ts";
 import type { CourtBrief, JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
 import { when } from "../lib/templates.ts";
 import { PeopleText, usePeople } from "./Personakter.tsx";
-import { Introductions, RegisterText, useRegister } from "./Registret.tsx";
+import { Introductions, PlaceNote, RegisterText, useRegister } from "./Registret.tsx";
 import { useProfile } from "../lib/moduler.ts";
 import { ArchiveSection, useEnding } from "./Slutet.tsx";
 
@@ -496,6 +496,7 @@ export function StoriesPanel(props: {
               </div>
             )}
             {c.brief && <BriefCard brief={c.brief} />}
+            {giovanni && <PlaceNote note={c.place_note} />}
             <p className="t-prose" style={{ maxWidth: "65ch" }}>
               {giovanni ? (
                 <RegisterText text={c.text} people={register} />

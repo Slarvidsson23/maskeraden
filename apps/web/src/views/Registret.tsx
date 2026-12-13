@@ -83,19 +83,60 @@ export function RegisterText(props: { text: string; people: readonly Kannedom[] 
   );
 }
 
-/** Raderna om första möten och nya insikter, skrivna som en del av scenen. */
-export function Introductions(props: {
-  items: { namn: string; slag: "forsta" | "mer"; text: string }[] | undefined;
-}) {
+type Intro = {
+  namn: string;
+  slag: "forsta" | "mer";
+  text: string;
+  lasningar?: { namn: string; text: string }[];
+};
+
+/**
+ * Personerna i scenen, var och en i en egen ruta: första mötet, det nya rollen förstår och det hon kan läsa i dem
+ * med sina förmågor (feedbacken 13 december, kväll).
+ */
+export function Introductions(props: { items: Intro[] | undefined }) {
   if (!props.items || props.items.length === 0) return null;
   return (
-    <div className="reg-intro" aria-label="Personerna i scenen">
+    <div className="mk-col" style={{ gap: 8 }} aria-label="Personerna i scenen">
       {props.items.map((it) => (
-        <p key={it.namn} className="t-prose">
-          <span className="reg-intro-namn">{it.namn}.</span> {it.text}
-        </p>
+        <aside key={it.namn} className={`lager-ruta lager-person${it.slag === "forsta" ? " forsta" : ""}`}>
+          <div className="lager-rubrik">
+            {it.namn}
+            <span className="lager-slag">
+              {it.slag === "forsta" ? "första mötet" : it.text ? "du förstår mer" : "du ser"}
+            </span>
+          </div>
+          {it.text && <p className="t-prose-small">{it.text}</p>}
+          {(it.lasningar ?? []).map((l) => (
+            <p key={l.namn} className="t-prose-small lager-lasning">
+              <span className="lager-formaga">{l.namn}:</span> {l.text}
+            </p>
+          ))}
+        </aside>
       ))}
     </div>
+  );
+}
+
+/** Platsens ruta: hur den ser ut, luktar och känns, och det rollens förmågor och färdigheter visar. */
+export function PlaceNote(props: {
+  note: { namn: string; text: string; lasningar: { namn: string; text: string }[] } | null | undefined;
+}) {
+  const n = props.note;
+  if (!n) return null;
+  return (
+    <aside className="lager-ruta lager-plats" aria-label={`Platsen: ${n.namn}`}>
+      <div className="lager-rubrik">
+        {n.namn}
+        <span className="lager-slag">platsen</span>
+      </div>
+      <p className="t-prose-small">{n.text}</p>
+      {n.lasningar.map((l) => (
+        <p key={l.namn} className="t-prose-small lager-lasning">
+          <span className="lager-formaga">{l.namn}:</span> {l.text}
+        </p>
+      ))}
+    </aside>
   );
 }
 

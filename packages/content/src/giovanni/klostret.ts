@@ -41,7 +41,7 @@ export const KLOSTRET: Story = {
   type: "personal",
   register: "private",
   area: "jura",
-  themes: ["violence", "torture"],
+  themes: ["violence", "torture", "sexual"],
   hours: 0,
   cooldown: "once",
   requires: [
@@ -464,7 +464,7 @@ export const KLOSTRET: Story = {
     melisande: {
       id: "melisande",
       present: ["Lady Melisande"],
-      text: "Hennes rum är klädda i burgunderröd sammet. Hon häller blod i glas och skålar: ”För kärleken och skönheten!” Hon pratar om hoven i England och Frankrike, om opera, om skvaller. Sedan glider samtalet över i njutning. Var går gränsen mellan njutning och lusta, om det finns en? Utan njutning är livet värdelöst, säger hon, och ingenting är ont i sig, bara uppfattat så. Hon erbjuder musik (luta, harpa, cembalo, viola), poesi av Shakespeare och Donne, vackra ghouler. Sedan kommer Vadislava in med en ung man, en sångare från Basel med händerna bundna, och ger honom till Melisande som en present. Hon ler mot dig på vägen ut, ett leende som säger: nu ska du få se. Melisande ber sångaren sjunga. Han är rädd, men han sjunger, och rösten är vacker. ”Vad tror du änglarna sjunger?” frågar hon dig, och hennes blick går långt bort.",
+      text: "Hennes rum är klädda i burgunderröd sammet, och luften är tung av rökelse och av något sötare under den. Hon häller blod i två glas och skålar för kärlek och skönhet, och hon talar om hoven i Paris och London som om hon hade legat i varenda säng där. Sedan blir rösten lägre. Var går gränsen mellan njutning och lust, frågar hon, och svarar själv att det inte finns någon; det är bara de rädda som drar gränser. Hon erbjuder musik, poesi och två ghouler som står nakna vid väggen och väntar på en blick. Sedan kommer Vadislava in med en ung sångare från Basel. Hans händer är bundna och han har gråtit. Hon ger honom till Melisande som man ger en flaska vin. Melisande stryker honom över kinden, länge, och ber honom sjunga. Han är rädd, men han sjunger, och rösten är vacker. ”Vad tror du änglarna sjunger?” frågar hon dig, utan att släppa honom med blicken.",
       choices: [
         {
           id: "stoppa",
