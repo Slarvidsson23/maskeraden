@@ -1,0 +1,96 @@
+/**
+ * Startsidan: spelaren väljer spel och spelomgång. Vinterhamn och Giovannikrönikan har egna rollpersoner, och varje
+ * rollperson har sin egen krönika. Högst tre pågående spelomgångar per spel.
+ */
+import { CLANS, type ClanId } from "@maskeraden/rules-engine";
+import { GAMES, type GameId, gameOf, ROUNDS_PER_GAME } from "../lib/spel.ts";
+import type { MyCharacter } from "../lib/session.ts";
+
+/** Vad rollpersonen är, i en rad: klanen, eller att hon fortfarande är människa. */
+export function whatLine(c: MyCharacter): string {
+  const clan = c.true_clan && c.true_clan in CLANS ? CLANS[c.true_clan as ClanId].name : null;
+  if (c.kind === "mortal_pc") return "Människa";
+  return clan ? `Vampyr, ${clan}` : "Vampyr";
+}
+
+export function Startsida(props: {
+  characters: MyCharacter[];
+  onPlay: (id: string) => void;
+  onNew: (game: GameId) => void;
+}) {
+  const active = props.characters.filter((c) => c.status === "active");
+  return (
+    <main className="page" id="sidan">
+      <div className="overline">Maskeraden</div>
+      <h1 className="t-display-l" style={{ margin: "6px 0 20px" }}>
+        Vad vill du spela?
+      </h1>
+      <div className="mk-col" style={{ gap: 24, maxWidth: "72ch" }}>
+        {GAMES.map((g) => {
+          const mine = active.filter((c) => gameOf(c) === g.id);
+          const full = mine.length >= ROUNDS_PER_GAME;
+          return (
+            <section
+              key={g.id}
+              className="mk-card mk-col edge accent-brass"
+              style={{ gap: 10 }}
+              aria-labelledby={`spel-${g.id}`}
+            >
+              <div className="overline">{g.tagline}</div>
+              <h2 id={`spel-${g.id}`} className="t-display-m" style={{ margin: 0 }}>
+                {g.title}
+              </h2>
+              <p className="t-prose-small" style={{ margin: 0 }}>
+                {g.text}
+              </p>
+              {mine.length > 0 && (
+                <ul
+                  style={{ listStyle: "none", padding: 0, margin: 0 }}
+                  aria-label={`Dina spelomgångar i ${g.title}`}
+                >
+                  {mine.map((c) => {
+                    const name =
+                      (c.persona.find((p) => p.is_primary) ?? c.persona[0])?.display_name ?? "Namnlös";
+                    return (
+                      <li
+                        key={c.id}
+                        className="mk-row"
+                        style={{ justifyContent: "space-between", gap: 12, padding: "6px 0" }}
+                      >
+                        <div>
+                          <div className="t-body">{name}</div>
+                          <div className="t-ui-caption">
+                            {whatLine(c)} · {c.chronicle?.name ?? g.title}
+                          </div>
+                        </div>
+                        <button type="button" className="btn btn-primary" onClick={() => props.onPlay(c.id)}>
+                          Fortsätt
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <div>
+                <button
+                  type="button"
+                  className="btn btn-quiet"
+                  disabled={full}
+                  onClick={() => props.onNew(g.id)}
+                >
+                  {g.newLabel}
+                </button>
+                {full && (
+                  <p className="t-ui-caption" style={{ margin: "6px 0 0" }}>
+                    Du har {ROUNDS_PER_GAME} pågående spelomgångar här. Avsluta en med Börja om innan du
+                    börjar en ny.
+                  </p>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </main>
+  );
+}

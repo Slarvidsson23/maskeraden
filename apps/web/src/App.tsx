@@ -70,6 +70,9 @@ import { useCityKnowledge, useOpenings, useSeason } from "./lib/staden.ts";
 import { CourtView } from "./views/CourtView.tsx";
 import { StaffView } from "./views/StaffView.tsx";
 import { CreatorView, GuestStart } from "./views/CreatorView.tsx";
+import { GiovanniStart } from "./views/GiovanniStart.tsx";
+import { Startsida } from "./views/Startsida.tsx";
+import { gameOf, type GameId, rememberCharacter, rememberedCharacter } from "./lib/spel.ts";
 import { HuntPanel } from "./views/HuntPanel.tsx";
 import { HavenView } from "./views/HavenView.tsx";
 import { RorelserView } from "./views/RorelserView.tsx";
@@ -142,7 +145,27 @@ function Game(props: { session: SessionState }) {
   const [contactsTab, setContactsTab] = useState<"people" | "factions" | "clans">("people");
   const [courtTab, setCourtTab] = useState<"court" | "standing" | "boons" | "domains" | "sheriff">("court");
 
-  const active = characters?.find((c) => c.status === "active") ?? null;
+  // Startsidan (13 december): spelaren väljer spel och spelomgång. Valet sparas, så att omladdning hamnar rätt.
+  const [chosen, setChosenRaw] = useState<string | null>(() => rememberedCharacter());
+  const choose = useCallback((id: string | null) => {
+    rememberCharacter(id);
+    setChosenRaw(id);
+  }, []);
+  // En ny spelomgång i ett spel: skaparen visas, och den nya rollpersonen väljs när den finns.
+  const [newGame, setNewGame] = useState<GameId | null>(null);
+  const [pendingGame, setPendingGame] = useState<GameId | null>(null);
+  useEffect(() => {
+    if (!characters) return;
+    const live = characters.filter((c) => c.status === "active");
+    if (pendingGame) {
+      const newest = live.filter((c) => gameOf(c) === pendingGame).at(-1);
+      if (newest) {
+        choose(newest.id);
+        setPendingGame(null);
+      }
+    } else if (!chosen && live.length === 1 && account?.is_guest) choose(live[0]!.id);
+  }, [characters, pendingGame, chosen, choose, account?.is_guest]);
+  const active = characters?.find((c) => c.id === chosen && c.status === "active") ?? null;
   const publicPlaces = usePlaces(signedIn ? supabase : null, active?.chronicle_id ?? null);
   const [pilotTick, setPilotTick] = useState(0);
   const privatePlaces = usePrivatePlaces(signedIn ? supabase : null, active?.id ?? null, pilotTick);
@@ -389,22 +412,54 @@ function Game(props: { session: SessionState }) {
       <GuestStart
         client={supabase}
         onCreated={(name) => {
+          setPendingGame("vinterhamn");
           reloadCharacters();
           setView("tonight");
           setToast({ key: Date.now(), text: `${name} är redo. Första natten börjar i en ny stad.` });
         }}
       />
     );
-  if (creating || (characters.length === 0 && !error))
+  if (newGame === "giovanni")
+    return (
+      <main className="page">
+        <GiovanniStart
+          client={supabase}
+          limits={{}}
+          onCreated={() => {
+            setNewGame(null);
+            setPendingGame("giovanni");
+            reloadCharacters();
+            setView("tonight");
+          }}
+          onCancel={() => setNewGame(null)}
+        />
+      </main>
+    );
+  if (creating || newGame === "vinterhamn")
     return (
       <CreatorView
         client={supabase}
         onCreated={() => {
           setCreating(false);
+          setNewGame(null);
+          setPendingGame("vinterhamn");
           reloadCharacters();
           // Första vyn efter rollskapandet är I natt, där nästa drag står överst.
           setView("tonight");
         }}
+      />
+    );
+
+  // Ingen vald rollperson: startsidan, där spelaren väljer spel och spelomgång.
+  if (!active && !error && !pendingGame)
+    return (
+      <Startsida
+        characters={characters}
+        onPlay={(id) => {
+          choose(id);
+          setView("tonight");
+        }}
+        onNew={(g) => setNewGame(g)}
       />
     );
 
@@ -1120,6 +1175,7 @@ function Game(props: { session: SessionState }) {
           view={view}
           onNavigate={setView}
           onSignOut={() => void client.auth.signOut()}
+          onHome={() => choose(null)}
           nightProgress={nightProgress(new Date())}
           hoursLeft={active ? (night?.hours_left ?? null) : null}
           hoursMax={active ? (night?.hours_max ?? null) : null}

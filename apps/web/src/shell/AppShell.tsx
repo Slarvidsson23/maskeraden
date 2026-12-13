@@ -79,6 +79,8 @@ export function AppShell(props: {
   view: ViewId;
   onNavigate: (v: ViewId) => void;
   onSignOut: () => void;
+  /** Till startsidan, där spelaren väljer spel och spelomgång. */
+  onHome?: () => void;
   /** Andel av natten som gått, 0–1. */
   nightProgress: number;
   /** Nattens timmar som är kvar. */
@@ -241,6 +243,11 @@ export function AppShell(props: {
         {props.onBug && (
           <button type="button" className="btn btn-quiet" onClick={props.onBug}>
             Rapportera ett fel
+          </button>
+        )}
+        {props.onHome && (
+          <button type="button" className="btn btn-quiet" onClick={props.onHome}>
+            Startsidan
           </button>
         )}
         <button type="button" className="btn btn-quiet" onClick={props.onSignOut}>

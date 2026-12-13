@@ -13,7 +13,8 @@ export const Q = {
   myCharacters:
     "id, chronicle_id, kind, status, true_clan, true_generation, court_standing, age_tier, concept, ambition, tie_name, tie_relation, tie_state, vows_chosen_at, " +
     "persona!persona_character_id_fkey (id, display_name, epithet, is_primary), " +
-    "character_sheet (disciplines, blood_cur, willpower_cur, willpower_perm, humanity, xp_unspent)",
+    "character_sheet (disciplines, blood_cur, willpower_cur, willpower_perm, humanity, xp_unspent), " +
+    "chronicle:chronicle_id (era, name), created_at",
   sheet:
     "attributes, abilities, disciplines, backgrounds, virtues, humanity, willpower_perm, willpower_cur, " +
     "blood_cur, nature, demeanor, xp_unspent, health_bashing, health_lethal, health_agg",

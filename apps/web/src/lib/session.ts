@@ -47,6 +47,9 @@ export interface MyCharacter {
   /** När löftena från första natten gavs. Saknas: inte gjort än. */
   vows_chosen_at?: string | null;
   persona: { id: string; display_name: string; epithet: string | null; is_primary: boolean }[];
+  /** Krönikans epok och namn: avgör vilket spel rollpersonen hör till (startsidan). */
+  chronicle?: { era: string | null; name: string } | null;
+  created_at?: string;
   character_sheet: {
     disciplines: Record<string, number>;
     blood_cur: number;

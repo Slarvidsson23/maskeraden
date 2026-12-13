@@ -1,0 +1,61 @@
+/**
+ * Spelen på startsidan. Varje rollperson har sin egen krönika, och krönikans epok avgör vilket spel det är: nutid
+ * är Vinterhamn, äldre epoker är Giovannikrönikan. Samma regel står i databasen (game_of).
+ */
+import type { MyCharacter } from "./session.ts";
+
+export type GameId = "vinterhamn" | "giovanni";
+
+export interface GameInfo {
+  id: GameId;
+  title: string;
+  tagline: string;
+  text: string;
+  /** Knappen för en ny spelomgång. */
+  newLabel: string;
+}
+
+export const GAMES: readonly GameInfo[] = [
+  {
+    id: "vinterhamn",
+    title: "Vinterhamn",
+    tagline: "En hamnstad i nutid",
+    text: "En ny vampyr kommer till en stad där hovet redan har bestämt sig om nästan allt. Sju nätter till hovet sammanträder.",
+    newLabel: "Ny rollperson i Vinterhamn",
+  },
+  {
+    id: "giovanni",
+    title: "Giovannikrönikan",
+    tagline: "En krönika i fyra delar, 1444–1999",
+    text: "Du bjuds på middag i Karpaterna 1444 och blir middagen. Det du väljer följer med genom fem hundra år.",
+    newLabel: "Ny spelomgång",
+  },
+];
+
+/** Vilket spel rollpersonen hör till. */
+export function gameOf(c: Pick<MyCharacter, "chronicle">): GameId {
+  return (c.chronicle?.era ?? "nutid") === "nutid" ? "vinterhamn" : "giovanni";
+}
+
+/** Högst tre pågående spelomgångar per spel (samma gräns som create_character). */
+export const ROUNDS_PER_GAME = 3;
+
+const KEY = "maskeraden.rollperson";
+
+/** Rollpersonen spelaren valde senast på startsidan, om den finns. */
+export function rememberedCharacter(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function rememberCharacter(id: string | null): void {
+  try {
+    if (id) localStorage.setItem(KEY, id);
+    else localStorage.removeItem(KEY);
+  } catch {
+    // Utan lagring väljer spelaren på startsidan varje gång.
+  }
+}

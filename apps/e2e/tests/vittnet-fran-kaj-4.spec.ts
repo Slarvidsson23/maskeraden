@@ -90,6 +90,9 @@ async function play(browser: Browser, pages: [string, Page][]) {
     await pAda.getByLabel(/Jag följer uppförandekoden/).check();
     await pAda.getByRole("button", { name: "Fortsätt", exact: true }).click();
 
+    // Startsidan: Ada väljer Vinterhamn och en ny rollperson där.
+    await expect(pAda.getByRole("heading", { name: "Vad vill du spela?" })).toBeVisible();
+    await pAda.getByRole("button", { name: "Ny rollperson i Vinterhamn" }).click();
     await expect(pAda.getByText("Rollskaparen")).toBeVisible();
     await a11y(pAda, "Rollskaparen", issues);
     await pAda

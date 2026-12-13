@@ -110,7 +110,23 @@ export async function openAs(
   const page = await context.newPage();
   if (before) await before(page);
   await page.goto("/");
+  await pastStartPage(page);
   return page;
+}
+
+/**
+ * Startsidan (13 december): spelaren väljer spel och spelomgång. Har kontot en rollperson fortsätter provet med
+ * den; annars står startsidan kvar, och provet väljer själv vad det skapar.
+ */
+export async function pastStartPage(page: Page) {
+  const start = page.getByRole("heading", { name: "Vad vill du spela?" });
+  const game = page.getByRole("navigation", { name: "Bokens delar" });
+  const onboarding = page.getByRole("heading", { name: "Välkommen till Vinterhamn", exact: true });
+  await start.or(game).or(onboarding).first().waitFor({ timeout: 30_000 });
+  if (await start.isVisible()) {
+    const go = page.getByRole("button", { name: "Fortsätt" });
+    if ((await go.count()) > 0) await go.first().click();
+  }
 }
 
 /** Svara på nästa window.prompt (eller godkänn nästa alert) på sidan. */

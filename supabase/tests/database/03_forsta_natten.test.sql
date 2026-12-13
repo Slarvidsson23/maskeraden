@@ -1,6 +1,6 @@
 -- Första natten: onboarding, rollskapande, scener, viskningar, presentation, Disciplines och svarsfönster.
 begin;
-select plan(36);
+select plan(37);
 
 insert into public.chronicle (id, slug, name) values ('00000000-0000-7000-8000-0000000000c9', 'test9', 'Test');
 insert into public.place (id, chronicle_id, slug, name, kind, is_elysium, mood)
@@ -55,12 +55,14 @@ select is((select blood_cur from public.character_sheet where character_id = (se
 select is((select consequence_level from public.character where id = (select v from ids where k = 'a')),
   1::smallint, 'nykomlingsskydd: konsekvensnivå 1');
 
--- Högst två vampyrer per konto.
+-- Högst tre spelomgångar per spel (startsidan).
 select lives_ok($$select public.create_character('00000000-0000-0000-0000-0000000000a9', '00000000-0000-7000-8000-0000000000c9',
                                                  pg_temp.draft('Andra', 'x'))$$, 'en andra vampyr går');
+select lives_ok($$select public.create_character('00000000-0000-0000-0000-0000000000a9', '00000000-0000-7000-8000-0000000000c9',
+                                                 pg_temp.draft('Tredje', 'x'))$$, 'en tredje går');
 select throws_ok($$select public.create_character('00000000-0000-0000-0000-0000000000a9', '00000000-0000-7000-8000-0000000000c9',
-                                                  pg_temp.draft('Tredje', 'x'))$$,
-  'P0001', 'CHARACTER_LIMIT', 'en tredje nekas');
+                                                  pg_temp.draft('Fjärde', 'x'))$$,
+  'P0001', 'CHARACTER_LIMIT', 'en fjärde i samma spel nekas');
 
 -- Tre rollpersoner går in i museet.
 insert into ids values ('s', public.join_scene((select v from ids where k = 'a'), '00000000-0000-7000-8000-0000000000f1'));
@@ -70,7 +72,8 @@ select public.join_scene((select v from ids where k = 'd'), '00000000-0000-7000-
 
 select throws_ok(
   $$select public.join_scene((select id from public.character where account_id = '00000000-0000-0000-0000-0000000000a9'
-                                and id <> (select v from ids where k = 'a')), '00000000-0000-7000-8000-0000000000f1')$$,
+                                and id <> (select v from ids where k = 'a') order by created_at limit 1),
+                             '00000000-0000-7000-8000-0000000000f1')$$,
   'P0001', 'SAME_ACCOUNT_IN_SCENE', 'två rollpersoner från samma konto får inte vara i samma scen');
 
 -- A såg B komma in. B:s namn är okänt för A: beskrivningen visas.

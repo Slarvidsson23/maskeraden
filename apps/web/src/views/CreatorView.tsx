@@ -34,7 +34,6 @@ import { callFn } from "../lib/api.ts";
 import { SasongNoll } from "./SasongNoll.tsx";
 import { rpc } from "../lib/rpc.ts";
 import { Term } from "../shell/Term.tsx";
-import { GiovanniStart } from "./GiovanniStart.tsx";
 
 const STEPS = [
   "Koncept och klan",
@@ -136,8 +135,6 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
   const [gender, setGender] = useState<Gender>("kvinna");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Giovannikrönikan, del I (G4): en egen ingång bredvid Säsong noll.
-  const [giovanni, setGiovanni] = useState(false);
   const [zero, setZero] = useState(() => {
     try {
       return !!localStorage.getItem("sasong-noll");
@@ -204,18 +201,6 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
 
   const personaReady = name.trim().length >= 2 && shortDesc.trim().length >= 3;
 
-  if (giovanni)
-    return (
-      <main className="page">
-        <GiovanniStart
-          client={client}
-          limits={limits}
-          onCreated={onCreated}
-          onCancel={() => setGiovanni(false)}
-        />
-      </main>
-    );
-
   if (zero)
     return (
       <main className="page">
@@ -277,21 +262,6 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
             <div>
               <button className="btn btn-primary" onClick={() => setZero(true)}>
                 Börja Säsong noll
-              </button>
-            </div>
-          </article>
-          <article className="mk-card mk-col" style={{ gap: 6 }} aria-labelledby="giovanni-kort">
-            <div className="overline">Giovannikrönikan</div>
-            <h2 id="giovanni-kort" className="t-ui-heading" style={{ margin: 0 }}>
-              En inbjudan till middag, Karpaterna 1444
-            </h2>
-            <p className="t-prose-small" style={{ margin: 0, maxWidth: "65ch" }}>
-              Första delen av en krönika i fyra delar. Du börjar som människa, i en egen krönika, långt från
-              Vinterhamn.
-            </p>
-            <div>
-              <button className="btn btn-quiet" onClick={() => setGiovanni(true)}>
-                Öppna inbjudan
               </button>
             </div>
           </article>
