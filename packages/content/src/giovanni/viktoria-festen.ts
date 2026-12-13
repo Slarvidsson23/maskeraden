@@ -116,6 +116,31 @@ export const FESTEN: Story = {
           },
         },
         {
+          id: "beviset",
+          label: "Lägg papperen från bryggeriet på bordet, mellan greven och Kammarherren.",
+          intent: "Låta beviset tala, inför alla, så att ingen av dem kan låtsas.",
+          audience: "public",
+          requires: [
+            {
+              type: "any",
+              of: [
+                { type: "item", key: "kopehandlingen" },
+                { type: "item", key: "andra-huvudboken" },
+              ],
+            },
+          ],
+          outcomes: {
+            auto: {
+              next: "spoket",
+              text: "Valerius läser. Greven läser inte; han vet vad det står. Marcus Giovannis namn, kyrkans mark, och ett hus i Nottingham Dale som någon har betalat med Dunsirns pengar. Det blir tyst vid bordet. Greven reser sig, bugar sig för Kammarherren, och går ut med sina barn utan att ha druckit. Ingen av dem behöver säga vad det betyder.",
+              effects: [
+                { type: "flag", key: "viktoria.dunlop-avslojad", value: true },
+                { type: "legacy", key: "giovanni-3:visade-bryggeriets-papper" },
+              ],
+            },
+          },
+        },
+        {
           id: "aura",
           label: "Läs grevens aura medan han talar.",
           intent: "Se vad han döljer bakom artigheten.",

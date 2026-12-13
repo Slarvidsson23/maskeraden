@@ -880,6 +880,10 @@ export const KLOSTRET: Story = {
       text: "En halvtimme senare i biblioteket. Mateusz knackar och går in först. ”Min fru, enligt överenskommelsen.” Han kliver åt sidan. Vid bordet sitter en smal ung kvinna i en enkel svart Tudorklänning, med långt rött hår uppsatt från ansiktet. Hon tittar upp, orolig. Hon presenterar sig som Marianna och frågar vad du vill henne. När du nämner Giovanni knyter hon händerna så hårt att det blöder.",
       variants: [
         {
+          when: [{ type: "legacy", key: "giovanni-1:drog-marianna-ur-stromen" }],
+          text: "En halvtimme senare i biblioteket. Mateusz knackar och går in först. ”Min fru, enligt överenskommelsen.” Han kliver åt sidan. Vid bordet sitter en smal ung kvinna i en enkel svart Tudorklänning, med långt rött hår uppsatt från ansiktet. Det är Marianna. Hon reser sig långsamt när hon ser dig. Hon har inte glömt vem som drog henne ur strömmen i trädgården och släppte det andra för hennes skull. Hon frågar ingenting om Giovanni. Hon frågar vad du behöver.",
+        },
+        {
           when: [{ type: "legacy", key: "giovanni-1:sag-marianna" }],
           text: "En halvtimme senare i biblioteket. Mateusz knackar och går in först. ”Min fru, enligt överenskommelsen.” Han kliver åt sidan. Vid bordet sitter en smal ung kvinna i en enkel svart Tudorklänning, med långt rött hår uppsatt från ansiktet. Det är Marianna. Hon känner igen dig i samma ögonblick och rycker tillbaka. ”Du?!” Hon tror att du har kommit för att dra henne tillbaka till Giovanni.",
         },

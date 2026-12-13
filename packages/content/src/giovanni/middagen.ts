@@ -1531,7 +1531,14 @@ export const MIDDAGEN: Story = {
               text: "Du har den innanför kläderna när de första kommer ner i trappan. De tar dig, men de letar inte där de borde. Giovannis vapen i mässing, med vaxet ännu kvar i skårorna. Det var de som höll i den här middagen, och det kan du bevisa.",
               effects: [
                 ...guestFates(false),
-                { type: "item", key: "giovannis-sigill", name: "Giovannis sigillstamp", description: "En sigillstamp i mässing med Giovannis vapen, tappad i källaren under middagen.", state: "dormant" },
+                {
+                  type: "item",
+                  key: "giovannis-sigill",
+                  name: "Giovannis sigillstamp",
+                  description:
+                    "En sigillstamp i mässing med Giovannis vapen, tappad i källaren under middagen.",
+                  state: "dormant",
+                },
                 { type: "legacy", key: "giovanni-1:tog-sigillet" },
                 { type: "flag", key: "karpaterna.anfallet", value: true },
                 { type: "condition", kind: "chained", by: "Hardestadts män" },

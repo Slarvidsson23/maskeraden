@@ -40,6 +40,18 @@ export const ANFALLET: Story = {
       ],
       notices: [
         {
+          when: [{ type: "flag", key: "viktoria.marcel-kalla" }],
+          text: "Det du lovade Marcel i Paris har gett dig det Valerius saknar: platsen. Agar Town. Flocken samlas där i natt, och de unga från Paris med dem.",
+        },
+        {
+          when: [{ type: "flag", key: "viktoria.marcel-protokoll" }],
+          text: "Violettas protokoll ligger i din rock. Agar Town står i det, med Marcels ord. Han är aska nu.",
+        },
+        {
+          when: [{ type: "flag", key: "viktoria.marcel-tvingad" }],
+          text: "Det Marcel sa när din vilja höll honom är sant: Agar Town. Han är aska nu, och det var inte han som valde att säga det.",
+        },
+        {
           when: [{ type: "flag", key: "viktoria.marcel" }],
           text: "Marcel kommer till dig i skymningen. Han har hört var de samlas, från de unga som var med i Paris. Agar Town, säger han, och han ser ut som om han vill följa med och slå ihjäl någon.",
         },
@@ -92,6 +104,10 @@ export const ANFALLET: Story = {
       present: ["Catherine Baker"],
       text: "Huset i Nottingham Dale är nybyggt, på kyrkans gamla mark, av virke som köptes i mängder ingen förklarade. Vakterna är ghouler och slåss därefter. Inne i fållorna står människor som har hållits som boskap, för svaga för att springa. Det är Giovanni som har byggt det här åt Sabbat, som deras bidrag till anfallet. Andarna som vaktar huset flyr när du kommer in.",
       variants: [
+        {
+          when: [{ type: "flag", key: "viktoria.catherine-skyddad" }],
+          text: "Huset i Nottingham Dale är nybyggt, på kyrkans gamla mark, av virke som köptes i mängder som stod i Catherine Bakers andra bok. Hon står vid hörnet när du kommer, i sin grå klänning, med en lykta. Hon kom för att se det med egna ögon, säger hon, och för att visa dig bakdörren. Vakterna är ghouler. Inne i fållorna står människor som har hållits som boskap, för svaga för att springa. Andarna som vaktar huset flyr när du kommer in.",
+        },
         {
           when: [{ type: "flag", key: "viktoria.catherine" }],
           text: "Huset i Nottingham Dale är nybyggt, på kyrkans gamla mark. Vakterna är ghouler och slåss därefter. Inne i fållorna står människor som har hållits som boskap, för svaga för att springa, och bland dem står Catherine Baker i sin grå klänning med svart kant. Hon förstod för mycket av siffrorna och gick hit för att se själv. Hon ser på dig och känner igen dig från kontoret. Det är Giovanni som har byggt det här åt Sabbat. Andarna som vaktar huset flyr när du kommer in.",

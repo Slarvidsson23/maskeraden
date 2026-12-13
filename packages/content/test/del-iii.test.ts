@@ -239,8 +239,15 @@ describe("del III från London 1848 till Lasarus grav", () => {
         run.sekt === "giovanni-3:sekt-camarilla"
           ? ["justitiarien", "kammarherren"]
           : ["viskgalleriet", "rattslottet"];
-      expect(run.order).toEqual([...start, "bryggeriet", "festen", "anfallet", "kryptan", ...BOK_TVA]);
+      // Den som vägrar Eldhovet och tar kyrkans bakdörr går direkt till graven.
+      const bok2 = run.order.includes("eldhovet") ? BOK_TVA : BOK_TVA.filter((x) => x !== "eldhovet");
+      expect(run.order).toEqual([...start, "bryggeriet", "festen", "anfallet", "kryptan", ...bok2]);
     }
+  });
+
+  it("en del vägar går förbi Eldhovet genom kyrkans bakdörr, andra genom hovet", () => {
+    expect(runs.some((r) => !r.order.includes("eldhovet"))).toBe(true);
+    expect(runs.some((r) => r.order.includes("eldhovet"))).toBe(true);
   });
 
   it("varje väg slutar med förseglat arv för del III", () => {
