@@ -64,7 +64,19 @@ export function besoktaNoder(run: KordaBerattelse): string[] {
 }
 
 /** Personerna i en nod: de som står där och de som nämns i nodens text eller i någon av dess varianter. */
+const NOD_CACHE = new Map<string, Person[]>();
+
 export function personerINod(story: Story, nodeId: string): Person[] {
+  // Svaret beror bara på berättelsen och noden, så det räknas en gång per process (svarstiderna, granskningen).
+  const key = `${story.id}@${story.version}/${nodeId}`;
+  const hit = NOD_CACHE.get(key);
+  if (hit) return hit;
+  const res = personerINodOcachad(story, nodeId);
+  NOD_CACHE.set(key, res);
+  return res;
+}
+
+function personerINodOcachad(story: Story, nodeId: string): Person[] {
   const node = story.nodes[nodeId];
   const tid = tidFor(story.id);
   if (!node || !tid) return [];
