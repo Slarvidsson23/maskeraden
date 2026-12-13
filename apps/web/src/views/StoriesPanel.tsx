@@ -346,7 +346,8 @@ export function StoriesPanel(props: {
     }
     setFinale(false);
   }
-  const resultCard = (echo || notes.length > 0 || afterLine) && (
+  // Sista sidan har alltid ett kort, också när det sista valet saknar text: adressen (slut-<id>) pekar på det.
+  const resultCard = (echo || notes.length > 0 || afterLine || (finale && finaleId)) && (
     <div
       ref={result}
       id={finale && finaleId ? `slut-${finaleId}` : undefined}

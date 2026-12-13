@@ -316,6 +316,7 @@ export const OVERFARTEN: Story = {
           outcomes: {
             auto: {
               next: "END",
+              text: "Rosewood ligger vid Piazza, rent och osmyckat. Dörren står öppen, fast det är mitt i natten.",
               effects: [
                 { type: "flag", key: "europa.akt3-london", value: true },
                 {

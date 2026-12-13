@@ -254,6 +254,7 @@ export const LONDON: Story = {
           outcomes: {
             auto: {
               next: "END",
+              text: "Skådespelaren med nyckeln släpper in dig genom scendörren. Violetta ser upp från ett brev, och hennes leende kommer en sekund för sent.",
               effects: [{ type: "flag", key: "europa.akt3-finalen", value: true }, { type: "release" }],
             },
           },
