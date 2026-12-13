@@ -8,13 +8,21 @@ import {
   ERAS,
   eraAbilities,
   eraOf,
+  ESTATE_LABEL,
+  ESTATES,
+  extraLanguageSlots,
+  languageProblems,
+  literacyFor,
+  meets,
   MODULE_KEYS,
   moduleOn,
   modulesFor,
   type Story,
+  type StoryContext,
   storyEraProblems,
   TRAIT_LABEL,
   TRAIT_V20,
+  viewNode,
 } from "../src/index.ts";
 
 describe("epoker", () => {
@@ -113,5 +121,70 @@ describe("berättelser per epok", () => {
     );
     expect(storyEraProblems(s, "1444")).toHaveLength(1);
     expect(storyEraProblems(s, "1666")).toEqual([]);
+  });
+});
+
+describe("språk, läskunnighet och stånd", () => {
+  const ctx = (extra: Partial<StoryContext>): StoryContext =>
+    ({ sheet: {}, clan: "", selfControl: 3, flags: {}, ...extra }) as unknown as StoryContext;
+
+  it("villkoret language läser rollens språk", () => {
+    const c = { type: "language", lang: "italienska" } as const;
+    expect(meets(ctx({ languages: ["ungerska", "italienska"] }), c)).toBe(true);
+    expect(meets(ctx({ languages: ["svenska"] }), c)).toBe(false);
+    expect(meets(ctx({}), c)).toBe(false);
+  });
+
+  it("den som inte vet om sin läskunnighet kan läsa, som i nutid; ståndet kräver ett stånd", () => {
+    expect(meets(ctx({}), { type: "literate" })).toBe(true);
+    expect(meets(ctx({ literate: false }), { type: "literate" })).toBe(false);
+    expect(meets(ctx({ literate: false }), { type: "literate", value: false })).toBe(true);
+    expect(meets(ctx({ estate: "adel" }), { type: "estate", estates: ["adel", "prast"] })).toBe(true);
+    expect(meets(ctx({ estate: null }), { type: "estate", estates: ["adel"] })).toBe(false);
+  });
+
+  it("Språk 1 ger läskunnighet på modersmålet och varje punkt därefter ett språk; i nutid kan alla läsa", () => {
+    expect(literacyFor("nutid", 0)).toBe(true);
+    expect(literacyFor("1444", 0)).toBe(false);
+    expect(literacyFor("1444", 1)).toBe(true);
+    expect(extraLanguageSlots("1444", 1)).toBe(0);
+    expect(extraLanguageSlots("1444", 3)).toBe(2);
+    expect(languageProblems("1444", 3, ["italienska", "latin", "ungerska"])).toEqual([]);
+    expect(languageProblems("1444", 1, ["italienska", "latin"])).toHaveLength(1);
+    expect(languageProblems("1444", 2, ["latin", "latin"])).toContain("Samma språk två gånger.");
+    expect(languageProblems("nutid", 0, ["svenska", "engelska", "tyska"])).toEqual([]);
+    expect(languageProblems("1444", 2, [])).toContain("Rollen behöver ett modersmål.");
+  });
+
+  it("ett låst val förklarar språkkravet på svenska", () => {
+    const s = {
+      id: "lapp",
+      title: "Lappen",
+      entry: "a",
+      nodes: {
+        a: {
+          text: "",
+          choices: [
+            {
+              id: "läs",
+              label: "Läs lappen",
+              showWhenUnavailable: true,
+              requires: [{ type: "language", lang: "italienska" }],
+              outcomes: { success: { text: "", next: null } },
+            },
+          ],
+        },
+      },
+    } as unknown as Story;
+    const view = viewNode(
+      s,
+      "a",
+      ctx({ languages: ["svenska"], sheet: { attributes: {}, abilities: {}, disciplines: {} } as never }),
+    );
+    expect(view?.choices[0]?.locked).toBe("Kräver att du talar italienska.");
+  });
+
+  it("ståndets namn finns för alla stånd", () => {
+    for (const e of ESTATES) expect(ESTATE_LABEL[e]).toBeTruthy();
   });
 });

@@ -7,11 +7,12 @@
  * en levande budget medan spelaren klickar.
  */
 import type { AbilityGroup, AttributeGroup, Background, ClanId, Virtue } from "./catalog.ts";
-import { ABILITY_GROUPS, ARCHETYPES, ATTRIBUTE_GROUPS, BACKGROUNDS, CLANS, VIRTUES } from "./catalog.ts";
+import { ARCHETYPES, ATTRIBUTE_GROUPS, BACKGROUNDS, CLANS, VIRTUES } from "./catalog.ts";
 import { generationLimits } from "./generation.ts";
 import { evaluateMerits } from "./merits.ts";
 import type { Attribute, Discipline } from "./sheet.ts";
 import { ATTRIBUTES } from "./sheet.ts";
+import { ERAS, type EraId } from "./epok.ts";
 
 export interface CreationRules {
   /** Högsta fas vars klaner är spelbara. Piloten är fas 1. */
@@ -21,6 +22,8 @@ export interface CreationRules {
   freebies: number;
   /** Högsta värde i Background Generation vid start. */
   maxGenerationBackground: number;
+  /** Krönikans epok: vilka förmågor formuläret har. Saknas den gäller nutid (Vinterhamn). */
+  era?: EraId;
 }
 
 export const DEFAULT_CREATION_RULES: CreationRules = { phase: 1, freebies: 15, maxGenerationBackground: 2 };
@@ -157,10 +160,11 @@ export function validateCreation(
   }
   const attr = bestAssignment(["physical", "social", "mental"] as const, [7, 5, 3], attrUsed, 0);
 
-  /* Abilities: 13/9/5, högst 3 före freebies. */
+  /* Abilities: 13/9/5, högst 3 före freebies. Förmågorna är epokens (epok.ts). */
+  const groups = ERAS[rules.era ?? "nutid"].abilities;
   const abUsed = {} as Record<AbilityGroup, number>;
   let abForced = 0;
-  for (const [g, keys] of Object.entries(ABILITY_GROUPS) as [AbilityGroup, readonly string[]][]) {
+  for (const [g, keys] of Object.entries(groups) as [AbilityGroup, readonly string[]][]) {
     abUsed[g] = 0;
     for (const a of keys) {
       const v = int(draft.abilities[a]);
@@ -170,8 +174,8 @@ export function validateCreation(
     }
   }
   for (const k of Object.keys(draft.abilities))
-    if (!Object.values(ABILITY_GROUPS).some((l) => (l as readonly string[]).includes(k)))
-      issue(`abilities.${k}`, "Okänd Ability.");
+    if (!Object.values(groups).some((l) => (l as readonly string[]).includes(k)))
+      issue(`abilities.${k}`, "Okänd Ability, eller en som inte finns i den här tiden.");
   const ab = bestAssignment(["talents", "skills", "knowledges"] as const, [13, 9, 5], abUsed, abForced);
 
   /* Disciplines: 3 punkter i klanens Disciplines. */
@@ -501,7 +505,7 @@ function distribute(
 }
 
 /** En giltig rollperson för ett koncept och en klan, utan freebies. Spelaren justerar efteråt. */
-export function quickstart(conceptId: string, clanId: ClanId): CreationDraft {
+export function quickstart(conceptId: string, clanId: ClanId, era: EraId = "nutid"): CreationDraft {
   const c = CONCEPTS.find((x) => x.id === conceptId) ?? CONCEPTS[0]!;
   const clan = CLANS[clanId];
   const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, 1])) as Record<Attribute, number>;
@@ -518,7 +522,7 @@ export function quickstart(conceptId: string, clanId: ClanId): CreationDraft {
   const abilities: Record<string, number> = {};
   const abBudgets = [13, 9, 5];
   c.abilityOrder.forEach((g, i) => {
-    const keys = ABILITY_GROUPS[g] as readonly string[];
+    const keys = ERAS[era].abilities[g];
     const dist = distribute(abBudgets[i]!, c.favoredAbilities, keys, 3, 0);
     for (const k of keys) if (dist[k]! > 0) abilities[k] = dist[k]!;
   });

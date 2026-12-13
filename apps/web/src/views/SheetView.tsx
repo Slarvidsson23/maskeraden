@@ -1,12 +1,13 @@
 import { Overtygelser } from "./Overtygelser.tsx";
 import {
-  ABILITY_GROUPS,
+  abilityName,
   ARCHETYPE_LABEL,
   ARCHETYPES,
   ATTRIBUTE_GROUPS,
   BLOOD_HELP,
   CLANS,
   DISCIPLINE_HELP,
+  ERAS,
   disciplineLevelText,
   healthWord,
   HUMANITY_HELP,
@@ -26,6 +27,7 @@ import { useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { FullSheet } from "../lib/game.ts";
 import { Term } from "../shell/Term.tsx";
+import { useProfile } from "../lib/moduler.ts";
 
 function Pips({ value, max = 5, label }: { value: number; max?: number; label: string }) {
   return (
@@ -171,6 +173,8 @@ export function SheetView(props: {
   onChanged: () => void;
 }) {
   const { sheet } = props;
+  // Förmågorna är krönikans epoks: ingen Datorer i 1444, men Ridning och Teologi.
+  const { era } = useProfile();
   const [buying, setBuying] = useState<Row | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -258,11 +262,11 @@ export function SheetView(props: {
         kind: "attribute",
         max: props.maxTrait,
       }));
-  const abilityRows = (g: keyof typeof ABILITY_GROUPS): Row[] =>
-    ABILITY_GROUPS[g].map((a) => ({
+  const abilityRows = (g: keyof (typeof ERAS)["nutid"]["abilities"]): Row[] =>
+    ERAS[era].abilities[g].map((a) => ({
       group: "abilities",
       key: a,
-      label: TRAIT_LABEL[a]!,
+      label: abilityName(a, era),
       value: sheet.abilities[a] ?? 0,
       kind: "ability",
       max: props.maxTrait,
@@ -365,7 +369,7 @@ export function SheetView(props: {
             {attrRows(g).map(line)}
           </div>
         ))}
-        {(Object.keys(ABILITY_GROUPS) as (keyof typeof ABILITY_GROUPS)[]).map((g) => (
+        {(Object.keys(ERAS[era].abilities) as (keyof (typeof ERAS)["nutid"]["abilities"])[]).map((g) => (
           <div key={g} className="mk-card">
             <h2 className="t-ui-heading" style={{ margin: "0 0 4px" }}>
               {g === "talents" ? "Talanger" : g === "skills" ? "Färdigheter" : "Kunskaper"}

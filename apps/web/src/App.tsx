@@ -4,6 +4,7 @@ import { PaverkadeCard } from "./views/Paverkade.tsx";
 import { PhoneDock, PhoneView } from "./views/Telefonen.tsx";
 import { RestartCard, RestButton } from "./views/Vila.tsx";
 import { ModeContext, useGameModeLoader } from "./lib/mode.ts";
+import { ProfileContext, useProfileLoader, viewAllowed } from "./lib/moduler.ts";
 import { FeatsCard } from "./views/Bedrifter.tsx";
 import { useCallback, useEffect, useState } from "react";
 import { generationLimits } from "@maskeraden/rules-engine";
@@ -289,6 +290,11 @@ function Game(props: { session: SessionState }) {
   useAttentionNotices(attention);
   // Avsnitten på sidan, för undernavigeringen och högerspalten. Läses om när vyn byts.
   const mode = useGameModeLoader(supabase, active?.id ?? null);
+  // Krönikans epok och moduler. En sida vars modul är avstängd (telefonen i 1444) leder till I natt.
+  const profile = useProfileLoader(supabase, active?.id ?? null);
+  useEffect(() => {
+    if (!viewAllowed(view, profile.modules)) setView("tonight");
+  }, [view, profile.modules, setView]);
   const page = usePageSections(`${view}-${active?.id ?? ""}`);
   // Statistik för spelledningen: vilken vy som öppnades, utan konto eller roll.
   const activeId = active?.id ?? null;
@@ -1071,70 +1077,72 @@ function Game(props: { session: SessionState }) {
 
   return (
     <ModeContext.Provider value={mode}>
-      <AppShell
-        aside={
-          active && view !== "tonight" && !(view === "map" && (cityScene || finale)) ? (
-            <PageRail
-              view={view}
-              sections={page.sections}
-              active={page.active}
-              stories={stories.stories}
-              current={stories.current}
-              attention={attention}
-              onGo={goTo}
-            />
-          ) : undefined
-        }
-        character={
-          persona
-            ? {
-                name: persona.display_name,
-                clan,
-                blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : undefined,
-                capital,
-                here: scene ? scene.place.name : null,
-              }
-            : null
-        }
-        view={view}
-        onNavigate={setView}
-        onSignOut={() => void client.auth.signOut()}
-        nightProgress={nightProgress(new Date())}
-        hoursLeft={active ? (night?.hours_left ?? null) : null}
-        hoursMax={active ? (night?.hours_max ?? null) : null}
-        chapterNight={
-          active && compass ? { night: compass.chapter.night, nights: compass.chapter.nights } : null
-        }
-        syncing={syncing !== null}
-        onLots={active ? () => setTour("valkommen") : undefined}
-        onBug={openBug}
-        badges={{ ...attentionBadges(attention), scenes: windows.length }}
-        fresh={{ inbox: (unread.inbox ?? 0) > 0 }}
-        staff={staffRoles.length > 0}
-      >
-        <SubNav sections={page.sections} active={page.active} />
-        {content}
-        {active && view !== "phone" && (
-          <PhoneDock>
-            <PhoneView
-              client={client}
-              characterId={active.id}
-              paper={paper}
-              events={inbox.events ?? []}
-              onMap={() => setView("map")}
-              onGo={goTo}
-            />
-          </PhoneDock>
-        )}
-        <Toast message={toast} onClose={closeToast} />
-        {landing && (
-          <p className="landing-note mk-float t-ui-caption" role="status">
-            Öppnar …
-          </p>
-        )}
-        {bug && <BugDialog client={client} view={toHash(view).replace(/^#\//, "")} onClose={closeBug} />}
-        {tour && <Lotsen tour={tour} view={view} onNavigate={setView} onClose={closeTour} />}
-      </AppShell>
+      <ProfileContext.Provider value={profile}>
+        <AppShell
+          aside={
+            active && view !== "tonight" && !(view === "map" && (cityScene || finale)) ? (
+              <PageRail
+                view={view}
+                sections={page.sections}
+                active={page.active}
+                stories={stories.stories}
+                current={stories.current}
+                attention={attention}
+                onGo={goTo}
+              />
+            ) : undefined
+          }
+          character={
+            persona
+              ? {
+                  name: persona.display_name,
+                  clan,
+                  blood: sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : undefined,
+                  capital,
+                  here: scene ? scene.place.name : null,
+                }
+              : null
+          }
+          view={view}
+          onNavigate={setView}
+          onSignOut={() => void client.auth.signOut()}
+          nightProgress={nightProgress(new Date())}
+          hoursLeft={active ? (night?.hours_left ?? null) : null}
+          hoursMax={active ? (night?.hours_max ?? null) : null}
+          chapterNight={
+            active && compass ? { night: compass.chapter.night, nights: compass.chapter.nights } : null
+          }
+          syncing={syncing !== null}
+          onLots={active ? () => setTour("valkommen") : undefined}
+          onBug={openBug}
+          badges={{ ...attentionBadges(attention), scenes: windows.length }}
+          fresh={{ inbox: (unread.inbox ?? 0) > 0 }}
+          staff={staffRoles.length > 0}
+        >
+          <SubNav sections={page.sections} active={page.active} />
+          {content}
+          {active && view !== "phone" && profile.modules.phone && (
+            <PhoneDock>
+              <PhoneView
+                client={client}
+                characterId={active.id}
+                paper={paper}
+                events={inbox.events ?? []}
+                onMap={() => setView("map")}
+                onGo={goTo}
+              />
+            </PhoneDock>
+          )}
+          <Toast message={toast} onClose={closeToast} />
+          {landing && (
+            <p className="landing-note mk-float t-ui-caption" role="status">
+              Öppnar …
+            </p>
+          )}
+          {bug && <BugDialog client={client} view={toHash(view).replace(/^#\//, "")} onClose={closeBug} />}
+          {tour && <Lotsen tour={tour} view={view} onNavigate={setView} onClose={closeTour} />}
+        </AppShell>
+      </ProfileContext.Provider>
     </ModeContext.Provider>
   );
 }

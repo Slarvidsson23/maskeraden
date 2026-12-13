@@ -1,0 +1,79 @@
+/**
+ * Krönikans epok och moduler (G2). Epoken bestämmer vad som finns i spelet: telefonen, rörelserna, hovet och så
+ * vidare. En avstängd modul syns inte i appen, och servern svarar MODULE_OFF om någon frågar ändå.
+ *
+ * Tills svaret kommer gäller nutid, som har alla moduler på. Vinterhamn ser därför ut som förut, utan att något
+ * blinkar fram och försvinner.
+ */
+import { type EraId, eraOf, modulesFor, type RuleModules } from "@maskeraden/rules-engine";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createContext, useContext, useEffect, useState } from "react";
+import type { ViewId } from "../shell/AppShell.tsx";
+import { rpc } from "./rpc.ts";
+
+export interface Profile {
+  era: EraId;
+  eraName: string;
+  year: number;
+  modules: RuleModules;
+}
+
+export const NUTID: Profile = {
+  era: "nutid",
+  eraName: eraOf("nutid").name,
+  year: eraOf("nutid").year,
+  modules: eraOf("nutid").modules,
+};
+
+export const ProfileContext = createContext<Profile>(NUTID);
+
+/** Läser svaret från my_rule_profile. Ett trasigt eller tomt svar blir nutid. */
+export function profileFrom(data: unknown): Profile {
+  if (!data || typeof data !== "object") return NUTID;
+  const d = data as { era?: unknown; eraName?: unknown; year?: unknown; modules?: unknown };
+  const era = eraOf(typeof d.era === "string" ? d.era : null);
+  return {
+    era: era.id,
+    eraName: typeof d.eraName === "string" ? d.eraName : era.name,
+    year: typeof d.year === "number" ? d.year : era.year,
+    modules: modulesFor(
+      era.id,
+      d.modules && typeof d.modules === "object" ? (d.modules as Record<string, unknown>) : null,
+    ),
+  };
+}
+
+export function useProfileLoader(client: SupabaseClient | null, characterId: string | null): Profile {
+  const [profile, setProfile] = useState<Profile>(NUTID);
+  useEffect(() => {
+    if (!client || !characterId) {
+      setProfile(NUTID);
+      return;
+    }
+    let live = true;
+    void rpc(client, "my_rule_profile", { p_character: characterId }).then(({ data }) => {
+      if (live) setProfile(profileFrom(data));
+    });
+    return () => {
+      live = false;
+    };
+  }, [client, characterId]);
+  return profile;
+}
+
+export function useProfile(): Profile {
+  return useContext(ProfileContext);
+}
+
+/** Sidor som hör till en modul. Övriga sidor finns i alla epoker. */
+const VIEW_MODULE: Partial<Record<ViewId, keyof RuleModules>> = {
+  phone: "phone",
+  businesses: "businesses",
+  court: "court",
+};
+
+/** Finns sidan i krönikans epok? */
+export function viewAllowed(view: ViewId, modules: RuleModules): boolean {
+  const key = VIEW_MODULE[view];
+  return !key || modules[key] !== false;
+}

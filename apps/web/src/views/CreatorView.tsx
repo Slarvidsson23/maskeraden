@@ -1,5 +1,5 @@
 import {
-  ABILITY_GROUPS,
+  abilityName,
   ARCHETYPE_LABEL,
   ARCHETYPES,
   ATTRIBUTE_GROUPS,
@@ -9,6 +9,8 @@ import {
   CONCEPTS,
   DISCIPLINE_HELP,
   disciplineLevelText,
+  ERAS,
+  type EraId,
   HUMANITY_HELP,
   humanityWord,
   MAX_FLAW_POINTS,
@@ -113,10 +115,19 @@ function Budget({ used, budget, label }: { used: number; budget: number; label: 
   );
 }
 
+/**
+ * Epoken för en ny rollperson. Nya rollpersoner hamnar alltid i Vinterhamn än så länge; när spelaren kan välja
+ * krönika (Karpaterna 1444) blir det den valda mallens epok.
+ */
+const CREATION_ERA: EraId = "nutid";
+const GROUPS = ERAS[CREATION_ERA].abilities;
+
 export function CreatorView({ client, onCreated }: { client: SupabaseClient; onCreated: () => void }) {
   const [step, setStep] = useState(0);
   const [concept, setConcept] = useState(CONCEPTS[0]!.id);
-  const [draft, setDraft] = useState<CreationDraft>(() => quickstart(CONCEPTS[0]!.id, "toreador"));
+  const [draft, setDraft] = useState<CreationDraft>(() =>
+    quickstart(CONCEPTS[0]!.id, "toreador", CREATION_ERA),
+  );
   const [name, setName] = useState("");
   const [shortDesc, setShortDesc] = useState("");
   const [appearance, setAppearance] = useState("");
@@ -137,7 +148,12 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
     void rpc(client, "open_clans", {}).then(({ data }) => setOpenClans((data as string[] | null) ?? null));
   }, [client]);
   const report: CreationReport = useMemo(
-    () => validateCreation(draft, { ...DEFAULT_CREATION_RULES, openClans: openClans ?? undefined }),
+    () =>
+      validateCreation(draft, {
+        ...DEFAULT_CREATION_RULES,
+        openClans: openClans ?? undefined,
+        era: CREATION_ERA,
+      }),
     [draft, openClans],
   );
   const clan = CLANS[draft.clan];
@@ -152,7 +168,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
 
   const pickQuickstart = (c: string, k: ClanId) => {
     setConcept(c);
-    setDraft(quickstart(c, k));
+    setDraft(quickstart(c, k, CREATION_ERA));
   };
 
   async function create() {
@@ -341,7 +357,7 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
 
       {step === 2 && (
         <section className="group-grid">
-          {(Object.keys(ABILITY_GROUPS) as (keyof typeof ABILITY_GROUPS)[]).map((g) => (
+          {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => (
             <div key={g} className="mk-card">
               <div className="mk-row" style={{ justifyContent: "space-between" }}>
                 <h2 className="t-ui-heading" style={{ margin: 0 }}>
@@ -349,10 +365,10 @@ export function CreatorView({ client, onCreated }: { client: SupabaseClient; onC
                 </h2>
                 <Budget label="" used={report.abilities[g].used} budget={report.abilities[g].budget} />
               </div>
-              {ABILITY_GROUPS[g].map((a) => (
+              {GROUPS[g].map((a) => (
                 <Dots
                   key={a}
-                  label={TRAIT_LABEL[a]!}
+                  label={abilityName(a, CREATION_ERA)}
                   k={a}
                   value={draft.abilities[a] ?? 0}
                   min={0}

@@ -24,6 +24,7 @@ import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shar
 import { touchNight } from "../_shared/night.ts";
 import { isOwnerAct, keeperAct } from "../_shared/folket.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
+import { requireModule } from "../_shared/moduler.ts";
 
 const isId = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
 const isSlug = (v: unknown): v is string => typeof v === "string" && /^[a-z0-9-]{2,60}$/.test(v);
@@ -36,6 +37,11 @@ Deno.serve(async (req) => {
   const b = await readJson(req);
   if (!b) return problem("BAD_REQUEST", "Ogiltig JSON.");
   const db = serviceClient();
+  // Rörelserna finns inte i alla epoker (regelprofilens modul businesses).
+  if (subpath(req, "economy").startsWith("/business/")) {
+    const off = await requireModule(db, characterId, "businesses");
+    if (off) return off;
+  }
   const tn = await touchNight(db, characterId);
   if (tn) return tn;
 

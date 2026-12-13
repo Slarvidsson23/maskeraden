@@ -13,6 +13,7 @@
 import { corsHeaders, json, problem, readJson, subpath, UUID_RE } from "../_shared/http.ts";
 import { touchNight } from "../_shared/night.ts";
 import { dbError, requireOwnCharacter, serviceClient } from "../_shared/supabase.ts";
+import { requireModule } from "../_shared/moduler.ts";
 
 const isUuid = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
 
@@ -26,6 +27,9 @@ Deno.serve(async (req) => {
   const b = await readJson(req);
   if (!b) return problem("BAD_REQUEST", "Ogiltig JSON.");
   const db = serviceClient();
+  // En krönika utan hov (regelprofilens modul court) har inga presentationer, audienser eller ämbeten.
+  const off = await requireModule(db, characterId, "court");
+  if (off) return off;
   const tn = await touchNight(db, characterId);
   if (tn) return tn;
 
