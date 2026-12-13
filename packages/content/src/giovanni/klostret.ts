@@ -10,6 +10,7 @@
  * inget i scenen är sexuellt. Intisars straff berättas utan tortyrens detaljer.
  */
 import type { Condition, Story } from "../../../rules-engine/src/index.ts";
+import { FOES } from "../../../rules-engine/src/index.ts";
 
 const AELDSTE = [
   "Lady Meridie de Chancie",
@@ -515,9 +516,10 @@ export const KLOSTRET: Story = {
       choices: [
         {
           id: "folja",
-          label: "Följ med på jakten.",
+          label: "Ta ett silverspjut och följ med på jakten.",
           intent: "Se vad han ser i det här.",
-          roll: { pool: ["attributes.dexterity", "abilities.melee"], difficulty: 7 },
+          // En Lupin (regelmotorn, FOES): svårighet 7, river aggraverat; silvret är vad som gör det möjligt.
+          roll: { pool: ["attributes.dexterity", "abilities.melee"], difficulty: FOES.lupin.difficulty },
           outcomes: {
             success: {
               next: tillbaka,

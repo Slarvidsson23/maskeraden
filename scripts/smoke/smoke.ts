@@ -7,7 +7,8 @@
  * Miljö: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (eller API_URL, ANON_KEY, SERVICE_ROLE_KEY).
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { quickstart } from "../../packages/rules-engine/src/index.ts";
+import { interludeOptions, quickstart } from "../../packages/rules-engine/src/index.ts";
+import { DEL_I_TILL_II, KARPATERNA_PROLOGUE, NY_I_DEL_II } from "../../packages/content/src/index.ts";
 import { Q } from "../../apps/web/src/lib/queries.ts";
 
 const URL = process.env.SUPABASE_URL ?? process.env.API_URL ?? "";
@@ -1473,6 +1474,7 @@ async function main() {
   const gone = await admin.from("character").select("id").eq("id", gc.data.id);
   check((gone.data ?? []).length === 0, "rollpersonen är borta efter raderingen", gone.data);
 
+  await giovanni(run);
   console.log(failures === 0 ? "\nAllt gick igenom." : `\n${failures} kontroller misslyckades.`);
   process.exit(failures === 0 ? 0 : 1);
 }
@@ -1481,3 +1483,207 @@ main().catch((e) => {
   console.error(e);
   process.exit(1);
 });
+
+type ChoiceV = { id: string; available: boolean };
+type StoryV = { runId: string; revision: number; storyId: string; choices: ChoiceV[]; locked: boolean };
+
+/**
+ * Spelar en rollpersons berättelser genom spelservern: startar den första öppna berättelsen (eller reser längs den
+ * första vägen), väljer det första valet som går att välja, och fortsätter tills inget mer är öppet. Ett läge utan
+ * ett enda möjligt val är ett fel. Returnerar berättelserna i den ordning de spelades.
+ */
+async function playAll(c: SupabaseClient, id: string, label: string, maxChoices = 400): Promise<string[]> {
+  const played: string[] = [];
+  let choices = 0;
+  const travelled = new Set<string>();
+  for (let round = 0; round < 60 && choices < maxChoices; round++) {
+    const l = await fn<{
+      current: StoryV | null;
+      stories?: { id: string; status: string }[];
+      routes?: { id: string }[];
+    }>(c, "stories/list", {}, { characterId: id });
+    if (l.status !== 200) {
+      check(false, `${label}: listan svarar`, l);
+      return played;
+    }
+    let cur = l.data.current;
+    if (!cur) {
+      const open = (l.data.stories ?? []).find((s) => s.status === "open" || s.status === "paused");
+      const route = (l.data.routes ?? []).find((r) => !travelled.has(r.id));
+      if (open) {
+        const st = await fn<{ current: StoryV }>(
+          c,
+          "stories/start",
+          { storyId: open.id },
+          { characterId: id },
+        );
+        if (st.status !== 201 && st.status !== 200) {
+          check(false, `${label}: ${open.id} går att börja`, st);
+          return played;
+        }
+        played.push(open.id);
+        cur = st.data.current;
+      } else if (route) {
+        travelled.add(route.id);
+        const tr = await fn<{ current: StoryV | null }>(
+          c,
+          "stories/travel",
+          { routeId: route.id },
+          { characterId: id },
+        );
+        if (tr.status >= 400) {
+          check(false, `${label}: resan går att göra`, tr);
+          return played;
+        }
+        cur = tr.data.current;
+        if (cur) played.push(cur.storyId);
+      } else break;
+    }
+    while (cur && choices < maxChoices) {
+      const pick = cur.choices.find((x) => x.available);
+      if (!pick) {
+        check(false, `${label}: ${cur.storyId} har ett val att göra`, cur);
+        return played;
+      }
+      const r = await fn<{ current: StoryV | null; done: boolean }>(
+        c,
+        "stories/choose",
+        { runId: cur.runId, choiceId: pick.id, revision: cur.revision },
+        { characterId: id },
+      );
+      choices += 1;
+      if (r.status !== 200) {
+        check(false, `${label}: ${cur.storyId}/${pick.id} går att välja`, r);
+        return played;
+      }
+      cur = r.data.current;
+    }
+  }
+  return played;
+}
+
+/** Giovannikrönikan genom spelservern: del I, mellanspelet, hela del II, och en ny rollperson i del II (G8, G9). */
+async function giovanni(run: string) {
+  const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
+  // Varje rollperson i Giovannikrönikan får en egen krönika, och det gör den bara i enspelarläget.
+  await admin.from("chronicle").update({ mode: "solo" }).eq("slug", "vinterhamn");
+  const g = await player(`g-${run}@example.com`);
+  check(
+    (await fn(g, "account/onboarding", { signum: `g_${run}`, adult: true, conduct: true })).status === 200,
+    "Giovanni: onboarding",
+  );
+  const answers = KARPATERNA_PROLOGUE.map((q) => q.options[0]!.id);
+  const made = await fn<{ id: string; clan: string }>(g, "characters", {
+    giovanni: { answers, name: "Elisabeta" },
+    gender: "kvinna",
+  });
+  check(made.status === 201, "Giovanni: en rollperson börjar del I", made);
+  const I = made.data.id;
+  const first = await g.from("character").select(Q.myCharacters).eq("id", I).single();
+  check(
+    first.data?.kind === "mortal_pc" && (first.data?.chronicle as { era?: string } | null)?.era === "1444",
+    "Giovanni: hon är människa, i 1444",
+    first.data,
+  );
+  const part1 = await playAll(g, I, "Del I");
+  console.log(`  del I spelades: ${part1.join(", ")}`);
+  const done1 = await g.rpc("my_part_done", { p_character: I });
+  check(done1.data === 1, "Giovanni: del I spelas till slut genom servern", { done: done1.data, part1 });
+  if (done1.data !== 1) return;
+
+  // Mellanspelet: första svaret som syns för henne på varje fråga, två punkter Vilja och en flyttad förmåga.
+  const legacy = ((await g.rpc("my_legacy", { p_character: I })).data as string[] | null) ?? [];
+  const pick = Object.fromEntries(
+    DEL_I_TILL_II.questions.map((q) => [q.id, interludeOptions(q, legacy)[0]!.id]),
+  );
+  const bad = await fn(g, "characters", {
+    interlude: { from: I, answers: pick, purchases: [{ kind: "attribute", key: "strength", dots: 7 }] },
+  });
+  check(bad.status === 400, "Giovanni: mellanspelet nekar köp över budgeten", bad);
+  const carried = await fn<{ id: string; spent: number }>(g, "characters", {
+    interlude: { from: I, answers: pick, purchases: [{ kind: "willpower", dots: 2 }] },
+  });
+  check(
+    carried.status === 201 && carried.data.spent === 2,
+    "Giovanni: rollen går vidare till del II",
+    carried,
+  );
+  const II = carried.data.id;
+  const again = await fn(g, "characters", { interlude: { from: I, answers: pick } });
+  check(again.status >= 400, "Giovanni: samma roll kan inte föras vidare två gånger", again);
+  const both = await g
+    .from("character")
+    .select("id, status, previous_character_id, age_tier")
+    .in("id", [I, II]);
+  const old = both.data?.find((x) => x.id === I);
+  const now = both.data?.find((x) => x.id === II);
+  check(
+    old?.status === "retired" && now?.previous_character_id === I && now?.age_tier === "ancilla",
+    "Giovanni: den gamla raden pensioneras, den nya pekar bakåt och är äldre",
+    both.data,
+  );
+  const legacy2 = ((await g.rpc("my_legacy", { p_character: II })).data as string[] | null) ?? [];
+  check(legacy2.includes("giovanni-1:del-i-slut"), "Giovanni: del II läser arvet från del I", legacy2);
+
+  const part2 = await playAll(g, II, "Del II", 600);
+  console.log(`  del II spelades: ${part2.join(", ")}`);
+  const done2 = await g.rpc("my_part_done", { p_character: II });
+  check(done2.data === 2, "Giovanni: del II spelas till slut genom servern", { done: done2.data, part2 });
+  for (const s of [
+    "kallelsen",
+    "spaaret-i-rom",
+    "vagen-till-klostret",
+    "svarta-klostret",
+    "overfarten",
+    "london-1666",
+    "branden",
+  ])
+    check(part2.includes(s), `Giovanni: del II går genom ${s}`, part2);
+
+  // En ny rollperson i del II, utan arv.
+  const other = await player(`h-${run}@example.com`);
+  check(
+    (await fn(other, "account/onboarding", { signum: `h_${run}`, adult: true, conduct: true })).status ===
+      200,
+    "Giovanni: onboarding för en ny spelare",
+  );
+  const newAnswers = Object.fromEntries(NY_I_DEL_II.questions.map((q) => [q.id, q.options[0]!.id]));
+  const wrongClan = await fn(other, "characters", {
+    giovanni: { part: 2, clan: "cappadocian", name: "Isabella", answers: newAnswers },
+  });
+  check(wrongClan.status === 400, "Giovanni: kappadocierna går inte att välja i del II", wrongClan);
+  const fresh = await fn<{ id: string; clan: string }>(other, "characters", {
+    giovanni: {
+      part: 2,
+      clan: "lasombra",
+      name: "Isabella",
+      estate: "adel",
+      answers: newAnswers,
+      purchases: [{ kind: "discipline", key: "obtenebration", dots: 1 }],
+    },
+    gender: "kvinna",
+  });
+  check(
+    fresh.status === 201 && fresh.data.clan === "lasombra",
+    "Giovanni: en ny Lasombra börjar i del II",
+    fresh,
+  );
+  const fl = await fn<{ stories?: { id: string; status: string }[] }>(
+    other,
+    "stories/list",
+    {},
+    { characterId: fresh.data.id },
+  );
+  check(
+    (fl.data.stories ?? []).some((s) => s.id === "kallelsen" && s.status === "open") &&
+      !(fl.data.stories ?? []).some((s) => s.id === "middagen"),
+    "Giovanni: den nya rollpersonen kallas till Rom och ser inget ur 1444",
+    fl.data.stories?.map((s) => s.id),
+  );
+  const leg = ((await other.rpc("my_legacy", { p_character: fresh.data.id })).data as string[] | null) ?? [];
+  check(
+    leg.includes("giovanni-2:nya-bonder") && !leg.some((k) => k.startsWith("giovanni-1:")),
+    "Giovanni: nya bönder, och inget arv från någon annans del I",
+    leg,
+  );
+}

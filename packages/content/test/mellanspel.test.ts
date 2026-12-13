@@ -238,3 +238,40 @@ describe("Gnistan", () => {
     expect(c.requires).toEqual([{ type: "item", key: "svepningen" }]);
   });
 });
+
+describe("rivalen i Rom", () => {
+  const ctx = (flags: Record<string, boolean>) =>
+    ({
+      sheet: {
+        kind: "vampire",
+        attributes: {},
+        abilities: {},
+        disciplines: {},
+        willpowerPerm: 4,
+        willpowerCur: 4,
+        bloodCur: 8,
+        humanity: 7,
+      },
+      clan: "brujah",
+      selfControl: 3,
+      flags,
+    }) as unknown as StoryContext;
+  it("den som kommer till Toby först hör ingenting om henne, den som kommer senare gör det", () => {
+    const node = SPARET.nodes.toby!;
+    expect(nodeText(node, ctx({ "europa.r-lejonen": true }))).not.toMatch(/den andra som frågar/);
+    expect(nodeText(node, ctx({ "europa.r-bok": true, "europa.r-lejonen": true }))).toMatch(
+      /den andra som frågar/,
+    );
+  });
+  it("Mario har haft besök när rollen har varit på fyra andra ställen först", () => {
+    const node = SPARET.nodes.mario!;
+    const fyra = {
+      "europa.r-bok": true,
+      "europa.r-lejonen": true,
+      "europa.r-adonijah": true,
+      "europa.r-cloaca": true,
+    };
+    expect(nodeText(node, ctx({ ...fyra, "europa.r-mario": true }))).toMatch(/inte de första/);
+    expect(nodeText(node, ctx({ "europa.r-mario": true }))).not.toMatch(/inte de första/);
+  });
+});

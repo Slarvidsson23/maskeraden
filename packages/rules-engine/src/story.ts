@@ -126,6 +126,11 @@ export type Condition =
   /* Arvet (G6). */
   /** En arvsnyckel från en tidigare del, eller från rollen själv (giovanni-1: …). */
   | { type: "legacy"; key: string; value?: boolean }
+  /**
+   * Klockan (G9): hur många flaggor med prefixet som är satta. En rival som tar spår i egen takt har varit på en
+   * plats före rollen när rollen redan har besökt så många andra platser som rivalen hann till först.
+   */
+  | { type: "count"; prefix: string; min: number; max?: number }
   /** Rollen har föremålet, eventuellt i ett av tillstånden. Ett förstört föremål räknas inte som att ha det. */
   | { type: "item"; key: string; states?: readonly ItemState[]; value?: boolean }
   /* Låsta scener och ensemble (G4). */
@@ -680,6 +685,10 @@ export function meets(ctx: StoryContext, c: Condition): boolean {
       );
     case "legacy":
       return (ctx.legacy ?? []).includes(c.key) === (c.value ?? true);
+    case "count": {
+      const n = Object.entries(ctx.flags).filter(([k, v]) => v && k.startsWith(c.prefix)).length;
+      return n >= c.min && (c.max === undefined || n <= c.max);
+    }
     case "condition":
       return (ctx.conditions ?? []).some((x) => x.kind === c.kind) === (c.value ?? true);
     case "fate": {

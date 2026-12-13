@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-159 berättelser, 1018 val. 35 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+159 berättelser, 1022 val. 35 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1558,6 +1558,7 @@ Inga.
 | katakomberna | Följ efter. | – | – | – | – | – | val |
 | katakomberna | Försök märka ut vägen tillbaka. | – | – | – | – | – | slag |
 | katakomberna | Smit in i en sidogång när ingen ser. | – | – | – | – | – | slag |
+| anden | Se dem, och slå mot den närmaste. | – | – | – | – | – | slag |
 | anden | Stå still och vänta. | – | – | – | – | – | slag |
 | gravkammaren | Böj huvudet och lyssna. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | val |
 | gravkammaren | Fråga rakt ut vad de vill dig. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | val |
@@ -1587,6 +1588,7 @@ Inga.
 | alfonse | Se honom i ögonen och befall honom att berätta allt. | Alfonse D'Sarcina, Sigismundo | Att sälja det förbjudna till de mäktiga och ha dem i fickan, utan att någon av dem kommer för nära. Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | – | – | val |
 | alfonse | Låt honom vilja berätta, för din skull. | Alfonse D'Sarcina, Sigismundo | Att sälja det förbjudna till de mäktiga och ha dem i fickan, utan att någon av dem kommer för nära. Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | – | – | val |
 | alfonse-doden | Leta igenom disken innan vakten kommer. | Sigismundo | Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | europa.spar-mal | – | slag |
+| alfonse-doden | Se in i rummet med andra ögon. | Sigismundo | Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | – | – | slag |
 | alfonse-doden | Gå innan vakten kommer. | Sigismundo | Att farbror Alfonse inte blir arg, och att ljuden i huset slutar. | – | – | – | val |
 | lejonen | Slå dig ner hos honom och beställ in en kanna. | Tomas Frascatore, Toby Entwhistle | Sin femtedel av varje anställning, och lugn i krogen. Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | – | – | val |
 | lejonen | Stå vid disken och lyssna på vad knektarna säger. | Tomas Frascatore, Toby Entwhistle | Sin femtedel av varje anställning, och lugn i krogen. Pengar nog att slippa vägen, och att inte supa ihjäl sig i en gränd i Rom. | – | europa.spar-bernini | – | slag |
@@ -1611,6 +1613,7 @@ Inga.
 | bernini-skryt | Lova honom förvandlingen. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | europa.spar-basel, europa.spar-mal | – | val |
 | bernini-skryt | Säg att du aldrig skulle ge honom något. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | val |
 | bernini-svek | Fly innan det blir ett slagsmål på öppen gata. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | slag |
+| bernini-svek | Dra pistolen och skjut i luften. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | slag |
 | bernini-svek | Döda honom, här och nu. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | Synd 4: Dödade Bernini vid Giovannis lager. | europa.bernini | – | samvete |
 | avresan | Följ Marios karta. | – | – | – | europa.akt1-slut | vagen-till-klostret | val |
 | avresan | Res den väg du själv väljer. | – | – | – | europa.akt1-slut | vagen-till-klostret | val |
@@ -1680,7 +1683,7 @@ Inga.
 | melisande | Res dig och gå. | Lady Melisande | Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. | – | europa.provad | – | val |
 | korpen | Säg att lydnaden har ett värde han inte ser. | Lord Mendel | Att få studera fritt, och att få sällskap av någon som läser. | – | europa.provad | – | val |
 | korpen | Berätta vad du ogillar, ärligt. | Lord Mendel | Att få studera fritt, och att få sällskap av någon som läser. | – | europa.provad | – | val |
-| julian | Följ med på jakten. | Julian Sanders | Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. | – | europa.provad | – | slag |
+| julian | Ta ett silverspjut och följ med på jakten. | Julian Sanders | Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. | – | europa.provad | – | slag |
 | julian | Säg att det är dumdristigt att reta vargarna. | Julian Sanders | Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. | – | – | – | val |
 | julian-tjutet | Spring tillbaka mot klostret. | Julian Sanders | Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. | – | europa.provad | – | slag |
 | julian-tjutet | Vänd på det och jaga Julian i stället. | Julian Sanders | Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. | – | europa.provad | – | slag |
@@ -1740,6 +1743,7 @@ Inga.
 | calais | Fråga Vance vem som skapade honom. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
 | dimman | Gå främst när de äntrar. | – | – | – | – | – | slag |
 | dimman | Försök skingra dimman. | – | – | – | – | – | slag |
+| dimman | Ta en av Burrs flintlåspistoler och skjut mot dem som äntrar. | – | – | – | – | – | slag |
 | dimman | Säg åt Burr att vända och fly. | – | – | – | – | – | val |
 | segern | Låt besättningen leva. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | val |
 | segern | Pressa Norge på vem som skickade honom. | Kapten Burr, Lester Vance | Att få skeppet över Kanalen helt, och att hans herre får tillbaka det han förlorade. Att hinna fram till London i tid, och att skriva en dikt som ingen behöver läsa för att förstå. | – | – | – | slag |

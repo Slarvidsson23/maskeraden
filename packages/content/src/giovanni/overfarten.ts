@@ -99,6 +99,25 @@ export const OVERFARTEN: Story = {
           },
         },
         {
+          id: "pistolen",
+          label: "Ta en av Burrs flintlåspistoler och skjut mot dem som äntrar.",
+          intent: "Fälla äntrarna innan de når däcket.",
+          requires: [{ type: "trait", ref: "abilities.firearms", min: 1 }],
+          roll: { pool: ["attributes.dexterity", "abilities.firearms"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "segern",
+              text: "Ett skott, och mannen på relingen faller baklänges i vattnet. Du byter pistol medan Burr laddar om åt dig, och skjuter igen. Vance samlar besättningen och en vattenpelare klättrar uppför galeonens sida. Äntrarna blir de som flyr.",
+              effects: [{ type: "legacy", key: "giovanni-2:skot-pa-kanalen" }],
+            },
+            failure: {
+              next: "segern",
+              text: "Dimman tar skottet, och sedan finns ingen tid att ladda om. Du slåss med kolven i stället. Vance och besättningen vinner striden till slut.",
+              effects: [{ type: "blood", amount: -1 }],
+            },
+          },
+        },
+        {
           id: "fly",
           label: "Säg åt Burr att vända och fly.",
           intent: "Inte riskera skeppet för en strid ni inte valt.",
