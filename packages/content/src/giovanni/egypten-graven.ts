@@ -608,7 +608,7 @@ export const LASARUS_GRAV: Story = {
           text: "Bitarna av tavlan ligger utspridda över golvet. Ingen kommer att lägga ihop dem igen.",
         },
       ],
-      text: "Kvar i den runda salen står fyra skålar med Claudius Giovannis blod. Det är gammalt, och det är starkt; lukten av det får blodet i dig att röra sig. Det är floden ur Durga Syns syn. Marianna står vid skålarna. Hon vill ha en av dem. Hon tror att det är ett vapen mot Giovanni, och hon säger att hon ska dricka det i sin egen tid.",
+      text: "Kvar i den runda salen står fyra skålar med Claudius Giovannis blod. Det är gammalt, och det är starkt; lukten av det får blodet i dig att röra sig. Det är floden ur Durga Syns syn. Marianna håller händerna vid sidan av skålarna så att ingen kan säga att hon redan har tagit en. ”Jag har haft tre sekler på mig att tänka ut vad jag skulle säga om någon erbjöd mig det här”, säger hon. ”Det svåra är att jag också har haft tre sekler på mig att bestämma vad jag skulle säga om någon försökte ta det ifrån mig.”",
       variants: [
         {
           when: [{ type: "flag", key: "viktoria.med-rosaura" }],
@@ -622,15 +622,16 @@ export const LASARUS_GRAV: Story = {
       choices: [
         {
           id: "dela",
-          label: "Ge Marianna en skål, och ta med de andra.",
-          intent: "Dela det med den som har betalat mest för det.",
+          label: "Ge henne en skål, men be henne säga vem hon tänker använda den mot.",
+          intent: "Dela makten, och ansvaret för hur den används.",
           requires: [{ type: "flag", key: "viktoria.marianna-fri" }],
           outcomes: {
             auto: {
               next: "END",
-              text: "Hon tar skålen i båda händerna. Hon säger att hon är din bundsförvant nu, och att hon kommer att hjälpa dig när du behöver det. Sedan öppnar hon luften bakom sig, grå och kall, och går in i skuggvärlden med blodet. Du bär de tre andra ut i natten. Solen har gått ner över Egypten. Det är 1882, och du har levt i över fyra hundra år, och det är början på något du inte ser slutet på.",
+              text: "Hon säger det: Augustus, och ingen annan. Hon säger det som ett löfte, och du hör att hon menar det. Hon tar skålen i båda händerna och säger att hon är din bundsförvant nu, och att hon står i skuld till dig. Sedan öppnar hon luften bakom sig, grå och kall, och går in i skuggvärlden med blodet. Du bär de tre andra ut i natten. Solen har gått ner över Egypten. Det är 1882, och du har levt i över fyra hundra år, och det är början på något du inte ser slutet på.",
               effects: slutet([
                 { type: "legacy", key: "giovanni-3:marianna-allierad" },
+                { type: "legacy", key: "giovanni-3:marianna-lovade-bara-augustus" },
                 {
                   type: "item",
                   key: "claudius-blod",
@@ -643,25 +644,78 @@ export const LASARUS_GRAV: Story = {
                   type: "affected",
                   person: "Marianna",
                   key: "viktoria.marianna-blodet",
-                  kind: "hjalp",
+                  kind: "lofte",
                   place: "lasarus-kyrka",
-                  note: "Marianna fick en skål av Claudius blod i Lasarus kyrka, och gick in i skuggvärlden med den.",
+                  note: "Marianna fick en skål av Claudius blod mot löftet att bara använda den mot Augustus.",
                 },
               ]),
             },
           },
         },
         {
+          id: "forstora",
+          label: "Be henne hjälpa dig förstöra allt blodet, era delar också.",
+          intent: "Se till att ingen blir det Augustus är, inte hon och inte du.",
+          requires: [{ type: "flag", key: "viktoria.marianna-fri" }],
+          roll: { pool: ["attributes.charisma", "virtues.conscience"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Hon ser länge på dig. Sedan häller hon ut den första skålen över stenbåren själv. Ni häller ut alla fyra. Blodet sjunker in i stenen och lämnar ingenting. Hon säger att hon inte trodde att någon av vårt slag skulle göra så, och att hon kommer att minnas det. Ni går ut i natten tomhänta. Solen har gått ner över Egypten. Det är 1882, och det är början på något du inte ser slutet på.",
+              effects: slutet([
+                { type: "legacy", key: "giovanni-3:forstorde-claudius-blod" },
+                { type: "legacy", key: "giovanni-3:marianna-allierad" },
+              ]),
+            },
+            failure: {
+              next: "END",
+              text: "Ni häller ut tre av skålarna. Den fjärde har hon redan i händerna när du vänder dig om. Hon säger förlåt, och hon menar det, och sedan öppnar hon luften bakom sig och går in i skuggvärlden med den. Du går ut i natten tomhänt. Solen har gått ner över Egypten. Det är 1882.",
+              effects: slutet([
+                { type: "legacy", key: "giovanni-3:forstorde-claudius-blod" },
+                { type: "legacy", key: "giovanni-3:marianna-tog-en-skal" },
+              ]),
+            },
+          },
+        },
+        {
           id: "vagra",
-          label: "Säg nej. Blodet är för farligt för någon av er.",
-          intent: "Inte ge ett sådant vapen till någon, inte ens en vän.",
+          label: "Ge henne din del också, och låt henne gå före dig.",
+          intent: "Låta henne göra det du själv har avstått från.",
           requires: [{ type: "flag", key: "viktoria.marianna-fri" }],
           outcomes: {
             auto: {
               next: "END",
-              text: "Hon ser på dig länge. Sedan tar hon en skål ändå, och innan du hinner röra dig har hon öppnat luften bakom sig, grå och kall, och gått in i skuggvärlden. Hennes sista ord är att du är hennes fiende nu. Du bär de tre andra skålarna ut i natten. Solen har gått ner över Egypten. Det är 1882, och det är början på något du inte ser slutet på.",
+              text: "Hon tar alla fyra. Hon förseglar dem en efter en med vax från lamporna, och du hjälper henne bära dem upp genom kyrkan. Ute på slätten säger hon tack, och sedan säger hon ditt namn, som du sa hennes en gång. Hon går före dig ut i öknen. Det du gav bort kommer du inte att ha när du behöver det. Solen har gått ner över Egypten. Det är 1882, och det är början på något du inte ser slutet på.",
               effects: slutet([
-                { type: "legacy", key: "giovanni-3:marianna-fiende" },
+                { type: "legacy", key: "giovanni-3:gav-marianna-allt-blodet" },
+                { type: "legacy", key: "giovanni-3:marianna-allierad" },
+                {
+                  type: "affected",
+                  person: "Marianna",
+                  key: "viktoria.marianna-blodet",
+                  kind: "hjalp",
+                  place: "lasarus-kyrka",
+                  note: "Marianna fick bära ut allt Claudius blod ur Lasarus kyrka, för att någon gav henne sin del.",
+                },
+              ]),
+            },
+          },
+        },
+        {
+          id: "byte",
+          label: "Ropa till Rossellini att de får en skål, mot fri väg ut.",
+          intent: "Köpa dig ut med en del, och behålla resten.",
+          requires: [
+            { type: "flag", key: "viktoria.marianna-fri", value: false },
+            { type: "flag", key: "viktoria.med-rosaura", value: false },
+          ],
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Det blir tyst i trappan. Sedan svarar Rosaura: en skål, och ni går åt varsitt håll. Du ställer den på det översta trappsteget och backar. Hon tar den utan att se på dig. Du bär de tre andra ut i natten. Solen har gått ner över Egypten. Det är 1882, och det är början på något du inte ser slutet på.",
+              effects: slutet([
+                { type: "legacy", key: "giovanni-3:kopte-fri-vag-med-en-skal" },
+                { type: "legacy", key: "giovanni-3:ambrogino-fick-en-skal" },
                 {
                   type: "item",
                   key: "claudius-blod",
@@ -702,7 +756,10 @@ export const LASARUS_GRAV: Story = {
           id: "slass",
           label: "Möt Rossellini i trappan.",
           intent: "Inte låta Giovanni få det som är deras eget blod.",
-          requires: [{ type: "flag", key: "viktoria.marianna-fri", value: false }],
+          requires: [
+            { type: "flag", key: "viktoria.marianna-fri", value: false },
+            { type: "flag", key: "viktoria.med-rosaura", value: false },
+          ],
           roll: { pool: ["attributes.strength", "abilities.brawl"], difficulty: 7 },
           outcomes: {
             success: {

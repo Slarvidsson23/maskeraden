@@ -404,7 +404,10 @@ export const LEJONET: Story = {
           outcomes: {
             auto: {
               next: "lejonet",
-              effects: [{ type: "legacy", key: "giovanni-1:lothar-ville-brann-oss" }],
+              effects: [
+                { type: "legacy", key: "giovanni-1:lothar-ville-brann-oss" },
+                { type: "legacy", key: "giovanni-1:slappte-fangen" },
+              ],
             },
           },
         },

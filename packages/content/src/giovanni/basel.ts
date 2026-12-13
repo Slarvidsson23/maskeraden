@@ -49,10 +49,87 @@ export const VAGEN_TILL_KLOSTRET: Story = {
           outcomes: { auto: { next: "manfred", effects: [varit("manfred")] } },
         },
         {
+          id: "kvittot",
+          label: "Betala för natten på värdshuset vid Rhen.",
+          intent: "Göra upp räkningen innan du reser vidare.",
+          requires: [
+            ejVarit("kvitto"),
+            {
+              type: "any",
+              of: [
+                { type: "legacy", key: "giovanni-2:marios-mynt" },
+                { type: "legacy", key: "giovanni-2:foljde-marios-karta" },
+              ],
+            },
+          ],
+          outcomes: { auto: { next: "kvittot", effects: [varit("kvitto")] } },
+        },
+        {
           id: "vidare",
           label: "Res vidare mot bergen i natt.",
           intent: "Inte ge Ambrogino en natt till.",
           outcomes: { auto: { next: "byn" } },
+        },
+      ],
+    },
+    kvittot: {
+      id: "kvittot",
+      text: "Värden förnekar att du har något att betala. På bordet bredvid honom ligger ett sigill som inte tillhör huset: en lejonfot i rött vax. ”Han betalade innan ni kom”, säger värden. ”Han bad mig ställa en fråga, om ni hann fram före den sista vagnen.” Han läser den rakt av, från en lapp, som en man som inte förstår vad han läser: När ni hittar min kusin, hur får jag veta det före Grundarna?",
+      // Marios kvitto (redaktionella genomgången 13 december): kartan och guldet från Rom är en skuld som följer med.
+      choices: [
+        {
+          id: "besked",
+          label: "Skicka Mario ett sant besked, och håll ditt ord.",
+          intent: "Betala det du fick med det han bad om.",
+          outcomes: {
+            auto: {
+              next: "basel",
+              text: "Du skriver tre rader: var du är, vart du ska, och att du ska skriva igen. Värden förseglar dem med lejonfoten. Nästa morgon har du en vägvisare till bergen som ingen har bett om. Mario vet var du är nu, och han kommer att påminna om det.",
+              effects: [
+                { type: "flag", key: "europa.mario-besked", value: true },
+                { type: "legacy", key: "giovanni-2:skrev-till-mario" },
+              ],
+            },
+          },
+        },
+        {
+          id: "betala",
+          label: "Betala värden själv, och be honom skriva att du avböjde.",
+          intent: "Inte bli Marios ombud, ens för en natt.",
+          outcomes: {
+            auto: {
+              next: "basel",
+              text: "Värden tar dina pengar och skriver, långsamt, att gästen avböjde med tack. Han ser ut som om han hade hoppats på ett annat svar. Det här värdshuset kommer inte att ha en säng åt dig nästa gång.",
+              effects: [
+                { type: "flag", key: "europa.mario-avbojt", value: true },
+                { type: "legacy", key: "giovanni-2:avbojde-mario" },
+              ],
+            },
+          },
+        },
+        {
+          id: "falsk",
+          label: "Skicka en falsk tid, och ställ någon vid den rätta vägen.",
+          intent: "Få ett försprång på Mario och på dem han säljer till.",
+          roll: { pool: ["attributes.manipulation", "abilities.subterfuge"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "basel",
+              text: "Du skriver en dag för sent och en väg för långt västerut. Värden förseglar det. Om någon följer Marios karta mot dig följer de fel spår i en vecka.",
+              effects: [
+                { type: "flag", key: "europa.mario-falsk", value: true },
+                { type: "legacy", key: "giovanni-2:lurade-mario" },
+              ],
+            },
+            failure: {
+              next: "basel",
+              text: "Värden läser vad du skrivit, och sedan ser han på dig. Han kommer att skriva två brev i natt, ett till Mario och ett till någon annan, och de säger inte samma sak.",
+              effects: [
+                { type: "flag", key: "europa.mario-falsk", value: true },
+                { type: "legacy", key: "giovanni-2:vardens-dubbla-brev" },
+              ],
+            },
+          },
         },
       ],
     },

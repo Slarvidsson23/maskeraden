@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-173 berättelser, 1198 val. 38 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+173 berättelser, 1223 val. 38 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1450,8 +1450,9 @@ Inga.
 | talet | Rör dig inte. | – | – | – | – | – | val |
 | bagaren | Drick ur bägaren. | – | – | – | – | – | val |
 | bagaren | Ställ ner bägaren. | – | – | – | – | – | val |
-| uppenbarelsen | Se bort. | – | – | – | – | – | val |
-| uppenbarelsen | Se på Marianna, så att hon vet att någon ser henne. | – | – | – | – | – | val |
+| uppenbarelsen | Säg Mariannas namn. | – | – | – | – | – | val |
+| uppenbarelsen | Fånga Pauls blick och säg till honom att du håller ditt löfte. | – | – | – | karpaterna.paul-varnad | – | val |
+| uppenbarelsen | Se bort, och leta efter en väg ut. | – | – | – | karpaterna.sag-dorren | – | val |
 | paul-provet | Se på honom och vänta. | – | – | – | – | – | val |
 | paul-provet | Säg hans namn, lågt, som en påminnelse. | – | – | – | – | – | val |
 | tappningen | Uthärda. Spara krafterna. | – | – | – | – | – | val |
@@ -1470,6 +1471,7 @@ Inga.
 | paul-i-striden | Se dig om efter Paul. | – | – | – | – | – | val |
 | striden | Slåss. | – | – | – | karpaterna.anfallet | borgen | slag |
 | striden | Lägg ner händerna och be Roderigo om nåd. | – | – | – | – | – | val |
+| striden | Gå till den lilla dörren bakom väggbonaden. | – | – | – | – | – | val |
 | striden | Spring mot källartrappan. | – | – | – | karpaterna.anfallet | borgen | slag |
 | kallardorren | Håll dörren tills Paul har kommit ut. | Paul | Att komma hem till sin mor med båda benen, och att aldrig behöva hålla en dörr mot någon igen. | – | karpaterna.paul-dorren, karpaterna.anfallet | borgen | slag |
 | kallardorren | Ropa på Roderigo och visa honom var de andra kan ge sig. | – | – | – | karpaterna.anfallet | borgen | slag |
@@ -1518,11 +1520,15 @@ Inga.
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
 | veckan | Rid till borgen och tala med Grundarna. | – | – | – | karpaterna.v-grundarna | – | val |
+| veckan | Gå till klostrets grind, där munken har stoppat någon. | – | – | – | karpaterna.v-grinden | – | val |
 | veckan | Rid till Lejonets värdshus med budet att Cappadocius tar emot honom. | – | – | – | karpaterna.v-claudius | – | val |
 | veckan | Leta upp Durga Syn. | – | – | – | karpaterna.v-durga | – | val |
 | veckan | Gå ner i katakomberna till Japheth. | – | – | – | karpaterna.v-japheth | – | val |
 | veckan | Sök upp den nya novisen som fastar i cellen längst bort. | – | – | – | karpaterna.v-marianna | – | val |
 | veckan | Den sjunde natten: gå till trädgården. | – | – | – | – | – | val |
+| grinden | Skriv ditt namn under vittnesmålet. | Stråtrövaren | Att få gå hem med livet i behåll, och att aldrig mer ta betalt av en man med ärr i ansiktet. | – | karpaterna.vittnesmal | – | val |
+| grinden | Låt honom tala själv, och be klostret ge honom skydd. | Stråtrövaren | Att få gå hem med livet i behåll, och att aldrig mer ta betalt av en man med ärr i ansiktet. | – | karpaterna.vittnet-skyddat, karpaterna.vittnet | – | slag |
+| grinden | Ta det han vet till Lady Jadviga, före rådslaget. | Stråtrövaren | Att få gå hem med livet i behåll, och att aldrig mer ta betalt av en man med ärr i ansiktet. | – | karpaterna.jadviga-varnad | – | slag |
 | grundarna | Säg att du står med dem. | Hardestadt, Mästarinnan Fanchon | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. | – | – | – | val |
 | grundarna | Lyssna, och lova ingenting. | Hardestadt, Mästarinnan Fanchon | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. | – | – | – | val |
 | jadviga | Berätta för henne vad Hardestadt bad dig göra. | Lady Jadviga Almanov | Att få äran för att ha fällt Claudius, och att Hardestadt inte tar den ifrån henne. | – | – | – | val |
@@ -1531,10 +1537,13 @@ Inga.
 | claudius | Berätta det han vill veta. | Claudius Giovanni, Lothar | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | – | – | val |
 | claudius | Ge honom fel vaktschema. | Claudius Giovanni, Lothar | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | – | – | slag |
 | durga | Tacka henne och gå. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
-| japheth | Säg att du vill att han ska leva. | Japheth | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. | – | – | – | val |
+| japheth | Säg att du tänker dra honom därifrån, även om han ber dig låta bli. | Japheth | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. | – | karpaterna.japheth-dra | – | val |
+| japheth | Säg att du vill att Marianna ska bära skyddet. | Marianna, Japheth | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. | – | karpaterna.marianna-bar-skyddet, karpaterna.marianna-skyddet | – | val |
+| japheth | Lova att han ska få tala klart. Sedan avgör han själv. Och munkarna ska ut. | Japheth | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. | – | karpaterna.munkarna, karpaterna.japheth-munkarna | – | val |
 | japheth | Fråga varför han inte flyr. | Japheth | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. | – | – | – | val |
 | marianna | Säg att du är glad att hon lever. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
 | marianna | Fråga vad Claudius gav henne. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| tradgarden | Led ut munkarna medan Claudius knäböjer, som du lovade Japheth. | munkarna, Japheth, Augustus Giovanni, Marianna | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.munkarna-ute | – | val |
 | tradgarden | Stå kvar och se på. | Japheth, Augustus Giovanni, Marianna, munkarna | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
 | kyssen | Kasta dig mellan Claudius och Japheth. | Japheth, Claudius Giovanni, Augustus Giovanni | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | slag |
 | kyssen | Slåss på Grundarnas sida. | Japheth, Claudius Giovanni, Augustus Giovanni | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | val |
@@ -1629,7 +1638,11 @@ Inga.
 |---|---|---|---|---|---|---|---|
 | basel | Fråga efter bokhandlare och antikvitetshandlare. | – | – | – | europa.b-dieter | – | val |
 | basel | Gå till krogen Svarta tuppen och presentera dig för prinsen. | – | – | – | europa.b-manfred | – | val |
+| basel | Betala för natten på värdshuset vid Rhen. | – | – | – | europa.b-kvitto | – | val |
 | basel | Res vidare mot bergen i natt. | – | – | – | – | – | val |
+| kvittot | Skicka Mario ett sant besked, och håll ditt ord. | – | – | – | europa.mario-besked | – | val |
+| kvittot | Betala värden själv, och be honom skriva att du avböjde. | – | – | – | europa.mario-avbojt | – | val |
+| kvittot | Skicka en falsk tid, och ställ någon vid den rätta vägen. | – | – | – | europa.mario-falsk | – | slag |
 | dieter | Var artig, och fråga om någon har sökt efter kaldeiska. | Dieter Frankel | Att få vara i fred med sina språk, och att ingen drar in honom i det som händer på berget. | – | – | – | val |
 | dieter | Fråga honom rakt ut om Svarta klostret. | Dieter Frankel | Att få vara i fred med sina språk, och att ingen drar in honom i det som händer på berget. | – | – | – | val |
 | manfred | Presentera dig ordentligt, med namn och klan. | Manfred von Schorr | Att hålla tolv vampyrer vid liv i en stad som bränner häxor, och vargarna utanför murarna. | – | – | – | val |
@@ -1653,8 +1666,9 @@ Inga.
 | salen | Kräv att få leta igenom huset efter Ambrogino Giovanni. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | – | – | val |
 | bytet | Ta emot bytet. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | – | – | val |
 | bytet | Vägra, och se vad de gör. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | – | – | val |
-| reglerna | Droppa ditt blod i skålen och drick. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | – | – | val |
-| reglerna | Låt skålen gå förbi. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | – | – | val |
+| reglerna | Droppa ditt blod i skålen och drick. Fråga vad de får kräva av dig i gengäld. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | europa.vaulderie-skuld | – | val |
+| reglerna | Låt skålen gå förbi, och be om ett avtal i ord i stället. | Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | – | europa.mallotte, europa.avtal-alexandre | – | val |
+| reglerna | Fråga tjänsteflickan om hon får gå, och erbjud dig att bära ner glasen i hennes ställe. | Tjänsteflickan, Lady Meridie de Chancie, Lord Alexandre, Master Frazier, Lady Melisande, Intisar, Veradis, Theron, Julian Sanders, Vadislava, Haakon | Att få gå ur rummet innan någon ber henne om något hon inte kan säga nej till. Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. Att Sabbat blir en familj av fria, och att ingen gör Vinculum till en boja. Att hans handelshus vinner, vilken sekt som än gör det. Njutning, skönhet och att få skapa sina änglar utan att någon säger att det är ont. Att Setiterna fördärvas inifrån, och att ingen ser vad hon har bjudit in för att göra det. Att Kains barn blir värdiga att samlas igen, och att hennes egna slutar vara får. Att galenskapen får vara fri, och att någon förstår innan natten kommer. Spänning, ett byte som jagar tillbaka, och en väg som låter Besten leka. Att den som förstår sitt blod kommer hem, och att de gamla monstren får betala. Frid med Besten, som vargen har, och någon att springa i skogen med. | Värdarna ser det som att du har lagt dig i hur huset sköts. | europa.spar-frazier, europa.flickan-glasen | – | val |
 | veckan | Låt en av de äldste ta dig avsides. | – | – | – | europa.k-provning | – | val |
 | veckan | Ta emot Meridies inbjudan till trädgården. | – | – | – | europa.k-tradgard | – | val |
 | veckan | Leta upp biblioteket. | – | – | – | europa.k-bibliotek | – | val |
@@ -1780,6 +1794,7 @@ Inga.
 | staden | Gå till krogen Röda björnen. | – | – | – | europa.l-bjornen | – | val |
 | staden | Gå till Andre Mallottes hus på Strand. | – | – | – | europa.l-mallotte | – | val |
 | staden | Håll vakt utanför Mallottes hus resten av natten. | – | – | – | europa.l-vakt | – | val |
+| staden | Leta upp Rose. | – | – | – | europa.l-sang | – | val |
 | staden | Försök knäcka chiffret i Mallottes papper. | – | – | – | europa.l-chiffer | – | val |
 | staden | Svara på prinsens bud: Valerius är försvunnen. | – | – | – | europa.l-valerius | – | val |
 | staden | Gå till Justitiarien med det du vet. | – | – | – | europa.akt3-finalen | branden | val |
@@ -1795,8 +1810,13 @@ Inga.
 | mallotte-lukten | Ursäkta dig och smyg ner i källaren. | Andre Mallotte, Freia, Frigga | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | – | – | slag |
 | mallotte-lukten | Håll honom kvar i samtal och se på papperen på skrivbordet. | Andre Mallotte, Freia, Frigga | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | europa.lilith | – | slag |
 | mallotte-lukten | Tacka för blodet och gå. | Andre Mallotte, Freia, Frigga | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | – | – | val |
-| buren | Kräv att han lämnar henne till dig. | Rose, Andre Mallotte, Freia, Frigga | Att häxjägaren får betala för hennes far. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | europa.rose | branden | slag |
-| buren | Lämna henne. Hon är hans barn enligt lagen. | Rose, Andre Mallotte, Freia, Frigga | Att häxjägaren får betala för hennes far. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. En jakt som slutar med ett skrik. | – | – | – | val |
+| buren | Vänta på Mallotte, och kräv att han lämnar henne till dig. | Rose, Andre Mallotte | Att häxjägaren får betala för hennes far. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | Du står i skuld till prinsens lag efteråt, och Mallotte glömmer inte. | europa.rose, europa.rose-ensam | branden | slag |
+| buren | Ge Rose nyckeln, och säg var hon kan hitta dig. | Rose, Andre Mallotte | Att häxjägaren får betala för hennes far. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | – | europa.rose | branden | slag |
+| buren | Erbjud henne ditt blod, så att hon orkar gå förbi tvillingen. | Rose, Andre Mallotte | Att häxjägaren får betala för hennes far. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | Vampyrblod binder. En klunk är början på ett band till dig. | europa.rose, europa.rose-drack | branden | val |
+| buren | Lämna källaren med det du har sett. | Rose, Andre Mallotte | Att häxjägaren får betala för hennes far. Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | – | europa.rose-ensam | – | val |
+| sangen | Be grannarna ordna plats åt henne, och ge henne nyckeln själv. | Rose | Att häxjägaren får betala för hennes far. | – | europa.rose-nyckel | – | slag |
+| sangen | Gå till Violetta och begär fristad åt henne, med ett villkor alla kan se. | Rose | Att häxjägaren får betala för hennes far. | – | europa.rose-fristad | – | slag |
+| sangen | Lova att skugga Hopkins åt henne, om hon först hjälper en av dem han har märkt. | Rose | Att häxjägaren får betala för hennes far. | – | europa.rose-lofte | – | val |
 | vakten | Gå in efter henne. | Andre Mallotte | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | – | europa.lilith | – | val |
 | vakten | Stanna ute och se vad som händer. | Andre Mallotte | Att äntligen få den storhet han alltid förtjänat, och att Grundarna aldrig hittar honom. | – | – | – | val |
 | jocalo | Ställ dig i vägen när han går. | Greve Jocalo | Skrifterna, eller den som håller dem. | – | – | – | val |
@@ -1825,10 +1845,13 @@ Inga.
 | elden | Väck grannarna och släck elden. | – | – | – | – | – | slag |
 | elden | Låt det brinna. Det som fanns där inne ska inte finnas. | – | – | – | – | – | val |
 | pudding-lane | Se röken stiga över staden. | – | – | – | – | – | val |
-| branden | Hjälp Rose att ta sin hämnd. | Dr Hopkins | Nya syndare att hänga, och pengarna som kommer med dem. | Synd 3: Hjälpte Rose att döda häxjägaren Hopkins i röken efter branden. | europa.hopkins | – | samvete |
-| branden | Hindra Rose. | – | – | – | – | – | val |
+| branden | Håll kvar Hopkins medan Rose talar. | – | – | Det hon gör sedan är hennes beslut, och ditt ansvar. | europa.hopkins-bekande | – | val |
+| branden | Hjälp Rose att föra bort dem som pöbeln har märkt, innan de hittar dem. | De märkta på Ludgate | Att komma över floden innan pöbeln hittar deras dörr. | – | europa.listan | – | slag |
+| branden | Hindra Rose, och ge henne något annat att göra med vreden. | – | – | – | europa.rose-huset | – | val |
 | branden | Skingra pöbeln innan den hittar fler att hänga. | – | – | – | – | – | slag |
 | branden | Låt staden brinna färdigt, och se. | – | – | – | – | – | val |
+| ludgate | Låt Rose välja. | Rose | Att häxjägaren får betala för hennes far. | – | europa.rose-valet | – | val |
+| ludgate | Säg till henne att han förtjänar det. | Dr Hopkins, Rose | Nya syndare att hänga, och pengarna som kommer med dem. Att häxjägaren får betala för hennes far. | Synd 3: Hjälpte Rose att döda häxjägaren Hopkins i röken efter branden. | europa.hopkins | – | samvete |
 | slutet | Lova henne vänskap. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
 | slutet | Säg att ni går var för sig, men inte mot varandra. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
 | slutet | Kräv att få veta allt hon vet. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
@@ -1946,10 +1969,10 @@ Inga.
 
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
-| natten | Gå till Valerius och stå vid hans sida. | – | – | – | – | – | val |
-| natten | Slå först, mot huset i Nottingham Dale. | – | – | – | – | – | val |
+| natten | Gå till Valerius och stå vid hans sida. Skicka pojken tillbaka med en varning. | – | – | – | – | – | val |
+| natten | Sätt de fångna först: gå till huset i Nottingham Dale. Skicka Valerius bud tillbaka med en varning. | – | – | – | – | – | val |
 | natten | Gå till Strecks krigsfest i Agar Town. | – | – | – | – | – | val |
-| natten | Gå raka vägen till herrgården vid Themsen. Det är kryptan de vill åt. | – | – | – | viktoria.anfallet, viktoria.forst-i-kryptan, viktoria.valerius-lever, viktoria.valerius-utan-dig | kryptan, stjarnkartan | val |
+| natten | Gå till kryptan. Ge budbäraren namnet på den du vill att han hjälper i ditt ställe. | – | – | – | viktoria.anfallet, viktoria.forst-i-kryptan, viktoria.valerius-lever, viktoria.valerius-utan-dig | kryptan, stjarnkartan | val |
 | blodhuset | Bryt upp fållorna och få ut alla. | Fångarna i blodhusen, Catherine Baker | Att komma ut. Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | – | viktoria.fangarna | – | val |
 | blodhuset | Få ut människorna och sätt eld på huset. | Fångarna i blodhusen, Catherine Baker | Att komma ut. Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | En brand i London syns i hela staden. | viktoria.fangarna | – | val |
 | agar | Öppna fållorna medan de dricker, och få ut så många du kan. | Fångarna i blodhusen, Doktor Streck, Marron | Att komma ut. Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. En publik som skrattar, och en pjäs som ingen glömmer. | Marron märker det. Han tycker inte om att bli avbruten. | viktoria.fangarna | – | slag |
@@ -2067,8 +2090,10 @@ Inga.
 | trappan | Låt Marianna göra det hon har kommit för. | Alexei, Marianna | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.tavlan-krossad | – | val |
 | trappan | Behåll tavlan. Ingen annan ska bestämma vad den är värd. | Alexei, Marianna | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | slag |
 | trappan | Ge den till Alexei, mot alliansen. | Alexei, Marianna | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
-| blodet | Ge Marianna en skål, och ta med de andra. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.marianna-blodet, viktoria.del3-slut | – | val |
-| blodet | Säg nej. Blodet är för farligt för någon av er. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | val |
+| blodet | Ge henne en skål, men be henne säga vem hon tänker använda den mot. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.marianna-blodet, viktoria.del3-slut | – | val |
+| blodet | Be henne hjälpa dig förstöra allt blodet, era delar också. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | slag |
+| blodet | Ge henne din del också, och låt henne gå före dig. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.marianna-blodet, viktoria.del3-slut | – | val |
+| blodet | Ropa till Rossellini att de får en skål, mot fri väg ut. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | val |
 | blodet | Låt Rosaura ta sin skål, som ni kom överens om. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | val |
 | blodet | Möt Rossellini i trappan. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | slag |
 | blodet | Lämna blodet där det står, och gå. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | val |

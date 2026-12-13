@@ -103,18 +103,21 @@ export const KLOSTRET: Story = {
     reglerna: {
       id: "reglerna",
       present: AELDSTE,
-      text: "Alexandre räknar upp husets regler. Ingen rör någon annans ghoul utan lov av herren. Inget diableri: att dela är tillåtet, att äta inte. Tvister löses fredligt mellan parterna, eller med honom och Meridie som medlare. Dueller hålls på gården. Saken beseglas med en bön: Vadislava ber Kain att vittna om deras strävan, så att alla finner vad de söker, ”också de som ännu inte vet att de söker det”. Hon står tyst en stund. ”Kain hör oss, och vi är välsignade.” Sedan går en skål runt bland Sabbats äldste, och var och en droppar sitt blod i den. Vaulderien. Alexandre ser på dig när den kommer förbi.",
+      text: "Alexandre räknar upp husets regler. Ingen rör någon annans ghoul utan lov av herren. Inget diableri: att dela är tillåtet, att äta inte. Tvister löses fredligt mellan parterna, eller med honom och Meridie som medlare. Dueller hålls på gården. Saken beseglas med en bön: Vadislava ber Kain att vittna om deras strävan, så att alla finner vad de söker, ”också de som ännu inte vet att de söker det”. Sedan går en skål runt bland Sabbats äldste, och var och en droppar sitt blod i den. Vaulderien. Alexandre håller skålen mellan er. Meridie ställer ner ett tomt glas bredvid, åt den som inte vill dricka. I dörren står tjänsteflickan som bar upp krusen. Hon öppnar munnen som om någon har bett henne säga något, men det är fortfarande Alexandre som har ordet.",
+      // Räck fram skålen (redaktionella genomgången 13 december): blodet, en överenskommelse i ord och vem som fick
+      // hjälp är fristående följder. Vid sektvalet kan Alexandre eller Meridie citera vad rollen gick med på.
       choices: [
         {
           id: "dela",
-          label: "Droppa ditt blod i skålen och drick.",
-          intent: "Vara en av dem, en natt, och se vad det är.",
+          label: "Droppa ditt blod i skålen och drick. Fråga vad de får kräva av dig i gengäld.",
+          intent: "Vara en av dem, och veta priset innan du betalar det.",
           outcomes: {
             auto: {
               next: tillbaka,
-              text: "Blodet sticker på tungan, fullt av kryddor du inte känner igen: tio vampyrer på en gång. Något i dig sträcker sig mot dem som har druckit av samma skål. Det är inte ett band. Det är början på ett.",
+              text: "Blodet sticker på tungan, fullt av kryddor du inte känner igen: tio vampyrer på en gång. Något i dig sträcker sig mot dem som har druckit av samma skål. Det är inte ett band. Det är början på ett. Alexandre svarar på din fråga: hjälp, när en av dem kallar. Vilken som helst av dem. När som helst.",
               effects: [
                 { type: "blood", amount: -1 },
+                { type: "flag", key: "europa.vaulderie-skuld", value: true },
                 { type: "legacy", key: "giovanni-2:delade-vaulderien" },
               ],
             },
@@ -122,12 +125,42 @@ export const KLOSTRET: Story = {
         },
         {
           id: "avsta",
-          label: "Låt skålen gå förbi.",
-          intent: "Inte binda dig till någon, i något hus.",
+          label: "Låt skålen gå förbi, och be om ett avtal i ord i stället.",
+          intent: "Inte binda dig med blod, men ändå ge och få något.",
+          audience: "public",
           outcomes: {
             auto: {
               next: tillbaka,
-              text: "Alexandre nickar, utan förvåning. ”Frihet är att få säga nej”, säger han. ”Också till oss.”",
+              text: "Alexandre nickar, utan förvåning. ”Frihet är att få säga nej”, säger han. ”Också till oss.” Sedan säger han vad avtalet är, inför alla, ord för ord: din tanke om Besten mot deras kunskap om Giovanni. Han ger dig den första delen genast. Det finns en lärd i London som kan kaldeiska, Mallotte. Han kommer att minnas vad du lovade, ord för ord, och han kommer att citera det.",
+              effects: [
+                { type: "flag", key: "europa.mallotte", value: true },
+                { type: "flag", key: "europa.avtal-alexandre", value: true },
+                { type: "legacy", key: "giovanni-2:avtal-i-ord-med-alexandre" },
+              ],
+            },
+          },
+        },
+        {
+          id: "flickan",
+          label: "Fråga tjänsteflickan om hon får gå, och erbjud dig att bära ner glasen i hennes ställe.",
+          intent: "Låta henne gå ur rummet, fast det utmanar husets ordning.",
+          risk: "Värdarna ser det som att du har lagt dig i hur huset sköts.",
+          outcomes: {
+            auto: {
+              next: tillbaka,
+              text: "Hon ser på Meridie, och Meridie nickar efter ett ögonblick. Du bär ner krusen i källaren medan skålen går vidare utan dig. På trappan viskar flickan att hon serverade Master Frazier och en gäst med italiensk brytning, och att rummet de satt i ligger längst bort i östra gången. Uppe i salen har Vadislava och Frazier sett vad du gjorde, och ingen av dem tycker om det.",
+              effects: [
+                { type: "flag", key: "europa.spar-frazier", value: true },
+                { type: "legacy", key: "giovanni-2:bar-glasen-for-flickan" },
+                {
+                  type: "affected",
+                  person: "Tjänsteflickan",
+                  key: "europa.flickan-glasen",
+                  kind: "hjalp",
+                  place: "svarta-klostret",
+                  note: "Tjänsteflickan fick gå ur salen under Vaulderien, för att en gäst bar ner glasen i hennes ställe.",
+                },
+              ],
             },
           },
         },
@@ -884,6 +917,10 @@ export const KLOSTRET: Story = {
           text: "En halvtimme senare i biblioteket. Mateusz knackar och går in först. ”Min fru, enligt överenskommelsen.” Han kliver åt sidan. Vid bordet sitter en smal ung kvinna i en enkel svart Tudorklänning, med långt rött hår uppsatt från ansiktet. Det är Marianna. Hon reser sig långsamt när hon ser dig. Hon har inte glömt vem som drog henne ur strömmen i trädgården och släppte det andra för hennes skull. Hon frågar ingenting om Giovanni. Hon frågar vad du behöver.",
         },
         {
+          when: [{ type: "legacy", key: "giovanni-1:sa-mariannas-namn" }],
+          text: "En halvtimme senare i biblioteket. Mateusz knackar och går in först. ”Min fru, enligt överenskommelsen.” Han kliver åt sidan. Vid bordet sitter en smal ung kvinna i en enkel svart Tudorklänning, med långt rött hår uppsatt från ansiktet. Det är Marianna. Hon rycker tillbaka när hon ser dig. Sedan säger hon ditt namn, lågt, så som du sa hennes en gång vid ett bord i Karpaterna, med en krage om halsen. ”Du sa det högt”, säger hon. ”Står du för det fortfarande?”",
+        },
+        {
           when: [{ type: "legacy", key: "giovanni-1:sag-marianna" }],
           text: "En halvtimme senare i biblioteket. Mateusz knackar och går in först. ”Min fru, enligt överenskommelsen.” Han kliver åt sidan. Vid bordet sitter en smal ung kvinna i en enkel svart Tudorklänning, med långt rött hår uppsatt från ansiktet. Det är Marianna. Hon känner igen dig i samma ögonblick och rycker tillbaka. ”Du?!” Hon tror att du har kommit för att dra henne tillbaka till Giovanni.",
         },
@@ -1349,6 +1386,16 @@ export const KLOSTRET: Story = {
     stanna: {
       id: "stanna",
       text: "Alla har frågat på sitt sätt. Meridie i trädgården, Alexandre med en kyss på handleden, Haakon under trädet, Veradis med kniven. Sabbat vill inte ha någon som inte väljer själv. Men när valet väl är gjort, finns det ingen väg tillbaka.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "europa.vaulderie-skuld" }],
+          text: "Alexandre påminner dig, vänligt, om skålen. Du har redan druckit med dem. Det är inte ett band. Men det är inte heller ingenting.",
+        },
+        {
+          when: [{ type: "flag", key: "europa.avtal-alexandre" }],
+          text: "Alexandre citerar dig, ord för ord, från första natten. Han vill veta om det du lovade fortfarande gäller, om du går.",
+        },
+      ],
       choices: [
         {
           id: "sabbat",

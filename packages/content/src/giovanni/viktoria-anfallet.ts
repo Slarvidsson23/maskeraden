@@ -31,11 +31,11 @@ export const ANFALLET: Story = {
   nodes: {
     natten: {
       id: "natten",
-      text: "Det kommer två nätter efter festen, en natt före konklavet. Budet kommer från flera håll samtidigt: Sabbat är ute i London i natt. Ingen vet hur många. Ventrue håller sig hemma bakom låsta dörrar, och de andra klanerna väntar för att se vem som vinner. Dimman är så tjock att gaslyktorna bara är gula fläckar.",
+      text: "Det kommer två nätter efter festen, en natt före konklavet, och det kommer med tre bud samtidigt. Brevet från Valerius har en fläck av köksfett från den som bar ut det: Sabbat är ute i natt, och han går till sitt tillhåll norr om Hampstead. Det andra budet är en pojke från Nottingham Dale som har sprungit hela vägen: det har kommit vagnar till huset på kyrkans mark. Den tredje budbäraren har ingen lapp. Han säger bara att dörren redan står öppen vid herrgården vid Themsen, där hundarna skulle ha skällt. Alla tre väntar på att få veta vem du skickar tillbaka, och vart du själv går. Du hinner till ett av ställena innan det avgörs.",
       variants: [
         {
           when: [SABBAT],
-          text: "Det kommer två nätter efter festen, en natt före konklavet. Ordet går bland Londons upproriska Sabbat: Strecks krigsparti samlas i blodhuset i Agar Town, i stadens värsta slum, och i natt blir det av. Lady Astor skickar ett sista bud. Hon vill inte att Sabbats blod spills. Men hon har inget emot att rebellerna förintas, om du tycker att det behövs. Dimman är så tjock att gaslyktorna bara är gula fläckar.",
+          text: "Det kommer två nätter efter festen, en natt före konklavet, och det kommer med tre bud. Ordet går bland Londons upproriska Sabbat: Strecks krigsparti samlas i blodhuset i Agar Town, i stadens värsta slum, och i natt blir det av. Lady Astor skickar ett sista bud. Hon vill inte att Sabbats blod spills. Men hon har inget emot att rebellerna förintas, om du tycker att det behövs. Dimman är så tjock att gaslyktorna bara är gula fläckar.",
         },
       ],
       notices: [
@@ -59,15 +59,16 @@ export const ANFALLET: Story = {
       choices: [
         {
           id: "vakta",
-          label: "Gå till Valerius och stå vid hans sida.",
-          intent: "Skydda Kammarherren, för han är målet.",
+          label: "Gå till Valerius och stå vid hans sida. Skicka pojken tillbaka med en varning.",
+          intent: "Skydda Kammarherren, för han är målet. Fångarna och kryptan får klara sig utan dig.",
           requires: [CAMARILLA],
           outcomes: { auto: { next: "valerius" } },
         },
         {
           id: "nottingham",
-          label: "Slå först, mot huset i Nottingham Dale.",
-          intent: "Ta blodhuset innan de hinner fylla på från det.",
+          label:
+            "Sätt de fångna först: gå till huset i Nottingham Dale. Skicka Valerius bud tillbaka med en varning.",
+          intent: "Rädda människorna på plats. Valerius får klara sig på varningen, och kryptan får vänta.",
           requires: [CAMARILLA, { type: "flag", key: "viktoria.nottingham" }],
           outcomes: { auto: { next: "blodhuset" } },
         },
@@ -80,8 +81,9 @@ export const ANFALLET: Story = {
         },
         {
           id: "kryptan",
-          label: "Gå raka vägen till herrgården vid Themsen. Det är kryptan de vill åt.",
-          intent: "Låta London slåss, och vakta det Giovanni egentligen vill ha.",
+          label: "Gå till kryptan. Ge budbäraren namnet på den du vill att han hjälper i ditt ställe.",
+          intent:
+            "Vara först där Giovanni egentligen vill in. Valerius och fångarna får klara sig med det du skickar.",
           outcomes: {
             auto: {
               next: "END",
