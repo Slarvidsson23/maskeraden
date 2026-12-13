@@ -170,3 +170,98 @@ export function chanceLabel(p: number): "Små" | "Rimliga" | "Goda" {
   if (p < 0.7) return "Rimliga";
   return "Goda";
 }
+
+/* Förlängda slag (G5, V20 s. 249). Spelaren slår samma pott flera gånger och samlar framgångar mot ett mål.
+   En botch gör att allt som samlats försvinner och att handlingen misslyckas (T48). Automatiska framgångar, till
+   exempel Potence på ett styrkeslag, läggs till i varje slag (T49). */
+
+export interface ExtendedInput extends RollInput {
+  /** Framgångar som krävs sammanlagt. */
+  target: number;
+  /** Högsta antal slag innan tiden är ute. */
+  maxRolls: number;
+}
+
+export interface ExtendedRoll {
+  rolls: Roll[];
+  /** Samlade framgångar. Noll efter en botch. */
+  successes: number;
+  result: RollResult;
+}
+
+export function extendedRoll(input: ExtendedInput, rng: Rng): ExtendedRoll {
+  const rolls: Roll[] = [];
+  let successes = 0;
+  for (let i = 0; i < input.maxRolls; i++) {
+    const r = roll(input, rng);
+    rolls.push(r);
+    if (r.result === "botch") return { rolls, successes: 0, result: "botch" };
+    successes += r.total;
+    if (successes >= input.target) return { rolls, successes, result: "success" };
+  }
+  return { rolls, successes, result: "failure" };
+}
+
+/**
+ * Sannolikheten att nå målet inom antalet slag, och att botcha på vägen. Räknas exakt över fördelningen för ett slag
+ * (framgångar eller botch), med dynamisk programmering över slagen.
+ */
+export function extendedChance(input: ExtendedInput): { success: number; botch: number; failure: number } {
+  const one = singleRollDistribution(input);
+  let dist = new Map<number, number>([[0, 1]]);
+  let success = 0;
+  let botch = 0;
+  for (let i = 0; i < input.maxRolls; i++) {
+    const next = new Map<number, number>();
+    for (const [have, p] of dist) {
+      botch += p * one.botch;
+      for (const [got, q] of one.totals) {
+        const sum = have + got;
+        if (sum >= input.target) success += p * q;
+        else next.set(sum, (next.get(sum) ?? 0) + p * q);
+      }
+    }
+    dist = next;
+  }
+  return { success, botch, failure: Math.max(0, 1 - success - botch) };
+}
+
+/** Fördelningen för ett enda slag: sannolikhet per antal framgångar (utan botch), och för botch. */
+function singleRollDistribution(input: RollInput): { totals: Map<number, number>; botch: number } {
+  const n = effectivePool(input);
+  const { difficulty, extraRequired } = clampDifficulty(input.difficulty + sum(input.difficultyModifiers));
+  const pTen = input.specialty && difficulty <= 10 ? 0.1 : 0;
+  const pHit = (11 - difficulty) / 10 - pTen;
+  const pOne = 0.1;
+  const pBlank = 1 - pOne - pHit - pTen;
+  const guaranteed = (input.willpower ? 1 : 0) + (input.autoSuccesses ?? 0);
+  let dist = new Map<string, number>([["0,0,0", 1]]);
+  for (let i = 0; i < n; i++) {
+    const next = new Map<string, number>();
+    for (const [k, p] of dist) {
+      const [s, o, a] = k.split(",").map(Number) as [number, number, number];
+      const add = (key: string, q: number) => q > 0 && next.set(key, (next.get(key) ?? 0) + p * q);
+      add(`${s},${o + 1},${a}`, pOne);
+      add(`${s + 1},${o},1`, pHit);
+      add(`${s + 2},${o},1`, pTen);
+      add(`${s},${o},${a}`, pBlank);
+    }
+    dist = next;
+  }
+  const totals = new Map<number, number>();
+  let botch = 0;
+  for (const [k, p] of dist) {
+    const [s, o, a] = k.split(",").map(Number) as [number, number, number];
+    let net = s - o;
+    if (net <= 0) {
+      if (!(a || o === 0) && guaranteed === 0) {
+        botch += p;
+        continue;
+      }
+      net = 0;
+    }
+    const total = Math.max(0, net + guaranteed - extraRequired);
+    totals.set(total, (totals.get(total) ?? 0) + p);
+  }
+  return { totals, botch };
+}

@@ -25,6 +25,15 @@ export const DISCIPLINES = [
   "presence",
   "protean",
   "thaumaturgy",
+  // Giovannikrönikan (G5): klanerna utanför Camarillan. Bifigurer använder dem berättande; spelbara kort byggs för
+  // det spelarklanerna i del II kan ha.
+  "obtenebration",
+  "vicissitude",
+  "serpentis",
+  "quietus",
+  "chimerstry",
+  "necromancy",
+  "mortis",
 ] as const;
 export type Discipline = (typeof DISCIPLINES)[number];
 

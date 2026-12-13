@@ -72,14 +72,29 @@ export type Background = (typeof BACKGROUNDS)[number];
 export const VIRTUES = ["conscience", "self_control", "courage"] as const;
 export type Virtue = (typeof VIRTUES)[number];
 
-export type ClanId = "brujah" | "nosferatu" | "toreador" | "ventrue" | "malkavian" | "tremere" | "gangrel";
+export type ClanId =
+  | "brujah"
+  | "nosferatu"
+  | "toreador"
+  | "ventrue"
+  | "malkavian"
+  | "tremere"
+  | "gangrel"
+  // Giovannikrönikan (G5): alla tretton klaner, och kappadocierna som bifigursklan.
+  | "assamite"
+  | "followers_of_set"
+  | "giovanni"
+  | "lasombra"
+  | "ravnos"
+  | "tzimisce"
+  | "cappadocian";
 
 export interface ClanInfo {
   id: ClanId;
   name: string;
   disciplines: readonly Discipline[];
-  /** Fas då klanen blir spelbar. Piloten är fas 1. */
-  phase: 1 | 2 | 3;
+  /** Fas då klanen blir spelbar. Piloten är fas 1. Fas 9: bara bifigurer, tills en del öppnar klanen. */
+  phase: 1 | 2 | 3 | 9;
   /** Svagheten i spelets egna ord. */
   weakness: string;
   /** Hur klanen kommer in i Vinterhamn. */
@@ -145,6 +160,62 @@ export const CLANS: Record<ClanId, ClanInfo> = {
     phase: 2,
     weakness: "Får djurdrag efter frenzy.",
     entry: "Gränsmarker, rörlighet, jakt utanför hovet",
+  },
+  assamite: {
+    id: "assamite",
+    name: "Assamiter",
+    disciplines: ["celerity", "obfuscate", "quietus"],
+    phase: 9,
+    weakness: "Blod från andra vampyrer skadar dem i stället för att ge näring.",
+    entry: "Lönnmördare från Alamut, som tar betalt i blod",
+  },
+  followers_of_set: {
+    id: "followers_of_set",
+    name: "Sets efterföljare",
+    disciplines: ["obfuscate", "presence", "serpentis"],
+    phase: 9,
+    weakness: "Starkt ljus bränner dem mer än andra.",
+    entry: "Templen i Egypten, last och beroende",
+  },
+  giovanni: {
+    id: "giovanni",
+    name: "Giovanni",
+    disciplines: ["dominate", "necromancy", "potence"],
+    phase: 9,
+    weakness: "Deras kyss smärtar i stället för att bedöva.",
+    entry: "Familjen, handelshuset i Venedig, de döda",
+  },
+  lasombra: {
+    id: "lasombra",
+    name: "Lasombra",
+    disciplines: ["dominate", "obtenebration", "potence"],
+    phase: 9,
+    weakness: "Syns inte i speglar och kastar ingen spegelbild.",
+    entry: "Kyrkan, havet och Sabbats biskopar",
+  },
+  ravnos: {
+    id: "ravnos",
+    name: "Ravnos",
+    disciplines: ["animalism", "chimerstry", "fortitude"],
+    phase: 9,
+    weakness: "Var och en har en last de inte kan låta bli.",
+    entry: "Vägarna, lägren och lögner som ser sanna ut",
+  },
+  tzimisce: {
+    id: "tzimisce",
+    name: "Tzimisce",
+    disciplines: ["animalism", "auspex", "vicissitude"],
+    phase: 9,
+    weakness: "Måste vila med jord från sitt hemland.",
+    entry: "Slott i Karpaterna, kött som formas",
+  },
+  cappadocian: {
+    id: "cappadocian",
+    name: "Kappadocier",
+    disciplines: ["auspex", "fortitude", "mortis"],
+    phase: 9,
+    weakness: "Ser ut som lik, bleka och kalla också för vampyrer.",
+    entry: "Klostren, gravarna och frågan om vad döden är",
   },
 };
 
@@ -295,6 +366,13 @@ export const TRAIT_LABEL: Record<string, string> = {
   presence: "Presence",
   protean: "Protean",
   thaumaturgy: "Thaumaturgy",
+  obtenebration: "Obtenebration",
+  vicissitude: "Vicissitude",
+  serpentis: "Serpentis",
+  quietus: "Quietus",
+  chimerstry: "Chimerstry",
+  necromancy: "Nekromanti",
+  mortis: "Mortis",
   humanity: "Mänsklighet",
   willpower: "Vilja",
   blood: "Blod",

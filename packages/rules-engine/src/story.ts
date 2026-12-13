@@ -364,6 +364,13 @@ export type Effect =
   /* Låsta scener och ensemble (G4). */
   /** Låset släpps: rollen kan gå därifrån igen, fast berättelsen fortsätter. */
   | { type: "release" }
+  /**
+   * Förvandlingen (G5): människan blir vampyr. Klanen är den hon redan har (förberättelsens) om inget annat sägs.
+   * Hon får 2 blod, och disciplinerna är låsta tills effekten unlock_disciplines (T57).
+   */
+  | { type: "embrace"; generation: number; sire: string; clan?: string }
+  /** Disciplinerna låses upp, när någon förklarar för henne vad hon har blivit. */
+  | { type: "unlock_disciplines" }
   /** Ett tillstånd börjar (`on`, standard) eller slutar: dominerad, medvetslös eller fastkedjad. `by`: av vem. */
   | { type: "condition"; kind: CharacterCondition; by?: string; on?: boolean }
   /** En ensemblemedlems öde ändras. Det rollen ser av det avgör berättelsen; fältet är källdata. */
@@ -465,6 +472,11 @@ export interface Choice {
   /** Visa valet nedtonat när kraven inte är uppfyllda. Annars döljs det. */
   showWhenUnavailable?: boolean;
   roll?: { pool: readonly TraitRef[]; difficulty: number };
+  /**
+   * Ett fast utfall (G5): slaget slås men lyckas aldrig, vad tärningarna än visar. För händelser som boken låter ske
+   * hur det än går, som att rollen grips när hon spionerar. Klienten får aldrig veta att utfallet var bestämt.
+   */
+  alwaysCaught?: boolean;
   outcomes: { success?: Outcome; failure?: Outcome; botch?: Outcome; auto?: Outcome };
   /**
    * Odjuret kan ta över repliken när rollen är hungrig. Hon slår Självbehärskning mot 7 innan hon talar; går det
@@ -1115,6 +1127,8 @@ export function choose(
       rng,
     );
     key = r.result;
+    // Fasta händelser (always_caught): slaget slås och visas, men lyckas aldrig (T59). Det fasta syns inte i klienten.
+    if (c.alwaysCaught && key === "success") key = "failure";
   }
   const out =
     beast === "took"
