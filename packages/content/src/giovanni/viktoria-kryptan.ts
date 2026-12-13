@@ -40,6 +40,10 @@ export const KRYPTAN: Story = {
       ],
       notices: [
         {
+          when: [{ type: "flag", key: "viktoria.valerius-mandat" }],
+          text: "Det står redan två av Valerius män i kyrkogården när du kommer. Han skickade dem hit efter att ha läst Mariannas brev. De nickar åt dig, och de går inte.",
+        },
+        {
           when: [SER_DE_DODA],
           text: "Rummet är tomt på andar. Det är det enda stället i London där du inte ser några. Något håller dem borta.",
         },
@@ -70,6 +74,28 @@ export const KRYPTAN: Story = {
                 { type: "legacy", key: "giovanni-3:ambrogino-last-forst" },
                 { type: "blood", amount: -2 },
               ],
+            },
+          },
+        },
+        {
+          id: "vittne",
+          label: "Gå upp igen och hämta någon som kan vittna om vad som kommer ut ur graven.",
+          intent: "Låta det som hittas här ha ett vittne, även om du inte stoppar öppningen.",
+          roll: { pool: ["attributes.charisma", "abilities.leadership"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "graven",
+              text: "Du hittar Lady Anne Bowesley i hallen, med två av Valerius män. Hon följer dig ner. När ni kommer tillbaka står Ambrogino nere i hålet i golvet med ett gulnat papper i handen. Han läser det, ser upp på er, och lägger det tillbaka. Så att det blir rättvist, säger han. Sedan öppnar han luften bakom sig som ett sår och går in i skuggvärlden, och Lucretia följer efter. Lady Anne har sett allt. Hon kan vägra att berätta det, men hon kan inte påstå att hon inte såg.",
+              effects: [
+                { type: "flag", key: "viktoria.anne-vittne", value: true },
+                { type: "legacy", key: "giovanni-3:anne-vittnade-i-kryptan" },
+                { type: "legacy", key: "giovanni-3:ambrogino-last-forst" },
+              ],
+            },
+            failure: {
+              next: "graven",
+              text: "Det finns ingen i hallen som vill gå ner. När du kommer tillbaka ensam har Ambrogino redan läst och lagt papperet på hällen, och han är på väg in i luften bakom sig. Så att det blir rättvist, säger han.",
+              effects: [{ type: "legacy", key: "giovanni-3:ambrogino-last-forst" }],
             },
           },
         },

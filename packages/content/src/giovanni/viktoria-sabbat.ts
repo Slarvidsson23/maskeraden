@@ -92,6 +92,30 @@ export const VISKGALLERIET: Story = {
           },
         },
         {
+          id: "villkor",
+          label: "Säg att du stöder Strecks anfall, om han släpper dem han håller som proviant.",
+          intent: "Ge honom din röst, med ett villkor som alla i rummet hör.",
+          audience: "public",
+          roll: { pool: ["attributes.charisma", "abilities.leadership"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "astor",
+              text: "Streck ser på dig länge, och sedan ler han. Det är ett pris han kan betala, säger han. Fångarna i Agar Town ska släppas före anfallet. Han går med ditt stöd i fickan, och Lady Astor ser på dig som på någon som har sålt något hon inte äger.",
+              effects: [
+                { type: "flag", key: "viktoria.med-streck", value: true },
+                { type: "flag", key: "viktoria.streck-villkor", value: true },
+                { type: "legacy", key: "giovanni-3:sida-streck" },
+                { type: "legacy", key: "giovanni-3:villkorade-streck" },
+              ],
+            },
+            failure: {
+              next: "astor",
+              text: "Streck skrattar. Proviant är proviant, säger han. Ditt stöd står kvar bara om du säger det igen, utan villkor. Du säger det inte. Han går.",
+              effects: [{ type: "legacy", key: "giovanni-3:streck-avbojde-villkoret" }],
+            },
+          },
+        },
+        {
           id: "astor",
           label: "Ställ dig på Lady Astors sida. Det här är fel stund.",
           intent: "Skydda det hon har byggt, och Sabbats blod.",
@@ -281,6 +305,52 @@ export const RATTSLOTTET: Story = {
           },
         },
         {
+          id: "pengarna",
+          label: "Låt föreställningen gå vidare, och se vem som betalar för den.",
+          intent: "Hitta pengarna bakom Strecks teater, och bära ansvaret för att du satt still.",
+          sin: { level: 5, act: "Såg på när en skådespelare hängde sig på scen, för att följa pengarna." },
+          roll: { pool: ["attributes.perception", "abilities.alertness"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "vinden",
+              sin: {
+                level: 5,
+                act: "Såg på när en skådespelare hängde sig på scen, för att följa pengarna.",
+              },
+              text: "Mannens kropp rycker till på scenen, och publiken jublar. Du ser inte på honom. Du ser på den välklädda köpmannen från gränden, som lämnar en börs hos dörrvakten, och på sigillet på börsen: en lejonfot i rött vax. Giovanni betalar för Strecks teater.",
+              effects: [
+                { type: "flag", key: "viktoria.streck-pengar", value: true },
+                {
+                  type: "affected",
+                  person: "Skådespelaren i Råttslottet",
+                  key: "viktoria.skadespelaren",
+                  kind: "skada",
+                  place: "rattslottet",
+                  note: "Skådespelaren hängde sig på scen medan en Sabbatäldste i salen såg på pengarna i stället.",
+                },
+              ],
+            },
+            failure: {
+              next: "vinden",
+              sin: {
+                level: 5,
+                act: "Såg på när en skådespelare hängde sig på scen, för att följa pengarna.",
+              },
+              text: "Mannens kropp rycker till på scenen. När du ser dig om efter pengarna har köpmannen redan gått. Du satt still för ingenting.",
+              effects: [
+                {
+                  type: "affected",
+                  person: "Skådespelaren i Råttslottet",
+                  key: "viktoria.skadespelaren",
+                  kind: "skada",
+                  place: "rattslottet",
+                  note: "Skådespelaren hängde sig på scen medan en Sabbatäldste i salen satt still.",
+                },
+              ],
+            },
+          },
+        },
+        {
           id: "upp",
           label: "Säg till Marron att du har kommit för att tala med Streck, nu.",
           intent: "Gå förbi pjäsen och till saken.",
@@ -368,6 +438,10 @@ export const RATTSLOTTET: Story = {
         {
           when: [SER_DE_DODA],
           text: "Med svepningen ser du hans andar: åtta beniga gestalter som står runt huset och ser på dig. De har redan sagt att du kommer.",
+        },
+        {
+          when: [{ type: "flag", key: "viktoria.streck-pengar" }],
+          text: "På hans skrivbord ligger samma sorts börs som du såg hos dörrvakten i Råttslottet, med lejonfoten i rött vax. Han ser att du ser den.",
         },
       ],
       choices: [

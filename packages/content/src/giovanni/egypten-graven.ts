@@ -185,6 +185,86 @@ export const ELDHOVET: Story = {
           },
         },
         {
+          id: "pjasen",
+          label: "Spela, men för att vinna friheten åt en namngiven pjäs: den unge européen på kungens ruta.",
+          intent: "Rädda en, och veta vilka andra du sätter i fara för det.",
+          sin: {
+            level: 4,
+            act: "Spelade schack med dömda människor som pjäser, för att vinna en av dem fri.",
+          },
+          roll: { pool: ["attributes.intelligence", "attributes.wits"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "duat",
+              sin: {
+                level: 4,
+                act: "Spelade schack med dömda människor som pjäser, för att vinna en av dem fri.",
+              },
+              text: "Han heter Edmund, säger han när du frågar, och han kan schack. Han viskar drag till dig mellan raderna, och han vet att varje drag han ger dig kostar någon annan. Ni vinner. Edmund går fri, och han vet vad det kostade. Han kommer att kräva en del av det du vann.",
+              effects: [
+                { type: "flag", key: "viktoria.vann-schacket", value: true },
+                { type: "legacy", key: "giovanni-3:vann-edmund-fri" },
+                fordarv,
+                {
+                  type: "affected",
+                  person: "Slavarna i Eldhovet",
+                  key: "viktoria.schacket",
+                  kind: "skada",
+                  place: "eldhovet",
+                  note: "Slavarna på schackbrädet dog när deras pjäs togs, i ett parti som spelades för att en av dem, Edmund, skulle gå fri.",
+                },
+              ],
+            },
+            failure: {
+              next: "duat",
+              sin: {
+                level: 4,
+                act: "Spelade schack med dömda människor som pjäser, för att vinna en av dem fri.",
+              },
+              text: "Ni förlorar. Edmund är den sista pjäsen som tas.",
+              effects: [
+                fordarv,
+                {
+                  type: "affected",
+                  person: "Slavarna i Eldhovet",
+                  key: "viktoria.schacket",
+                  kind: "skada",
+                  place: "eldhovet",
+                  note: "Slavarna på schackbrädet dog i ett parti som spelades för att en av dem skulle gå fri, och som förlorades.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "insats",
+          label: "Vägra spela, och erbjud dig själv som insats i stället: ett förhör, inför hovet.",
+          intent: "Köpa fångarnas liv med din egen utsatthet.",
+          roll: { pool: ["virtues.courage"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "duat",
+              text: "Sobek tycker om det. Fångarna leds ut levande, och du sitter i en stol mitt på brädet medan hovet frågar. Du svarar på allt, utom en sak. Det de fick veta om dig vet de nu. Det du inte sa vet de att du inte sa.",
+              effects: [
+                { type: "legacy", key: "giovanni-3:forhordes-for-fangarnas-skull" },
+                {
+                  type: "affected",
+                  person: "Slavarna i Eldhovet",
+                  key: "viktoria.schacket",
+                  kind: "hjalp",
+                  place: "eldhovet",
+                  note: "Slavarna på schackbrädet leddes ut levande, för att en gäst satte sig själv i förhör i deras ställe.",
+                },
+              ],
+            },
+            failure: {
+              next: "duat",
+              text: "Sobek tar emot erbjudandet och förhör dig, länge. Du säger mer än du ville. Fångarna leds ut, och du får aldrig veta om de fick leva.",
+              effects: [{ type: "legacy", key: "giovanni-3:forhordes-for-fangarnas-skull" }, fordarv],
+            },
+          },
+        },
+        {
           id: "vagra",
           label: "Res dig och säg att du inte spelar med människors liv.",
           intent: "Inte bli bödel för Setiterna, vad det än kostar.",

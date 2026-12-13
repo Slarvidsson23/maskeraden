@@ -43,6 +43,10 @@ export const STJARNKARTAN: Story = {
       ],
       notices: [
         {
+          when: [{ type: "flag", key: "viktoria.anne-vittne" }],
+          text: "Lady Anne Bowesley har berättat för konklavet vad hon såg i kryptan den natten. Det är därför ingen frågar dig vad du gör här nere. Hon vittnade för dig, och hon har inte bett om något tillbaka. Än.",
+        },
+        {
           when: [{ type: "flag", key: "viktoria.streck-stoppad" }],
           text: "Det har kommit ett brev från Paris genom åren, utan avsändare. Det står bara en mening i det: jag lärde mig resten. Du vet vem som skrev det.",
         },
@@ -118,6 +122,66 @@ export const STJARNKARTAN: Story = {
                   description: "En ofullständig teckning av en korsformad kyrka.",
                   state: "dormant",
                 },
+              ],
+            },
+          },
+        },
+        {
+          id: "tva",
+          label: "Rita två kopior, och skicka den ena till någon du litar på.",
+          intent: "Ha en karta kvar i Europa om du blir av med den andra.",
+          roll: { pool: ["attributes.dexterity", "abilities.crafts"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "resan",
+              text: "Två teckningar, båda hela. Den ena viker du in i din rock. Den andra går med en kurir till London, i ett kuvert som bara öppnas om du inte hör av dig på ett år.",
+              effects: [
+                { type: "flag", key: "viktoria.ritade-kartan", value: true },
+                {
+                  type: "item",
+                  key: "camdens-karta",
+                  name: "Camdens karta",
+                  description: "En teckning av en korsformad kyrka med moriska pelare, gjord i stjärnljus.",
+                  state: "dormant",
+                },
+                { type: "legacy", key: "giovanni-3:skickade-en-kopia-av-kartan" },
+              ],
+            },
+            failure: {
+              next: "resan",
+              text: "Du hinner med en hel och en halv. Den halva skickar du ändå. Den som får den får själv avgöra om den är värd något.",
+              effects: [
+                {
+                  type: "item",
+                  key: "camdens-karta",
+                  name: "Camdens karta",
+                  description: "En teckning av en korsformad kyrka med moriska pelare, gjord i stjärnljus.",
+                  state: "dormant",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "pachard",
+          label: "Låt Monsieur Pachard tolka kartan, mot insyn i det du hittar.",
+          intent: "Spara tid med en trollkarls hjälp, och betala med ett anspråk.",
+          requires: [{ type: "legacy", key: "giovanni-3:lovade-pachard" }],
+          outcomes: {
+            auto: {
+              next: "resan",
+              text: "Han kommer, äldre nu men lika ivrig, och läser bilden som en bok: korset, trappan, och en ljus punkt som inte är en dörr utan en mosaik. Han ritar den åt dig. Han vill följa med, säger han, eller få sin del när du kommer tillbaka. Han får ett löfte om det senare.",
+              effects: [
+                { type: "flag", key: "viktoria.ritade-kartan", value: true },
+                {
+                  type: "item",
+                  key: "camdens-karta",
+                  name: "Camdens karta",
+                  description:
+                    "Pachards teckning av en korsformad kyrka, med mosaiken i tvärskeppet utmärkt.",
+                  state: "dormant",
+                },
+                { type: "legacy", key: "giovanni-3:pachard-tolkade-kartan" },
               ],
             },
           },
@@ -260,6 +324,18 @@ export const KAIRO: Story = {
           },
         },
         {
+          id: "forsvinn",
+          label: "Betala honom dubbelt, och be honom lämna Kairo i kväll.",
+          intent: "Skydda honom från efterräkningen, och dig från att han säljer igen.",
+          outcomes: {
+            auto: {
+              next: "huset",
+              text: "Han räknar pengarna den här gången, och sedan räknar han dem igen. Han har en syster i Port Said, säger han. Han går innan du har druckit upp. Om något går fel i det där huset finns det ingen i Kairo som vet att du frågade, och ingen som kan hjälpa dig heller.",
+              effects: [{ type: "legacy", key: "giovanni-3:skickade-bort-biggs" }],
+            },
+          },
+        },
+        {
           id: "skramma",
           label: "Låt honom förstå vad som händer med den som säljer samma sak två gånger.",
           intent: "Se till att Rossellini inte får veta att du frågade.",
@@ -374,6 +450,46 @@ export const KAIRO: Story = {
                   place: "alexandria",
                   reason: "travel",
                   note: "Du tog tåget tillbaka till Alexandria efter ett tips från en holländare som ångrade sig.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "kartan",
+          label: "Visa Rosaura en bit av kartan, mot vapenvila och hennes version av vad hon vet.",
+          intent: "Byta en del av det du har mot det hon har, och ha henne på din sida av elden en natt.",
+          requires: [{ type: "item", key: "camdens-karta" }],
+          roll: { pool: ["attributes.manipulation", "abilities.etiquette"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Du visar henne korset, men inte trappan. Hon ser länge på det och berättar sin version: Marianna sågs i Kairo, hämnades sin följeslagare på Ghibertis förra ledare och flydde söderut. Setiterna har bjudit Rossellini till Eldhovet. Och hon har nu en egen väg till det du visade henne, vilket ni båda vet.",
+              effects: [
+                { type: "flag", key: "viktoria.kairo", value: true },
+                { type: "legacy", key: "giovanni-3:vapenvila-med-rossellini" },
+                { type: "legacy", key: "giovanni-3:visade-rosaura-kartan" },
+                { type: "release" },
+                {
+                  type: "move",
+                  place: "alexandria",
+                  reason: "travel",
+                  note: "Du tog tåget till Alexandria med en vapenvila och en romersk version av vad som hänt i Egypten.",
+                },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "Hon ser kartan, och hon ser för mycket av den. Ingen vapenvila, säger hon. Men tack. Du tar tåget till Alexandria med en känsla av att ha gett bort något.",
+              effects: [
+                { type: "flag", key: "viktoria.kairo", value: true },
+                { type: "legacy", key: "giovanni-3:visade-rosaura-kartan" },
+                { type: "release" },
+                {
+                  type: "move",
+                  place: "alexandria",
+                  reason: "travel",
+                  note: "Du tog tåget till Alexandria, och Rosaura Rossellini hade sett mer av kartan än du ville.",
                 },
               ],
             },

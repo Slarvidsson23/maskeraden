@@ -130,6 +130,62 @@ export const OVERFARTEN: Story = {
           },
         },
         {
+          id: "besattningen",
+          label: "Säkra besättningens väg undan äntringen.",
+          intent: "Rädda dem som står närmast relingen, även om segern blir mindre.",
+          roll: { pool: ["attributes.wits", "abilities.leadership"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "segern",
+              text: "Du drar dem bakåt från relingen och in under den fallna duken, och de första äntrarna hugger i tomma luften. En av dem du drog undan, en ung matros som heter Dick, låg vid galeonens sida när den kom upp ur dimman. Han hörde vad deras kapten ropade. Vance och besättningen vinner striden, men det tar längre tid utan dem som gömde sig.",
+              effects: [
+                { type: "flag", key: "europa.matrosen", value: true },
+                { type: "legacy", key: "giovanni-2:raddade-matrosen" },
+                {
+                  type: "affected",
+                  person: "Matrosen Dick",
+                  key: "europa.matrosen",
+                  kind: "hjalp",
+                  place: "strand",
+                  note: "Dick drogs undan från relingen när Fiskgjusen äntrade Havsmånen, och levde.",
+                },
+              ],
+            },
+            failure: {
+              next: "segern",
+              text: "Du får undan två av dem, och sedan tar ett hugg dig över armen. Den ene, en ung matros, hann höra ett ord från galeonen innan han föll: ett namn, eller en del av ett, som slutade på -ino.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-2:horde-ino" },
+              ],
+            },
+          },
+        },
+        {
+          id: "vance",
+          label: "Skydda Vance och hans låda först. Låt Burr ta sin egen strid.",
+          intent: "Se till att Vance och hans papper kommer fram, även om du missar fångarna.",
+          roll: { pool: ["attributes.stamina", "virtues.courage"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "segern",
+              text: "Du ställer dig mellan Vance och relingen och tar emot dem som söker honom. De söker honom, det märks: två av äntrarna går förbi Burr för att komma till lådan. Vance och lådan klarar sig. När striden är över har Norge redan dragit sig tillbaka till sitt eget däck.",
+              effects: [
+                { type: "flag", key: "europa.skyddade-vance", value: true },
+                { type: "legacy", key: "giovanni-2:skyddade-vances-lada" },
+              ],
+            },
+            failure: {
+              next: "segern",
+              text: "Lådan klarar sig, men du tar emot mer än du ville. Två av äntrarna gick förbi Burr för att komma åt den. Någon visste vad Vance bar.",
+              effects: [
+                { type: "flag", key: "europa.skyddade-vance", value: true },
+                { type: "blood", amount: -2 },
+              ],
+            },
+          },
+        },
+        {
           id: "fly",
           label: "Säg åt Burr att vända och fly.",
           intent: "Inte riskera skeppet för en strid ni inte valt.",
@@ -146,6 +202,16 @@ export const OVERFARTEN: Story = {
       id: "segern",
       present: ["Kapten Burr", "Lester Vance"],
       text: "Fiskgjusens besättning ber om nåd. De lydde order, och det är sant. Kapten Norge vägrar säga något. Burr vill lämna en besättning ombord på galeonen så att hans herre kan få tillbaka något av förlusterna, och Vance håller med honom. Han lovar att en del av vinsten kommer att nå dig, men säger inte vem hans herre är. Det här är den enda lätta segern du kommer att få i England.",
+      notices: [
+        {
+          when: [{ type: "flag", key: "europa.matrosen" }],
+          text: "Dick, matrosen du drog undan, kommer fram till dig medan de binder fångarna. Deras kapten ropade ett namn när de gick till äntring, säger han, ett italienskt namn: Ambrogino. Han vet inte vad det betyder, men han vet att han hörde det.",
+        },
+        {
+          when: [{ type: "flag", key: "europa.skyddade-vance" }],
+          text: "Vance håller lådan i famnen och ser på dig. De ville ha den, säger han. Inte skeppet. Han tackar dig, och han menar det. Men Norge sitter redan bunden på sitt eget däck, och Burr har gett honom en örfil som han inte svarar på.",
+        },
+      ],
       choices: [
         {
           id: "nad",

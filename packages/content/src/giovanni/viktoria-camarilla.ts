@@ -387,6 +387,27 @@ export const KAMMARHERREN: Story = {
           },
         },
         {
+          id: "mandat",
+          label: "Visa honom Mariannas brev, mot ett eget mandat från Kammarherren.",
+          intent: "Få öppen passage i London och en källa, och låta honom veta mer än han borde.",
+          roll: { pool: ["attributes.manipulation", "abilities.etiquette"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "festen",
+              text: "Han läser brevet två gånger. Sedan skriver han ett mandat med egen hand: bäraren talar för Kammarherren i ärenden som rör Giovanni. Han ger dig också ett namn, en stuveriarbetare i Southwark som heter Mullins och som ser allt som går över kajerna. Brevet ger han tillbaka. Han har läst var Marianna tänkte vänta, och han säger inte vad han tänker göra med det.",
+              effects: [
+                { type: "flag", key: "viktoria.valerius-mandat", value: true },
+                { type: "legacy", key: "giovanni-3:valerius-mandat" },
+              ],
+            },
+            failure: {
+              next: "festen",
+              text: "Han läser brevet, och han ger dig inget mandat. Det här är ett ärende för Kammarherren, säger han, inte för en gäst. Brevet får du tillbaka. Han har läst var Marianna tänkte vänta.",
+              effects: [{ type: "flag", key: "viktoria.valerius-mandat", value: true }],
+            },
+          },
+        },
+        {
           id: "sabbat",
           label: "Fråga om Sabbats angrepp.",
           intent: "Förstå vad som redan har hänt.",

@@ -173,6 +173,10 @@ export const ANFALLET: Story = {
           text: "Streck tar emot dig i dörren som en av sina egna. Det var du som höll med honom hos Lady Astor. Flocken vet det.",
         },
         {
+          when: [{ type: "flag", key: "viktoria.streck-villkor" }],
+          text: "Fållorna är färre än du hade väntat. Streck höll en del av villkoret: hälften av fångarna släpptes i går natt. Den andra hälften står kvar. Han ser på dig som om han vill veta om hälften räcker.",
+        },
+        {
           when: [{ type: "flag", key: "viktoria.streck-litar" }],
           text: "Han litar på dig. Han säger det inte, men han låter dig stå bakom honom.",
         },

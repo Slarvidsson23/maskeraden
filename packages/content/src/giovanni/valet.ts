@@ -218,6 +218,28 @@ export const VALET: Story = {
           },
         },
         {
+          id: "villkor",
+          label: "Ge Hardestadt vägen in i trädgården, om han inför Fanchon lovar att skona munkarna.",
+          intent: "Köpa munkarnas liv med det Grundarna vill ha, och ha ett löfte att åberopa.",
+          roll: { pool: ["attributes.manipulation", "abilities.etiquette"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "jadviga",
+              text: "Hardestadt ser på Fanchon, och Fanchon ser tillbaka. Sedan lovar han, med de orden du ger honom: ingen munk ska skadas av Grundarnas hand. Fanchon har hört det. Det är inte mycket, men det går att åberopa.",
+              effects: [
+                { type: "flag", key: "karpaterna.hardestadt-lofte", value: true },
+                { type: "legacy", key: "giovanni-1:hardestadt-lovade-skona-munkarna" },
+                { type: "legacy", key: "giovanni-1:lovade-grundarna" },
+              ],
+            },
+            failure: {
+              next: "jadviga",
+              text: "Hardestadt lyssnar på vägen in och lovar ingenting. Han har fått det han ville ha, och du har fått att veta vad han tycker om villkor.",
+              effects: [{ type: "legacy", key: "giovanni-1:gav-hardestadt-vagen" }],
+            },
+          },
+        },
+        {
           id: "lyssna",
           label: "Lyssna, och lova ingenting.",
           intent: "Inte binda dig.",
@@ -507,6 +529,12 @@ export const VALET: Story = {
       id: "tradgarden",
       present: ["Japheth", "Augustus Giovanni", "Marianna", "munkarna"],
       text: "Trädgården ligger skyddad mellan klostrets murar och tre klippor som munkarna kallar Treenigheten. Rosor och taggiga växter överallt, för att påminna om smärtan före fullkomligheten. I den största grottan väntar Japheth på en stenstol till höger om den tomma mittstolen. På stolen till vänster sitter en hårdhänt gammal vampyr med förvriden högerarm: Augustus Giovanni, Claudius skapare. Claudius kommer och knäböjer. ”Förlåt mig, broder.” ”Det har du redan fått”, säger Japheth. ”Gå och synda inte mer.” ”Ingen fridskyss åt din bror?”",
+      notices: [
+        {
+          when: [{ type: "flag", key: "karpaterna.hardestadt-lofte" }],
+          text: "Bland klipporna ser du Grundarnas män komma in den väg du visade dem. De går runt munkarna, inte igenom dem. Hardestadt håller sitt ord, så länge Fanchon ser på.",
+        },
+      ],
       choices: [
         {
           id: "munkarna",
