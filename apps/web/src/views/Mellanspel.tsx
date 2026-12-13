@@ -13,6 +13,7 @@ import {
   type ClanId,
   DEFAULT_CREATION_RULES,
   eraAbilities,
+  type EraId,
   type Estate,
   FREEBIE_COST,
   type FreebiePurchase,
@@ -26,7 +27,7 @@ import {
   validateCreation,
   VIRTUES,
 } from "@maskeraden/rules-engine";
-import { EUROPA_CLAN_HINT, EUROPA_NAMES, EUROPA_OPEN_CLANS, NY_I_DEL_II } from "@maskeraden/content";
+import { NEW_IN_PART } from "@maskeraden/content";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useMemo, useState } from "react";
 import { callFn } from "../lib/api.ts";
@@ -47,7 +48,7 @@ const ESTATE_LABEL: Record<Estate, string> = {
 
 type Mode =
   | { kind: "carry"; from: string; name: string; clan: ClanId; interlude: Interlude }
-  | { kind: "new"; guest: boolean };
+  | { kind: "new"; guest: boolean; part: number };
 
 const label = (k: string) => TRAIT_LABEL[k] ?? k;
 const ROMAN: Record<number, string> = { 1: "I", 2: "II", 3: "III", 4: "IV" };
@@ -56,8 +57,9 @@ const ROMAN: Record<number, string> = { 1: "I", 2: "II", 3: "III", 4: "IV" };
 function rows(
   clan: ClanId,
   sheet: SheetPoints,
+  era: EraId,
 ): { kind: FreebiePurchase["kind"]; key?: string; group: string }[] {
-  const abilities = eraAbilities("1666");
+  const abilities = eraAbilities(era);
   const disciplines = [
     ...new Set([
       ...CLANS[clan].disciplines,
@@ -104,7 +106,8 @@ export function Mellanspel(props: {
   onDone: () => void;
   onCancel: () => void;
 }) {
-  const interlude = props.mode.kind === "carry" ? props.mode.interlude : NY_I_DEL_II;
+  const entry = props.mode.kind === "new" ? NEW_IN_PART[props.mode.part]! : null;
+  const interlude = props.mode.kind === "carry" ? props.mode.interlude : entry!.interlude;
   const [legacy, setLegacy] = useState<string[] | null>(props.mode.kind === "new" ? [] : null);
   const [base, setBase] = useState<SheetPoints | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -150,8 +153,12 @@ export function Mellanspel(props: {
   // En ny rollperson: samma snabbstart som spelservern bygger, så att det spelaren ser stämmer.
   const fresh = useMemo(() => {
     if (props.mode.kind !== "new" || !clan) return null;
-    const draft = quickstart(START_CONCEPT[estate], clan, "1666");
-    const report = validateCreation(draft, { ...DEFAULT_CREATION_RULES, openClans: [clan], era: "1666" });
+    const draft = quickstart(START_CONCEPT[estate], clan, interlude.era);
+    const report = validateCreation(draft, {
+      ...DEFAULT_CREATION_RULES,
+      openClans: [clan],
+      era: interlude.era,
+    });
     const sheet: SheetPoints = {
       attributes: { ...draft.attributes },
       abilities: Object.fromEntries(Object.entries(draft.abilities).map(([k, v]) => [k, v ?? 0])),
@@ -162,7 +169,7 @@ export function Mellanspel(props: {
       willpower: report.derived.willpower,
     };
     return { sheet, leftover: Math.max(0, report.freebies.available - report.freebies.spent) };
-  }, [props.mode.kind, clan, estate]);
+  }, [props.mode.kind, clan, estate, interlude.era]);
 
   const start = props.mode.kind === "new" ? (fresh?.sheet ?? null) : base;
   const budget = interlude.freebies + (props.mode.kind === "new" ? (fresh?.leftover ?? 0) : 0);
@@ -214,7 +221,7 @@ export function Mellanspel(props: {
             interlude: { from: props.mode.from, answers, purchases, moves },
           })
         : await callFn<{ id: string }>(props.client, "characters", {
-            giovanni: { part: 2, clan, name: name.trim(), estate, answers, purchases },
+            giovanni: { part: interlude.to, clan, name: name.trim(), estate, answers, purchases },
             gender,
           });
     setBusy(false);
@@ -224,7 +231,7 @@ export function Mellanspel(props: {
 
   const q = interlude.questions.find((x) => !answers[x.id]);
   const lastChosen = chosen.at(-1);
-  const names = EUROPA_NAMES[gender];
+  const names = entry?.names[gender] ?? [];
   const readyToStart = props.mode.kind === "carry" || (clan && name.trim().length >= 2);
 
   return (
@@ -247,12 +254,12 @@ export function Mellanspel(props: {
             <div className="mk-col" style={{ gap: 14 }}>
               <fieldset className="mk-col" style={{ gap: 6, border: 0, padding: 0 }}>
                 <legend className="t-ui-caption">Din klan</legend>
-                {EUROPA_OPEN_CLANS.map((c) => (
+                {(entry?.clans ?? []).map((c) => (
                   <label key={c} className="mk-row" style={{ gap: 8, alignItems: "baseline" }}>
                     <input type="radio" name="klan" checked={clan === c} onChange={() => setClan(c)} />
                     <span>
                       <strong>{CLANS[c].name}.</strong>{" "}
-                      <span className="t-ui-caption">{EUROPA_CLAN_HINT[c]}</span>
+                      <span className="t-ui-caption">{entry?.hints[c]}</span>
                     </span>
                   </label>
                 ))}
@@ -375,10 +382,10 @@ export function Mellanspel(props: {
           <div className="t-body" aria-live="polite">
             Kvar: <strong>{budget - result.spent}</strong> av {budget}
           </div>
-          {[...new Set(rows(clan, granted).map((r) => r.group))].map((g) => (
+          {[...new Set(rows(clan, granted, interlude.era).map((r) => r.group))].map((g) => (
             <fieldset key={g} className="mk-col" style={{ gap: 2, border: 0, padding: 0 }}>
               <legend className="overline">{g}</legend>
-              {rows(clan, granted)
+              {rows(clan, granted, interlude.era)
                 .filter((r) => r.group === g)
                 .map((r) => {
                   const now = valueOf(result.sheet, r.kind, r.key);
@@ -420,7 +427,13 @@ export function Mellanspel(props: {
             </fieldset>
           ))}
           {interlude.moveLimit > 0 && (
-            <MoveEditor sheet={granted} moves={moves} limit={interlude.moveLimit} onChange={setMoves} />
+            <MoveEditor
+              sheet={granted}
+              moves={moves}
+              limit={interlude.moveLimit}
+              era={interlude.era}
+              onChange={setMoves}
+            />
           )}
           {result.issues.length > 0 && (
             <p className="t-ui-caption" role="alert" style={{ margin: 0 }}>
@@ -450,8 +463,8 @@ export function Mellanspel(props: {
           </p>
           {props.mode.kind === "carry" && (
             <p className="t-ui-caption" style={{ margin: 0 }}>
-              {props.mode.name} lämnar 1444 bakom sig. Den gamla spelomgången avslutas, och det hon gjorde
-              följer med som arv.
+              {props.mode.name} lämnar del {ROMAN[interlude.from]} bakom sig. Den gamla spelomgången avslutas,
+              och det hon gjorde följer med som arv.
             </p>
           )}
           {error && (
@@ -461,7 +474,7 @@ export function Mellanspel(props: {
           )}
           <div className="mk-row" style={{ gap: 12 }}>
             <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void submit()}>
-              Res till Rom
+              {interlude.to === 2 ? "Res till Rom" : "Res"}
             </button>
             <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => setStep("poang")}>
               Ändra poängen
@@ -478,13 +491,15 @@ function MoveEditor(props: {
   sheet: SheetPoints;
   moves: PointMove[];
   limit: number;
+  era: EraId;
   onChange: (m: PointMove[]) => void;
 }) {
   const [kind, setKind] = useState<"ability" | "background">("ability");
   const own = Object.entries(kind === "ability" ? props.sheet.abilities : props.sheet.backgrounds)
     .filter(([, v]) => v > 0)
     .map(([k]) => k);
-  const targets = kind === "ability" ? eraAbilities("1666") : BACKGROUNDS.filter((b) => b !== "generation");
+  const targets =
+    kind === "ability" ? eraAbilities(props.era) : BACKGROUNDS.filter((b) => b !== "generation");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const used = props.moves.reduce((a, m) => a + m.dots, 0);

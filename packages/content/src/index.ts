@@ -48,3 +48,4 @@ export * from "./giovanni/prolog.ts";
 export { HARROWING, MIDDAGEN } from "./giovanni/middagen.ts";
 export * from "./giovanni/mellanspel.ts";
 export { EUROPA_PLACES, EUROPA_STORIES } from "./giovanni/europa.ts";
+export { VIKTORIANSK_PLACES, VIKTORIANSK_STORIES } from "./giovanni/viktoriansk.ts";

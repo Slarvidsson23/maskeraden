@@ -1,14 +1,15 @@
-// Giovannikrönikan, mellanspelen (G8). Två vägar in i del II:
-//   carryToNextPart: rollen som spelat del I till slut förs över 222 år. Svaren, köpen och flyttarna prövas här mot
-//     regelmotorn; klienten bestämmer inget själv. Databasen kopierar rollen (carry_character) och pensionerar den
-//     gamla raden.
-//   createEuropa: en ny rollperson i del II, i någon av de tretton klanerna, med 25 extra fripoäng och arvet "nya
-//     bönder".
-// Båda vaknar med Grundarnas kallelse i Rom.
+// Giovannikrönikan, mellanspelen (G8, G10). Två vägar in i en senare del:
+//   carryToNextPart: rollen som spelat förra delen till slut förs över tidshoppet (222 år till del II, 182 till
+//     del III). Svaren, köpen och flyttarna prövas här mot regelmotorn; klienten bestämmer inget själv. Databasen
+//     kopierar rollen (carry_character) och pensionerar den gamla raden.
+//   createInPart: en ny rollperson i del II eller III, i någon av de tretton klanerna, med delens fripoäng och arv.
+// Rollen vaknar där mellanspelet, eller hennes svar, säger: i Rom hos Grundarna, hos Justitiarien i Paris eller hos
+// Lady Astor i London.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.47.10";
 import {
-  ageTierAfter,
+  ageTierOf,
   applyInterlude,
+  arrivalOf,
   checkInterludeAnswers,
   type ClanId,
   DEFAULT_CREATION_RULES,
@@ -21,12 +22,7 @@ import {
   type SheetPoints,
   validateCreation,
 } from "../../../packages/rules-engine/src/index.ts";
-import {
-  EUROPA_NAMES,
-  EUROPA_OPEN_CLANS,
-  INTERLUDES,
-  NY_I_DEL_II,
-} from "../../../packages/content/src/index.ts";
+import { INTERLUDES, NEW_IN_PART, NEXT_PART, PART_ROMAN } from "../../../packages/content/src/index.ts";
 import { json, problem, UUID_RE } from "./http.ts";
 import { dbError } from "./supabase.ts";
 
@@ -89,15 +85,20 @@ async function newChronicle(db: SupabaseClient, template: string, era: string): 
   return chronicleId as string;
 }
 
-async function summon(db: SupabaseClient, id: string, chronicleId: string, note: string) {
-  const { data: casa } = await db
+async function summon(db: SupabaseClient, id: string, chronicleId: string, place: string, note: string) {
+  const { data: target } = await db
     .from("place")
     .select("id")
     .eq("chronicle_id", chronicleId)
-    .eq("slug", "casa-hardestadt")
+    .eq("slug", place)
     .single();
-  if (casa)
-    await db.rpc("move_character", { p_character: id, p_place: casa.id, p_reason: "summoned", p_note: note });
+  if (target)
+    await db.rpc("move_character", {
+      p_character: id,
+      p_place: target.id,
+      p_reason: "summoned",
+      p_note: note,
+    });
   await db.rpc("touch_night", { p_character: id });
 }
 
@@ -122,7 +123,7 @@ export async function carryToNextPart(
     .single();
   if (!old || old.account_id !== accountId) return problem("NOT_FOUND", "Rollpersonen finns inte.");
   const era = (old.chronicle as unknown as { era: string } | null)?.era;
-  const next = era === "1444" ? 2 : null;
+  const next = era ? (NEXT_PART[era] ?? null) : null;
   const interlude: Interlude | undefined = next ? INTERLUDES[next] : undefined;
   if (!interlude) return problem("DENIED", "Det finns ingen nästa del för den här rollpersonen än.");
   if (old.status !== "active" || old.kind !== "vampire")
@@ -131,10 +132,14 @@ export async function carryToNextPart(
     .from("legacy_key")
     .select("id")
     .eq("character_id", from)
-    .eq("key", `giovanni-${interlude.from}:del-i-slut`)
+    .eq("key", `giovanni-${interlude.from}:del-${PART_ROMAN[interlude.from]}-slut`)
     .not("sealed_at", "is", null)
     .maybeSingle();
-  if (!done) return problem("DENIED", "Del I är inte slut för den här rollpersonen.");
+  if (!done)
+    return problem(
+      "DENIED",
+      `Del ${PART_ROMAN[interlude.from]!.toUpperCase()} är inte slut för den här rollpersonen.`,
+    );
 
   const { data: legacyRaw } = await db.rpc("legacy_for", { p_character: from });
   const legacy = (legacyRaw as string[] | null) ?? [];
@@ -178,7 +183,7 @@ export async function carryToNextPart(
     p_old: from,
     p_chronicle: chronicleId,
     p_sheet: result.sheet,
-    p_age_tier: ageTierAfter(interlude.years),
+    p_age_tier: ageTierOf(interlude),
     p_languages: languages,
     p_years: interlude.years,
   });
@@ -189,7 +194,7 @@ export async function carryToNextPart(
     id as string,
     answers.chosen.flatMap((o) => o.legacy ?? []),
   );
-  await summon(db, id as string, chronicleId, interlude.outro);
+  await summon(db, id as string, chronicleId, arrivalOf(interlude, answers.chosen), interlude.outro);
   return json({ id, spent: result.spent, moved: result.moved }, 201);
 }
 
@@ -200,8 +205,8 @@ const START_CONCEPT: Record<Estate, string> = {
   bonde: "hamnarbetaren",
 };
 
-/** En ny rollperson i del II. */
-export async function createEuropa(
+/** En ny rollperson i en senare del. */
+export async function createInPart(
   db: SupabaseClient,
   accountId: string,
   input: Record<string, unknown>,
@@ -209,31 +214,34 @@ export async function createEuropa(
   limits: Record<string, string>,
   guest: boolean,
 ): Promise<Response> {
+  const entry = typeof input.part === "number" ? NEW_IN_PART[input.part] : undefined;
+  if (!entry) return problem("BAD_REQUEST", "Den delen går inte att börja i.", { field: "giovanni.part" });
+  const NEW = entry.interlude;
   const name = typeof input.name === "string" ? input.name.trim() : "";
   if (name.length < 2 || name.length > 60)
     return problem("BAD_REQUEST", "Namnet ska vara 2–60 tecken.", { field: "giovanni.name" });
-  if (guest && ![...EUROPA_NAMES.kvinna, ...EUROPA_NAMES.man].includes(name))
+  if (guest && ![...entry.names.kvinna, ...entry.names.man].includes(name))
     return problem("BAD_REQUEST", "Välj ett av namnen.", { field: "giovanni.name" });
   const clan = typeof input.clan === "string" ? input.clan : "";
-  if (!(EUROPA_OPEN_CLANS as readonly string[]).includes(clan))
+  if (!(entry.clans as readonly string[]).includes(clan))
     return problem("BAD_REQUEST", "Välj en av de tretton klanerna.", { field: "giovanni.clan" });
   const estate =
     (["adel", "borgare", "prast", "bonde"] as const).find((e) => e === input.estate) ?? "borgare";
-  const answers = checkInterludeAnswers(NY_I_DEL_II, answersOf(input.answers), []);
+  const answers = checkInterludeAnswers(NEW, answersOf(input.answers), []);
   if (!answers.ok) return problem("BAD_REQUEST", answers.error ?? "Svara på frågorna.");
 
-  const draft = quickstart(START_CONCEPT[estate], clan as ClanId, "1666");
+  const draft = quickstart(START_CONCEPT[estate], clan as ClanId, NEW.era);
   const report = validateCreation(draft, {
     ...DEFAULT_CREATION_RULES,
     openClans: [clan as ClanId],
-    era: "1666",
+    era: NEW.era,
   });
   if (!report.valid) return problem("INTERNAL", "Rollen gick inte att bygga.");
   const rules = {
-    // Skaparens femton fripoäng som snabbstarten inte använde, och del II:s tjugofem.
-    freebies: NY_I_DEL_II.freebies + Math.max(0, report.freebies.available - report.freebies.spent),
+    // Skaparens femton fripoäng som snabbstarten inte använde, och delens egna.
+    freebies: NEW.freebies + Math.max(0, report.freebies.available - report.freebies.spent),
     moveLimit: 0,
-    era: NY_I_DEL_II.era,
+    era: NEW.era,
     clan: clan as ClanId,
   };
   const base: SheetPoints = {
@@ -253,7 +261,7 @@ export async function createEuropa(
   const result = applyInterlude(granted, purchasesOf(input.purchases), [], rules);
   if (!result.ok) return problem("BAD_REQUEST", result.issues.join(" "));
 
-  const chronicleId = await newChronicle(db, NY_I_DEL_II.template, NY_I_DEL_II.era);
+  const chronicleId = await newChronicle(db, NEW.template, NEW.era);
   if (chronicleId instanceof Response) return chronicleId;
   const { data: id, error } = await db.rpc("create_character", {
     p_account: accountId,
@@ -278,10 +286,10 @@ export async function createEuropa(
     },
   });
   if (error) return dbError(error);
-  const languages = [...new Set(["italienska", ...answers.chosen.flatMap((o) => o.languages ?? [])])];
+  const languages = [...new Set([entry.language, ...answers.chosen.flatMap((o) => o.languages ?? [])])];
   await db
     .from("character")
-    .update({ languages, literate: estate !== "bonde", estate, gender, age_tier: "neonate" })
+    .update({ languages, literate: estate !== "bonde", estate, gender, age_tier: ageTierOf(NEW) })
     .eq("id", id as string);
   await writeLegacy(
     db,
@@ -289,6 +297,6 @@ export async function createEuropa(
     id as string,
     answers.chosen.flatMap((o) => o.legacy ?? []),
   );
-  await summon(db, id as string, chronicleId, NY_I_DEL_II.outro);
+  await summon(db, id as string, chronicleId, arrivalOf(NEW, answers.chosen), NEW.outro);
   return json({ id, clan, spent: result.spent }, 201);
 }

@@ -70,6 +70,30 @@ export const ERA_WEAPONS: Readonly<Record<EraId, Readonly<Record<string, EraWeap
     flintlaspistol: FLINTLAS,
     muskot: MUSKOT,
   },
+  // 1848: slaglåsrevolvern skjuter sex skott innan den måste laddas om, och geväret är en musköt som har lärt sig
+  // sikta. Käppvärjan är en herremans vapen på gatan.
+  "1848": {
+    kappvarja: { name: "en käppvärja", kind: "melee", damage: 2, bonusIsStrength: true, type: "lethal" },
+    revolver: {
+      name: "en revolver",
+      kind: "firearm",
+      damage: 5,
+      bonusIsStrength: false,
+      type: "lethal",
+      range: 30,
+      reloadTrained: 1,
+      reloadUntrained: 1,
+    },
+    gevar: {
+      name: "ett gevär",
+      kind: "firearm",
+      damage: 8,
+      bonusIsStrength: false,
+      type: "lethal",
+      range: 200,
+      reloadTrained: 2,
+    },
+  },
 };
 
 /** Skjutvapnen som finns i epoken. 1444 har inga krutvapen. */

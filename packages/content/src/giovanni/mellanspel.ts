@@ -8,6 +8,21 @@
  * med prefixet giovanni-2:, språk och några punkter som åren gav utan kostnad.
  */
 import type { ClanId, Interlude } from "../../../rules-engine/src/index.ts";
+import {
+  DEL_II_TILL_III,
+  NY_I_DEL_III,
+  VIKTORIANSK_CLAN_HINT,
+  VIKTORIANSK_NAMES,
+  VIKTORIANSK_OPEN_CLANS,
+} from "./mellanspel-iii.ts";
+
+export {
+  DEL_II_TILL_III,
+  NY_I_DEL_III,
+  VIKTORIANSK_CLAN_HINT,
+  VIKTORIANSK_NAMES,
+  VIKTORIANSK_OPEN_CLANS,
+} from "./mellanspel-iii.ts";
 
 export const DEL_I_TILL_II: Interlude = {
   id: "del-i-till-ii",
@@ -18,6 +33,7 @@ export const DEL_I_TILL_II: Interlude = {
   years: 222,
   freebies: 30,
   moveLimit: 3,
+  arrival: "casa-hardestadt",
   title: "Två hundra tjugotvå år",
   intro:
     "Klostret i dalen brann aldrig ner. Det glömdes bort, vilket är värre. Du lämnade det en natt utan att se dig om, och sedan gick åren. Turkarna tog Konstantinopel. Någon tryckte en bibel med lösa typer. Ett skepp kom tillbaka från andra sidan havet med guld och sjukdomar. Det är februari 1666 nu, och du har inte varit den du var på länge.",
@@ -215,6 +231,7 @@ export const NY_I_DEL_II: Interlude = {
   years: 0,
   freebies: 25,
   moveLimit: 0,
+  arrival: "casa-hardestadt",
   title: "Nya bönder",
   intro:
     "Det är februari 1666. Du har varit vampyr några år, kanske några decennier. Du har aldrig träffat Grundarna av Camarillan, och du har aldrig haft skäl att tro att de vet vem du är.",
@@ -276,4 +293,43 @@ export const NY_I_DEL_II: Interlude = {
 };
 
 /** Mellanspelet som leder till en del, för den som har spelat förra delen till slut. */
-export const INTERLUDES: Readonly<Record<number, Interlude>> = { 2: DEL_I_TILL_II };
+export const INTERLUDES: Readonly<Record<number, Interlude>> = { 2: DEL_I_TILL_II, 3: DEL_II_TILL_III };
+
+/** Delen som följer efter en epok, för den som har spelat den till slut. */
+export const NEXT_PART: Readonly<Record<string, number>> = { "1444": 2, "1666": 3 };
+
+/** Delen en epok hör till. */
+export const PART_OF_ERA: Readonly<Record<string, number>> = { "1444": 1, "1666": 2, "1848": 3 };
+
+/** Att börja en senare del med en ny rollperson: mellanspelet, klanerna, en mening om varje och gästernas namn. */
+export interface NewInPart {
+  part: number;
+  interlude: Interlude;
+  clans: readonly ClanId[];
+  hints: Readonly<Record<string, string>>;
+  names: Readonly<Record<"kvinna" | "man", readonly string[]>>;
+  /** Modersmålet för den som inte väljer något annat. */
+  language: string;
+}
+
+export const NEW_IN_PART: Readonly<Record<number, NewInPart>> = {
+  2: {
+    part: 2,
+    interlude: NY_I_DEL_II,
+    clans: EUROPA_OPEN_CLANS,
+    hints: EUROPA_CLAN_HINT,
+    names: EUROPA_NAMES,
+    language: "italienska",
+  },
+  3: {
+    part: 3,
+    interlude: NY_I_DEL_III,
+    clans: VIKTORIANSK_OPEN_CLANS,
+    hints: VIKTORIANSK_CLAN_HINT,
+    names: VIKTORIANSK_NAMES,
+    language: "engelska",
+  },
+};
+
+/** Romerska siffror för delarna, som i arvsnycklarna (del-ii-slut). */
+export const PART_ROMAN: Readonly<Record<number, string>> = { 1: "i", 2: "ii", 3: "iii", 4: "iv" };

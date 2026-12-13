@@ -1,5 +1,6 @@
 import { RecognitionEye } from "@maskeraden/ui";
 import { useMultiplayer } from "../lib/mode.ts";
+import { useProfile } from "../lib/moduler.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { RECOGNITION_HELP, RECOGNITION_LEVELS } from "@maskeraden/rules-engine";
@@ -44,9 +45,10 @@ export function PlacesView(props: {
     props.stories,
   );
   const ordered = byRelevance(props.places, now);
+  const profile = useProfile();
   return (
     <section id="mal-platser" tabIndex={-1} style={{ scrollMarginTop: 16 }}>
-      <div className="overline">Vinterhamn</div>
+      <div className="overline">{profile.era === "nutid" ? "Vinterhamn" : profile.eraName}</div>
       <h2 className="t-display-l" style={{ margin: "6px 0 16px" }}>
         Vart går du i natt?
       </h2>

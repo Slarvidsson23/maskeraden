@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-159 berättelser, 1023 val. 35 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+173 berättelser, 1176 val. 38 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1761,15 +1761,15 @@ Inga.
 
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
 |---|---|---|---|---|---|---|---|
-| rosewood | Berätta vad som hände på vägen. | Charles Robin, Joseph Gaiman | Delägare till sitt värdshus, och att herrskapet trivs. Att Vance kommer fram, och att Rose klarar sig. | – | – | – | val |
-| rosewood | Säg att du inte vet vem Vance är. | Charles Robin, Joseph Gaiman | Delägare till sitt värdshus, och att herrskapet trivs. Att Vance kommer fram, och att Rose klarar sig. | – | – | – | val |
+| rosewood | Berätta vad som hände på vägen. | Charles Robin, Joseph Gaiman | Delägare till sitt värdshus, och att herrskapet trivs. Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. | – | – | – | val |
+| rosewood | Säg att du inte vet vem Vance är. | Charles Robin, Joseph Gaiman | Delägare till sitt värdshus, och att herrskapet trivs. Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. | – | – | – | val |
 | prinsen | Svara på allt, sant och undergivet. | Prins Mithras, Valerius, Geoffrey Leigh, Violetta | Fred i sin stad, Maskeraden hel och Tremere under kontroll. Prinsens förtroende, och smuts på hertigparet Amber. En rak jakt, Violetta och vildmarken. Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | – | – | val |
 | prinsen | Säg att du inte är skyldig honom några svar. | Prins Mithras, Valerius, Geoffrey Leigh, Violetta | Fred i sin stad, Maskeraden hel och Tremere under kontroll. Prinsens förtroende, och smuts på hertigparet Amber. En rak jakt, Violetta och vildmarken. Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | – | – | val |
 | violetta | Svara att du är lojal mot Camarillan. | Violetta, Prins Mithras | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Fred i sin stad, Maskeraden hel och Tremere under kontroll. | – | – | – | val |
 | violetta | Säg att du tjänar dig själv. | Violetta, Prins Mithras | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Fred i sin stad, Maskeraden hel och Tremere under kontroll. | – | – | – | val |
-| hopkins | Håll fast Rose innan hon gör det värre. | Rose, Dr Hopkins, Joseph Gaiman | Att häxjägaren får betala för hennes far. Nya syndare att hänga, och pengarna som kommer med dem. Att Vance kommer fram, och att Rose klarar sig. | – | – | – | val |
-| hopkins | Ställ dig mellan Rose och Hopkins och låt honom se vad du är. | Rose, Dr Hopkins, Joseph Gaiman | Att häxjägaren får betala för hennes far. Nya syndare att hänga, och pengarna som kommer med dem. Att Vance kommer fram, och att Rose klarar sig. | – | europa.rose-hopkins | – | slag |
-| hopkins | Se på från ditt bord. | Rose, Dr Hopkins, Joseph Gaiman | Att häxjägaren får betala för hennes far. Nya syndare att hänga, och pengarna som kommer med dem. Att Vance kommer fram, och att Rose klarar sig. | – | – | – | val |
+| hopkins | Håll fast Rose innan hon gör det värre. | Rose, Dr Hopkins, Joseph Gaiman | Att häxjägaren får betala för hennes far. Nya syndare att hänga, och pengarna som kommer med dem. Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. | – | – | – | val |
+| hopkins | Ställ dig mellan Rose och Hopkins och låt honom se vad du är. | Rose, Dr Hopkins, Joseph Gaiman | Att häxjägaren får betala för hennes far. Nya syndare att hänga, och pengarna som kommer med dem. Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. | – | europa.rose-hopkins | – | slag |
+| hopkins | Se på från ditt bord. | Rose, Dr Hopkins, Joseph Gaiman | Att häxjägaren får betala för hennes far. Nya syndare att hänga, och pengarna som kommer med dem. Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. | – | – | – | val |
 | staden | Gå till Kungens teater på Drury Lane, dit Justitiarien har bett dig komma. | – | – | – | europa.l-elysium | – | val |
 | staden | Gå till de venetianska bankhusen på Lombard Street. | – | – | – | europa.l-lombard | – | val |
 | staden | Gå till krogen Röda björnen. | – | – | – | europa.l-bjornen | – | val |
@@ -1827,4 +1827,227 @@ Inga.
 | slutet | Lova henne vänskap. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
 | slutet | Säg att ni går var för sig, men inte mot varandra. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
 | slutet | Kräv att få veta allt hon vet. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
+
+## Justitiarien (justitiarien)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| drommen | Vakna, och skriv ner det du såg. | – | – | – | – | – | val |
+| drommen | Vakna, och låt den vara en dröm. | – | – | – | – | – | val |
+| elysiet | Tacka för bägaren, och dricka. | Violetta | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | – | – | val |
+| elysiet | Be att få se fången genast. | Violetta | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | – | – | val |
+| marcel | Sätt dig ner med honom och fråga om hans liv innan han blev det här. | Violetta, Marcel | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Hämnd på dem som lämnade honom, och att få veta vad som hände med hans hustru. | – | – | – | slag |
+| marcel | Se honom i ögonen och befall honom att tala. | Marcel, Violetta | Hämnd på dem som lämnade honom, och att få veta vad som hände med hans hustru. Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | viktoria.marcel-tvingad | – | val |
+| marcel | Låt Violetta sköta det. Det är hennes fånge. | Violetta, Marcel | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Hämnd på dem som lämnade honom, och att få veta vad som hände med hans hustru. | – | – | – | val |
+| berattelsen | Be Violetta att få honom. Han kan vara till nytta. | Marcel, Violetta | Hämnd på dem som lämnade honom, och att få veta vad som hände med hans hustru. Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | viktoria.marcel | – | val |
+| berattelsen | Fråga honom vad som hände med hustrun. | Violetta, Marcel | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Hämnd på dem som lämnade honom, och att få veta vad som hände med hans hustru. | – | – | – | val |
+| berattelsen | Säg ingenting. Lagen är lagen. | Violetta, Marcel | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. Hämnd på dem som lämnade honom, och att få veta vad som hände med hans hustru. | – | – | – | val |
+| london | Säg ja, och nämn vad du vill ha tillbaka. | Violetta | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | viktoria.paris | kammarherren | slag |
+| london | Säg att du redan skulle resa. Någon väntar på dig i London. | Violetta | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. | – | viktoria.paris | kammarherren | val |
+
+## Kammarherren (kammarherren)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| ankomsten | Be för tjuvskyttarna. | Tjuvskyttarna, Valerius, Carlyle | Att få gå hem till sina familjer med alla fingrar kvar. Prinsens förtroende, och smuts på hertigparet Amber. Att hans herre har vad han behöver innan han vet att han behöver det. | – | viktoria.tjuvskyttarna | – | slag |
+| ankomsten | Vänta tills han är klar. | Valerius, Carlyle | Prinsens förtroende, och smuts på hertigparet Amber. Att hans herre har vad han behöver innan han vet att han behöver det. | – | – | – | val |
+| samtalet | Berätta om Mariannas brev och Sargonfragmentet. | Valerius, Lady Anne Bowesley, Geoffrey Leigh | Prinsens förtroende, och smuts på hertigparet Amber. Att skaparen håller London, och att hon själv inte står i vägen när han inte gör det. En rak jakt, Violetta och vildmarken. | – | – | – | val |
+| samtalet | Fråga om Sabbats angrepp. | Valerius, Lady Anne Bowesley, Geoffrey Leigh | Prinsens förtroende, och smuts på hertigparet Amber. Att skaparen håller London, och att hon själv inte står i vägen när han inte gör det. En rak jakt, Violetta och vildmarken. | – | – | – | val |
+| festen | Tacka ja. | Valerius | Prinsens förtroende, och smuts på hertigparet Amber. | – | – | – | val |
+| staden | Hos Hortense Holden i Kensington, där Sabbat slog till. | – | – | – | – | – | val |
+| staden | Hos Tremere, i Monsieur Pachards kapellhus. | – | – | – | – | – | val |
+| staden | Till kyrkan i Wandsworth, Giovannis gamla intresse. | – | – | – | – | – | val |
+| holden | Läs platsen med Auspex, där det hände. | Hortense Holden, Victoria Ash | Att London tror att han slog tillbaka Sabbat ensam, och att hans barn inte gör honom till åtlöje. Att bli tagen på allvar, och att slippa se sin döde älskare i varje fönster. | – | viktoria.c-holden | – | slag |
+| holden | Fråga vem som föll genom fönstret i tornet. | Hortense Holden, Victoria Ash | Att London tror att han slog tillbaka Sabbat ensam, och att hans barn inte gör honom till åtlöje. Att bli tagen på allvar, och att slippa se sin döde älskare i varje fönster. | – | viktoria.c-holden | – | val |
+| victoria | Säg att du tror henne. | Victoria Ash, Hortense Holden | Att bli tagen på allvar, och att slippa se sin döde älskare i varje fönster. Att London tror att han slog tillbaka Sabbat ensam, och att hans barn inte gör honom till åtlöje. | – | viktoria.victoria | festen | val |
+| victoria | Tacka Holden, och gå. | Victoria Ash, Hortense Holden | Att bli tagen på allvar, och att slippa se sin döde älskare i varje fönster. Att London tror att han slog tillbaka Sabbat ensam, och att hans barn inte gör honom till åtlöje. | – | – | – | val |
+| pachard | Lova honom att få se fragmentet om du hittar det. | Monsieur Pachard | Att Tremere slipper be Ventrue om något, och att få läsa Sargonfragmentet. | – | viktoria.c-pachard, viktoria.pachard-lofte | – | val |
+| pachard | Se på hans arm medan han talar. | Monsieur Pachard | Att Tremere slipper be Ventrue om något, och att få läsa Sargonfragmentet. | – | viktoria.c-pachard | – | slag |
+| kyrkan | Knacka på och väck fader Coughlin. | Fader Coughlin | Att få sova, och att hans företrädare får vila i det goda namn han förtjänar. | – | – | – | val |
+| kyrkan | Gå in tyst och läs det som ligger i sakristian. | Fader Coughlin | Att få sova, och att hans företrädare får vila i det goda namn han förtjänar. | – | viktoria.nottingham | anfallet | slag |
+| kyrkogarden | Följ vargen genom gatorna. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | En varg i London om kvällen syns. Det gör den som jagar den också. | – | – | slag |
+| kyrkogarden | Stå kvar. Den kommer tillbaka om den vill något. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | – | – | – | val |
+| alice | Be henne följa med och berätta det för Valerius. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | – | viktoria.spar | bryggeriet, rattslottet | val |
+| alice | Tacka henne, och gå själv till Southwark. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | – | viktoria.spar | bryggeriet, rattslottet | val |
+
+## Viskgalleriet (viskgalleriet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| drommen | Vakna, och skriv ner det du såg. | – | – | – | – | – | val |
+| drommen | Vakna, och låt den vara en dröm. | – | – | – | – | – | val |
+| huset | Stanna utanför dörren och lyssna. | – | – | – | – | – | slag |
+| huset | Gå rakt in. | – | – | – | – | – | val |
+| konservatoriet | Säg att Streck har rätt. Det är dags. | Lady Astor, Doktor Streck | Att London faller för Sabbat när hon har byggt färdigt, inte en dag förr. Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. | – | viktoria.med-streck | – | val |
+| konservatoriet | Ställ dig på Lady Astors sida. Det här är fel stund. | Lady Astor, Doktor Streck | Att London faller för Sabbat när hon har byggt färdigt, inte en dag förr. Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. | – | – | – | val |
+| konservatoriet | Säg ingenting. Låt dem visa vilka de är. | Lady Astor, Doktor Streck | Att London faller för Sabbat när hon har byggt färdigt, inte en dag förr. Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. | – | – | – | val |
+| astor | Ta emot hennes hjord, och ett tillhåll i staden. | Lady Astor | Att London faller för Sabbat när hon har byggt färdigt, inte en dag förr. | – | viktoria.astor | rattslottet | val |
+| astor | Lova att ta reda på vad Streck har för planer. | Lady Astor | Att London faller för Sabbat när hon har byggt färdigt, inte en dag förr. | – | viktoria.astor, viktoria.astor-lofte | rattslottet | val |
+
+## Råttslottet (rattslottet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| slummen | Leta dig fram på egen hand. | – | – | – | – | – | slag |
+| slummen | Följ köpmannen. | – | – | – | – | – | val |
+| teatern | Ta dig upp på scenen och skär ner honom. | Skådespelaren i Råttslottet, Marron | Att komma ner från scenen levande. En publik som skrattar, och en pjäs som ingen glömmer. | Publiken ser det. Marron ser det också. | viktoria.skadespelaren | – | slag |
+| teatern | Sätt dig hos Marron och se på. | Skådespelaren i Råttslottet, Marron | Att komma ner från scenen levande. En publik som skrattar, och en pjäs som ingen glömmer. | Synd 5: Såg på när en skådespelare hängde sig på scen för publikens skull. | viktoria.skadespelaren | – | samvete |
+| teatern | Säg till Marron att du har kommit för att tala med Streck, nu. | Marron | En publik som skrattar, och en pjäs som ingen glömmer. | – | – | – | val |
+| vinden | Övertyga honom om att du är med honom. | Doktor Streck, Marron | Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. En publik som skrattar, och en pjäs som ingen glömmer. | – | viktoria.streck-litar | – | slag |
+| vinden | Säg att Lady Astor vill att han stoppar anfallet. | Doktor Streck, Marron | Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. En publik som skrattar, och en pjäs som ingen glömmer. | – | – | – | val |
+| vinden | Gå på honom här och nu. | Doktor Streck, Marron | Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. En publik som skrattar, och en pjäs som ingen glömmer. | Milanokoden förbjuder att spilla Sabbats blod. Den du skyddar den åt bryter du den själv. | – | – | val |
+| gillespi | Gå in och låt honom se vad du har blivit. | Gillespi | Att Ambrogino lämnar London, och att hans egna affärer överlever det. | – | viktoria.spar, viktoria.vet-om-kryptan | bryggeriet, festen, kammarherren | slag |
+| gillespi | Erbjud honom att du låter honom vara, om han talar. | Gillespi | Att Ambrogino lämnar London, och att hans egna affärer överlever det. | – | viktoria.spar, viktoria.vet-om-kryptan, viktoria.gillespi-lofte | bryggeriet, festen, kammarherren | val |
+
+## Bryggeriet (bryggeriet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| bryggeriet | Smyg in genom lastkajen och upp till kontoren. | – | – | – | viktoria.dunsirn-varnad | – | slag |
+| bryggeriet | Gå in genom porten som en herre med ett ärende. | – | – | – | viktoria.dunsirn-varnad | – | slag |
+| kontoret | Tala till henne lugnt, så att hon inte blir rädd. | Catherine Baker | Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | – | viktoria.catherine, viktoria.nottingham | anfallet | slag |
+| kontoret | Läs hennes tankar där hon sitter. | Catherine Baker | Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | – | viktoria.nottingham | anfallet | val |
+| kontoret | Låt henne vara, och leta i arkivet bredvid. | Catherine Baker | Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | – | viktoria.nottingham | anfallet | slag |
+| tradgarden | Följ ljusen. | – | – | – | – | – | val |
+| tradgarden | Vänd om. Irrbloss leder ingen rätt. | – | – | – | – | – | val |
+| alskaren | Möt henne. | Lucretia Giovanni, John Dunsirn | En motståndare som kan hålla en klinga, och sin herres tacksamhet. Att Ambrogino får det han söker, och att Dunsirns får behålla sitt bryggeri. | – | viktoria.alskaren | – | slag |
+| alskaren | Vänd och spring. | Lucretia Giovanni, John Dunsirn | En motståndare som kan hålla en klinga, och sin herres tacksamhet. Att Ambrogino får det han söker, och att Dunsirns får behålla sitt bryggeri. | – | viktoria.alskaren | – | slag |
+| alskaren | Sänk händerna och fråga vad Ambrogino vill med Camdens grav. | Lucretia Giovanni, John Dunsirn | En motståndare som kan hålla en klinga, och sin herres tacksamhet. Att Ambrogino får det han söker, och att Dunsirns får behålla sitt bryggeri. | – | viktoria.alskaren | – | slag |
+| efterat | Gå därifrån före gryningen. | – | – | – | viktoria.bryggeriet | festen | val |
+
+## Festen för greven (festen)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| salen | Gå till Valerius och berätta det du har fått veta. | Valerius, Lady Anne Bowesley | Prinsens förtroende, och smuts på hertigparet Amber. Att skaparen håller London, och att hon själv inte står i vägen när han inte gör det. | – | – | – | val |
+| salen | Smält in bland gästerna och håll ditt lånade namn. | Valerius, Lady Anne Bowesley | Prinsens förtroende, och smuts på hertigparet Amber. Att skaparen håller London, och att hon själv inte står i vägen när han inte gör det. | – | viktoria.leigh-misstanker | – | slag |
+| salen | Drick ur fatet vid ditt bord. | Valerius, Lady Anne Bowesley | Prinsens förtroende, och smuts på hertigparet Amber. Att skaparen håller London, och att hon själv inte står i vägen när han inte gör det. | – | – | – | val |
+| dunlop | Fråga greven, inför bordet, vem han träffade i kyrkan i Wandsworth. | Greve Dunlop, Valerius | Att Mithras hus faller, och att London till sist är fritt för en skotte. Prinsens förtroende, och smuts på hertigparet Amber. | – | viktoria.dunlop-avslojad | anfallet | slag |
+| dunlop | Läs grevens aura medan han talar. | Greve Dunlop, Valerius | Att Mithras hus faller, och att London till sist är fritt för en skotte. Prinsens förtroende, och smuts på hertigparet Amber. | – | viktoria.dunlop-avslojad | anfallet | val |
+| dunlop | Låt Valerius föra sin egen fäktning. | Greve Dunlop, Valerius | Att Mithras hus faller, och att London till sist är fritt för en skotte. Prinsens förtroende, och smuts på hertigparet Amber. | – | – | – | val |
+| spoket | Följ den ner. | Victoria Ash | Att bli tagen på allvar, och att slippa se sin döde älskare i varje fönster. | – | – | – | slag |
+| spoket | Stanna vid festen. Det finns andar i alla gamla hus. | Victoria Ash | Att bli tagen på allvar, och att slippa se sin döde älskare i varje fönster. | – | viktoria.festen, viktoria.vet-om-kryptan | anfallet | val |
+| kryptdorren | Stå kvar och vänta på Kammarherren. Säg sanningen. | Valerius, Geoffrey Leigh | Prinsens förtroende, och smuts på hertigparet Amber. En rak jakt, Violetta och vildmarken. | – | viktoria.festen, viktoria.vet-om-kryptan | anfallet | val |
+| kryptdorren | Gå förbi vakterna osedd och läs runorna. | Valerius, Geoffrey Leigh | Prinsens förtroende, och smuts på hertigparet Amber. En rak jakt, Violetta och vildmarken. | – | viktoria.festen, viktoria.vet-om-kryptan | anfallet | slag |
+
+## Anfallet (anfallet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| natten | Gå till Valerius och stå vid hans sida. | – | – | – | – | – | val |
+| natten | Slå först, mot huset i Nottingham Dale. | – | – | – | – | – | val |
+| natten | Gå till Strecks krigsfest i Agar Town. | – | – | – | – | – | val |
+| natten | Gå raka vägen till herrgården vid Themsen. Det är kryptan de vill åt. | – | – | – | viktoria.anfallet, viktoria.forst-i-kryptan | kryptan | val |
+| blodhuset | Bryt upp fållorna och få ut alla. | Fångarna i blodhusen, Catherine Baker | Att komma ut. Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | – | viktoria.fangarna | – | val |
+| blodhuset | Få ut människorna och sätt eld på huset. | Fångarna i blodhusen, Catherine Baker | Att komma ut. Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | En brand i London syns i hela staden. | viktoria.fangarna | – | val |
+| agar | Öppna fållorna medan de dricker, och få ut så många du kan. | Fångarna i blodhusen, Doktor Streck, Marron | Att komma ut. Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. En publik som skrattar, och en pjäs som ingen glömmer. | Marron märker det. Han tycker inte om att bli avbruten. | viktoria.fangarna | – | slag |
+| agar | Ställ dig framför flocken och säg att det är slut, i Lady Astors namn. | Doktor Streck, Marron | Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. En publik som skrattar, och en pjäs som ingen glömmer. | – | viktoria.streck-stoppad | – | slag |
+| agar | Följ Streck ut när anfallet börjar. | Doktor Streck, Marron | Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. En publik som skrattar, och en pjäs som ingen glömmer. | – | – | – | val |
+| gaiman | Gå på honom, med Streck vid din sida. | Joseph Gaiman, Doktor Streck | Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. | – | – | – | slag |
+| gaiman | Stå still i dörren och låt honom gå förbi dig. | Joseph Gaiman, Doktor Streck | Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. | – | viktoria.gaiman | – | val |
+| valerius | Ställ dig bredvid Valerius och möt vargarna. | Valerius, Greve Dunlop | Prinsens förtroende, och smuts på hertigparet Amber. Att Mithras hus faller, och att London till sist är fritt för en skotte. | – | viktoria.valerius-lever | stjarnkartan | slag |
+| valerius | Skrik en varning och dra Valerius in genom bakdörren. | Valerius, Greve Dunlop | Prinsens förtroende, och smuts på hertigparet Amber. Att Mithras hus faller, och att London till sist är fritt för en skotte. | – | viktoria.valerius-lever | stjarnkartan | slag |
+| valerius | Stå kvar i dimman och låt greven göra det han kom för. | Valerius, Greve Dunlop | Prinsens förtroende, och smuts på hertigparet Amber. Att Mithras hus faller, och att London till sist är fritt för en skotte. | – | – | – | val |
+| budet | Gå dit, nu. | – | – | – | viktoria.anfallet | kryptan | val |
+
+## Kryptan (kryptan)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| nedgangen | Gå förbi Lucretia och bryt hans ritual. | Ambrogino Giovanni, Lucretia Giovanni | Gudomen, och att ingen förstår vad han gör förrän det är gjort. En motståndare som kan hålla en klinga, och sin herres tacksamhet. | – | viktoria.avbrot-ambrogino | – | slag |
+| nedgangen | Stanna i trappan och se vad han öppnar. | Ambrogino Giovanni, Lucretia Giovanni | Gudomen, och att ingen förstår vad han gör förrän det är gjort. En motståndare som kan hålla en klinga, och sin herres tacksamhet. | – | – | – | val |
+| oppna | Läs runorna och gör ritualen själv. | – | – | – | – | – | slag |
+| oppna | Skicka efter Monsieur Pachard, som du lovade fragmentet. | – | – | – | – | – | val |
+| oppna | Lyft hällen med kraft. | – | – | – | – | – | slag |
+| graven | Läs brevet själv. | – | – | – | – | – | val |
+| graven | Tyd det du kan, ord för ord. | – | – | – | – | – | slag |
+| brevet | Ta brevet, och lämna graven som den är. | – | – | – | – | – | val |
+| brevet | Skriv av det och lägg tillbaka originalet. | – | – | – | – | – | val |
+| durga | Låt henne läsa. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
+| durga | Avböj. Ditt öde är ditt eget. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | viktoria.bok1 | stjarnkartan | val |
+| synen | Vakna. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | viktoria.bok1 | stjarnkartan | val |
+
+## Stjärnkartan (stjarnkartan)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| aren | Be om lov att se kryptan den natten. | – | – | – | – | – | val |
+| aren | Ta dig ner i kryptan utan att fråga någon. | – | – | – | – | – | slag |
+| kartan | Rita av den medan den syns. | – | – | – | viktoria.ritade-kartan | – | slag |
+| kartan | Lägg den på minnet. | – | – | – | viktoria.ritade-kartan | – | val |
+| resan | Res till Egypten. | – | – | – | viktoria.kartan | kairo | val |
+
+## Kairo (kairo)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| ankomsten | Följ med honom. | – | – | – | – | – | val |
+| prinsen | Lova att hålla hans lagar så länge du är i hans stad. | Mukhtar Bey | Att Kairo förblir en stad där alla som håller hans lagar får leva, och att Setiterna stannar på andra stranden. | – | – | – | val |
+| prinsen | Fråga honom rakt ut om Giovanni. | Mukhtar Bey | Att Kairo förblir en stad där alla som håller hans lagar får leva, och att Setiterna stannar på andra stranden. | – | – | – | val |
+| basaren | Betala honom väl. | Hank Biggs | Pengar, en drink, och att ingen frågar varför han lämnade England. | – | – | – | val |
+| basaren | Låt honom förstå vad som händer med den som säljer samma sak två gånger. | Hank Biggs | Pengar, en drink, och att ingen frågar varför han lämnade England. | – | viktoria.biggs-salde | – | slag |
+| huset | Gå in genom dörren och säg att Augie skickade dig. | – | – | – | viktoria.rossellini-varnade | – | slag |
+| huset | Ta dig upp längs baksidan, utan att någon ser. | – | – | – | viktoria.rossellini-varnade | – | slag |
+| rossellini | Säg till dem att Marianna är under ditt skydd. | Rosaura Rossellini, Baldesar Rossellini, Kenneth Stahl | Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. Att komma hem till Italien, och att syster slutar säga åt honom vad han ska göra. Att romarna reser hem igen och lämnar hans affärer i fred. | – | viktoria.kairo | alexandria | slag |
+| rossellini | Föreslå vapenvila. Ni är båda främlingar här. | Rosaura Rossellini, Baldesar Rossellini, Kenneth Stahl | Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. Att komma hem till Italien, och att syster slutar säga åt honom vad han ska göra. Att romarna reser hem igen och lämnar hans affärer i fred. | – | viktoria.kairo | alexandria | slag |
+
+## Alexandria (alexandria)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| dromhovet | Säg som det är: Lasarus, Marianna, Giovanni. | Ionna, Antonius | Att hennes hov får drömma ostört, och att ingen ljuger för henne under hennes eget tak. Att föra rätt gäster till prinsessan, och fel gäster ut ur labyrinten. | – | – | – | val |
+| dromhovet | Säg att du är här för att se templen. | Ionna, Antonius | Att hennes hov får drömma ostört, och att ingen ljuger för henne under hennes eget tak. Att föra rätt gäster till prinsessan, och fel gäster ut ur labyrinten. | – | – | – | slag |
+| dromhovet | Försök läsa hennes tankar medan hon lyssnar. | Ionna, Antonius | Att hennes hov får drömma ostört, och att ingen ljuger för henne under hennes eget tak. Att föra rätt gäster till prinsessan, och fel gäster ut ur labyrinten. | – | – | – | val |
+| lilim | Säg att du hatar Giovanni, och att du vill hjälpa Marianna. | Omega | Att Giovanni betalar för Lamias död, och att kulten får finnas kvar utan att ormarna ser den. | – | – | – | val |
+| lilim | Visa dem Camdens brev. | Omega | Att Giovanni betalar för Lamias död, och att kulten får finnas kvar utan att ormarna ser den. | – | – | – | val |
+| lilim | Säg sanningen om Lamia: det var Camarillan som dödade de sista, inte Giovanni. | Omega | Att Giovanni betalar för Lamias död, och att kulten får finnas kvar utan att ormarna ser den. | De har hatat fel fiende i ett sekel. De kanske inte tackar dig. | – | – | val |
+| skriftrullen | Tacka henne, och lova att inte säga var de finns. | Omega | Att Giovanni betalar för Lamias död, och att kulten får finnas kvar utan att ormarna ser den. | – | viktoria.alexandria, viktoria.lilim | vagen-till-luxor | val |
+
+## Vägen till Luxor (vagen-till-luxor)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| vagen | Ta öknen. | – | – | – | – | – | val |
+| vagen | Ta ångbåten uppför Nilen. | – | – | – | – | – | val |
+| oknen | Stå emot dem. | – | – | – | – | – | slag |
+| oknen | Tänd eld på kamelernas packning och håll dem borta med den. | – | – | – | – | – | slag |
+| oknen | Smält ner i sanden och vänta tills de går. | – | – | – | – | – | val |
+| nilen | Bjud dem att sitta ner, och fråga vad de egentligen vill. | Jocalos budbärare, Glycon | Att föra fram sin herres ord, och att främlingarna kommer till Eldhovet av egen vilja. Att se främlingarna falla, en liten bit i taget. | – | viktoria.mot-setiterna | – | val |
+| nilen | Gå tillbaka till din hytt. | Jocalos budbärare, Glycon | Att föra fram sin herres ord, och att främlingarna kommer till Eldhovet av egen vilja. Att se främlingarna falla, en liten bit i taget. | – | – | – | val |
+| luxor | Följ dem frivilligt. | Jocalos budbärare, Glycon, Alexei | Att föra fram sin herres ord, och att främlingarna kommer till Eldhovet av egen vilja. Att se främlingarna falla, en liten bit i taget. Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. | – | viktoria.luxor | eldhovet | val |
+| luxor | Säg nej. Du hittar graven själv. | Jocalos budbärare, Glycon, Alexei | Att föra fram sin herres ord, och att främlingarna kommer till Eldhovet av egen vilja. Att se främlingarna falla, en liten bit i taget. Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. | – | viktoria.luxor | eldhovet | slag |
+
+## Eldhovet (eldhovet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| tronsalen | Lyssna på reglerna. | Sobek, Neferu, Rosaura Rossellini, Baldesar Rossellini, Marianna | Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att allt som är gammalt i Egypten förblir Sets, och att främlingarna lär sig det. Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. Att komma hem till Italien, och att syster slutar säga åt honom vad han ska göra. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| tronsalen | Gå fram till buren och tala med Marianna. | Sobek, Neferu, Rosaura Rossellini, Baldesar Rossellini, Marianna | Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att allt som är gammalt i Egypten förblir Sets, och att främlingarna lär sig det. Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. Att komma hem till Italien, och att syster slutar säga åt honom vad han ska göra. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.talade-med-marianna | – | val |
+| forsta | Drick ur guldbägaren. | – | – | – | – | – | val |
+| forsta | Låt bägaren stå. | – | – | – | – | – | slag |
+| schacket | Sätt dig och spela. | Slavarna i Eldhovet, Sobek, Rosaura Rossellini | Att stå kvar på brädet när partiet är slut. Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. | Synd 4: Spelade schack med dömda människor som pjäser, där varje tagen pjäs dödades. | viktoria.vann-schacket, viktoria.schacket | – | samvete |
+| schacket | Res dig och säg att du inte spelar med människors liv. | Sobek, Rosaura Rossellini | Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. | – | – | – | val |
+| schacket | Låt Rosaura spela i ditt ställe, som hon erbjuder. | Slavarna i Eldhovet, Sobek, Rosaura Rossellini | Att stå kvar på brädet när partiet är slut. Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att hitta Marianna innan Ambrogino tröttnar på att vänta, och att hennes bror överlever det. | Synd 5: Lät Rosaura Rossellini spela schack med dömda människor i sitt ställe. | viktoria.rossellini-fria, viktoria.schacket | – | samvete |
+| duat | Kliv upp i den tomma skålen. | Alexei | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. | – | – | – | slag |
+| duat | Föreslå Alexei ett avtal i stället: din hjälp med graven, mot att slippa vågen. | Alexei | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. | En Tzimisce glömmer inte ett avtal, och han tolkar det själv. | viktoria.alexei-avtal | lasarus-grav | val |
+| priset | Kräv Marianna, och rätten att gå till graven. | Marianna, Sobek, Neferu | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att allt som är gammalt i Egypten förblir Sets, och att främlingarna lär sig det. | – | viktoria.eldhovet, viktoria.marianna-fri | lasarus-grav | val |
+| priset | Ta guldet också. | Sobek, Neferu, Marianna | Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att allt som är gammalt i Egypten förblir Sets, och att främlingarna lär sig det. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.eldhovet, viktoria.marianna-fri | lasarus-grav | val |
+| priset | Lämna Marianna i buren. Kunskapen räcker. | Marianna, Sobek, Neferu | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att hovets gäster lämnar det fattigare i själen än de kom, och att det ser ut som deras eget val. Att allt som är gammalt i Egypten förblir Sets, och att främlingarna lär sig det. | – | viktoria.eldhovet, viktoria.marianna-buren | lasarus-grav | val |
+
+## Lasarus grav (lasarus-grav)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| slatten | Lyft stenen och gå ner. | – | – | – | – | – | val |
+| kyrkan | Sök i mosaiken, där ljuset var. | – | – | – | – | – | slag |
+| kupolen | Rör vid kroppen. | – | – | – | – | – | val |
+| kupolen | Låt honom ligga, och leta efter fler rum. | – | – | – | – | – | slag |
+| trappan | Krossa tavlan mot golvet. | Alexei, Marianna | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.tavlan-krossad | – | val |
+| trappan | Låt Marianna göra det hon har kommit för. | Alexei, Marianna | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.tavlan-krossad | – | val |
+| trappan | Behåll tavlan. Ingen annan ska bestämma vad den är värd. | Alexei, Marianna | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | slag |
+| trappan | Ge den till Alexei, mot alliansen. | Alexei, Marianna | Att förstå vad som gör en vampyr till en gud, och att äga den förståelsen ensam. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| blodet | Ge Marianna en skål, och ta med de andra. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.marianna-blodet, viktoria.del3-slut | – | val |
+| blodet | Säg nej. Blodet är för farligt för någon av er. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | val |
+| blodet | Möt Rossellini i trappan. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | slag |
+| blodet | Lämna blodet där det står, och gå. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | – | val |
 

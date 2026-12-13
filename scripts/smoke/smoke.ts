@@ -8,7 +8,12 @@
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { interludeOptions, quickstart } from "../../packages/rules-engine/src/index.ts";
-import { DEL_I_TILL_II, KARPATERNA_PROLOGUE, NY_I_DEL_II } from "../../packages/content/src/index.ts";
+import {
+  DEL_I_TILL_II,
+  DEL_II_TILL_III,
+  KARPATERNA_PROLOGUE,
+  NY_I_DEL_II,
+} from "../../packages/content/src/index.ts";
 import { Q } from "../../apps/web/src/lib/queries.ts";
 
 const URL = process.env.SUPABASE_URL ?? process.env.API_URL ?? "";
@@ -1640,6 +1645,47 @@ async function giovanni(run: string) {
   ])
     check(part2.includes(s), `Giovanni: del II går genom ${s}`, part2);
 
+  // Mellanspelet till del III (G10): det första svaret på varje fråga, som är Camarillan.
+  const legacy3 = ((await g.rpc("my_legacy", { p_character: II })).data as string[] | null) ?? [];
+  const pick3 = Object.fromEntries(
+    DEL_II_TILL_III.questions.map((q) => [q.id, interludeOptions(q, legacy3)[0]!.id]),
+  );
+  const carried3 = await fn<{ id: string }>(g, "characters", {
+    interlude: { from: II, answers: pick3, purchases: [{ kind: "willpower", dots: 1 }] },
+  });
+  check(carried3.status === 201, "Giovanni: rollen går vidare till del III", carried3);
+  const III = carried3.data.id;
+  const row3 = await g.from("character").select("age_tier, previous_character_id").eq("id", III).single();
+  check(
+    row3.data?.age_tier === "elder" && row3.data?.previous_character_id === II,
+    "Giovanni: i del III är hon en äldste, och raden pekar bakåt till del II",
+    row3.data,
+  );
+  const part3 = await playAll(g, III, "Del III", 900);
+  console.log(`  del III spelades: ${part3.join(", ")}`);
+  const done3 = await g.rpc("my_part_done", { p_character: III });
+  check(done3.data === 3, "Giovanni: del III spelas till slut genom servern", { done: done3.data, part3 });
+  for (const s of [
+    "justitiarien",
+    "kammarherren",
+    "bryggeriet",
+    "festen",
+    "anfallet",
+    "kryptan",
+    "stjarnkartan",
+    "kairo",
+    "alexandria",
+    "vagen-till-luxor",
+    "eldhovet",
+    "lasarus-grav",
+  ])
+    check(part3.includes(s), `Giovanni: del III går genom ${s}`, part3);
+  check(
+    !part3.includes("viskgalleriet") && !part3.includes("rattslottet"),
+    "Giovanni: Camarillans äldste ser inget av Sabbats väg",
+    part3,
+  );
+
   // En ny rollperson i del II, utan arv.
   const other = await player(`h-${run}@example.com`);
   check(
@@ -1685,5 +1731,48 @@ async function giovanni(run: string) {
     leg.includes("giovanni-2:nya-bonder") && !leg.some((k) => k.startsWith("giovanni-1:")),
     "Giovanni: nya bönder, och inget arv från någon annans del I",
     leg,
+  );
+
+  // En ny äldste i del III, i Sabbat (G10).
+  const elder = await fn<{ id: string; clan: string }>(other, "characters", {
+    giovanni: {
+      part: 3,
+      clan: "tzimisce",
+      name: "Clothilde",
+      estate: "adel",
+      answers: { fodd: "korstagen", sekten: "sabbat" },
+      purchases: [{ kind: "discipline", key: "vicissitude", dots: 2 }],
+    },
+    gender: "kvinna",
+  });
+  check(
+    elder.status === 201 && elder.data.clan === "tzimisce",
+    "Giovanni: en ny Tzimisce börjar i del III",
+    elder,
+  );
+  const el = await fn<{ stories?: { id: string; status: string }[] }>(
+    other,
+    "stories/list",
+    {},
+    { characterId: elder.data.id },
+  );
+  check(
+    (el.data.stories ?? []).some((s) => s.id === "viskgalleriet" && s.status === "open") &&
+      !(el.data.stories ?? []).some((s) => s.id === "justitiarien" || s.id === "kallelsen"),
+    "Giovanni: Sabbats äldste börjar hos Lady Astor, och ser inget ur 1666",
+    el.data.stories?.map((s) => s.id),
+  );
+  const elleg =
+    ((await other.rpc("my_legacy", { p_character: elder.data.id })).data as string[] | null) ?? [];
+  check(
+    elleg.includes("giovanni-3:nya-aldste") && elleg.includes("giovanni-3:sekt-sabbat"),
+    "Giovanni: nya äldste och Sabbat står i arvet",
+    elleg,
+  );
+  const elrow = await other.from("character").select("age_tier").eq("id", elder.data.id).single();
+  check(
+    elrow.data?.age_tier === "elder",
+    "Giovanni: den nya rollpersonen i del III är en äldste",
+    elrow.data,
   );
 }

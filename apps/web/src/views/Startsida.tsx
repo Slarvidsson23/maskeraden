@@ -14,7 +14,26 @@ export function whatLine(c: MyCharacter): string {
 }
 
 /** Vilken del av Giovannikrönikan en rollperson är i, efter krönikans epok. */
-const PART_OF_ERA: Record<string, string> = { "1444": "Del I, 1444", "1666": "Del II, 1666" };
+const PART_LABEL: Record<string, string> = {
+  "1444": "Del I, 1444",
+  "1666": "Del II, 1666",
+  "1848": "Del III, 1848",
+};
+
+/** Vad som står när en del är spelad till slut: hur lång tid som väntar, eller att nästa del inte finns än. */
+const AFTER_PART: Record<string, { part: number; line: string; next?: string }> = {
+  "1444": {
+    part: 1,
+    line: "Del I är slut. Två hundra tjugotvå år väntar innan del II.",
+    next: "Gå vidare till del II",
+  },
+  "1666": {
+    part: 2,
+    line: "Del II är slut. Ett hundra åttiotvå år väntar innan del III.",
+    next: "Gå vidare till del III",
+  },
+  "1848": { part: 3, line: "Del III är slut. Del IV kommer senare." },
+};
 
 export function Startsida(props: {
   characters: MyCharacter[];
@@ -26,8 +45,11 @@ export function Startsida(props: {
   onCarry?: (id: string) => void;
 }) {
   const active = props.characters.filter((c) => c.status === "active");
-  // Del I är spelad till slut och rollen är kvar i 1444: nästa steg är mellanspelet.
-  const done = (c: MyCharacter) => c.chronicle?.era === "1444" && (props.partDone?.[c.id] ?? 0) >= 1;
+  // Delen är spelad till slut och rollen är kvar i dess epok: nästa steg är mellanspelet, om det finns.
+  const after = (c: MyCharacter) => {
+    const a = AFTER_PART[c.chronicle?.era ?? ""];
+    return a && (props.partDone?.[c.id] ?? 0) >= a.part ? a : null;
+  };
   return (
     <main className="page" id="sidan">
       <div className="overline">Maskeraden</div>
@@ -70,24 +92,17 @@ export function Startsida(props: {
                           <div className="t-body">{name}</div>
                           <div className="t-ui-caption">
                             {whatLine(c)} ·{" "}
-                            {PART_OF_ERA[c.chronicle?.era ?? ""] ?? c.chronicle?.name ?? g.title}
+                            {PART_LABEL[c.chronicle?.era ?? ""] ?? c.chronicle?.name ?? g.title}
                           </div>
-                          {done(c) && (
-                            <div className="t-ui-caption">
-                              Del I är slut. Två hundra tjugotvå år väntar innan del II.
-                            </div>
-                          )}
-                          {c.chronicle?.era === "1666" && (props.partDone?.[c.id] ?? 0) >= 2 && (
-                            <div className="t-ui-caption">Del II är slut. Del III kommer senare.</div>
-                          )}
+                          {after(c) && <div className="t-ui-caption">{after(c)!.line}</div>}
                         </div>
-                        {done(c) && props.onCarry ? (
+                        {after(c)?.next && props.onCarry ? (
                           <button
                             type="button"
                             className="btn btn-primary"
                             onClick={() => props.onCarry!(c.id)}
                           >
-                            Gå vidare till del II
+                            {after(c)!.next}
                           </button>
                         ) : (
                           <button
