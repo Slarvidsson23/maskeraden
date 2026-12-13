@@ -77,6 +77,9 @@ export const ANFALLET: Story = {
               effects: [
                 { type: "flag", key: "viktoria.anfallet", value: true },
                 { type: "flag", key: "viktoria.forst-i-kryptan", value: true },
+                // Valerius öde avgörs utan rollen: Geoffrey Leigh står i hans dörr i hennes ställe.
+                { type: "flag", key: "viktoria.valerius-lever", value: true },
+                { type: "flag", key: "viktoria.valerius-utan-dig", value: true },
                 { type: "release" },
               ],
             },
@@ -320,6 +323,7 @@ export const ANFALLET: Story = {
               next: "budet",
               text: "De är för många och för snabba. Dunlop når Valerius i dörren, och när det är över ligger Kammarherren i torpor, och greven och hans barn är borta i dimman. Lady Anne Bowesley kommer före gryningen med en Nosferatu som bär honom. Det är hon som håller London nu.",
               effects: [
+                { type: "flag", key: "viktoria.valerius-lever", value: false },
                 { type: "legacy", key: "giovanni-3:valerius-foll" },
                 { type: "blood", amount: -3 },
               ],
@@ -343,7 +347,10 @@ export const ANFALLET: Story = {
             failure: {
               next: "budet",
               text: "Du hinner inte. Vargarna är inne innan dörren är stängd. När det är över ligger Valerius i torpor. Lady Anne Bowesley kommer före gryningen och tar hand om honom. Det är hon som håller London nu.",
-              effects: [{ type: "legacy", key: "giovanni-3:valerius-foll" }],
+              effects: [
+                { type: "flag", key: "viktoria.valerius-lever", value: false },
+                { type: "legacy", key: "giovanni-3:valerius-foll" },
+              ],
             },
           },
         },
@@ -356,7 +363,10 @@ export const ANFALLET: Story = {
             auto: {
               next: "budet",
               text: "Det går fort. När det är över ligger Valerius i torpor i sin egen dörr, och greven och hans barn är borta. Lady Anne Bowesley kommer före gryningen och tar hand om sin skapare. Det är hon som håller London nu, och hon vet inte vem som stod i dimman.",
-              effects: [{ type: "legacy", key: "giovanni-3:valerius-foll" }],
+              effects: [
+                { type: "flag", key: "viktoria.valerius-lever", value: false },
+                { type: "legacy", key: "giovanni-3:valerius-foll" },
+              ],
             },
           },
         },

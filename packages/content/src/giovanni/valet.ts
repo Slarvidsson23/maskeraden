@@ -196,7 +196,7 @@ export const VALET: Story = {
     claudius: {
       id: "claudius",
       present: ["Claudius Giovanni", "Lothar"],
-      text: "Claudius tar emot budet som om det vore en present. ”Han tar emot mig! Den gamle är en helgon, Gud bevare honom.” Han frågar vad du har sett i klostret, vilka munkar som vakar om nätterna och var de sover. Lothar står bakom honom och ser på dig hela tiden.",
+      text: "Claudius tar emot budet som om det vore en present. ”Han tar emot mig! Den gamle är ett helgon, Gud bevare honom.” Han frågar vad du har sett i klostret, vilka munkar som vakar om nätterna och var de sover. Lothar står bakom honom och ser på dig hela tiden.",
       choices: [
         {
           id: "beratta",

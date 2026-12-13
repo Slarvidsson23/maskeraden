@@ -7,7 +7,7 @@
  * Miljö: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (eller API_URL, ANON_KEY, SERVICE_ROLE_KEY).
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { interludeOptions, quickstart } from "../../packages/rules-engine/src/index.ts";
+import { interludeOptions, questionAsked, quickstart } from "../../packages/rules-engine/src/index.ts";
 import {
   DEL_I_TILL_II,
   DEL_II_TILL_III,
@@ -1599,7 +1599,9 @@ async function giovanni(run: string) {
   // Mellanspelet: första svaret som syns för henne på varje fråga, två punkter Vilja och en flyttad förmåga.
   const legacy = ((await g.rpc("my_legacy", { p_character: I })).data as string[] | null) ?? [];
   const pick = Object.fromEntries(
-    DEL_I_TILL_II.questions.map((q) => [q.id, interludeOptions(q, legacy)[0]!.id]),
+    DEL_I_TILL_II.questions
+      .filter((q) => questionAsked(q, legacy))
+      .map((q) => [q.id, interludeOptions(q, legacy)[0]!.id]),
   );
   const bad = await fn(g, "characters", {
     interlude: { from: I, answers: pick, purchases: [{ kind: "attribute", key: "strength", dots: 7 }] },
@@ -1648,7 +1650,9 @@ async function giovanni(run: string) {
   // Mellanspelet till del III (G10): det första svaret på varje fråga, som är Camarillan.
   const legacy3 = ((await g.rpc("my_legacy", { p_character: II })).data as string[] | null) ?? [];
   const pick3 = Object.fromEntries(
-    DEL_II_TILL_III.questions.map((q) => [q.id, interludeOptions(q, legacy3)[0]!.id]),
+    DEL_II_TILL_III.questions
+      .filter((q) => questionAsked(q, legacy3))
+      .map((q) => [q.id, interludeOptions(q, legacy3)[0]!.id]),
   );
   const carried3 = await fn<{ id: string }>(g, "characters", {
     interlude: { from: II, answers: pick3, purchases: [{ kind: "willpower", dots: 1 }] },

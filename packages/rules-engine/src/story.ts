@@ -878,6 +878,11 @@ export interface ChoiceView {
   chance: ChanceWord | null;
   /** Kräver valet ett slag? */
   roll: boolean;
+  /**
+   * Tärningarna och svårigheten, så att spelaren ser vad chansen bygger på (provspelet 13 december: "Rimliga
+   * chanser" säger lite när en ensam tärning avgör). Null utan slag.
+   */
+  dice: { pool: number; difficulty: number } | null;
   /** Avslutar valet berättelsen, vad som än händer? */
   ends: boolean;
   intent: string | null;
@@ -993,6 +998,12 @@ export function viewNode(
         ? chanceWord(poolOf(ctx, c.roll.pool) + td.dice, c.roll.difficulty + td.difficulty)
         : null,
       roll: !!c.roll,
+      dice: c.roll
+        ? {
+            pool: Math.max(1, poolOf(ctx, c.roll.pool) + td.dice),
+            difficulty: Math.min(10, Math.max(2, c.roll.difficulty + td.difficulty)),
+          }
+        : null,
       ends: outs.length > 0 && outs.every((o) => o.next === "END"),
       intent: c.intent ? personalize(c.intent, tie) : null,
       risk: c.risk ? personalize(c.risk, tie) : null,

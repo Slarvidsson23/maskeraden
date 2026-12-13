@@ -1660,7 +1660,7 @@ Inga.
 | veckan | Köpslå med Nosferatun Mateusz om det han vet. | – | – | – | europa.k-mateusz | – | val |
 | veckan | Svara på frågan de alla har ställt: om du vill stanna. | – | – | – | europa.k-svar | – | val |
 | veckan | Res mot London. | – | – | – | – | – | val |
-| veckan | Fråga Meridie rakt ut vad hon vet om kaldeiska. | – | – | – | europa.mallotte | – | val |
+| veckan | Fråga Meridie rakt ut vad hon vet om kaldeiska, och res sedan. | – | – | Huset ser det som att du tog utan att ge. Veckan är slut när du har frågat. | europa.mallotte | – | val |
 | provningen | Master Frazier bjuder dig på falkjakt. | – | – | – | – | – | val |
 | provningen | Lady Melisande bjuder in dig till sina rum. | – | – | – | – | – | val |
 | provningen | Lord Mendel ber dig gå en sväng med honom. | – | – | – | – | – | val |
@@ -1775,7 +1775,7 @@ Inga.
 | staden | Gå till krogen Röda björnen. | – | – | – | europa.l-bjornen | – | val |
 | staden | Gå till Andre Mallottes hus på Strand. | – | – | – | europa.l-mallotte | – | val |
 | staden | Håll vakt utanför Mallottes hus resten av natten. | – | – | – | europa.l-vakt | – | val |
-| staden | Försök knäcka chiffret i papperet från Mallottes skrivbord. | – | – | – | europa.l-chiffer | – | val |
+| staden | Försök knäcka chiffret i Mallottes papper. | – | – | – | europa.l-chiffer | – | val |
 | staden | Svara på prinsens bud: Valerius är försvunnen. | – | – | – | europa.l-valerius | – | val |
 | staden | Gå till Justitiarien med det du vet. | – | – | – | europa.akt3-finalen | branden | val |
 | elysium | Berätta allt: Grundarna, Rom, klostret, Ambrogino. | Violetta, Geoffrey Leigh | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. | – | – | – | val |
@@ -1937,7 +1937,7 @@ Inga.
 | natten | Gå till Valerius och stå vid hans sida. | – | – | – | – | – | val |
 | natten | Slå först, mot huset i Nottingham Dale. | – | – | – | – | – | val |
 | natten | Gå till Strecks krigsfest i Agar Town. | – | – | – | – | – | val |
-| natten | Gå raka vägen till herrgården vid Themsen. Det är kryptan de vill åt. | – | – | – | viktoria.anfallet, viktoria.forst-i-kryptan | kryptan | val |
+| natten | Gå raka vägen till herrgården vid Themsen. Det är kryptan de vill åt. | – | – | – | viktoria.anfallet, viktoria.forst-i-kryptan, viktoria.valerius-lever, viktoria.valerius-utan-dig | kryptan, stjarnkartan | val |
 | blodhuset | Bryt upp fållorna och få ut alla. | Fångarna i blodhusen, Catherine Baker | Att komma ut. Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | – | viktoria.fangarna | – | val |
 | blodhuset | Få ut människorna och sätt eld på huset. | Fångarna i blodhusen, Catherine Baker | Att komma ut. Att siffrorna går ihop, och att hennes arbetsgivare är den goda man hon tror. | En brand i London syns i hela staden. | viktoria.fangarna | – | val |
 | agar | Öppna fållorna medan de dricker, och få ut så många du kan. | Fångarna i blodhusen, Doktor Streck, Marron | Att komma ut. Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. En publik som skrattar, och en pjäs som ingen glömmer. | Marron märker det. Han tycker inte om att bli avbruten. | viktoria.fangarna | – | slag |
@@ -1947,7 +1947,7 @@ Inga.
 | gaiman | Stå still i dörren och låt honom gå förbi dig. | Joseph Gaiman, Doktor Streck | Att Vance kommer fram och att Rose klarar sig; två sekler senare, att Ventrue fortfarande håller London. Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. | – | viktoria.gaiman | – | val |
 | valerius | Ställ dig bredvid Valerius och möt vargarna. | Valerius, Greve Dunlop | Prinsens förtroende, och smuts på hertigparet Amber. Att Mithras hus faller, och att London till sist är fritt för en skotte. | – | viktoria.valerius-lever | stjarnkartan | slag |
 | valerius | Skrik en varning och dra Valerius in genom bakdörren. | Valerius, Greve Dunlop | Prinsens förtroende, och smuts på hertigparet Amber. Att Mithras hus faller, och att London till sist är fritt för en skotte. | – | viktoria.valerius-lever | stjarnkartan | slag |
-| valerius | Stå kvar i dimman och låt greven göra det han kom för. | Valerius, Greve Dunlop | Prinsens förtroende, och smuts på hertigparet Amber. Att Mithras hus faller, och att London till sist är fritt för en skotte. | – | – | – | val |
+| valerius | Stå kvar i dimman och låt greven göra det han kom för. | Valerius, Greve Dunlop | Prinsens förtroende, och smuts på hertigparet Amber. Att Mithras hus faller, och att London till sist är fritt för en skotte. | – | viktoria.valerius-lever | stjarnkartan | val |
 | budet | Gå dit, nu. | – | – | – | viktoria.anfallet | kryptan | val |
 
 ## Kryptan (kryptan)

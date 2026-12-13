@@ -153,6 +153,7 @@ export const DEL_I_TILL_II: Interlude = {
     {
       id: "svepningen",
       text: "Svepningen och skorna Japheth gav dig. Vad gjorde du med dem?",
+      requires: "giovanni-1:svepningen",
       options: [
         {
           id: "bar",
@@ -167,12 +168,6 @@ export const DEL_I_TILL_II: Interlude = {
           requires: "giovanni-1:svepningen",
           text: "De ligger i en kista som följt dig från stad till stad. Du vet inte riktigt varför du inte har kastat dem.",
           legacy: ["giovanni-2:gomde-svepningen"],
-        },
-        {
-          id: "inget",
-          label: "Du har inget kvar från den våren, utom minnet.",
-          unless: "giovanni-1:svepningen",
-          text: "Det räcker. Du minns stanken av rök och hur det lät när marken öppnade sig.",
         },
       ],
     },

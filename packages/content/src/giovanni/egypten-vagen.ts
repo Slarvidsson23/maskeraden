@@ -33,6 +33,10 @@ export const STJARNKARTAN: Story = {
       text: "Trettiofyra år går. London växer ut över sina gränser, och tunnelbanan gräver sig under det. Människor talar genom koppartrådar. Du har gjort det äldste gör: väntat, och haft tålamod. I februari 1882 är du tillbaka vid herrgården vid Themsen, där Kammarherrens hus står kvar. Valerius är fortfarande kammarherre. Han har inte glömt den natten då Dunlops vargar kom.",
       variants: [
         {
+          when: [{ type: "flag", key: "viktoria.valerius-utan-dig" }],
+          text: "Trettiofyra år går. London växer ut över sina gränser, och tunnelbanan gräver sig under det. Människor talar genom koppartrådar. I februari 1882 är du tillbaka vid herrgården vid Themsen. Valerius är fortfarande kammarherre, för Geoffrey Leigh stod i hans dörr den natten då Dunlops vargar kom, när du var nere i kryptan. Valerius har aldrig frågat dig var du var. Leigh har.",
+        },
+        {
           when: [{ type: "flag", key: "viktoria.valerius-lever", value: false }],
           text: "Trettiofyra år går. London växer ut över sina gränser, och tunnelbanan gräver sig under det. Människor talar genom koppartrådar. Du har gjort det äldste gör: väntat. I februari 1882 är du tillbaka vid herrgården vid Themsen. Valerius sover fortfarande, i torpor sedan den natten då Dunlops vargar kom. Det är Lady Anne Bowesley som håller London nu, och huset.",
         },

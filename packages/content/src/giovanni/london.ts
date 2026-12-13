@@ -36,7 +36,13 @@ export const LONDON: Story = {
     rosewood: {
       id: "rosewood",
       present: ["Charles Robin", "Joseph Gaiman"],
-      text: "Värdshusets dörr står öppen. Värden, en sömnig man som heter Charles Robin, kommer ut från sitt bakrum när du knackar på disken. Rosewood är rent, osmyckat, för köpmän. Om du klär dig som adel ber Robin om ursäkt för enkelheten och berättar att han tänker bygga ut, och att han söker delägare. I krogen sitter bara en gäst, en ung Ventrue som heter Joseph Gaiman, och han har väntat på Lester Vance. Han känner igen dig. Han frågar var Vance är.",
+      text: "Värdshusets dörr står öppen. Värden, en sömnig man som heter Charles Robin, kommer ut från sitt bakrum när du knackar på disken. Rosewood är rent, osmyckat, för köpmän. Han ser på dina kläder och bestämmer sig för att du är en köpman som de andra. I krogen sitter bara en gäst, en ung Ventrue som heter Joseph Gaiman, och han har väntat på Lester Vance. Han känner igen dig. Han frågar var Vance är.",
+      variants: [
+        {
+          when: [{ type: "estate", estates: ["adel"] }],
+          text: "Värdshusets dörr står öppen. Värden, en sömnig man som heter Charles Robin, kommer ut från sitt bakrum när du knackar på disken. Han ser dina kläder och bugar sig djupare än han behöver. Rosewood är rent och osmyckat, för köpmän, och han ber om ursäkt för enkelheten. Han tänker bygga ut, berättar han, och han söker delägare. I krogen sitter bara en gäst, en ung Ventrue som heter Joseph Gaiman, och han har väntat på Lester Vance. Han känner igen dig. Han frågar var Vance är.",
+        },
+      ],
       choices: [
         {
           id: "sanning",
@@ -197,6 +203,17 @@ export const LONDON: Story = {
     staden: {
       id: "staden",
       text: "London har förlorat var sjätte människa till pesten det senaste året. Staden är fortfarande mest trähus med halmtak innanför den gamla muren, trånga gränder och råttor. Men kaffe har kommit hit, salonger öppnar på Strand och vid Piazza, och adeln har återvänt. Häxjägaren rider med sin pöbel. Någonstans i staden finns en fiende som prinsen inte kan namnge och en Giovanni som ingen har sett. Klockan är tio på kvällen.",
+      // Klockan går medan rollen letar (redaktionella genomgången: samma navtext med klockan tio efter midnatt).
+      variants: [
+        {
+          when: [{ type: "count", prefix: "europa.l-", min: 4 }],
+          text: "Det är efter midnatt nu. Krogarna stänger, och de som är ute på gatorna har skäl att vara det. Häxjägarens pöbel har gått hem, men ljusen brinner fortfarande hos Mallotte på Strand. Det är inte många timmar kvar till gryningen, och du hinner inte allt.",
+        },
+        {
+          when: [{ type: "count", prefix: "europa.l-", min: 2 }],
+          text: "Klockan är närmare midnatt. London tunnas ut: kaffehusen stänger, och lyktbärarna går hem. Häxjägaren rider fortfarande med sin pöbel någonstans bortåt Ludgate. Någonstans i staden finns en fiende som prinsen inte kan namnge, och natten räcker inte till att leta överallt.",
+        },
+      ],
       choices: [
         {
           id: "elysium",
@@ -235,7 +252,7 @@ export const LONDON: Story = {
         },
         {
           id: "fragmentet",
-          label: "Försök knäcka chiffret i papperet från Mallottes skrivbord.",
+          label: "Försök knäcka chiffret i Mallottes papper.",
           intent: "Läsa det Ambrogino har jagat över halva Europa.",
           requires: [{ type: "flag", key: "europa.lilith" }, ej("chiffer")],
           outcomes: { auto: { next: "chiffret", effects: [gjort("chiffer")] } },
@@ -532,7 +549,7 @@ export const LONDON: Story = {
           outcomes: {
             auto: {
               next: "jocalo",
-              text: "Det är Marianna. Mallotte försöker bränna henne med något han mumlar, men hon tar överhanden och slår honom tills han talar. Han berättar om sina två första besökare och erkänner att han har gjort kopior av manuskriptet mot Ambroginos uttryckliga order. Hon får honom att lova att hålla henne underrättad och lämnar honom liggande i sitt eget blod. På väg ut ser hon på dig. ”Bind dig inte för hårt vid någon”, säger hon, och är borta.",
+              text: "Det är Marianna. Mallotte försöker bränna henne med något han mumlar, men hon tar överhanden och slår honom tills han talar. Han berättar om sina två första besökare och erkänner att han har gjort kopior av manuskriptet mot Ambroginos uttryckliga order. Hon får honom att lova att hålla henne underrättad och lämnar honom liggande i sitt eget blod. Ur hans byrå tar hon en bunt papper i chiffer, kopiorna, och på väg ut trycker hon ett av dem i din hand. ”Du har längre natt kvar än jag”, säger hon. ”Bind dig inte för hårt vid någon.” Sedan är hon borta.",
               effects: [
                 { type: "legacy", key: "giovanni-2:hjalpte-marianna-hos-mallotte" },
                 { type: "flag", key: "europa.lilith", value: true },

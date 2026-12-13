@@ -26,10 +26,10 @@ export interface InterludeOption {
   languages?: readonly string[];
   /** Punkter som åren gav utan kostnad, till exempel en punkt i Etikett efter ett sekel i salongerna. */
   grants?: readonly FreebiePurchase[];
-  /** Svaret syns bara för den som har den här arvsnyckeln från förra delen. */
-  requires?: string;
-  /** Svaret syns inte för den som har den här arvsnyckeln. */
-  unless?: string;
+  /** Svaret syns bara för den som har den här arvsnyckeln från förra delen, eller någon av dem i en lista. */
+  requires?: string | readonly string[];
+  /** Svaret syns inte för den som har den här arvsnyckeln, eller någon av dem i en lista. */
+  unless?: string | readonly string[];
   /** Platsen (slug i mallen) rollen vaknar på efter det här svaret, i stället för mellanspelets. */
   arrival?: string;
 }
@@ -38,6 +38,19 @@ export interface InterludeQuestion {
   id: string;
   text: string;
   options: readonly InterludeOption[];
+  /**
+   * Frågan ställs bara till den som har någon av arvsnycklarna (provspelet 13 december: frågan om svepningen
+   * ställdes till den som aldrig fick den).
+   */
+  requires?: string | readonly string[];
+}
+
+const anyOf = (keys: string | readonly string[], legacy: readonly string[]) =>
+  (typeof keys === "string" ? [keys] : keys).some((k) => legacy.includes(k));
+
+/** Ställs frågan till den här rollen? */
+export function questionAsked(q: InterludeQuestion, legacy: readonly string[]): boolean {
+  return !q.requires || anyOf(q.requires, legacy);
 }
 
 export interface Interlude {
@@ -312,7 +325,7 @@ export function wearAfter(wear: number, years: number, worn: boolean): number {
 /** Svaren spelaren får se: de som kräver en arvsnyckel hon har, och inte de som stängs av en hon har. */
 export function interludeOptions(q: InterludeQuestion, legacy: readonly string[]): InterludeOption[] {
   return q.options.filter(
-    (o) => (!o.requires || legacy.includes(o.requires)) && (!o.unless || !legacy.includes(o.unless)),
+    (o) => (!o.requires || anyOf(o.requires, legacy)) && (!o.unless || !anyOf(o.unless, legacy)),
   );
 }
 
@@ -330,6 +343,7 @@ export function checkInterludeAnswers(
 ): InterludeAnswers {
   const chosen: InterludeOption[] = [];
   for (const q of interlude.questions) {
+    if (!questionAsked(q, legacy)) continue;
     const pick = answers[q.id];
     const opt = interludeOptions(q, legacy).find((o) => o.id === pick);
     if (!opt) return { ok: false, chosen, error: `Svara på frågan: ${q.text}` };

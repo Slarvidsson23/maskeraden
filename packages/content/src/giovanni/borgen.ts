@@ -77,7 +77,7 @@ export const BORGEN: Story = {
     },
     cellen: {
       id: "cellen",
-      text: "Borgen klamrar sig fast vid en brant sluttning. Ett dussin vakter med flammande facklor föder dig nedför en smal, vindlande trappa till ett stort, kvavt rum med ruttnande halm och kedjor i väggen. Högt upp i ytterväggen finns en smal glugg. När morgonen kommer faller en tunn stråle solljus genom den, långt ovanför ditt huvud. Den kryper nedåt längs väggen, mot dig.",
+      text: "Borgen klamrar sig fast vid en brant sluttning. Ett dussin vakter med flammande facklor för dig nedför en smal, vindlande trappa till ett stort, kvavt rum med ruttnande halm och kedjor i väggen. Högt upp i ytterväggen finns en smal glugg. När morgonen kommer faller en tunn stråle solljus genom den, långt ovanför ditt huvud. Den kryper nedåt längs väggen, mot dig.",
       choices: [
         {
           id: "se-pa",

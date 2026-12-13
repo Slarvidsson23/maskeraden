@@ -100,6 +100,7 @@ export const DEL_II_TILL_III: Interlude = {
     {
       id: "andarna",
       text: "Svepningen och skorna från Japheth. Har du dem kvar?",
+      requires: ["giovanni-2:bar-svepningen", "giovanni-2:svepningen-vaknade", "giovanni-2:gomde-svepningen"],
       options: [
         {
           id: "bar",
@@ -117,7 +118,7 @@ export const DEL_II_TILL_III: Interlude = {
         },
         {
           id: "inget",
-          label: "Nej. Du har lärt dig se de döda på andra sätt, eller inte alls.",
+          label: "Nej. De ligger kvar i en kista någonstans, och de döda får sköta sig själva.",
           text: "De döda har sina egna affärer. Du har haft nog med de levande, och med dem som är som du.",
         },
       ],
@@ -125,24 +126,48 @@ export const DEL_II_TILL_III: Interlude = {
     {
       id: "marianna",
       text: "Marianna. Vad var hon för dig, när London brann?",
+      // Brandnattens slut (giovanni-2:marianna-van, -pakt, -gick) går före det som sades i klostret
+      // (redaktionella genomgången 13 december).
       options: [
         {
-          id: "allierad",
-          label: "En bundsförvant. Hon gick genom elden med dig.",
-          requires: "giovanni-2:marianna-allierad",
+          id: "van",
+          label: "En vän. Du lovade henne vänskap i röken på Ludgate.",
+          requires: "giovanni-2:marianna-van",
           text: "Du har inte sett henne sedan dess. Ibland kommer ett brev utan avsändare, med en enda rad. Det senaste kom för tio år sedan.",
           legacy: ["giovanni-3:mariannas-van"],
         },
         {
+          id: "pakt",
+          label: "En jämlike. Ni gick var för sig, men aldrig mot varandra.",
+          requires: "giovanni-2:marianna-pakt",
+          unless: ["giovanni-2:marianna-van", "giovanni-2:marianna-gick"],
+          text: "Ni har hållit pakten i två sekler, utan att någon av er har behövt säga det högt. Du vet inte var hon är. Du vet att hon inte står i vägen.",
+          legacy: ["giovanni-3:marianna-pakt"],
+        },
+        {
+          id: "gick",
+          label: "Någon som gick. Du krävde att få veta allt, och hon gick.",
+          requires: "giovanni-2:marianna-gick",
+          text: "Hon svarade inte. Hon vände sig om och gick in i röken. Du har undrat sedan dess om det var stolthet eller rädsla, och om den var hennes eller din.",
+          legacy: ["giovanni-3:marianna-gick"],
+        },
+        {
           id: "fiende",
-          label: "En fiende. Ni skildes i vrede.",
+          label: "En fiende. Ni skildes i klostret som motståndare och blev aldrig något annat.",
           requires: "giovanni-2:marianna-fiende",
+          unless: ["giovanni-2:marianna-van", "giovanni-2:marianna-pakt", "giovanni-2:marianna-gick"],
           text: "Du vet inte om hon lever. Du vet inte om du hoppas det.",
           legacy: ["giovanni-3:mariannas-fiende"],
         },
         {
           id: "ett-namn",
           label: "Ett namn, och ett ansikte du nästan glömt.",
+          unless: [
+            "giovanni-2:marianna-van",
+            "giovanni-2:marianna-pakt",
+            "giovanni-2:marianna-gick",
+            "giovanni-2:marianna-fiende",
+          ],
           text: "En kvinna som Giovanni jagade i århundraden. Om hon lever är hon fortfarande jagad.",
         },
       ],

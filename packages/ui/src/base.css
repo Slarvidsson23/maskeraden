@@ -482,6 +482,16 @@
 .c-gangrel {
   color: var(--clan-gangrel);
 }
+/* Klanerna utanför Camarillan har ingen egen färg i designsystemet: bläck. */
+.c-assamite,
+.c-followers_of_set,
+.c-giovanni,
+.c-lasombra,
+.c-ravnos,
+.c-tzimisce,
+.c-cappadocian {
+  color: var(--ink-muted);
+}
 
 /* Tärningar */
 .die {

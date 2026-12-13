@@ -1060,7 +1060,7 @@ export const MIDDAGEN: Story = {
           text: "Claudius talar om njutning och väntan, om att maten ska vara utvald, förberedd och mörad. Du hör munkens röst i huvudet: en nattvard, med djävulen vid bordets ände. ”Den som äter måste ha ett förhållande till sin mat. Håller våra gäster med?” Två tjänare leder in ett får i ett silkeskoppel. ”Det har kurage”, säger han. ”Här är er middag.” Han tar en yxa från en tjänare och håller fram den. ”Vem av er vill ha äran?”",
         },
       ],
-      text: "Claudius talar om njutning och väntan, om att maten ska vara utvald, förberedd och mörad. ”Den som äter måste ha ett förhållande till sin mat. Håller våra gäster med?” Han ser på var och en av er. Sedan ledar två tjänare in ett får i ett silkeskoppel. ”Det har kurage”, säger han. ”Här är er middag.” Han tar en yxa från en tjänare och håller fram den. ”Vem av er vill ha äran?”",
+      text: "Claudius talar om njutning och väntan, om att maten ska vara utvald, förberedd och mörad. ”Den som äter måste ha ett förhållande till sin mat. Håller våra gäster med?” Han ser på var och en av er. Sedan leder två tjänare in ett får i ett silkeskoppel. ”Det har kurage”, säger han. ”Här är er middag.” Han tar en yxa från en tjänare och håller fram den. ”Vem av er vill ha äran?”",
       choices: [
         {
           id: "yxan",
