@@ -22,11 +22,9 @@ import {
   unseenEvents,
   besoktaNoder,
   introduktioner,
-  lasningarFor,
   personerINod,
-  platsFor,
-  rosterFor,
-  tidFor,
+  sceneLayers,
+  type SceneLayers,
   type KordaBerattelse,
   registret,
 } from "../../../packages/content/src/index.ts";
@@ -44,6 +42,8 @@ import {
   isDenied,
   isEstate,
   eraOf,
+  featuresOfEra,
+  gameOfEra,
   personalize,
   resultNotes,
   deedsFromEffects,
@@ -233,16 +233,17 @@ const allowed = (s: Story, limits: Record<string, string>) => s.themes.every((t)
  * personer rollen redan känner, när de är i scenen (feedbacken 13 december, kväll).
  */
 function withReadings(
+  layers: SceneLayers,
   ctx: StoryContext,
   intro: { namn: string; slag: "forsta" | "mer"; text: string }[],
   story: Story,
   nodeId: string,
 ) {
   const trait = (r: string) => traitValue(ctx, r as TraitRef);
-  const out = intro.map((i) => ({ ...i, lasningar: lasningarFor(i.namn, trait) }));
+  const out = intro.map((i) => ({ ...i, lasningar: layers.readings(i.namn, trait) }));
   for (const p of personerINod(story, nodeId)) {
     if (out.some((o) => o.namn === p.namn)) continue;
-    const l = lasningarFor(p.namn, trait);
+    const l = layers.readings(p.namn, trait);
     if (l.length) out.push({ namn: p.namn, slag: "mer", text: "", lasningar: l });
   }
   return out;
@@ -291,6 +292,10 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
     const story = storyById(run.story_id);
     const view = story && viewNode(story, run.node_id, ctx);
     if (!story || !view) return null;
+    // Rollens spel: det som är gemensamt och det som bara hör till spelet (designgenomgången 14 december).
+    const game = gameOfEra(ctx.era);
+    const features = featuresOfEra(ctx.era);
+    const layers = sceneLayers(game);
     const log = (run.log ?? []) as {
       text: string | null;
       from?: string;
@@ -330,39 +335,41 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
           recent,
           place: story.place ?? null,
         });
-        // Giovannikrönikan: scenens egna röster, människans före förvandlingen (feedbacken 13 december, kväll).
-        if (tidFor(story.id)) {
-          const g = rosterFor(story.id, run.node_id, !!L!.mortal, (w) => meets(ctx, w)).map((v) => ({
-            id: v.name.toLowerCase(),
-            name: v.name,
-            line: v.line,
-          }));
+        // Scenens egna röster, om spelet har dem (Giovannikrönikan: människans före förvandlingen).
+        const own = layers.voices(story.id, run.node_id, !!L!.mortal, (w) => meets(ctx, w));
+        if (own) {
+          const g = own.map((v) => ({ id: v.name.toLowerCase(), name: v.name, line: v.line }));
           return { voice: g[0] ?? null, voices: g };
         }
         return { voice: voices[0] ?? null, voices };
       })(),
       // Platsens ruta: hur den ser ut och känns, och det rollens förmågor visar.
-      place_note: platsFor(
-        story.id,
-        (w) => meets(ctx, w),
-        (r) => traitValue(ctx, r as TraitRef),
-      ),
+      place_note: features.placeNotes
+        ? layers.place(
+            story,
+            (w) => meets(ctx, w),
+            (r) => traitValue(ctx, r as TraitRef),
+          )
+        : null,
       // Personregistret (Giovannikrönikan): första mötet med en person, eller det nya rollen förstår när de möts
       // igen i en ny berättelse. Räknas ur de andra berättelserna rollen har spelat.
-      introductions: withReadings(
-        ctx,
-        introduktioner(
-          registret(
-            [...(runs ?? [])].reverse().filter((r) => r.id !== run.id) as KordaBerattelse[],
-            storyById,
+      introductions: !features.register
+        ? []
+        : withReadings(
+            layers,
+            ctx,
+            introduktioner(
+              registret(
+                [...(runs ?? [])].reverse().filter((r) => r.id !== run.id) as KordaBerattelse[],
+                storyById,
+              ),
+              story,
+              besoktaNoder(run as KordaBerattelse),
+              run.node_id,
+            ),
+            story,
+            run.node_id,
           ),
-          story,
-          besoktaNoder(run as KordaBerattelse),
-          run.node_id,
-        ),
-        story,
-        run.node_id,
-      ),
       ...view,
     };
   };
@@ -457,7 +464,11 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
   if (path === "/current") return json({ current: currentView() });
   // Personregistret i Giovannikrönikan: alla rollen har mött och vad hon vet om dem.
   if (path === "/people")
-    return json({ people: registret([...(runs ?? [])].reverse() as KordaBerattelse[], storyById) });
+    return json({
+      people: featuresOfEra(L.ctx.era).register
+        ? registret([...(runs ?? [])].reverse() as KordaBerattelse[], storyById)
+        : [],
+    });
 
   // Res längs en väg (G3). Utan resescen är rollen framme direkt; med resescen börjar berättelsen, och dess slut
   // (effekten arrive) avgör var hon hamnar.
@@ -679,6 +690,7 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
     return json({
       entries: seen.map((r) => ({
         id: r.id,
+        storyId: r.story_id,
         title: storyById(r.story_id)?.title ?? "En natt i staden",
         status: r.status,
         endedAt: (r.ended_at as string | null) ?? null,

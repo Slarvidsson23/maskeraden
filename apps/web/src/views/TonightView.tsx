@@ -8,7 +8,7 @@ import { NewsFeed } from "./Del2Panels.tsx";
 import { when, type Observation } from "../lib/templates.ts";
 import { roman, type Season } from "../lib/staden.ts";
 import { HOURS_PER_NIGHT, untilNextNightText } from "../lib/natten.ts";
-import { useProfile } from "../lib/moduler.ts";
+import { useGame, useProfile } from "../lib/moduler.ts";
 import type { ViewId } from "../shell/AppShell.tsx";
 
 /** Startvyn "I natt". Lugn och luftig, en primär knapp. */
@@ -69,7 +69,7 @@ export function TonightView(props: {
   const active = characters?.find((c) => c.status === "active");
   // Giovannikrönikan och andra epoker: ingen säsong i Vinterhamn, och nätterna räknas inte i kapitel.
   const profile = useProfile();
-  const elsewhere = profile.era !== "nutid";
+  const elsewhere = !useGame().features.city;
   const primary = active?.persona.find((p) => p.is_primary) ?? active?.persona[0];
   const calendar = props.events && props.events.length > 0 && (
     <section className="marginal-del" aria-labelledby="kalendern">

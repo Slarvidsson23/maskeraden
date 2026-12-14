@@ -167,6 +167,8 @@ export interface StoryListItem {
 /** En sida i dagboken: en story rollpersonen har upplevt, och det som hände. */
 export interface JournalEntry {
   id: string;
+  /** Berättelsen, för platsen och året i Giovannikrönikan i stället för datum. */
+  storyId?: string;
   title: string;
   status: "done" | "paused" | "abandoned";
   endedAt: string | null;

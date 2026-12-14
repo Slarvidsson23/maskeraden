@@ -156,9 +156,11 @@ export function SedanSist(props: {
     return (
       <li key={o.id} className={`sedan-sist-row lift edge accent-${c.tone}`}>
         <div className="tags">
-          <Tag tone={c.tone} icon={c.icon}>
-            {c.label}
-          </Tag>
+          {sinceCategory(o.template) !== "other" && (
+            <Tag tone={c.tone} icon={c.icon}>
+              {c.label}
+            </Tag>
+          )}
           <span className="t-ui-caption muted">{props.era ?? when(o.observed_at)}</span>
         </div>
         <span className="t-prose-small">{render(o).text}</span>

@@ -1,7 +1,7 @@
-import { hungerStage } from "@maskeraden/rules-engine";
+import { GAME_FEATURES, GAME_WORDS, type GameId, hungerStage, humanityWord } from "@maskeraden/rules-engine";
 import { ClanMark, type Clan, DELENS_IKON, Ikon } from "@maskeraden/ui";
 import { BUILD_ID } from "../lib/bygg.ts";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useProfile, viewAllowed } from "../lib/moduler.ts";
 
 export type ViewId =
@@ -24,7 +24,9 @@ const HOURS = 6;
  * Nattbokens fyra delar (designsystemets Navigation.md). Varje del har en eller flera sidor; vyerna i appen är sidor.
  */
 /** Bokens delar heter något annat i Giovannikrönikan, där det inte finns någon stad att gå runt i. */
-const GIOVANNI_LABEL: Record<string, string> = { staden: "Scenen" };
+/** Delarnas namn som skiljer sig mellan spelen: Staden i Vinterhamn är Scenen i Giovannikrönikan. */
+const partLabel = (id: string, label: string, game: GameId) =>
+  id === "staden" ? GAME_WORDS[game].scene : label;
 
 export const PARTS: { id: string; label: string; pages: { view: ViewId; label: string }[] }[] = [
   { id: "natten", label: "Natten", pages: [{ view: "tonight", label: "I natt" }] },
@@ -77,8 +79,39 @@ export interface ShellCharacter {
   mortal?: boolean;
   /** Giovannikrönikan: delens nummer, för delens tecken i sidhuvudet. */
   part?: 1 | 2 | 3 | 4 | null;
-  /** Mänskligheten, alltid synlig i sidhuvudet i Giovannikrönikan: krönikans fråga är vad som finns kvar. */
+  /** Mänskligheten, alltid synlig i sidhuvudet i båda spelen: frågan är vad som finns kvar. */
   humanity?: number | null;
+  /** Spelet rollen hör till. Utan: Vinterhamn. */
+  game?: GameId;
+}
+
+/**
+ * Mänskligheten i sidhuvudet: ett ljus, siffran och stegets namn. När den sjunker slocknar ljuset en stund, så att
+ * förlusten syns där spelaren tittar (ritytan Mänskligheten, 14 december).
+ */
+function HumanityMark(props: { value: number }) {
+  const prev = useRef(props.value);
+  const [lost, setLost] = useState(false);
+  useEffect(() => {
+    if (props.value < prev.current) {
+      setLost(true);
+      const t = setTimeout(() => setLost(false), 2600);
+      prev.current = props.value;
+      return () => clearTimeout(t);
+    }
+    prev.current = props.value;
+  }, [props.value]);
+  const w = humanityWord(props.value);
+  return (
+    <span
+      className={`huvud-manniskan${lost ? " slocknar" : ""}`}
+      title={`Mänskligheten: ${w.word}. Det som skulle sänka den nu: ${w.sin.toLowerCase()}`}
+    >
+      <Ikon namn="manniskan" storlek={15} /> Mänsklighet {props.value}
+      <span className="huvud-steg"> · {w.word.toLowerCase()}</span>
+      {lost && <span className="visually-hidden"> Mänskligheten sjönk.</span>}
+    </span>
+  );
 }
 
 /**
@@ -117,6 +150,8 @@ export function AppShell(props: {
 }) {
   const { character, view, onNavigate } = props;
   const part = partOf(view);
+  const game: GameId = props.character?.game ?? "vinterhamn";
+  const features = GAME_FEATURES[game];
   const pages =
     view === "staff" ? [...part.pages, { view: "staff" as ViewId, label: "Personal" }] : part.pages;
   // Sidor vars modul är avstängd i krönikans epok (telefonen, rörelserna, hovet) syns inte.
@@ -143,7 +178,7 @@ export function AppShell(props: {
         aria-current={on ? "page" : undefined}
         onClick={() => onNavigate(p.pages[0]!.view)}
       >
-        {character?.when && GIOVANNI_LABEL[p.id] ? GIOVANNI_LABEL[p.id] : p.label}
+        {partLabel(p.id, p.label, game)}
         {n > 0 && (
           <span className="pill" aria-label={`${n} väntar på svar`}>
             {n}
@@ -187,10 +222,8 @@ export function AppShell(props: {
           {character.when}
         </span>
       )}
-      {character?.when && typeof character.humanity === "number" && (
-        <span className="huvud-manniskan" title="Mänskligheten">
-          <Ikon namn="manniskan" storlek={15} /> Mänsklighet {character.humanity}
-        </span>
+      {features.humanityCandles && typeof character?.humanity === "number" && (
+        <HumanityMark value={character.humanity} />
       )}
       {props.chapterNight && (
         <span>
@@ -221,14 +254,14 @@ export function AppShell(props: {
       </a>
       <header className="bok-huvud">
         <div className="bok-marke" aria-hidden="true">
-          {character?.when ? "MASKERADEN · GIOVANNIKRÖNIKAN" : "MASKERADEN · VINTERHAMN"}
+          MASKERADEN · {GAME_WORDS[game].brand.toUpperCase()}
         </div>
         <nav className="bok-delar" aria-label="Bokens delar">
           {PARTS.map((p) => partLink(p, "head"))}
         </nav>
         {status}
       </header>
-      {subPages.length > 1 && !(character?.when && part.id === "staden") && (
+      {subPages.length > 1 && !(!features.city && part.id === "staden") && (
         <nav className="bok-sidor" aria-label={`Sidor i ${part.label}`}>
           {subPages.map((x) => (
             <button
