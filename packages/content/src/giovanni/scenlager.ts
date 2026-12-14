@@ -493,6 +493,48 @@ export const PLATSER: Readonly<Record<string, Plats>> = {
       ),
     ],
   },
+  fangarna: {
+    namn: "Cellen under sepulkret",
+    text: "Sten, kedjor, ett schakt i taket och ett bränt spår i golvet där solstrimman har landat varje middag i två hundra år. Det luktar råtta och vissna blommor.",
+    lasningar: [
+      auspex(
+        2,
+        "Marchettus aura är nästan genomskinlig, som ett ljus som har brunnit ner till pappret. Theophanas är full av färger som inte hör ihop.",
+      ),
+    ],
+  },
+  "den-gamle-kusken": {
+    namn: "Stallet vid Casa Hardestadt",
+    text: "Regn på takpannorna, hö och hästvärme och en lykta som fladdrar. En gammal man som borstar ett sto med darrande händer.",
+  },
+  bokbindaren: {
+    namn: "Verkstaden i Trastevere",
+    text: "En källare med limgrytor, pressar och kalvskinn på tork. Lukten av lim och läder sätter sig i kläderna.",
+    lasningar: [
+      L(
+        "abilities.occult",
+        2,
+        "Ockultism",
+        "Något i lådan under bänken gör att ljuset i rummet lutar, som en låga lutar mot ett drag.",
+      ),
+    ],
+  },
+  hospitset: {
+    namn: "Hospitset på S:t Bernhard",
+    text: "En sten i snön, ett tänt fönster, hundar stora som kalvar. Tron sitter i väggarna som värme i en ugn, och den värmen är inte för dig.",
+  },
+  pestgroparna: {
+    namn: "Finsbury",
+    text: "En grop fyrtio fot djup, kalk mellan lagren, kärror som kommer om natten. Hus med röda kors på dörrarna och vakter på pallar.",
+    lasningar: [
+      L(
+        "abilities.medicine",
+        2,
+        "Medicin",
+        "Mannen i huset är frisk. Han har varit frisk i tre veckor. Det är lagen som kommer att döda honom, inte pesten.",
+      ),
+    ],
+  },
   kallelsen: {
     namn: "Rom, katakomberna",
     text: "Rom 1666: palatsens fönster lysande högt uppe, och i gränderna under dem ruttnande kål och sjuka barn. Under staden ligger de döda i lager, kalk och ben, och luften där nere har inte rört sig på tusen år.",

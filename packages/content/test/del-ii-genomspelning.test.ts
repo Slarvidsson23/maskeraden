@@ -78,7 +78,8 @@ function playPart(seed: number) {
   const nodes: string[] = [];
   const effects: Effect[] = [];
   for (let s = 0; s < 12; s++) {
-    const story = EUROPA_STORIES.find((x) => !order.includes(x.id) && storyAvailable(x, ctx));
+    // Nätterna emellan prövas i natter.test.ts; här spelas huvudscenerna i ordning.
+    const story = EUROPA_STORIES.find((x) => !x.night && !order.includes(x.id) && storyAvailable(x, ctx));
     if (!story) break;
     order.push(story.id);
     let node = story.entry;
@@ -134,7 +135,9 @@ describe("del II från Kallelsen till branden", () => {
 
   it("varje nod i del II nås av någon väg", () => {
     const seen = new Set(runs.flatMap((r) => r.nodes));
-    const all = EUROPA_STORIES.flatMap((s) => Object.keys(s.nodes).map((n) => `${s.id}/${n}`));
+    const all = EUROPA_STORIES.filter((s) => !s.night).flatMap((s) =>
+      Object.keys(s.nodes).map((n) => `${s.id}/${n}`),
+    );
     expect(all.filter((n) => !seen.has(n))).toEqual([]);
   });
 

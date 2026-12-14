@@ -18,6 +18,14 @@ export const WANTS: Readonly<Record<string, string>> = {
   "Garvaren i Deverick": "Att komma hem från krogen utan att frun märker hur mycket han har druckit.",
   Zsófia: "Att slippa sin mans händer, och att ingen i byn ska se blåmärkena.",
   Rozália: "Att hennes man ska överleva febern, och att hennes syskon ska finna frid var det än är.",
+  // Giovannikrönikan, del II: nätterna i Rom, Alperna och London (14 december).
+  Marchettus:
+    "Att få det att ta slut, på ett eller annat sätt, och att någon ser honom som något annat än en hund.",
+  "Lady Theophana": "Att komma ut ur cellen och se om hennes drömmar stämmer.",
+  "Giacomo Pinti": "Att få betalt för sitt arbete och slippa veta vad han binder in.",
+  "Broder Anselm": "Att ingen resande ska frysa ihjäl i passet medan han har vakten.",
+  "De döende vid Finsbury": "Att någon ska märka att de fortfarande lever.",
+  "John Gaunt": "Att hans fru ska slippa dö ensam, och att han själv ska få leva.",
   // Giovannikrönikan, del III: nätterna i London och Egypten (14 december).
   "Skärvan i askan": "Att få gå vidare, eller åtminstone tillhöra någon som minns vem den var.",
   "Claudius tjänsteflicka": "Att få lämna huset på Isle of Dogs innan hon inte längre vill det.",

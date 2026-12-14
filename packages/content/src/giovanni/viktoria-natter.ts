@@ -27,6 +27,16 @@ export const TVAHUNDRA_AR: Story = nightStory("hemkomsten", {
     sekten: {
       id: "sekten",
       text: "Tvåhundra år går inte. De rinner, som blod ur ett sår som aldrig riktigt läker, och det mesta av dem minns du inte. Men tre nätter minns du. Den första var natten du valde sida, någon gång när Europa brann igen och de unga vampyrerna kastade av sig sina äldste som ett ok. Du minns att det regnade. Du minns varför du valde som du valde.",
+      notices: [
+        {
+          when: [{ type: "legacy", key: "giovanni-2:forvandlade-roderigo" }],
+          text: "Roderigo skriver aldrig. Men varje år på samma natt i april står det en häst sadlad utanför ditt hus, och ingen vet vem som har ställt den där.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-2:slappte-theophana" }],
+          text: "Lady Theophana har skickat dig vissna blommor tre gånger på två sekler, utan kort. Den senaste buketten kom förra månaden, till London.",
+        },
+      ],
       choices: [
         {
           id: "frihet",

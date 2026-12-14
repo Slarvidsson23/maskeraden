@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-211 berättelser, 1572 val. 71 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+216 berättelser, 1592 val. 78 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1746,7 +1746,7 @@ Inga.
 | fanchon | Tänk nej, och håll tyst om det. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | val |
 | fanchon | Säg högt vad hon just bad dig om. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | slag |
 | fanchon | Lyssna efter det hon inte säger, under det hon säger. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | slag |
-| camilla | Gå upp i natten. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | europa.kallelsen | spaaret-i-rom | val |
+| camilla | Gå upp i natten. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | europa.kallelsen | bokbindaren, den-gamle-kusken, fangarna, spaaret-i-rom | val |
 
 ## Spåret i Rom (spaaret-i-rom)
 
@@ -1800,8 +1800,8 @@ Inga.
 | bernini-svek | Fly innan det blir ett slagsmål på öppen gata. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | slag |
 | bernini-svek | Dra pistolen och skjut i luften. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | slag |
 | bernini-svek | Döda honom, här och nu. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | Synd 4: Dödade Bernini vid Giovannis lager. | europa.bernini | – | samvete |
-| avresan | Följ Marios karta. | – | – | – | europa.akt1-slut | vagen-till-klostret | val |
-| avresan | Res den väg du själv väljer. | – | – | – | europa.akt1-slut | vagen-till-klostret | val |
+| avresan | Följ Marios karta. | – | – | – | europa.akt1-slut | bokbindaren, den-gamle-kusken, fangarna, hospitset, vagen-till-klostret | val |
+| avresan | Res den väg du själv väljer. | – | – | – | europa.akt1-slut | bokbindaren, den-gamle-kusken, fangarna, hospitset, vagen-till-klostret | val |
 
 ## Vägen till Svarta klostret (vagen-till-klostret)
 
@@ -1829,8 +1829,8 @@ Inga.
 | vagen | Hoppa av vagnen och följ mannen in i skogen. | Gerold | Att komma bort från slottet där herrarna dricker av sitt folk, och aldrig mer höra ett jakthorn. | – | europa.gerold | – | slag |
 | vagen | Kasta din kappa till mannen genom fönstret medan vagnen rullar förbi. | – | – | – | – | – | val |
 | ryttarna | Res vidare uppför berget. | – | – | – | – | – | val |
-| ankomsten | Presentera dig först. | Lady Meridie de Chancie | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | europa.akt2-ankomst | svarta-klostret | val |
-| ankomsten | Fråga genast efter Ambrogino Giovanni. | Lady Meridie de Chancie | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | europa.akt2-ankomst | svarta-klostret | val |
+| ankomsten | Presentera dig först. | Lady Meridie de Chancie | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | europa.akt2-ankomst | hospitset, svarta-klostret | val |
+| ankomsten | Fråga genast efter Ambrogino Giovanni. | Lady Meridie de Chancie | Att hitta en väg för vårt slag att leva med Besten, och att få andra att välja den fritt. | – | europa.akt2-ankomst | hospitset, svarta-klostret | val |
 
 ## Svarta klostret (svarta-klostret)
 
@@ -1953,7 +1953,7 @@ Inga.
 | vagkanten | Undersök brottet på axlarna. | – | – | – | – | – | slag |
 | vagkanten | Ta medaljongen och diktboken. | – | – | – | – | – | val |
 | vagkanten | Lägg handen på vagnsdörren och se vem som rörde den. | – | – | – | – | – | val |
-| londonvagen | Rid till värdshuset Rosewood vid Piazza. | – | – | – | europa.akt3-london | london-1666 | val |
+| londonvagen | Rid till värdshuset Rosewood vid Piazza. | – | – | – | europa.akt3-london | london-1666, pestgroparna | val |
 
 ## London (london-1666)
 
@@ -1979,7 +1979,7 @@ Inga.
 | staden | Leta upp Rose. | – | – | – | europa.l-sang | – | val |
 | staden | Försök knäcka chiffret i Mallottes papper. | – | – | – | europa.l-chiffer | – | val |
 | staden | Svara på prinsens bud: Valerius är försvunnen. | – | – | – | europa.l-valerius | – | val |
-| staden | Gå till Justitiarien med det du vet. | – | – | – | europa.akt3-finalen | branden | val |
+| staden | Gå till Justitiarien med det du vet. | – | – | – | europa.akt3-finalen | branden, pestgroparna | val |
 | elysium | Berätta allt: Grundarna, Rom, klostret, Ambrogino. | Violetta, Geoffrey Leigh | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. | – | – | – | val |
 | elysium | Säg så lite som möjligt. | Violetta, Geoffrey Leigh | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. | – | – | – | val |
 | elysium | Ge henne Vances medaljong och diktbok. | Violetta, Geoffrey Leigh | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. | – | – | – | val |
@@ -2040,6 +2040,51 @@ Inga.
 | slutet | Lova henne vänskap. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
 | slutet | Säg att ni går var för sig, men inte mot varandra. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
 | slutet | Kräv att få veta allt hon vet. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
+
+## Fångarna (fangarna)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| cellen | Fråga Theophana vad hon vet om tjuven. | Marchettus, Lady Theophana | Att få det att ta slut, på ett eller annat sätt, och att någon ser honom som något annat än en hund. Att komma ut ur cellen och se om hennes drömmar stämmer. | – | – | – | val |
+| cellen | Dra Marchettus kedja så att handleden når strimman nästa middag, om han inte talar. | Marchettus, Lady Theophana | Att få det att ta slut, på ett eller annat sätt, och att någon ser honom som något annat än en hund. Att komma ut ur cellen och se om hennes drömmar stämmer. | Synd 5: Pinade en fastkedjad fånge med solen. | europa.marchettus | – | samvete |
+| profetian | Ge Marchettus det han ber om. Lossa kedjan och för honom upp till taket före gryningen. | Marchettus, Lady Theophana | Att få det att ta slut, på ett eller annat sätt, och att någon ser honom som något annat än en hund. Att komma ut ur cellen och se om hennes drömmar stämmer. | Synd 4: Gav en fånge den slutliga döden på hans egen begäran. | europa.marchettus, europa.natt.rom.fangarna | – | samvete |
+| profetian | Lös Theophanas kedja och lämna dörren olåst efter dig. | Lady Theophana | Att komma ut ur cellen och se om hennes drömmar stämmer. | – | europa.rykte.theophana, europa.theophana, europa.natt.rom.fangarna | – | slag |
+| profetian | Gå upp och lämna din rapport till Hardestadt. | Lady Theophana | Att komma ut ur cellen och se om hennes drömmar stämmer. | – | europa.natt.rom.fangarna | – | val |
+
+## Den gamle kusken (den-gamle-kusken)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| stallet | Ge honom av ditt blod, så att han får några år till. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | europa.roderigo, europa.natt.rom.den-gamle-kusken | – | val |
+| stallet | Sätt dig hos honom i halmen och låt honom dö som en människa. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | europa.roderigo, europa.natt.rom.den-gamle-kusken | – | val |
+| stallet | Ge honom din död i stället för hans egen. Han kommer att förlåta dig, en dag. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | Synd 6: Förvandlade en man som hade bett att slippa. | europa.roderigo, europa.natt.rom.den-gamle-kusken | – | samvete |
+
+## Bokbindaren i Trastevere (bokbindaren)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| verkstaden | Köp bladet för vad han än begär. | Giacomo Pinti | Att få betalt för sitt arbete och slippa veta vad han binder in. | – | europa.pinti | – | val |
+| verkstaden | Vänta tills han går upp för att äta, och ta det ur lådan. | Giacomo Pinti | Att få betalt för sitt arbete och slippa veta vad han binder in. | Synd 7: Stal ett blad ur en bokbindares låda. | europa.pinti, europa.rykte.pinti, europa.natt.rom.bokbindaren | – | samvete |
+| bladet | Lägg bladet i innerfickan och ta det med dig. | – | – | – | europa.natt.rom.bokbindaren | – | val |
+
+## Hospitset på S:t Bernhard (hospitset)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| porten | Be om husrum, och låtsas vara en resenär som alla andra. | Broder Anselm | Att ingen resande ska frysa ihjäl i passet medan han har vakten. | – | europa.natt.alperna.hospitset | – | slag |
+| porten | Tacka och vänd om, ut i stormen. | Broder Anselm | Att ingen resande ska frysa ihjäl i passet medan han har vakten. | – | – | – | val |
+| porten | Hungern efter tre nätters ritt är för stor. Ta Anselm i porten innan han hinner ropa. | Broder Anselm | Att ingen resande ska frysa ihjäl i passet medan han har vakten. | Synd 7: Drack av en munk i porten till hans eget hospits. | europa.rykte.hospitset, europa.anselm, europa.natt.alperna.hospitset | – | samvete |
+| stormen | Klappa hunden när du går, en gång. | – | – | – | europa.natt.alperna.hospitset | – | val |
+
+## Pestgroparna (pestgroparna)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| gropen | Gå förbi vakten och in i huset. | – | – | – | – | – | val |
+| gropen | Gå ner i gropen bland de döda, där ingen ser dig, och lyssna efter någon som fortfarande andas. | De döende vid Finsbury | Att någon ska märka att de fortfarande lever. | Synd 8: Drack av de döende i pestgropen. | europa.pestgropen, europa.natt.london.pestgroparna | – | samvete |
+| huset | Ta ut John genom bakgården innan vakten vaknar. Sarah är för sjuk att flytta. | John Gaunt, Sarah Gaunt | Att hans fru ska slippa dö ensam, och att han själv ska få leva. | – | europa.rykte.gaunt, europa.gaunt, europa.natt.london.pestgroparna | – | val |
+| huset | Sarah ber dig med blicken. Ge henne ett snabbt slut, medan John håller hennes hand. | John Gaunt, Sarah Gaunt | Att hans fru ska slippa dö ensam, och att han själv ska få leva. | Synd 5: Dödade en döende kvinna på hennes egen begäran. | europa.gaunt, europa.natt.london.pestgroparna | – | samvete |
+| huset | Sätt dig hos dem till gryningen, och säg att du är läkare. | Sarah Gaunt, John Gaunt | Att hans fru ska slippa dö ensam, och att han själv ska få leva. | – | europa.natt.london.pestgroparna | – | val |
 
 ## Justitiarien (justitiarien)
 
