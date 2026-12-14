@@ -1,5 +1,5 @@
 import { hungerStage } from "@maskeraden/rules-engine";
-import { ClanMark, type Clan } from "@maskeraden/ui";
+import { ClanMark, type Clan, DELENS_IKON, Ikon } from "@maskeraden/ui";
 import { BUILD_ID } from "../lib/bygg.ts";
 import type { ReactNode } from "react";
 import { useProfile, viewAllowed } from "../lib/moduler.ts";
@@ -23,6 +23,9 @@ const HOURS = 6;
 /**
  * Nattbokens fyra delar (designsystemets Navigation.md). Varje del har en eller flera sidor; vyerna i appen är sidor.
  */
+/** Bokens delar heter något annat i Giovannikrönikan, där det inte finns någon stad att gå runt i. */
+const GIOVANNI_LABEL: Record<string, string> = { staden: "Scenen" };
+
 export const PARTS: { id: string; label: string; pages: { view: ViewId; label: string }[] }[] = [
   { id: "natten", label: "Natten", pages: [{ view: "tonight", label: "I natt" }] },
   {
@@ -72,6 +75,10 @@ export interface ShellCharacter {
   when?: string | null;
   /** En människa före förvandlingen: inget blod och ingen klan att visa. */
   mortal?: boolean;
+  /** Giovannikrönikan: delens nummer, för delens tecken i sidhuvudet. */
+  part?: 1 | 2 | 3 | 4 | null;
+  /** Mänskligheten, alltid synlig i sidhuvudet i Giovannikrönikan: krönikans fråga är vad som finns kvar. */
+  humanity?: number | null;
 }
 
 /**
@@ -136,7 +143,7 @@ export function AppShell(props: {
         aria-current={on ? "page" : undefined}
         onClick={() => onNavigate(p.pages[0]!.view)}
       >
-        {p.label}
+        {character?.when && GIOVANNI_LABEL[p.id] ? GIOVANNI_LABEL[p.id] : p.label}
         {n > 0 && (
           <span className="pill" aria-label={`${n} väntar på svar`}>
             {n}
@@ -174,7 +181,17 @@ export function AppShell(props: {
           {character.mortal && <span className="muted"> · människa</span>}
         </button>
       )}
-      {character?.when && <span>{character.when}</span>}
+      {character?.when && (
+        <span className="huvud-tid">
+          {character.part && <Ikon namn={DELENS_IKON[character.part]} storlek={15} />}
+          {character.when}
+        </span>
+      )}
+      {character?.when && typeof character.humanity === "number" && (
+        <span className="huvud-manniskan" title="Mänskligheten">
+          <Ikon namn="manniskan" storlek={15} /> Mänsklighet {character.humanity}
+        </span>
+      )}
       {props.chapterNight && (
         <span>
           Natt {props.chapterNight.night} av {props.chapterNight.nights}
@@ -204,14 +221,14 @@ export function AppShell(props: {
       </a>
       <header className="bok-huvud">
         <div className="bok-marke" aria-hidden="true">
-          MASKERADEN · VINTERHAMN
+          {character?.when ? "MASKERADEN · GIOVANNIKRÖNIKAN" : "MASKERADEN · VINTERHAMN"}
         </div>
         <nav className="bok-delar" aria-label="Bokens delar">
           {PARTS.map((p) => partLink(p, "head"))}
         </nav>
         {status}
       </header>
-      {subPages.length > 1 && (
+      {subPages.length > 1 && !(character?.when && part.id === "staden") && (
         <nav className="bok-sidor" aria-label={`Sidor i ${part.label}`}>
           {subPages.map((x) => (
             <button

@@ -912,6 +912,11 @@ export interface ChoiceView {
    * vilket värde som används före klick"). Null utan slag.
    */
   traits: TraitTag[] | null;
+  /**
+   * Vad valet kostar i det vanliga utfallet: blod, Vilja eller Mänsklighet (designgenomgången 14 december: systemen
+   * ska visa både möjligheter och följder före klicket). Null när det inte kostar något av det.
+   */
+  costs: { blood?: number; willpower?: number; humanity?: number } | null;
   /** Förutsättningarna, för den som vill väga oddsen: vad som slås och mot vad. Visas först på begäran. */
   helps: string | null;
   /** Bindande: bekräftas med egen knapp, och spelaren ser vem som hör det. */
@@ -962,6 +967,19 @@ export function traitKind(ref: string): TraitTagKind {
     if (has("knowledges")) return "kunskap";
   }
   return "ovrigt";
+}
+
+/** Kostnaderna i valets vanliga utfall: det lyckade eller det enda. Ett slag som misslyckas kan kosta mer. */
+function costsOf(c: StoryNode["choices"][number]): ChoiceView["costs"] {
+  const out = c.outcomes.success ?? c.outcomes.auto ?? c.outcomes.failure;
+  const res: { blood?: number; willpower?: number; humanity?: number } = {};
+  for (const e of out?.effects ?? []) {
+    if (e.type === "blood" && e.amount < 0) res.blood = (res.blood ?? 0) - e.amount;
+    if (e.type === "willpower" && e.amount < 0) res.willpower = (res.willpower ?? 0) - e.amount;
+    if (e.type === "humanity" && "amount" in e && (e.amount as number) < 0)
+      res.humanity = (res.humanity ?? 0) - (e.amount as number);
+  }
+  return Object.keys(res).length ? res : null;
 }
 
 /** Tärningar i ord: "1 tärning", "3 tärningar". Samma böjning överallt (feedbacken: hjälpraden sa "1 tärningar"). */
@@ -1097,6 +1115,7 @@ export function viewNode(
           ? `Du är hungrig. Sviker Självbehärskningen säger Odjuret: ${personalize(c.beast.label, tie)}`
           : null,
       tends: story.register === "court" ? tendsOf(c) : null,
+      costs: costsOf(c),
       traits: c.roll
         ? c.roll.pool.map((r) => ({
             ref: r,

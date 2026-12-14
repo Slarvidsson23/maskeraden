@@ -214,6 +214,8 @@ export interface StoryChoice {
   dice?: { pool: number; difficulty: number } | null;
   /** Egenskaperna i slaget med sin kategori, för färgmärkningen. Saknas i äldre svar. */
   traits?: { ref: string; label: string; kind: string }[] | null;
+  /** Vad valet kostar i det vanliga utfallet. */
+  costs?: { blood?: number; willpower?: number; humanity?: number } | null;
   /** Avslutar valet berättelsen? */
   ends: boolean;
   intent: string | null;

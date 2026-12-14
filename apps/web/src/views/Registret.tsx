@@ -5,6 +5,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
+import { Ikon } from "@maskeraden/ui";
 import { callFn } from "../lib/api.ts";
 import type { Kannedom } from "../lib/city.ts";
 
@@ -101,6 +102,7 @@ export function Introductions(props: { items: Intro[] | undefined }) {
       {props.items.map((it) => (
         <aside key={it.namn} className={`lager-ruta lager-person${it.slag === "forsta" ? " forsta" : ""}`}>
           <div className="lager-rubrik">
+            <Ikon namn="person" storlek={15} />
             {it.namn}
             <span className="lager-slag">
               {it.slag === "forsta" ? "första mötet" : it.text ? "du förstår mer" : "du ser"}
@@ -109,7 +111,10 @@ export function Introductions(props: { items: Intro[] | undefined }) {
           {it.text && <p className="t-prose-small">{it.text}</p>}
           {(it.lasningar ?? []).map((l) => (
             <p key={l.namn} className="t-prose-small lager-lasning">
-              <span className="lager-formaga">{l.namn}:</span> {l.text}
+              <span className="lager-formaga">
+                <Ikon namn="oga" storlek={13} /> {l.namn}:
+              </span>{" "}
+              {l.text}
             </p>
           ))}
         </aside>
@@ -127,6 +132,7 @@ export function PlaceNote(props: {
   return (
     <aside className="lager-ruta lager-plats" aria-label={`Platsen: ${n.namn}`}>
       <div className="lager-rubrik">
+        <Ikon namn="plats" storlek={15} />
         {n.namn}
         <span className="lager-slag">platsen</span>
       </div>
