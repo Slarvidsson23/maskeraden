@@ -260,7 +260,10 @@ describe("del III från London 1848 till Lasarus grav", () => {
 
   it("varje nod i del III nås av någon väg", () => {
     const seen = new Set(runs.flatMap((r) => r.nodes));
-    const all = VIKTORIANSK_STORIES.flatMap((s) => Object.keys(s.nodes).map((n) => `${s.id}/${n}`));
+    // Nätterna emellan prövas i natter.test.ts; här gäller huvudscenerna.
+    const all = VIKTORIANSK_STORIES.filter((s) => !s.night).flatMap((s) =>
+      Object.keys(s.nodes).map((n) => `${s.id}/${n}`),
+    );
     expect(all.filter((n) => !seen.has(n))).toEqual([]);
   });
 

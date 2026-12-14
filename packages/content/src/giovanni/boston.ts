@@ -3,6 +3,7 @@
  * i mallen (supabase/templates/boston-1929.sql). Fyra akter: 1929, 1959, 1972 och 1999.
  */
 import type { Story } from "../../../rules-engine/src/index.ts";
+import { BOSTON_NATTER } from "./boston-natter.ts";
 import { BANKEN, MASSAN, RODA_MATTAN, SJUKHUSET } from "./boston-1929.ts";
 import { HAMNEN, TRETTIO_AR } from "./boston-1959.ts";
 import { KYRKAN, RATTEGANGEN } from "./boston-1972.ts";
@@ -20,6 +21,7 @@ export const BOSTON_STORIES: readonly Story[] = [
   GENEVRA,
   KULTEN,
   SLUTET,
+  ...BOSTON_NATTER,
 ];
 
 /** Platserna i del IV, med samma slug som i mallen (supabase/templates/boston-1929.sql). */

@@ -201,7 +201,8 @@ function playPart(seed: number) {
   const nodes: string[] = [];
   const effects: Effect[] = [];
   for (let s = 0; s < 20; s++) {
-    const story = BOSTON_STORIES.find((x) => !order.includes(x.id) && storyAvailable(x, ctx));
+    // Nätterna emellan prövas i natter.test.ts; här spelas huvudscenerna i ordning.
+    const story = BOSTON_STORIES.find((x) => !x.night && !order.includes(x.id) && storyAvailable(x, ctx));
     if (!story) break;
     order.push(story.id);
     let node = story.entry;
@@ -241,7 +242,8 @@ describe("del IV från sjukhuset 1929 till stadsgränsen 1999", () => {
   const runs = Array.from({ length: 500 }, (_, i) => playPart(i + 1));
 
   it("berättelserna kommer i krönikans ordning, akt för akt", () => {
-    for (const run of runs) expect(run.order).toEqual(BOSTON_STORIES.map((s) => s.id));
+    for (const run of runs)
+      expect(run.order).toEqual(BOSTON_STORIES.filter((s) => !s.night).map((s) => s.id));
   });
 
   it("varje väg slutar med förseglat arv för del IV", () => {
@@ -263,7 +265,9 @@ describe("del IV från sjukhuset 1929 till stadsgränsen 1999", () => {
 
   it("varje nod i del IV nås av någon väg", () => {
     const seen = new Set(runs.flatMap((r) => r.nodes));
-    const all = BOSTON_STORIES.flatMap((s) => Object.keys(s.nodes).map((n) => `${s.id}/${n}`));
+    const all = BOSTON_STORIES.filter((s) => !s.night).flatMap((s) =>
+      Object.keys(s.nodes).map((n) => `${s.id}/${n}`),
+    );
     expect(all.filter((n) => !seen.has(n))).toEqual([]);
   });
 

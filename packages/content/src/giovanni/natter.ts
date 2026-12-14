@@ -60,6 +60,94 @@ export const NIGHT_WINDOWS: Readonly<Record<string, NightWindow>> = {
     ],
     rumor: "karpaterna.rykte.",
   },
+  hemkomsten: {
+    id: "hemkomsten",
+    title: "Tvåhundra år",
+    intro: "Innan London tar dig: en natt för att minnas det du har gjort sedan elden.",
+    prefix: "viktoria.natt.hemkomsten.",
+    nights: 1,
+    open: [
+      { type: "flag", key: "viktoria.paris", value: false },
+      { type: "flag", key: "viktoria.astor", value: false },
+    ],
+    rumor: "viktoria.rykte.",
+  },
+  london48: {
+    id: "london48",
+    title: "Nätter i London",
+    intro:
+      "Gasljus, kolrök och fyra miljoner människor. Staden är din några nätter, innan sekterna kräver dig igen.",
+    prefix: "viktoria.natt.london.",
+    nights: 4,
+    open: [
+      { type: "flag", key: "viktoria.spar" },
+      { type: "flag", key: "viktoria.bok1", value: false },
+    ],
+    rumor: "viktoria.rykte.",
+  },
+  egypten: {
+    id: "egypten",
+    title: "Nätter i Egypten",
+    intro:
+      "Kairo, Alexandria och öknen söderut. Giovanni är redan på väg mot graven, men vägen dit går att köpa, stjäla eller be om.",
+    prefix: "viktoria.natt.egypten.",
+    nights: 2,
+    open: [
+      { type: "flag", key: "viktoria.kartan" },
+      { type: "flag", key: "viktoria.del3-slut", value: false },
+    ],
+    rumor: "viktoria.rykte.",
+  },
+  boston29: {
+    id: "boston29",
+    title: "Nätter i Boston 1929",
+    intro:
+      "Förbudstiden, jazz och sprit från Kanada. Staden är ung och girig, och några av dess nätter är dina.",
+    prefix: "boston.natt.1929.",
+    nights: 2,
+    open: [
+      { type: "flag", key: "boston.massan" },
+      { type: "flag", key: "boston.akt1", value: false },
+    ],
+    rumor: "boston.rykte.",
+  },
+  boston59: {
+    id: "boston59",
+    title: "Nätter i Boston 1959",
+    intro: "Trettio år senare. De du kände 1929 har grått hår, utom de som dricker av dig.",
+    prefix: "boston.natt.1959.",
+    nights: 1,
+    open: [
+      { type: "flag", key: "boston.akt1" },
+      { type: "flag", key: "boston.akt2", value: false },
+    ],
+    rumor: "boston.rykte.",
+  },
+  boston72: {
+    id: "boston72",
+    title: "Nätter i Boston 1972",
+    intro: "RICO-lagen, FBI och en rättegång. Staden har börjat ställa frågor om dem som inte åldras.",
+    prefix: "boston.natt.1972.",
+    nights: 2,
+    open: [
+      { type: "flag", key: "boston.akt2" },
+      { type: "flag", key: "boston.akt3", value: false },
+    ],
+    rumor: "boston.rykte.",
+  },
+  boston99: {
+    id: "boston99",
+    title: "Nätter i Boston 1999",
+    intro:
+      "Sjuttio år i samma stad. Röda mattan är en parkering nu. Några av dem som var unga 1929 lever fortfarande.",
+    prefix: "boston.natt.1999.",
+    nights: 2,
+    open: [
+      { type: "flag", key: "boston.akt3" },
+      { type: "flag", key: "boston.del4-slut", value: false },
+    ],
+    rumor: "boston.rykte.",
+  },
 };
 
 /** Hur många av fönstrets nätter som är använda. */

@@ -363,6 +363,136 @@ export const PLATSER: Readonly<Record<string, Plats>> = {
       ),
     ],
   },
+  "tvahundra-ar": {
+    namn: "Minnet",
+    text: "Inget rum, bara ljus genom ett fönster i en stad du inte minns namnet på, och lukten av regn på en väg som inte finns längre.",
+  },
+  skuggriket: {
+    namn: "London i askan",
+    text: "Samma gator som ovanför, men grå, och fulla av folk som har glömt att de är döda. Gaslyktorna brinner med kall låga. Themsen är ett hav av viskningar.",
+    lasningar: [
+      L(
+        "abilities.occult",
+        3,
+        "Ockultism",
+        "Kedjorna leder alla åt samma håll. Någon samlar på de döda här, som andra samlar på fjärilar.",
+      ),
+    ],
+  },
+  "claudius-aterkomst": {
+    namn: "Huset på Isle of Dogs",
+    text: "Ett hus med utsikt över varven, där skrovens järn sjunger när det svalnar. Mattorna är persiska, silvret är venetianskt, och någonstans i huset gråter någon tyst.",
+    lasningar: [
+      auspex(
+        2,
+        "Claudius aura har ett hål i sig där fyra hundra år borde vara. Han är inte färdig med något.",
+      ),
+    ],
+  },
+  pjasen: {
+    namn: "Penny-teatern i Whitechapel",
+    text: "Ett gammalt stall med bänkar, ostronskal på golvet, gin i luften och tvåhundra människor som skriker åt scenen. Rampljuset är talgljus i blecklådor.",
+    lasningar: [
+      L(
+        "abilities.expression",
+        2,
+        "Uttryck",
+        "Någon har skrivit det här som kände rytmen i hur ni talade vid bordet. Det kan inte vara gissning.",
+      ),
+    ],
+  },
+  "bikten-i-sacred-heart": {
+    namn: "Vår fru av det heliga hjärtat",
+    text: "En kupol som är för stor för kvarteret och ett krucifix av gips målat med för mycket kärlek. Tron sitter i stenarna som ett tryck mot huden.",
+  },
+  "en-fest-for-spoken": {
+    namn: "Danssalen i Woolwich",
+    text: "Ljuskronor, en orkester som spelar för tomma stolar och fyrtio kuvert. Champagnen står orörd i glasen.",
+    lasningar: [
+      auspex(
+        2,
+        "Stolarna är inte tomma. Varannan gäst har en aura som en sotfläck, utan färg och utan värme.",
+      ),
+    ],
+  },
+  impetigo: {
+    namn: "Impetigo, Kairo",
+    text: "Gränder smalare än en kamel, rök från vattenpipor, engelska uniformer och vita turbaner. Hettan sitter kvar i murarna långt efter mörkret.",
+    lasningar: [
+      L(
+        "abilities.streetwise",
+        2,
+        "Gatuvett",
+        "Varje gatuhörn har en man som inte säljer något. De är Mukhtar Beys, och de räknar främlingar.",
+      ),
+    ],
+  },
+  "lilims-natt": {
+    namn: "Källaren under badhuset",
+    text: "Pelare äldre än staden, ånga från baden ovanför, myrra och svett och blod. Ett trettiotal kroppar i en ring, målade med henna och aska.",
+  },
+  "den-hangde-mannen": {
+    namn: "Brunnen i Wadi Hammamat",
+    text: "En brunn, en lägereld, sjutton kameler och en död akacia. Stjärnorna är så många att himlen ser grå ut. Ingen måne.",
+    lasningar: [
+      L(
+        "abilities.survival",
+        2,
+        "Överlevnad",
+        "Det finns inga spår runt akacian. Inte av djur, inte av människor. Sanden runt den är orörd sedan förra stormen.",
+      ),
+    ],
+  },
+  "de-tre-dryckerna": {
+    namn: "Bakre rummet på Röda mattan",
+    text: "Ett rum utan fönster bakom baren, med röd sammet på väggarna och en grammofon som spelar för sig själv. Det luktar gin, cigarrer och något sött under det.",
+  },
+  kretsen: {
+    namn: "Kolkällaren i Charlestown",
+    text: "En krets av sågspån under en enda glödlampa, tvåhundra män i kavaj och hatt, och kolstoft i luften som lägger sig i svetten. Pengarna byter ägare i nävar.",
+    lasningar: [
+      L(
+        "abilities.streetwise",
+        2,
+        "Gatuvett",
+        "Domaren tittar mot samma man vid väggen varje gång någon går ner. Det är han som bestämmer när det är slut.",
+      ),
+    ],
+  },
+  agnes: {
+    namn: "Köket på Prince Street",
+    text: "Linoleum, en gasspis, ett bröllopsfoto från 1930 och en radio som spelar Sinatra lågt. Allt är rent på det sätt som saker blir rena när någon inte kan sova.",
+  },
+  "forhoret-1972": {
+    namn: "Rum 4B",
+    text: "Lysrör, ett bord som är fastskruvat i golvet, två stolar och en spegel som inte är en spegel. Kaffet har stått sedan i går.",
+  },
+  "reginalds-skugga": {
+    namn: "Trappan till domstolen",
+    text: "Granit, duvor och en trappa som är för bred för att vara vänlig. Det blåser alltid här, också när det är stilla i resten av staden.",
+    lasningar: [
+      auspex(
+        2,
+        "Reginald har två skuggor. Den ena ligger där ljuset säger att den ska ligga. Den andra rör sig när han inte gör det.",
+      ),
+    ],
+  },
+  "den-gamla-i-north-end": {
+    namn: "Fjärde våningen på Hanover Street",
+    text: "En tv som aldrig stängs av, en madonna i plast, mediciner på ett fat och fotografier på varje vägg av människor som har varit döda länge.",
+  },
+  "ladorna-i-hamnen": {
+    namn: "Tullagret i East Boston",
+    text: "Ett lager stort som en kyrka, med lådor staplade till taket och ett glasbås där en nattvakt sitter med en termos. Det luktar tjära, salt och papper som har blivit blött och torkat för många gånger.",
+    lasningar: [
+      L(
+        "abilities.occult",
+        2,
+        "Ockultism",
+        "Den sjätte lådan är kallare än de andra. Någon har ritat ett tecken på den med kol, ett som håller något inne, eller ute.",
+      ),
+    ],
+  },
   kallelsen: {
     namn: "Rom, katakomberna",
     text: "Rom 1666: palatsens fönster lysande högt uppe, och i gränderna under dem ruttnande kål och sjuka barn. Under staden ligger de döda i lager, kalk och ben, och luften där nere har inte rört sig på tusen år.",

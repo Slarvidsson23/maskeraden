@@ -12,6 +12,7 @@ import { ANFALLET } from "./viktoria-anfallet.ts";
 import { KRYPTAN } from "./viktoria-kryptan.ts";
 import { ALEXANDRIA, KAIRO, STJARNKARTAN, VAGEN_TILL_LUXOR } from "./egypten-vagen.ts";
 import { ELDHOVET, LASARUS_GRAV } from "./egypten-graven.ts";
+import { VIKTORIA_NATTER } from "./viktoria-natter.ts";
 
 export const VIKTORIANSK_STORIES: readonly Story[] = [
   JUSTITIARIEN,
@@ -28,6 +29,7 @@ export const VIKTORIANSK_STORIES: readonly Story[] = [
   VAGEN_TILL_LUXOR,
   ELDHOVET,
   LASARUS_GRAV,
+  ...VIKTORIA_NATTER,
 ];
 
 /** Platserna i del III, med samma slug som i mallen (supabase/templates/viktoriansk-1848.sql). */
