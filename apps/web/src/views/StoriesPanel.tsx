@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { Kronikan } from "./Kronikan.tsx";
 import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
-import { Icon, Tag } from "@maskeraden/ui";
+import { Icon, Ikon, Tag } from "@maskeraden/ui";
 import { STORY } from "../lib/taggar.ts";
 import type { CourtBrief, JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
 import { when } from "../lib/templates.ts";
@@ -93,6 +93,8 @@ export function StoriesPanel(props: {
   };
   const [error, setError] = useState<string | null>(null);
   const [echo, setEcho] = useState<string | null>(null);
+  // Tärningarna från senaste slaget, ritade som tärningar och inte som en rad siffror (designgenomgången).
+  const [echoDice, setEchoDice] = useState<{ dice: number[]; result: string } | null>(null);
   const [notes, setNotes] = useState<string[]>([]);
   const [afterLine, setAfterLine] = useState<{ name: string; line: string } | null>(null);
   // Berättelserna som var öppna när den förra slutade: det som har tillkommit sedan är vägen vidare.
@@ -261,7 +263,10 @@ export function StoriesPanel(props: {
     const roll = r.data.roll
       ? `${r.data.roll.dice.join(" ")} · ${RESULT_TEXT[r.data.roll.result] ?? ""}`
       : null;
-    setEcho([roll, r.data.text].filter(Boolean).join(" ") || null);
+    setEchoDice(r.data.roll ?? null);
+    setEcho(
+      [r.data.roll ? RESULT_TEXT[r.data.roll.result] : null, r.data.text].filter(Boolean).join(" ") || null,
+    );
     setNotes(r.data.notes ?? []);
     setAfterLine(r.data.after ?? null);
     if (r.data.done) {
@@ -387,6 +392,20 @@ export function StoriesPanel(props: {
           ×
         </button>
       </div>
+      {echoDice && (
+        <div className="tarningar" aria-label={`Tärningarna: ${echoDice.dice.join(", ")}`}>
+          <Ikon namn="tarning" storlek={18} />
+          {echoDice.dice.map((d, i) => (
+            <span
+              key={i}
+              className={`tarning ${d === 10 ? "tarning-tio" : d === 1 ? "tarning-etta" : ""}`}
+              title={d === 10 ? "10" : d === 1 ? "1: tar bort en lyckad" : String(d)}
+            >
+              {d}
+            </span>
+          ))}
+        </div>
+      )}
       {echo && (
         <p className="t-prose" style={{ margin: "6px 0" }}>
           <PeopleText text={echo} people={people} onOpen={(slug) => props.onGo?.(`person:${slug}`)} />
@@ -444,7 +463,9 @@ export function StoriesPanel(props: {
           ? list.some((s) => !s.conversation)
             ? "Här i natt"
             : "Samtal här"
-          : "I staden i natt"}
+          : giovanni
+            ? "Krönikan i natt"
+            : "I staden i natt"}
       </h2>
       {error && (
         <p role="alert" className="t-blood">
@@ -520,7 +541,7 @@ export function StoriesPanel(props: {
             {(c.voices ?? (c.voice ? [c.voice] : [])).map((v) => (
               <p
                 key={`${v.id}:${v.line}`}
-                className={`inner-voice voice-${v.id.replace(/[^a-z-]/g, "-")}${HUNGER_VOICES.has(v.name) ? " inner-hunger" : ""} t-prose-small`}
+                className={`inner-voice rost-inline voice-${v.id.replace(/[^a-z-]/g, "-")}${HUNGER_VOICES.has(v.name) ? " inner-hunger" : ""} t-prose-small`}
                 style={{ maxWidth: "65ch" }}
               >
                 <span className="t-ui-label">{v.name}:</span> <i>{v.line}</i>
@@ -550,8 +571,33 @@ export function StoriesPanel(props: {
                   </button>
                   <div id={`choice-${ch.id}-meta`} className="t-ui-caption story-choice-meta">
                     {ch.intent && <span>{ch.intent} </span>}
+                    {(ch.costs || ch.binding || ch.sin) && (
+                      <span className="val-folj" aria-label="Följder">
+                        {ch.costs?.blood ? (
+                          <span className="folj folj-blod" title="Kostar blod">
+                            <Ikon namn="blod" storlek={14} /> {ch.costs.blood} blod
+                          </span>
+                        ) : null}
+                        {ch.costs?.willpower ? (
+                          <span className="folj folj-vilja" title="Kostar Vilja">
+                            <Ikon namn="vilja" storlek={14} /> {ch.costs.willpower} Vilja
+                          </span>
+                        ) : null}
+                        {ch.sin ? (
+                          <span className="folj folj-manniskan" title="Kan kosta Mänsklighet">
+                            <Ikon namn="manniskan" storlek={14} /> Mänskligheten
+                          </span>
+                        ) : null}
+                        {ch.binding ? (
+                          <span className="folj folj-sigill" title="Bindande: går inte att ta tillbaka">
+                            <Ikon namn="sigill" storlek={14} /> Bindande
+                          </span>
+                        ) : null}
+                      </span>
+                    )}
                     {ch.traits && ch.traits.length > 0 && (
                       <span className="trait-chips" aria-label="Det som slås">
+                        <Ikon namn="tarning" storlek={14} />
                         {ch.traits.map((t) => (
                           <span
                             key={t.ref}
@@ -653,11 +699,29 @@ export function StoriesPanel(props: {
           </article>
           {scope === "city" && (
             <aside className="scen-marginal" aria-label="Kvittot">
-              {resultCard || (
-                <p className="t-ui-caption muted" style={{ margin: 0 }}>
-                  Det som händer efter varje val står här. Scenen sparas efter varje val.
-                </p>
-              )}
+              {resultCard ||
+                (giovanni && c && (c.voices ?? []).length > 0 ? (
+                  // Det inre livet bredvid scenen (designgenomgången 14 december): rösterna får egen plats i
+                  // marginalen i stället för att trängas mellan texten och valen.
+                  <section className="inre-livet" aria-label="Det inre livet">
+                    <div className="lager-rubrik inre-rubrik">
+                      <Ikon namn="rost" storlek={16} /> Det inre livet
+                    </div>
+                    {(c.voices ?? []).map((v) => (
+                      <p
+                        key={`m:${v.id}:${v.line}`}
+                        className={`inre-rost${HUNGER_VOICES.has(v.name) ? " inner-hunger" : ""}`}
+                      >
+                        <span className="inre-namn">{v.name}</span>
+                        <i>{v.line}</i>
+                      </p>
+                    ))}
+                  </section>
+                ) : (
+                  <p className="t-ui-caption muted" style={{ margin: 0 }}>
+                    Det som händer efter varje val står här. Scenen sparas efter varje val.
+                  </p>
+                ))}
             </aside>
           )}
         </div>

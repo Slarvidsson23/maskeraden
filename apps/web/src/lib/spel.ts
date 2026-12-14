@@ -76,3 +76,9 @@ export function giovanniTime(
   const t = tidFor(currentId) ?? tidFor(next?.id ?? null);
   return t ? tidText(t) : String(year);
 }
+
+/** Delen i krönikan för sidhuvudets tecken: den pågående berättelsens år, annars epokens. */
+export function giovanniPart(currentId: string | null, year: number): 1 | 2 | 3 | 4 {
+  const ar = tidFor(currentId)?.ar ?? year;
+  return ar < 1600 ? 1 : ar < 1800 ? 2 : ar < 1900 ? 3 : 4;
+}

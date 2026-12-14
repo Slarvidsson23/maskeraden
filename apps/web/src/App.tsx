@@ -75,7 +75,14 @@ import { PersonRegister, useRegister } from "./views/Registret.tsx";
 import { Mellanspel } from "./views/Mellanspel.tsx";
 import { INTERLUDES, NEXT_PART, PART_OF_ERA } from "@maskeraden/content";
 import { Startsida } from "./views/Startsida.tsx";
-import { gameOf, type GameId, giovanniTime, rememberCharacter, rememberedCharacter } from "./lib/spel.ts";
+import {
+  gameOf,
+  type GameId,
+  giovanniPart,
+  giovanniTime,
+  rememberCharacter,
+  rememberedCharacter,
+} from "./lib/spel.ts";
 import { HuntPanel } from "./views/HuntPanel.tsx";
 import { HavenView } from "./views/HavenView.tsx";
 import { RorelserView } from "./views/RorelserView.tsx";
@@ -1324,6 +1331,8 @@ function Game(props: { session: SessionState }) {
                   clan,
                   mortal,
                   when: giovanniWhen,
+                  part: giovanni ? giovanniPart(stories.current?.storyId ?? null, profile.year) : null,
+                  humanity: giovanni ? (sheet?.humanity ?? null) : null,
                   blood:
                     !mortal && sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : undefined,
                   capital,
