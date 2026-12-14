@@ -962,7 +962,7 @@ function Game(props: { session: SessionState }) {
           disciplinesLocked={!!active.disciplines_locked}
         />
         <FeatsCard client={client} characterId={active.id} />
-        {active.kind === "vampire" && (
+        {active.kind === "vampire" && !giovanni && (
           <TimeCard
             clan={active.true_clan}
             concept={active.concept}
