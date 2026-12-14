@@ -1,3 +1,4 @@
+import { HumanityCandles, HumanityScale } from "./Manniskoljus.tsx";
 import {
   AMBITIONS,
   PROMISE_STATUS_LABEL,
@@ -137,6 +138,8 @@ export function HumanityCard(props: { client: SupabaseClient; character: MyChara
       <p className="t-prose-small" style={{ margin: 0 }}>
         <b>{tier.word}.</b> {tier.text}
       </p>
+      <HumanityCandles value={props.humanity} />
+      <HumanityScale value={props.humanity} />
       {amb && (
         <p className="t-prose-small" style={{ margin: 0 }}>
           <span className="t-ui-label">Ambition: </span>

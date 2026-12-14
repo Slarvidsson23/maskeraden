@@ -3,7 +3,7 @@
  * kunde ha sett: tidningen, och en främling som syntes någonstans sent på natten. De två världarna har var sitt
  * utseende: människornas är ljus som papper, nattens är mörk.
  */
-import { useProfile } from "../lib/moduler.ts";
+import { useGame } from "../lib/moduler.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { callFn } from "../lib/api.ts";
@@ -24,7 +24,7 @@ function day(d: string): string {
 
 export function Kronikan(props: { client: SupabaseClient; characterId: string }) {
   // Giovannikrönikan: kapitel i stället för dagens datum (designgenomgången 14 december).
-  const giovanni = useProfile().era !== "nutid";
+  const giovanni = useGame().features.chapters;
   const [nights, setNights] = useState<Night[] | null>(null);
   const [world, setWorld] = useState<"undead" | "human">("undead");
   useEffect(() => {

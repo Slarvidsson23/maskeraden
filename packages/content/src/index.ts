@@ -55,3 +55,5 @@ export * from "./giovanni/klaner-gamla.ts";
 export * from "./giovanni/personer.ts";
 export * from "./giovanni/registret.ts";
 export * from "./giovanni/scenlager.ts";
+export * from "./scenlager.ts";
+export { VINTERHAMN_PLATSER } from "./vinterhamn/scenlager.ts";

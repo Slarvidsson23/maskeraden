@@ -1,15 +1,18 @@
 import { cannotAfford, costLine } from "@maskeraden/rules-engine";
+import { tidFor, tidText } from "@maskeraden/content";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Kronikan } from "./Kronikan.tsx";
 import { useEffect, useRef, useState } from "react";
 import { callFn } from "../lib/api.ts";
-import { Icon, Ikon, Tag } from "@maskeraden/ui";
+import { DELENS_IKON, Icon, Ikon, Tag } from "@maskeraden/ui";
 import { STORY } from "../lib/taggar.ts";
 import type { CourtBrief, JournalEntry, StoryListItem, StoryView } from "../lib/city.ts";
 import { when } from "../lib/templates.ts";
 import { PeopleText, usePeople } from "./Personakter.tsx";
 import { Introductions, PlaceNote, RegisterText, useRegister } from "./Registret.tsx";
-import { useProfile } from "../lib/moduler.ts";
+import { useGame, useProfile } from "../lib/moduler.ts";
+import { giovanniPart } from "../lib/spel.ts";
+import { HumanityCandles, voiceTone } from "./Manniskoljus.tsx";
 import { ArchiveSection, useEnding } from "./Slutet.tsx";
 
 /** Färgmärkningens namn, för skärmläsare och muspekaren. */
@@ -38,6 +41,7 @@ const RESULT_TEXT: Record<string, string> = {
 
 /** Rösterna som drar mot blodet får en egen, mörkare ton (designsystemets blod). */
 const HUNGER_VOICES = new Set(["Hungern", "Odjuret"]);
+const ROMAN = { 1: "I", 2: "II", 3: "III", 4: "IV" } as const;
 /** Stories i staden och den som pågår. Följderna blir verkliga: blod, spår, Exponering och rykten. */
 export function StoriesPanel(props: {
   client: SupabaseClient;
@@ -67,6 +71,8 @@ export function StoriesPanel(props: {
   onFinaleRoute?: (storyId: string | null) => void;
   /** Delen är spelad till slut och nästa del finns: knappen till mellanspelet, direkt i slutvyn. */
   nextPart?: { label: string; onClick: () => void } | null;
+  /** Mänskligheten, för ljusen i scenens marginal. */
+  humanity?: number | null;
 }) {
   const scope = props.scope ?? "city";
   const [busy, setBusy] = useState(false);
@@ -150,7 +156,10 @@ export function StoriesPanel(props: {
   // Människorna rollen har mött: deras namn i texten blir länkar till akten.
   const people = usePeople(props.client, props.characterId, running);
   // Giovannikrönikan: personregistret i stället för Vinterhamns personakter (feedbacken 13 december).
-  const giovanni = useProfile().era !== "nutid";
+  // Spelets funktioner (designgenomgången 14 december): gemensamma i båda spelen eller unika för ett.
+  const { features, words } = useGame();
+  const year = useProfile().year;
+  const giovanni = features.register;
   const register = useRegister(
     props.client,
     props.characterId,
@@ -344,6 +353,8 @@ export function StoriesPanel(props: {
   const isConversation = (id: string) => !!props.stories?.find((x) => x.id === id)?.conversation;
   const c =
     props.current && isConversation(props.current.storyId) === (scope === "here") ? props.current : null;
+  const voicesNow = c ? (c.voices ?? (c.voice ? [c.voice] : [])) : [];
+  const partNow = c && features.parts ? giovanniPart(c.storyId, year) : null;
   // Trådens nästa steg först, sedan resten i den ordning de kom.
   const list = [...(props.stories ?? [])]
     // Här: samtal med den som står här, och berättelser som utspelar sig på platsen (fjärde omtestet).
@@ -358,8 +369,18 @@ export function StoriesPanel(props: {
   // Kategorierna som finns i listan just nu, i den ordning de är definierade.
   const kinds = Object.keys(STORY).filter((k) => list.some((s) => s.categories?.includes(k)));
   // Ett sparat filter som inte finns i den här staden visar allt.
-  const shown =
-    filter === "all" || !kinds.includes(filter) ? list : list.filter((s) => s.categories?.includes(filter));
+  // Det som öppnades står under Vägar vidare i kvittot; listan under visar det inte en gång till
+  // (designgenomgången 14 december: dubbla Starta-knappar).
+  const nextIds = new Set(
+    !c && before && (echo || notes.length > 0 || afterLine)
+      ? (opened ?? (props.stories ?? []).filter((s) => s.status === "open" && !before.has(s.id)))
+          .slice(0, 4)
+          .map((s) => s.id)
+      : [],
+  );
+  const shown = (
+    filter === "all" || !kinds.includes(filter) ? list : list.filter((s) => s.categories?.includes(filter))
+  ).filter((s) => !nextIds.has(s.id));
   if (scope === "here" && !c && list.length === 0 && !echo) return null;
   // En annan berättelse pågår: samtalen får vänta.
   if (scope === "here" && !c && props.current) return null;
@@ -459,13 +480,7 @@ export function StoriesPanel(props: {
         className={c && scope === "city" ? "visually-hidden" : "t-display-l"}
         style={c && scope === "city" ? undefined : { fontSize: scope === "here" ? 22 : 28, margin: 0 }}
       >
-        {scope === "here"
-          ? list.some((s) => !s.conversation)
-            ? "Här i natt"
-            : "Samtal här"
-          : giovanni
-            ? "Krönikan i natt"
-            : "I staden i natt"}
+        {scope === "here" ? (list.some((s) => !s.conversation) ? "Här i natt" : "Samtal här") : words.tonight}
       </h2>
       {error && (
         <p role="alert" className="t-blood">
@@ -491,7 +506,13 @@ export function StoriesPanel(props: {
                 Inför hovet
               </div>
             )}
-            <div className="t-ui-caption muted">
+            <div className="t-ui-caption muted scen-kicker">
+              {features.parts && partNow && (
+                <span className="scen-del">
+                  <Ikon namn={DELENS_IKON[partNow]} storlek={14} />
+                  Del {ROMAN[partNow]} ·{" "}
+                </span>
+              )}
               {props.stories?.find((x) => x.id === c.storyId)?.area ?? c.area} ·{" "}
               {c.hours === 0
                 ? "ett ögonblick"
@@ -517,7 +538,7 @@ export function StoriesPanel(props: {
               </div>
             )}
             {c.brief && <BriefCard brief={c.brief} />}
-            {giovanni && <PlaceNote note={c.place_note} />}
+            {features.placeNotes && <PlaceNote note={c.place_note} />}
             <p className="t-prose" style={{ maxWidth: "65ch" }}>
               {giovanni ? (
                 <RegisterText text={c.text} people={register} />
@@ -538,15 +559,28 @@ export function StoriesPanel(props: {
                 ))}
               </aside>
             )}
-            {(c.voices ?? (c.voice ? [c.voice] : [])).map((v) => (
-              <p
-                key={`${v.id}:${v.line}`}
-                className={`inner-voice rost-inline voice-${v.id.replace(/[^a-z-]/g, "-")}${HUNGER_VOICES.has(v.name) ? " inner-hunger" : ""} t-prose-small`}
-                style={{ maxWidth: "65ch" }}
+            {voicesNow.length > 0 && (
+              // Smal skärm: det inre livet hopfällt under texten (ritytan Scenen, mobil). Hungern och Odjuret står
+              // öppna, för de väntar inte på att bli tillfrågade. På bred skärm står rösterna i marginalen.
+              <details
+                className="inre-hopfallt rost-inline"
+                open={voicesNow.some((v) => HUNGER_VOICES.has(v.name)) || undefined}
               >
-                <span className="t-ui-label">{v.name}:</span> <i>{v.line}</i>
-              </p>
-            ))}
+                <summary>
+                  <Ikon namn="rost" storlek={16} /> Det inre livet ·{" "}
+                  {voicesNow.length === 1 ? "en röst" : `${voicesNow.length} röster`}
+                </summary>
+                {voicesNow.map((v) => (
+                  <p
+                    key={`${v.id}:${v.line}`}
+                    className={`inner-voice ${voiceTone(v.name)} voice-${v.id.replace(/[^a-z-]/g, "-")}${HUNGER_VOICES.has(v.name) ? " inner-hunger" : ""} t-prose-small`}
+                    style={{ maxWidth: "65ch" }}
+                  >
+                    <span className="t-ui-label">{v.name}:</span> <i>{v.line}</i>
+                  </p>
+                ))}
+              </details>
+            )}
             <ol
               className="mk-col scen-val"
               style={{ gap: 10, padding: 0, listStyle: "none" }}
@@ -571,7 +605,7 @@ export function StoriesPanel(props: {
                   </button>
                   <div id={`choice-${ch.id}-meta`} className="t-ui-caption story-choice-meta">
                     {ch.intent && <span>{ch.intent} </span>}
-                    {(ch.costs || ch.binding || ch.sin) && (
+                    {features.choiceCosts && (ch.costs || ch.binding || ch.sin) && (
                       <span className="val-folj" aria-label="Följder">
                         {ch.costs?.blood ? (
                           <span className="folj folj-blod" title="Kostar blod">
@@ -583,9 +617,10 @@ export function StoriesPanel(props: {
                             <Ikon namn="vilja" storlek={14} /> {ch.costs.willpower} Vilja
                           </span>
                         ) : null}
-                        {ch.sin ? (
+                        {ch.sin || ch.costs?.humanity ? (
                           <span className="folj folj-manniskan" title="Kan kosta Mänsklighet">
-                            <Ikon namn="manniskan" storlek={14} /> Mänskligheten
+                            <Ikon namn="manniskan" storlek={14} />{" "}
+                            {ch.costs?.humanity ? `${ch.costs.humanity} Mänsklighet` : "Mänskligheten"}
                           </span>
                         ) : null}
                         {ch.binding ? (
@@ -698,30 +733,35 @@ export function StoriesPanel(props: {
             </div>
           </article>
           {scope === "city" && (
-            <aside className="scen-marginal" aria-label="Kvittot">
-              {resultCard ||
-                (giovanni && c && (c.voices ?? []).length > 0 ? (
-                  // Det inre livet bredvid scenen (designgenomgången 14 december): rösterna får egen plats i
-                  // marginalen i stället för att trängas mellan texten och valen.
-                  <section className="inre-livet" aria-label="Det inre livet">
-                    <div className="lager-rubrik inre-rubrik">
-                      <Ikon namn="rost" storlek={16} /> Det inre livet
-                    </div>
-                    {(c.voices ?? []).map((v) => (
-                      <p
-                        key={`m:${v.id}:${v.line}`}
-                        className={`inre-rost${HUNGER_VOICES.has(v.name) ? " inner-hunger" : ""}`}
-                      >
-                        <span className="inre-namn">{v.name}</span>
-                        <i>{v.line}</i>
-                      </p>
-                    ))}
-                  </section>
-                ) : (
-                  <p className="t-ui-caption muted" style={{ margin: 0 }}>
-                    Det som händer efter varje val står här. Scenen sparas efter varje val.
-                  </p>
-                ))}
+            <aside className="scen-marginal" aria-label="Marginalen">
+              {/* Marginalen (ritytan Scenen, dator): det inre livet, Mänsklighetens ljus och det som hände efter
+                  förra valet. Samma i båda spelen. */}
+              {features.innerLife && voicesNow.length > 0 && (
+                <section className="inre-livet" aria-label="Det inre livet">
+                  <div className="lager-rubrik inre-rubrik">
+                    <Ikon namn="rost" storlek={16} /> Det inre livet
+                  </div>
+                  {voicesNow.map((v) => (
+                    <p
+                      key={`m:${v.id}:${v.line}`}
+                      className={`inre-rost ${voiceTone(v.name)}${HUNGER_VOICES.has(v.name) ? " inner-hunger" : ""}`}
+                    >
+                      <span className="inre-namn">{v.name}</span>
+                      <i>{v.line}</i>
+                    </p>
+                  ))}
+                </section>
+              )}
+              {features.humanityCandles && typeof props.humanity === "number" && (
+                <section className="marginal-ljus" aria-label="Mänskligheten">
+                  <HumanityCandles value={props.humanity} />
+                </section>
+              )}
+              {resultCard || (
+                <p className="t-ui-caption muted" style={{ margin: 0 }}>
+                  Det som händer efter varje val står här. Scenen sparas efter varje val.
+                </p>
+              )}
             </aside>
           )}
         </div>
@@ -873,7 +913,18 @@ export function StoriesPanel(props: {
                   {j.status === "paused" ? (
                     <span className="t-ui-caption muted"> · pausad</span>
                   ) : (
-                    j.endedAt && <span className="t-ui-caption muted"> · {when(j.endedAt)}</span>
+                    j.endedAt && (
+                      <span className="t-ui-caption muted">
+                        {" "}
+                        ·{" "}
+                        {features.chapters
+                          ? (() => {
+                              const t = tidFor(j.storyId ?? null);
+                              return t ? tidText(t) : "i krönikan";
+                            })()
+                          : when(j.endedAt)}
+                      </span>
+                    )
                   )}
                 </summary>
                 {j.lines.map((l, i) => (

@@ -8,7 +8,13 @@ import { ModeContext, useGameModeLoader } from "./lib/mode.ts";
 import { ProfileContext, useProfileLoader, viewAllowed } from "./lib/moduler.ts";
 import { FeatsCard } from "./views/Bedrifter.tsx";
 import { useCallback, useEffect, useState } from "react";
-import { CLANS as CLAN_INFO, type ClanId, generationLimits } from "@maskeraden/rules-engine";
+import {
+  CLANS as CLAN_INFO,
+  type ClanId,
+  GAME_FEATURES,
+  GAME_WORDS,
+  generationLimits,
+} from "@maskeraden/rules-engine";
 import { CLAN_IDS, type Clan } from "@maskeraden/ui";
 import { AppShell, type ViewId } from "./shell/AppShell.tsx";
 import { Toast, type ToastMessage } from "./shell/Toast.tsx";
@@ -408,7 +414,7 @@ function Game(props: { session: SessionState }) {
     supabase,
     active?.id ?? null,
     `${tick}:${view}`,
-    !!active && gameOf(active) === "giovanni" && view === "contacts",
+    !!active && GAME_FEATURES[gameOf(active)].register && view === "contacts",
   );
   const traces = usePersonTraces(supabase, active?.id ?? null, stories.stories);
   // Ambitionen och människan frågas efter rollens första avslutade scen, vilken öppning hon än tog. Förut var
@@ -566,7 +572,10 @@ function Game(props: { session: SessionState }) {
   const clan = CLANS.find((c) => c === active?.true_clan);
   // Giovannikrönikan har ingen natträkning och inget hov; före förvandlingen är rollen en människa (feedback 13 december).
   const giovanni = !!active && gameOf(active) === "giovanni";
-  const mortal = giovanni && active?.kind === "mortal_pc";
+  // Det som hör till spelet: gemensamt eller unikt (designgenomgången 14 december, lib/spel i regelmotorn).
+  const game = active ? gameOf(active) : "vinterhamn";
+  const features = GAME_FEATURES[game];
+  const mortal = features.mortalPrelude && active?.kind === "mortal_pc";
   const giovanniWhen = giovanni
     ? giovanniTime(stories.current?.storyId ?? null, stories.stories ?? [], profile.year)
     : null;
@@ -608,7 +617,7 @@ function Game(props: { session: SessionState }) {
         chapterNight={compass ? { night: compass.chapter.night, nights: compass.chapter.nights } : null}
         chapter={
           // Hovets kalender och kapitlets nätter hör till Vinterhamn.
-          profile.era === "nutid" ? (
+          features.court ? (
             <ChapterMargin compass={compass} syncing={syncing !== null || !compassFresh} />
           ) : undefined
         }
@@ -622,7 +631,7 @@ function Game(props: { session: SessionState }) {
             hoursMax={night?.hours_max ?? null}
             onGo={goTo}
             syncing={syncing !== null || !compassFresh}
-            giovanni={giovanni}
+            giovanni={!features.exposure}
           />
         }
         eraLine={giovanniWhen}
@@ -641,7 +650,7 @@ function Game(props: { session: SessionState }) {
         }
         preparing={syncing === "night"}
         rest={
-          active && mode === "solo" && !giovanni ? (
+          active && mode === "solo" && features.nightClock ? (
             <RestButton
               client={client}
               characterId={active.id}
@@ -789,9 +798,7 @@ function Game(props: { session: SessionState }) {
     content = (
       <>
         {/* Nattboken: en pågående scen tar hela sidan; kartan, platserna och jakten väntar tills den är slut. */}
-        <h1 className="visually-hidden">
-          {profile.era === "nutid" ? "Staden: kartan över Vinterhamn" : "Platserna du känner till"}
-        </h1>
+        <h1 className="visually-hidden">{GAME_WORDS[game].places}</h1>
         {!cityScene && !finale && (
           <>
             {/* Nattens ärenden före kartan: platserna, berättelserna och jakten utan att passera listorna
@@ -822,7 +829,7 @@ function Game(props: { session: SessionState }) {
             </nav>
             <div className="map-layout">
               {/* Vinterhamns karta finns bara i Vinterhamn. I Giovannikrönikan räcker platserna. */}
-              <div data-lots="karta" hidden={profile.era !== "nutid"}>
+              <div data-lots="karta" hidden={!features.city}>
                 <CityMap
                   map={cityMap}
                   places={places}
@@ -887,6 +894,7 @@ function Game(props: { session: SessionState }) {
             setCurrent={stories.setCurrent}
             onDone={refresh}
             onGo={goTo}
+            humanity={sheet?.humanity ?? null}
             vowsPending={
               active.kind === "vampire" && gameOf(active) === "vinterhamn" && !active.vows_chosen_at
             }
@@ -962,7 +970,7 @@ function Game(props: { session: SessionState }) {
           disciplinesLocked={!!active.disciplines_locked}
         />
         <FeatsCard client={client} characterId={active.id} />
-        {active.kind === "vampire" && !giovanni && (
+        {active.kind === "vampire" && features.court && (
           <TimeCard
             clan={active.true_clan}
             concept={active.concept}
@@ -971,7 +979,7 @@ function Game(props: { session: SessionState }) {
             standing={active.court_standing}
           />
         )}
-        {mode === "solo" && !giovanni && (
+        {mode === "solo" && features.restart && (
           <RestartCard
             client={client}
             characterId={active.id}
@@ -988,7 +996,7 @@ function Game(props: { session: SessionState }) {
         />
         <PromisesCard client={client} characterId={active.id} refresh={pilotTick} onGo={goTo} />
         <PaverkadeCard client={client} characterId={active.id} refresh={pilotTick} />
-        {!giovanni && (
+        {features.court && (
           <PersonasPanel
             client={client}
             characterId={active.id}
@@ -1167,7 +1175,7 @@ function Game(props: { session: SessionState }) {
             </button>
           ))}
         </nav>
-        {contactsTab === "people" && giovanni && (
+        {contactsTab === "people" && features.register && (
           <section>
             <div className="overline">Människorna</div>
             <h1 className="t-display-l" style={{ margin: "6px 0 8px" }}>
@@ -1180,7 +1188,7 @@ function Game(props: { session: SessionState }) {
             <PersonRegister people={register} />
           </section>
         )}
-        {contactsTab === "people" && !giovanni && (
+        {contactsTab === "people" && features.dossiers && (
           <>
             <ContactsView
               client={client}
@@ -1254,6 +1262,7 @@ function Game(props: { session: SessionState }) {
             onDone={refresh}
             onGo={goTo}
             scope="here"
+            humanity={sheet?.humanity ?? null}
             vowsPending={
               active.kind === "vampire" && gameOf(active) === "vinterhamn" && !active.vows_chosen_at
             }
@@ -1331,8 +1340,9 @@ function Game(props: { session: SessionState }) {
                   clan,
                   mortal,
                   when: giovanniWhen,
-                  part: giovanni ? giovanniPart(stories.current?.storyId ?? null, profile.year) : null,
-                  humanity: giovanni ? (sheet?.humanity ?? null) : null,
+                  part: features.parts ? giovanniPart(stories.current?.storyId ?? null, profile.year) : null,
+                  humanity: features.humanityCandles ? (sheet?.humanity ?? null) : null,
+                  game,
                   blood:
                     !mortal && sheet && bloodMax ? { current: sheet.blood_cur, max: bloodMax } : undefined,
                   capital,
@@ -1345,10 +1355,10 @@ function Game(props: { session: SessionState }) {
           onSignOut={() => void client.auth.signOut()}
           onHome={() => choose(null)}
           nightProgress={nightProgress(new Date())}
-          hoursLeft={active && !giovanni ? (night?.hours_left ?? null) : null}
-          hoursMax={active && !giovanni ? (night?.hours_max ?? null) : null}
+          hoursLeft={active && features.nightClock ? (night?.hours_left ?? null) : null}
+          hoursMax={active && features.nightClock ? (night?.hours_max ?? null) : null}
           chapterNight={
-            active && compass && !giovanni
+            active && compass && features.nightClock
               ? { night: compass.chapter.night, nights: compass.chapter.nights }
               : null
           }

@@ -3,6 +3,7 @@
  * rollperson har sin egen krönika. Högst tre pågående spelomgångar per spel.
  */
 import { CLANS, type ClanId } from "@maskeraden/rules-engine";
+import { DELENS_IKON, Ikon } from "@maskeraden/ui";
 import { GAMES, type GameId, gameOf, ROUNDS_PER_GAME } from "../lib/spel.ts";
 import type { MyCharacter } from "../lib/session.ts";
 
@@ -20,6 +21,9 @@ const PART_LABEL: Record<string, string> = {
   "1848": "Del III, 1848",
   "1929": "Del IV, 1929",
 };
+
+/** Delens tecken bredvid spelomgången (ritytan Ikonfamiljen): kalk, eld, ankh, telefon. */
+const PART_NO: Record<string, 1 | 2 | 3 | 4> = { "1444": 1, "1666": 2, "1848": 3, "1929": 4 };
 
 /** Vad som står när en del är spelad till slut: hur lång tid som väntar, eller att nästa del inte finns än. */
 const AFTER_PART: Record<string, { part: number; line: string; next?: string }> = {
@@ -74,7 +78,16 @@ export function Startsida(props: {
               style={{ gap: 10 }}
               aria-labelledby={`spel-${g.id}`}
             >
-              <div className="overline">{g.tagline}</div>
+              <div className="overline start-tecken">
+                {g.id === "giovanni" ? (
+                  [1, 2, 3, 4].map((n) => (
+                    <Ikon key={n} namn={DELENS_IKON[n as 1 | 2 | 3 | 4]} storlek={14} />
+                  ))
+                ) : (
+                  <Ikon namn="maane" storlek={14} />
+                )}
+                {g.tagline}
+              </div>
               <h2 id={`spel-${g.id}`} className="t-display-m" style={{ margin: 0 }}>
                 {g.title}
               </h2>
@@ -97,7 +110,10 @@ export function Startsida(props: {
                       >
                         <div>
                           <div className="t-body">{name}</div>
-                          <div className="t-ui-caption">
+                          <div className="t-ui-caption start-del">
+                            {PART_NO[c.chronicle?.era ?? ""] && (
+                              <Ikon namn={DELENS_IKON[PART_NO[c.chronicle!.era!]!]} storlek={14} />
+                            )}
                             {whatLine(c)} ·{" "}
                             {PART_LABEL[c.chronicle?.era ?? ""] ?? c.chronicle?.name ?? g.title}
                           </div>

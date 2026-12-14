@@ -3,9 +3,10 @@
  * är Vinterhamn, äldre epoker är Giovannikrönikan. Samma regel står i databasen (game_of).
  */
 import { tidFor, tidText } from "@maskeraden/content";
+import { type GameId, gameOfEra } from "@maskeraden/rules-engine";
 import type { MyCharacter } from "./session.ts";
 
-export type GameId = "vinterhamn" | "giovanni";
+export type { GameId };
 
 export interface GameInfo {
   id: GameId;
@@ -35,7 +36,7 @@ export const GAMES: readonly GameInfo[] = [
 
 /** Vilket spel rollpersonen hör till. */
 export function gameOf(c: Pick<MyCharacter, "chronicle">): GameId {
-  return (c.chronicle?.era ?? "nutid") === "nutid" ? "vinterhamn" : "giovanni";
+  return gameOfEra(c.chronicle?.era);
 }
 
 /** Högst tre pågående spelomgångar per spel (samma gräns som create_character). */

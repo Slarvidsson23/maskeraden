@@ -2600,3 +2600,209 @@ button.mk-card:hover,
     display: none;
   }
 }
+
+/*
+ * Ritytornas förslag i spelet (14 december): Mänsklighetens ljus och steg, de inre rösternas färger, lågan som
+ * flackar när ett val kostar, ljuset som slocknar i sidhuvudet, det inre livet hopfällt på smal skärm och delens
+ * tecken i scenens rad. Gemensamt för båda spelen.
+ */
+.ljus {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ljus-rubrik {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font: 600 13px/1.4 var(--font-ui);
+  color: var(--amber);
+}
+.ljus-varde {
+  font-weight: 500;
+}
+.ljus-rad {
+  display: flex;
+  gap: 2px;
+}
+.ljus-tant {
+  color: var(--amber);
+}
+.ljus-slackt {
+  color: var(--line-strong);
+  opacity: 0.6;
+}
+.ljus-synd {
+  margin: 0;
+  font: 400 13px/1.45 var(--font-ui);
+  color: var(--ink-muted);
+}
+.marginal-ljus {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+}
+.ljus-skala {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.ljus-skala li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+.ljus-skala li.har {
+  border-color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 8%, transparent);
+}
+.ljus-skala-laga {
+  height: 40px;
+  display: grid;
+  place-items: end center;
+  color: var(--amber);
+}
+.ljus-skala-tal {
+  font: 500 12px/1.2 var(--font-mono);
+  color: var(--ink-muted);
+}
+.ljus-skala-namn {
+  font: 600 15px/1.2 var(--font-display);
+  color: var(--ink);
+}
+@media (max-width: 520px) {
+  .ljus-skala {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* De inre rösternas färger: människans varma och kalla, vampyrens blod. */
+.ton-empati {
+  --ton: var(--sage);
+}
+.ton-samvete {
+  --ton: var(--amber);
+}
+.ton-skarpsyn {
+  --ton: var(--frost);
+}
+.ton-hunger,
+.ton-odjur {
+  --ton: var(--blood-text);
+}
+.inre-rost[class*="ton-"] {
+  border-left-color: var(--ton);
+}
+.inre-rost[class*="ton-"] .inre-namn,
+.inner-voice[class*="ton-"] .t-ui-label {
+  color: var(--ton);
+}
+.inre-rost.ton-odjur {
+  border-left-width: 3px;
+  border-left-color: var(--blood);
+}
+
+/* Ett val som kan kosta Mänsklighet: den sista lågan flackar rött. */
+@keyframes laga-flackar {
+  0%,
+  100% {
+    color: var(--amber);
+  }
+  45% {
+    color: var(--blood-text);
+  }
+  60% {
+    color: var(--amber);
+    opacity: 0.6;
+  }
+}
+.folj-manniskan svg {
+  animation: laga-flackar 2.4s ease-in-out infinite;
+}
+/* Mänskligheten sjönk: ljuset i sidhuvudet slocknar en stund. */
+@keyframes ljus-slocknar {
+  0% {
+    color: var(--amber);
+  }
+  30% {
+    color: var(--blood-text);
+  }
+  100% {
+    color: var(--line-strong);
+  }
+}
+.huvud-manniskan.slocknar svg {
+  animation: ljus-slocknar 2.6s ease-out forwards;
+}
+.huvud-steg {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+@media (max-width: 900px) {
+  .huvud-steg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folj-manniskan svg,
+  .huvud-manniskan.slocknar svg {
+    animation: none;
+  }
+  .huvud-manniskan.slocknar svg {
+    color: var(--blood-text);
+  }
+}
+
+/* Det inre livet hopfällt under texten på smal skärm. */
+.inre-hopfallt {
+  margin: 8px 0;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-1);
+  max-width: 65ch;
+}
+.inre-hopfallt > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+  font: 600 14px/1.4 var(--font-ui);
+  color: var(--moon);
+}
+.inre-hopfallt[open] > summary {
+  margin-bottom: 4px;
+}
+
+/* Scenens rad: delens tecken före platsen. */
+.scen-del {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--brass);
+}
+.scen-marginal {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.start-tecken,
+.start-del {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.start-tecken svg,
+.start-del svg {
+  color: var(--brass);
+}

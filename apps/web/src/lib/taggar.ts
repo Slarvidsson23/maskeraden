@@ -41,6 +41,11 @@ export const SINCE: Record<string, Category> = {
   danger: cat("Fara", "blood", "heat"),
   money: cat("Ekonomi", "sage", "capital"),
   story: cat("Berättelse", "moon", "lore"),
+  blood: cat("Blodet", "frost", "eye"),
+  inner: cat("Det inre", "moon", "humanity"),
+  night: cat("Natten", "moon", "moon"),
+  scene: cat("Scenen", "sage", "people"),
+  /** Visas utan etikett: en tagg som bara säger "övrigt" ger ingen information (designgenomgången 14 december). */
   other: cat("Övrigt", "muted", "info"),
 };
 
@@ -75,6 +80,17 @@ export function sinceCategory(template: string): keyof typeof SINCE {
   if (template.startsWith("story.") || template === "receipt") return "mine";
   if (template.startsWith("hunt.")) return "city";
   if (template.startsWith("boon.")) return "answer";
+  if (template === "sheriff.tip") return "danger";
+  if (template.startsWith("inner.")) return "inner";
+  if (
+    /^(animalism|auspex|dementation|dominate|presence|thaumaturgy|obfuscate|perception|recognition)\./.test(
+      template,
+    )
+  )
+    return "blood";
+  if (/^(scene|post|thread|meeting|event|response)\./.test(template)) return "scene";
+  if (/^(night|haven|training|xp|merit|character|chapter|travel|npc|retainer|routine)\./.test(template))
+    return "night";
   return "other";
 }
 

@@ -1,6 +1,6 @@
 import { RECOGNITION_HELP, RECOGNITION_LEVELS } from "@maskeraden/rules-engine";
 import { useMultiplayer } from "../lib/mode.ts";
-import { useProfile } from "../lib/moduler.ts";
+import { useGame } from "../lib/moduler.ts";
 import { Term } from "../shell/Term.tsx";
 import { RecognitionEye, Tag } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -22,7 +22,7 @@ export function ContactsView(props: {
   links?: Link[];
   onChanged: () => void;
 }) {
-  const giovanni = useProfile().era !== "nutid";
+  const giovanni = !useGame().features.dossiers;
   const [editing, setEditing] = useState<string | null>(null);
   const multiplayer = useMultiplayer();
   const [nickname, setNickname] = useState("");

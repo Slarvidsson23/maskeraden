@@ -1,3 +1,4 @@
+import { HumanityCandles } from "./Manniskoljus.tsx";
 import {
   CLANS,
   costLine,
@@ -152,7 +153,6 @@ export function NightMargin(props: {
   const c = props.compass;
   if (!c) return null;
   const promises = c.next.filter((n) => n.kind === "promise").sort((a, b) => a.nights - b.nights);
-  const h = humanityWord(c.truth.humanity);
   return (
     <div className={`marginal${props.syncing ? " syncing" : ""}`} aria-busy={props.syncing}>
       {c.truth.tie && (
@@ -189,10 +189,10 @@ export function NightMargin(props: {
       )}
       <section className="marginal-del" aria-label="Människan">
         <div className="marginal-rubrik">Människan</div>
-        <p className="marginal-text">
-          Mänsklighet {c.truth.humanity}: {h.word.toLowerCase()}.
-          {!props.giovanni && <> Maskeraden i staden: {exposureWord(c.truth.exposure)}.</>}
-        </p>
+        <HumanityCandles value={c.truth.humanity} />
+        {!props.giovanni && (
+          <p className="marginal-text">Maskeraden i staden: {exposureWord(c.truth.exposure)}.</p>
+        )}
         {!props.giovanni && (
           <details className="marginal-mer">
             <summary>Vad hovet tror om dig</summary>

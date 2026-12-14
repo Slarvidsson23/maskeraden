@@ -55,3 +55,4 @@ export * from "./vagar.ts";
 export * from "./forvandling.ts";
 export * from "./mellanspel.ts";
 export * from "./epokvapen.ts";
+export * from "./spel.ts";

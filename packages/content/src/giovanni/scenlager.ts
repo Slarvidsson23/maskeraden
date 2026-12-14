@@ -572,13 +572,12 @@ export const PERSONLASNINGAR: Readonly<Record<string, readonly Lasning[]>> = {
   Kevin: [L("abilities.empathy", 1, "Empati", "Han vill hem. Han har bara glömt att han får.")],
 };
 
-/** Det som syns i scenens platsruta: grundtexten eller variant, och läsningar som rollen klarar. */
-export function platsFor(
-  storyId: string,
+/** Det som syns i en platsruta: grundtexten eller variant, och läsningar som rollen klarar. Samma för båda spelen. */
+export function platsNote(
+  p: Plats | undefined,
   meets: (c: Condition) => boolean,
   trait: (ref: string) => number,
 ): { namn: string; text: string; lasningar: { namn: string; text: string }[] } | null {
-  const p = PLATSER[storyId];
   if (!p) return null;
   const v = p.varianter?.find((x) => x.when.every(meets));
   return {
@@ -588,6 +587,15 @@ export function platsFor(
       .filter((l) => trait(l.ref) >= l.min)
       .map((l) => ({ namn: l.namn, text: l.text })),
   };
+}
+
+/** Det som syns i scenens platsruta i Giovannikrönikan. */
+export function platsFor(
+  storyId: string,
+  meets: (c: Condition) => boolean,
+  trait: (ref: string) => number,
+): { namn: string; text: string; lasningar: { namn: string; text: string }[] } | null {
+  return platsNote(PLATSER[storyId], meets, trait);
 }
 
 /** Röster för en nod: människans före förvandlingen, vampyrens efter. Högst två. */

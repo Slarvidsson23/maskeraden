@@ -5,7 +5,17 @@
  * Tills svaret kommer gäller epoken rollens krönika har. Vinterhamn ser därför ut som förut, och Giovannikrönikan
  * visar aldrig Vinterhamns moduler medan sidan laddar.
  */
-import { type EraId, eraOf, modulesFor, type RuleModules } from "@maskeraden/rules-engine";
+import {
+  type EraId,
+  eraOf,
+  GAME_FEATURES,
+  GAME_WORDS,
+  type GameFeatures,
+  type GameId,
+  gameOfEra,
+  modulesFor,
+  type RuleModules,
+} from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ViewId } from "../shell/AppShell.tsx";
@@ -90,4 +100,17 @@ const VIEW_MODULE: Partial<Record<ViewId, keyof RuleModules>> = {
 export function viewAllowed(view: ViewId, modules: RuleModules): boolean {
   const key = VIEW_MODULE[view];
   return !key || modules[key] !== false;
+}
+
+/**
+ * Spelet rollen hör till och vad som finns i det (designgenomgången 14 december). Vyerna frågar efter en funktion,
+ * inte efter epoken, så att det som är gemensamt finns i båda spelen och det som är unikt stannar i sitt.
+ */
+export function useGame(): {
+  id: GameId;
+  features: Readonly<GameFeatures>;
+  words: (typeof GAME_WORDS)[GameId];
+} {
+  const id = gameOfEra(useProfile().era);
+  return { id, features: GAME_FEATURES[id], words: GAME_WORDS[id] };
 }
