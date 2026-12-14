@@ -259,6 +259,110 @@ export const PLATSER: Readonly<Record<string, Plats>> = {
       auspex(2, "Under klostret finns något stort som sover lätt. Det vänder sig när du går förbi."),
     ],
   },
+  "det-sista-dagsljuset": {
+    namn: "Byn hemma",
+    text: "Lerig byväg, halmtak som ångar i morgonsolen, en kyrka med klocka som slår för sent. Det luktar mjöl från kvarnen och gödsel från lagårdarna. Allt är så vanligt att det inte går att se.",
+    lasningar: [
+      L(
+        "abilities.empathy",
+        2,
+        "Empati",
+        "Grannarna hälsar lite för länge. De vet om inbjudan, och de avundas dig. Ingen av dem skulle vilja byta.",
+      ),
+    ],
+  },
+  "skuggan-av-en-gast": {
+    namn: "Röda lammets stall",
+    text: "Halm, hästvärme och en lykta som någon har glömt att släcka. Stallet ligger närmast vägen, och vägen leder bort.",
+    lasningar: [
+      L(
+        "abilities.alertness",
+        2,
+        "Vaksamhet",
+        "Någon har smort gångjärnen på stallporten nyligen. Det är inte första gången någon försöker härifrån i natt.",
+      ),
+    ],
+  },
+  "forsta-hungern": {
+    namn: "Byn under Deverick",
+    text: "Tolv hus som klamrar sig fast vid berget under borgen, med fönsterluckor som stängs tidigt. Rönnkvistar över dörrarna. En brunn mitt på torget och en fårfålla i utkanten.",
+    lasningar: [
+      auspex(
+        1,
+        "Varje hus har en levande värme bakom väggarna. Du ser dem som ljus genom papper, och du vet precis hur många det är.",
+      ),
+    ],
+  },
+  "roderigo-i-stallet": {
+    namn: "Stallet i Deverick",
+    text: "Ett stall byggt för krigshästar, långt och mörkt, med rent golv och en enda lykta. Det luktar läder, olja och den söta lukten av en ghoul som har sköt sig själv lika noga som djuren.",
+  },
+  hemma: {
+    namn: "Byn hemma, om natten",
+    text: "Samma byväg, samma tak, men natten har gjort allt till en kuliss. Hundarna känner din lukt och vet inte vad den betyder. Ett ljus står i ditt gamla fönster.",
+    lasningar: [
+      L(
+        "abilities.awareness",
+        2,
+        "Uppmärksamhet",
+        "Kyrkdörren har fått ett nytt järnkors sedan du gick. Någon i byn har varit rädd.",
+      ),
+    ],
+  },
+  "lothars-jakt": {
+    namn: "Vägen under korsen",
+    text: "De korsfästa hänger kvar. Ingen har vågat ta ner dem. Vinden får repen att knarra, och mellan granarna längs vägen är det mörkare än det borde vara.",
+    lasningar: [
+      L(
+        "abilities.survival",
+        2,
+        "Överlevnad",
+        "Hovspår från sex hästar, skodda med samma smed. De har stått här förut, flera nätter.",
+      ),
+    ],
+  },
+  "mariannas-tystnad": {
+    namn: "En cell i S:t Timoteus",
+    text: "Kalkade väggar, en brits, ett fönster stort som en hand. Ett krucifix av trä och en hög klippt rött hår under fönstret.",
+  },
+  "durgas-lager": {
+    namn: "De resandes läger",
+    text: "Fyra vagnar i en glänta, hästar som betar i mörkret, en eld som aldrig slocknar. Någon sjunger på ett språk du inte kan. De ser dig och ser bort, som man ser bort från en storm.",
+    lasningar: [
+      auspex(
+        2,
+        "Den gamla kvinnans aura är inte gammal. Den är djup som en brunn och har en färg du aldrig har sett.",
+      ),
+    ],
+  },
+  "paul-i-roda-lammet": {
+    namn: "Röda lammets stall",
+    text: "Samma stall, en vecka senare. Halmen är ny. Värdshuset är tyst, för gästerna som skulle ha kommit tillbaka kom aldrig.",
+  },
+  katakomberna: {
+    namn: "Katakomberna under S:t Timoteus",
+    text: "Gravnischer i tre hundra år, munk efter munk, och längre in gångar som är äldre än klostret och inte gjorda av munkar alls. Luften smakar salt.",
+    lasningar: [
+      L(
+        "abilities.occult",
+        2,
+        "Ockultism",
+        "Tecknen i den innersta gången är inte latin och inte grekiska. De är äldre än skrift, och de varnar.",
+      ),
+    ],
+  },
+  inkvisitionen: {
+    namn: "Röda lammet, fullsatt",
+    text: "Skänkrummet är fullt av folk som borde sova. Elden är för stor igen. Vid det bästa bordet sitter en man i vit kåpa, och ingen sitter vid borden närmast honom.",
+    lasningar: [
+      L(
+        "abilities.empathy",
+        2,
+        "Empati",
+        "Bönderna är inte arga. De är rädda, och de vill att någon annan ska bära det.",
+      ),
+    ],
+  },
   kallelsen: {
     namn: "Rom, katakomberna",
     text: "Rom 1666: palatsens fönster lysande högt uppe, och i gränderna under dem ruttnande kål och sjuka barn. Under staden ligger de döda i lager, kalk och ben, och luften där nere har inte rört sig på tusen år.",

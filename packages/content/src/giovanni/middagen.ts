@@ -165,6 +165,16 @@ export const MIDDAGEN: Story = {
       id: "vardshuset",
       ensemble: E,
       text: "Elden i Röda lammets skänkrum är för stor för salen, och värden Sigismund bär in gryta och ber om ursäkt för den. ”Inget mot vad herren Giovanni bjuder på, era lyckostar, men den håller er till i morgon.” Tolv främlingar har samma förseglade brev i fickan som du. En haltande soldat letar efter någon som vill lyssna. En munk med vilt hår går från bord till bord och spottar på golvet. I hörnet längst från elden sitter en gammal kvinna med en tiggarskål och ser på er alla.",
+      notices: [
+        {
+          when: [{ type: "legacy", key: "giovanni-1:dorottya:hjalpte" }],
+          text: "Dorottya sitter närmast dörren med ett blåmärke över kindbenet. När du kommer in nickar hon, och hon flyttar på sin sjal så att du kan sitta bredvid henne.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:dorottya:angav" }],
+          text: "Dorottya sitter närmast dörren. Hon ser inte på dig, inte en enda gång, hela kvällen. Det är så du vet att hon ser dig hela tiden.",
+        },
+      ],
       choices: [
         {
           id: "soldaten",

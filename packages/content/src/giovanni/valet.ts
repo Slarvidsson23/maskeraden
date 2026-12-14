@@ -42,6 +42,20 @@ export const VALET: Story = {
     veckan: {
       id: "veckan",
       text: "Sju nätter. Klostret är tyst om dagarna, och munkarna frågar inget om vart du går om nätterna. Alla vill något av dig nu: Grundarna, konspiratörerna, den gamla kvinnan och mannen i klostrets källare. Vem du lyssnar på avgör var du står när det är dags.",
+      notices: [
+        {
+          when: [{ type: "count", prefix: "karpaterna.natt.veckan.", min: 1 }],
+          text: "Några av veckans nätter har du redan lagt på annat. Det som återstår är nätterna med dem som vill något av dig, och trädgården.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:visste-om-duvan" }],
+          text: "Du vet vad duvan är. Du vet att ett kärl för en själ lyder det blod som väter det.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:inkvisitionen:jagar" }],
+          text: "Dominikanernas ryttare har setts vid vadstället två nätter i rad. Munkarna har börjat stänga grinden tidigare.",
+        },
+      ],
       choices: [
         {
           id: "grundarna",
@@ -760,6 +774,29 @@ export const VALET: Story = {
       present: ["Cappadocius", "Augustus Giovanni"],
       text: "Inne i virvlarna är det stilla. Cappadocius kropp löses upp. Kvar finns en liten gnista, och strömmen av själar drar den mot Augustus. Han sträcker ut händerna efter den.",
       choices: [
+        {
+          id: "duvan",
+          label: "Ropa till Marianna: hennes blod är Claudius blod. Duvan ska ha det.",
+          intent: "Vända kärlet mot dem som gjorde det, som Lothar och Marianna har berättat.",
+          requires: [{ type: "legacy", key: "giovanni-1:visste-om-duvan" }],
+          roll: { pool: ["attributes.charisma", "abilities.leadership"], difficulty: 6 },
+          outcomes: {
+            success: {
+              next: "slutet",
+              text: "Hon hör dig genom stormen. Hon drar kniven över handflatan och trycker den mot den krossade duvan i gräset, och blodet som Claudius gav henne vid bordet rinner in i benet och glaset. Gnistan stannar, vänder, som en fågel som har sett fällan, och stiger mot himlen. Augustus ser efter den. Sedan ser han på Marianna, och på dig. Han kommer att minnas er båda.",
+              effects: [
+                { type: "legacy", key: "giovanni-1:cappadocius-sjal-fri" },
+                { type: "legacy", key: "giovanni-1:marianna-blodde-pa-duvan" },
+                { type: "legacy", key: "giovanni-1:augustus-minns-dig" },
+              ],
+            },
+            failure: {
+              next: "slutet",
+              text: "Stormen tar orden. Marianna ser dig, men hon förstår inte förrän det är för sent. Augustus sluter handen om gnistan.",
+              effects: [{ type: "legacy", key: "giovanni-1:cappadocius-sjal-fangad" }],
+            },
+          },
+        },
         {
           id: "slappa-fri",
           label: "Ställ dig mellan Augustus och gnistan.",

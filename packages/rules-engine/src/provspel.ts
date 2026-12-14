@@ -522,10 +522,13 @@ export function storyWarnings(
 ): Warning[] {
   const warnings: Warning[] = [];
   const readFlags = new Set(opts.externalFlags ?? []);
+  // En klocka läser alla flaggor med sitt prefix (nätterna i staden, ryktet).
+  const readPrefixes: string[] = [];
   const readMarks = new Set(opts.externalMarks ?? []);
   for (const s of stories)
     for (const c of conditionsOf(s)) {
       if (c.type === "flag") readFlags.add(c.key);
+      if (c.type === "count") readPrefixes.push(c.prefix);
       if (c.type === "npc" && c.mark) readMarks.add(c.mark);
     }
   for (const s of stories)
@@ -538,7 +541,13 @@ export function storyWarnings(
     const seenFlag = new Set<string>();
     const seenMark = new Set<string>();
     for (const { effect: e, choice } of effectsOf(s)) {
-      if (e.type === "flag" && e.value && !readFlags.has(e.key) && !seenFlag.has(e.key)) {
+      if (
+        e.type === "flag" &&
+        e.value &&
+        !readFlags.has(e.key) &&
+        !readPrefixes.some((p) => e.key.startsWith(p)) &&
+        !seenFlag.has(e.key)
+      ) {
         seenFlag.add(e.key);
         warnings.push({
           kind: "promise",

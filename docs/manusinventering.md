@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-184 berättelser, 1430 val. 42 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+195 berättelser, 1510 val. 58 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1474,15 +1474,15 @@ Inga.
 | forvandlingen | Svälj. | – | – | – | – | – | val |
 | paul-i-striden | Se dig om efter Paul. | – | – | – | – | – | val |
 | paul-i-striden | Se dig om efter Paul. | – | – | – | – | – | val |
-| striden | Slåss. | – | – | – | karpaterna.anfallet | borgen | slag |
+| striden | Slåss. | – | – | – | karpaterna.anfallet | borgen, det-sista-dagsljuset, skuggan-av-en-gast | slag |
 | striden | Lägg ner händerna och be Roderigo om nåd. | – | – | – | – | – | val |
 | striden | Gå till den lilla dörren bakom väggbonaden. | – | – | – | – | – | val |
-| striden | Spring mot källartrappan. | – | – | – | karpaterna.anfallet | borgen | slag |
-| kallardorren | Håll dörren tills Paul har kommit ut. | Paul | Att komma hem till sin mor med båda benen, och att aldrig behöva hålla en dörr mot någon igen. | – | karpaterna.paul-dorren, karpaterna.anfallet | borgen | slag |
-| kallardorren | Ropa på Roderigo och visa honom var de andra kan ge sig. | – | – | – | karpaterna.anfallet | borgen | slag |
-| kallardorren | Ta sigillstampen och göm den på dig. | – | – | – | karpaterna.anfallet | borgen | slag |
-| vadjan | Be att de andra gästerna skonas också. | – | – | – | karpaterna.anfallet | borgen | val |
-| vadjan | Säg ingenting mer. | – | – | – | karpaterna.anfallet | borgen | val |
+| striden | Spring mot källartrappan. | – | – | – | karpaterna.anfallet | borgen, det-sista-dagsljuset, skuggan-av-en-gast | slag |
+| kallardorren | Håll dörren tills Paul har kommit ut. | Paul | Att komma hem till sin mor med båda benen, och att aldrig behöva hålla en dörr mot någon igen. | – | karpaterna.paul-dorren, karpaterna.anfallet | borgen, det-sista-dagsljuset, skuggan-av-en-gast | slag |
+| kallardorren | Ropa på Roderigo och visa honom var de andra kan ge sig. | – | – | – | karpaterna.anfallet | borgen, det-sista-dagsljuset, skuggan-av-en-gast | slag |
+| kallardorren | Ta sigillstampen och göm den på dig. | – | – | – | karpaterna.anfallet | borgen, det-sista-dagsljuset, skuggan-av-en-gast | slag |
+| vadjan | Be att de andra gästerna skonas också. | – | – | – | karpaterna.anfallet | borgen, det-sista-dagsljuset, skuggan-av-en-gast | val |
+| vadjan | Säg ingenting mer. | – | – | – | karpaterna.anfallet | borgen, det-sista-dagsljuset, skuggan-av-en-gast | val |
 
 ## I de dödas salar (borgen)
 
@@ -1508,8 +1508,8 @@ Inga.
 | agget | Kyss ägget, och viska ett namn mot skalet. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza, Durga Syn | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
 | anatema | Vänta i kedjorna. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza, Durga Syn | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
 | anatema | Ropa efter Durga Syn innan dörren stängs, och fråga vad hon vill att du ska berätta. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza, Durga Syn | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
-| roderigo | Fråga om allt: solen, elden, pålen, blodet och vad du kan. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | karpaterna.akt2-borgen | lejonet | val |
-| roderigo | Säg ingenting. Låt honom tala. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | karpaterna.akt2-borgen | lejonet | val |
+| roderigo | Fråga om allt: solen, elden, pålen, blodet och vad du kan. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | karpaterna.akt2-borgen | forsta-hungern, lejonet, roderigo-i-stallet | val |
+| roderigo | Säg ingenting. Låt honom tala. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | karpaterna.akt2-borgen | forsta-hungern, lejonet, roderigo-i-stallet | val |
 
 ## Hundarna (lejonet)
 
@@ -1536,8 +1536,8 @@ Inga.
 | planen | Ta emot budet, men be att få veta vad det betyder att han kommer ensam. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | – | – | slag |
 | bakhallet | Ta dig ut genom elden. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | slag |
 | bakhallet | Ropa Clements namn och påminn honom om Röda lammet. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | slag |
-| klostret | Framför Claudius bud. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | valet | val |
-| klostret | Varna honom: Claudius kommer inte för att be om förlåtelse. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | valet | val |
+| klostret | Framför Claudius bud. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | durgas-lager, forsta-hungern, hemma, inkvisitionen, katakomberna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet, roderigo-i-stallet, valet | val |
+| klostret | Varna honom: Claudius kommer inte för att be om förlåtelse. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | durgas-lager, forsta-hungern, hemma, inkvisitionen, katakomberna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet, roderigo-i-stallet, valet | val |
 
 ## Valet (valet)
 
@@ -1579,11 +1579,146 @@ Inga.
 | cappadocius | Svep svepningen om dig och gå in i vinden. | Cappadocius, Augustus Giovanni, Claudius Giovanni | Att få veta vad döden är, också om det kostar honom livet. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | val |
 | cappadocius | Tvinga dig fram genom vinden med ren styrka. | Cappadocius, Augustus Giovanni, Claudius Giovanni | Att få veta vad döden är, också om det kostar honom livet. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | slag |
 | cappadocius | Stanna där du är. | Cappadocius, Augustus Giovanni, Claudius Giovanni | Att få veta vad döden är, också om det kostar honom livet. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | – | – | val |
+| maelstrommen | Ropa till Marianna: hennes blod är Claudius blod. Duvan ska ha det. | Cappadocius, Augustus Giovanni | Att få veta vad döden är, också om det kostar honom livet. | – | – | – | slag |
 | maelstrommen | Ställ dig mellan Augustus och gnistan. | Cappadocius, Augustus Giovanni | Att få veta vad döden är, också om det kostar honom livet. | – | – | – | slag |
 | maelstrommen | Grip efter en flisa av den gamle medan det finns något kvar. | Cappadocius, Augustus Giovanni | Att få veta vad döden är, också om det kostar honom livet. | Det som tas här kommer aldrig tillbaka till honom. Och någon i strömmen ser vem som tog. Synd 1: Drack av Cappadocius i Maelströmmen. | karpaterna.cappadocius | – | samvete |
 | maelstrommen | Släpp gnistan, och dra Marianna ur strömmen innan den tar henne med. | Marianna, Cappadocius, Augustus Giovanni | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.marianna-stromen | – | slag |
-| slutet | Gå ut ur trädgården innan någon frågar var du stod. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.del1-slut | – | val |
-| slutet | Stanna hos Marianna. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.del1-slut | – | val |
+| slutet | Gå ut ur trädgården innan någon frågar var du stod. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.del1-slut | durgas-lager, hemma, inkvisitionen, katakomberna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet | val |
+| slutet | Stanna hos Marianna. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.del1-slut | durgas-lager, hemma, inkvisitionen, katakomberna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet | val |
+
+## Det sista dagsljuset (det-sista-dagsljuset)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| morgon | Gå till fader Mihai och bikta det du aldrig har sagt till någon. | – | – | – | – | – | val |
+| morgon | Gå till Anca och stanna hos henne hela morgonen. | – | – | – | – | – | val |
+| morgon | Gå till mjölnaren Ferenc och gör upp om skulden. | – | – | – | – | – | val |
+| bikten | Ta emot förlåtelsen och tacka honom. | Fader Mihai | Att hans församling klarar sig genom vintern, och att Gud ännu hör den som ber för de förlorade. | – | – | – | val |
+| bikten | Ge honom inbjudan och be honom spara den, om du inte kommer tillbaka. | Fader Mihai | Att hans församling klarar sig genom vintern, och att Gud ännu hör den som ber för de förlorade. | – | – | – | val |
+| anca | Lova att du kommer tillbaka till henne före midsommar. | Anca | Att någon kommer tillbaka till henne för hennes egen skull, och att hon får veta sanningen. | – | – | – | val |
+| anca | Säg som det är: att du inte vet vad som väntar där uppe. | Anca | Att någon kommer tillbaka till henne för hennes egen skull, och att hon får veta sanningen. | – | – | – | val |
+| anca | Vänta tills hon somnar, och gå utan att säga adjö. | Anca | Att någon kommer tillbaka till henne för hennes egen skull, och att hon får veta sanningen. | – | – | – | val |
+| skulden | Betala allt, med det du hade sparat till resan. | Ferenc | Att få sina pengar, och att byn ser honom som en hederlig man. | – | – | – | val |
+| skulden | Be om anstånd, och lova dubbelt när du kommer tillbaka. | Ferenc | Att få sina pengar, och att byn ser honom som en hederlig man. | – | – | – | slag |
+| skulden | Vänta tills han går ut till säckarna, och riv bladet ur hans bok. | Ferenc | Att få sina pengar, och att byn ser honom som en hederlig man. | Synd 7: Stal mjölnarens räkenskaper och skulden med dem. | karpaterna.ferenc-bladet, karpaterna.rykte.ferenc | – | samvete |
+| solen | Se på solen tills den är helt borta, utan att blinka. | – | – | – | karpaterna.natt.lammet.det-sista-dagsljuset | – | val |
+| solen | Gå in och packa. Den går ned i morgon också. | – | – | – | karpaterna.natt.lammet.det-sista-dagsljuset | – | val |
+
+## Skuggan av en annan gäst (skuggan-av-en-gast)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| stallet | Hjälp henne. Håll lyktan och tala med drängen. | – | – | – | – | – | slag |
+| stallet | Gå med henne. Du har också drömt om bordet, fast du inte har sagt det. | – | – | – | karpaterna.foljde-dorottya | – | val |
+| stallet | Gå upp och väck mannen med ärret, förvaltaren som ska hämta er. | Dorottya | Att komma hem till sin döde mans grav levande, och slippa bordet hon har drömt om. | Synd 7: Angav en flyende kvinna för Lothar. | karpaterna.dorottya | – | samvete |
+| stallet | Låtsas att du inte såg något, och gå och lägg dig. | – | – | – | karpaterna.natt.lammet.skuggan-av-en-gast | – | val |
+| skogen | Ställ dig mellan honom och henne. | Dorottya, Lothar | Att komma hem till sin döde mans grav levande, och slippa bordet hon har drömt om. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | karpaterna.rykte.dorottya, karpaterna.dorottya, karpaterna.natt.lammet.skuggan-av-en-gast | – | val |
+| skogen | Säg till Lothar att ni bara ville se soluppgången över passet. | Dorottya, Lothar | Att komma hem till sin döde mans grav levande, och slippa bordet hon har drömt om. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | karpaterna.dorottya, karpaterna.natt.lammet.skuggan-av-en-gast, karpaterna.rykte.dorottya | – | slag |
+| angiven | Behåll myntet. | Lothar | Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | karpaterna.natt.lammet.skuggan-av-en-gast | – | val |
+| angiven | Kasta myntet i elden när han har gått. | Lothar | Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | karpaterna.natt.lammet.skuggan-av-en-gast | – | val |
+
+## Första hungern (forsta-hungern)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| byn | Följ garvaren. Han är full och kommer inte att minnas något. | Garvaren i Deverick, Roderigo | Att komma hem från krogen utan att frun märker hur mycket han har druckit. Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | Synd 8: Drack av en berusad man utan hans vetskap. | karpaterna.garvaren | – | samvete |
+| byn | Gå fram till kvinnan vid brunnen och tala med henne först. | Zsófia, Roderigo | Att slippa sin mans händer, och att ingen i byn ska se blåmärkena. Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | Synd 8: Drack av en kvinna som inte visste vad hon gick med på. | karpaterna.zsofia, karpaterna.rykte.brunnen | – | samvete |
+| byn | Gå tillbaka uppför stigen, hungrig. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | karpaterna.natt.deverick.forsta-hungern | – | val |
+| byn | Gå till fårfållan, och ta ett av fåren i stället. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | karpaterna.natt.deverick.forsta-hungern, karpaterna.rykte.fallan | – | slag |
+| drickandet | Slit dig loss. | Byn under Deverick | Att borgen ovanför ska låta dem vara, och att de som försvinner ska komma tillbaka. | Synd 6: Drack en människa till döds i sin första hunger. | karpaterna.natt.deverick.forsta-hungern, karpaterna.forsta-offret | – | samvete |
+| doden | Bär kroppen till skogen och gräv med händerna. | – | – | – | karpaterna.natt.deverick.forsta-hungern | – | val |
+| doden | Lämna kroppen där den ligger, och gå. | – | – | – | karpaterna.rykte.byn-under-borgen, karpaterna.natt.deverick.forsta-hungern | – | val |
+
+## Roderigo i stallet (roderigo-i-stallet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| stallet | Fråga varför han hjälper Grundarna, när han körde vagnen till middagen. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | val |
+| stallet | Be honom lära dig att gå bland hästarna utan att de skyggar. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | slag |
+| berattelsen | Säg att du förstår. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | val |
+| fragan | Lova honom att du aldrig skulle göra det, vem som än ber. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | karpaterna.roderigo-loftet, karpaterna.natt.deverick.roderigo-i-stallet | – | val |
+| fragan | Säg att du skulle göra det om det var enda sättet att rädda hans liv. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | karpaterna.natt.deverick.roderigo-i-stallet | – | val |
+| fragan | Svara inte. Ta lyktan och gå. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | karpaterna.natt.deverick.roderigo-i-stallet | – | val |
+
+## Hemma (hemma)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| byn | Gå till Ancas dörr. | – | – | – | – | – | val |
+| byn | Gå till prästgården och väck fader Mihai. | – | – | – | – | – | val |
+| byn | Gå till din syster Rozálias hus. | – | – | – | – | – | val |
+| anca | Berätta vad som har hänt med dig. Allt. | Anca | Att någon kommer tillbaka till henne för hennes egen skull, och att hon får veta sanningen. | Synd 9: Bröt Maskeraden inför den man älskar. | karpaterna.rykte.anca, karpaterna.anca, karpaterna.natt.veckan.hemma | – | samvete |
+| anca | Ta henne i famnen och dricka, lite, medan hon tror att det är en kyss. | Anca | Att någon kommer tillbaka till henne för hennes egen skull, och att hon får veta sanningen. | Synd 7: Drack av den man älskar under sken av en kyss. | karpaterna.anca, karpaterna.natt.veckan.hemma | – | samvete |
+| anca | Säg att du har fått arbete långt borta, och att hon inte ska vänta. | Anca | Att någon kommer tillbaka till henne för hennes egen skull, och att hon får veta sanningen. | – | karpaterna.anca, karpaterna.natt.veckan.hemma | – | val |
+| mihai | Gå in, knäfall och bikta vad du har blivit. | Fader Mihai | Att hans församling klarar sig genom vintern, och att Gud ännu hör den som ber för de förlorade. | – | karpaterna.mihai, karpaterna.natt.veckan.hemma | – | slag |
+| mihai | Stanna på tröskeln och varna honom för dominikanerna och för herr Giovanni. | Fader Mihai | Att hans församling klarar sig genom vintern, och att Gud ännu hör den som ber för de förlorade. | – | karpaterna.natt.veckan.hemma | – | val |
+| mihai | Se honom i ögonen och befall honom att glömma att du var här, och att du någonsin gick. | Fader Mihai | Att hans församling klarar sig genom vintern, och att Gud ännu hör den som ber för de förlorade. | Synd 8: Tog bort minnet av sig själv ur en präst. | karpaterna.mihai, karpaterna.natt.veckan.hemma | – | samvete |
+| rozalia | Skär dig i handen och ge mannen ditt blod, utan att säga vad det är. | Rozália | Att hennes man ska överleva febern, och att hennes syskon ska finna frid var det än är. | – | karpaterna.rozalia, karpaterna.natt.veckan.hemma | – | val |
+| rozalia | Sitt hos henne tills hanen gal, och prata om mor. | Rozália | Att hennes man ska överleva febern, och att hennes syskon ska finna frid var det än är. | – | karpaterna.rozalia, karpaterna.natt.veckan.hemma | – | val |
+| rozalia | Hungern är för stark. Ta mannen i sängen medan hon hämtar vatten. | Rozália | Att hennes man ska överleva febern, och att hennes syskon ska finna frid var det än är. | Synd 4: Drack en sjuk man till döds i sin systers hus. | karpaterna.rozalia, karpaterna.natt.veckan.hemma | – | samvete |
+
+## Lothars jakt (lothars-jakt)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| skuggan | Stanna under korsen och lyssna efter dem. | – | – | – | – | – | slag |
+| motet | Gör affären. Lova honom fri lejd till Grundarna. | Lothar | Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | – | – | val |
+| motet | Gå fram och döda honom innan hans skyttar hinner tänka. | Lothar | Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | Synd 3: Dödade Lothar med berått mod. | karpaterna.rykte.lothar, karpaterna.lothar, karpaterna.natt.veckan.lothars-jakt | – | samvete |
+| motet | Säg ja, men led honom rakt in i Hardestadts händer. | Lothar | Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | Synd 6: Lämnade ut en man till tortyr under ett falskt löfte. | karpaterna.lothar | – | samvete |
+| motet | Vänd honom ryggen och gå. Han är inte din att döma. | Lothar | Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | karpaterna.natt.veckan.lothars-jakt | – | val |
+| duvan | Håll ditt ord. Ge honom ett brev till Grundarna och låt honom rida. | Lothar | Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | karpaterna.natt.veckan.lothars-jakt | – | val |
+| duvan-svek | Låt Hardestadts ryttare som väntar vid vadstället ta honom. | Lothar | Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. | – | karpaterna.lothar, karpaterna.natt.veckan.lothars-jakt | – | val |
+
+## Mariannas tystnad (mariannas-tystnad)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| cellen | Bit upp din handled och håll fram den till henne. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| cellen | Be om hennes blod. Hon har druckit av Claudius, och du vill veta vad han är. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | Synd 7: Drack av en fastande kvinna som inte kunde säga nej. | karpaterna.tog-av-marianna, karpaterna.marianna-togs | – | samvete |
+| cellen | Säg ingenting. Sitt hos henne tills det ljusnar. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| blodet | Lova att du ska göra något åt det. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.marianna-blodet, karpaterna.natt.veckan.mariannas-tystnad | – | val |
+| tystnaden | Gå när solen är på väg, utan ett ord. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.marianna-tystnaden, karpaterna.natt.veckan.mariannas-tystnad | – | val |
+
+## Durgas läger (durgas-lager)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| elden | Skär dig i fingret och låt några droppar falla i hennes skål. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
+| elden | Fråga om hon tar något annat än blod. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
+| minnet | Ge henne minnet. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
+| minnet | Säg nej, och ge henne blodet ändå. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
+| skalen | Att du ska skydda de döda från dem som vill äga dem. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | karpaterna.natt.veckan.durgas-lager | – | val |
+| skalen | Att du ska se Giovanni falla, en efter en. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | karpaterna.natt.veckan.durgas-lager | – | val |
+| skalen | Att den inte ska betyda något alls. Du vill vara fri från den. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | karpaterna.natt.veckan.durgas-lager | – | val |
+
+## Paul i Röda lammet (paul-i-roda-lammet)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| stallet | Ge honom ditt blod. Låt det läka honom, och binda honom till dig. | Paul | Att komma hem till sin mor med båda benen, och att aldrig behöva hålla en dörr mot någon igen. | – | karpaterna.paul, karpaterna.natt.veckan.paul-i-roda-lammet | – | val |
+| stallet | Ge honom pengar och be Sigismund skaffa en bartskärare. | Paul | Att komma hem till sin mor med båda benen, och att aldrig behöva hålla en dörr mot någon igen. | – | karpaterna.paul, karpaterna.natt.veckan.paul-i-roda-lammet | – | val |
+| stallet | Ta minnet av middagen ifrån honom, så att han kan sova. | Paul | Att komma hem till sin mor med båda benen, och att aldrig behöva hålla en dörr mot någon igen. | Synd 9: Tog bort ett minne ur en man som inte bett om det. | karpaterna.paul, karpaterna.natt.veckan.paul-i-roda-lammet | – | samvete |
+
+## Under S:t Timoteus (katakomberna)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| trappan | Tala till honom. Fråga vad han är. | – | – | – | – | – | val |
+| trappan | Gå förbi dem, djupare in. | – | – | – | karpaterna.natt.veckan.katakomberna | – | slag |
+| riddaren | Gå djupare, förbi dem. | – | – | – | – | – | val |
+| riddaren | Försök ge honom vila: säg de ord över honom som prästen säger över de döda. | – | – | – | karpaterna.natt.veckan.katakomberna | – | slag |
+| kistan | Ta svepningen och skorna. | Japheth | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. | Synd 7: Stal Noas svepning ur Japheths gömma. | karpaterna.japheth-asken, karpaterna.natt.veckan.katakomberna | – | samvete |
+| kistan | Lägg tillbaka tygbiten. Det här är hans att ge. | – | – | – | karpaterna.natt.veckan.katakomberna | – | val |
+
+## Dominikanerna (inkvisitionen)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| lammet | Gå fram till dominikanen och tala för dig själv. | Fader Dominic | Att få rätt inför Rom, och att elden ska rena det han har sett. | – | karpaterna.natt.veckan.inkvisitionen | – | slag |
+| lammet | Vänd dig till Clement i stället, och be om förlåtelse för det som hände vid bordet. | Broder Clement, Fader Dominic | Att djävulen i Karpaterna ska ställas inför Gud, och att någon ska tro honom. Att få rätt inför Rom, och att elden ska rena det han har sett. | – | karpaterna.clement-lammet, karpaterna.natt.veckan.inkvisitionen | – | val |
+| lammet | Peka ut den gamla tiggerskan som sitter vid elden. Hon var också där. | Byn under Deverick, Fader Dominic | Att borgen ovanför ska låta dem vara, och att de som försvinner ska komma tillbaka. Att få rätt inför Rom, och att elden ska rena det han har sett. | Synd 5: Pekade ut en oskyldig för inkvisitionen. | karpaterna.balet, karpaterna.natt.veckan.inkvisitionen | – | samvete |
+| lammet | Gå ut igen, innan någon hinner resa sig. | Fader Dominic | Att få rätt inför Rom, och att elden ska rena det han har sett. | – | karpaterna.natt.veckan.inkvisitionen | – | val |
+| elden | Kasta krucifixet och slå dig ut genom rummet. | Fader Dominic | Att få rätt inför Rom, och att elden ska rena det han har sett. | Synd 8: Skadade bönder och präster för att fly inkvisitionen. | karpaterna.dominic, karpaterna.natt.veckan.inkvisitionen | – | samvete |
 
 ## Kallelsen (kallelsen)
 
