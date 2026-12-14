@@ -27,6 +27,7 @@ export const GIOVANNI_TIDER: Record<string, Tid> = {
   "paul-i-roda-lammet": { plats: "Karpaterna", ar: 1444 },
   katakomberna: { plats: "Karpaterna", ar: 1444 },
   inkvisitionen: { plats: "Karpaterna", ar: 1444 },
+  "lararna-i-karpaterna": { plats: "Karpaterna", ar: 1444 },
   "del-i-till-ii": { plats: "Europa", ar: 1666, etikett: "1444–1666" },
   "ny-i-del-ii": { plats: "Rom", ar: 1666 },
   kallelsen: { plats: "Rom", ar: 1666 },
@@ -41,6 +42,9 @@ export const GIOVANNI_TIDER: Record<string, Tid> = {
   bokbindaren: { plats: "Rom", ar: 1666 },
   hospitset: { plats: "Alperna", ar: 1666 },
   pestgroparna: { plats: "London", ar: 1666, etikett: "augusti 1666" },
+  "jocalos-erbjudande": { plats: "London", ar: 1666, etikett: "augusti 1666" },
+  "lararna-i-rom": { plats: "Rom", ar: 1666 },
+  grinden: { plats: "Rom", ar: 1666 },
   "del-ii-till-iii": { plats: "London", ar: 1848, etikett: "1666–1848" },
   "ny-i-del-iii": { plats: "London", ar: 1848 },
   sekten: { plats: "London", ar: 1848 },
@@ -61,6 +65,7 @@ export const GIOVANNI_TIDER: Record<string, Tid> = {
   impetigo: { plats: "Kairo", ar: 1882 },
   "lilims-natt": { plats: "Alexandria", ar: 1882 },
   "den-hangde-mannen": { plats: "Egypten", ar: 1882 },
+  "lararna-i-london": { plats: "London", ar: 1848 },
   stjarnkartan: { plats: "London", ar: 1882 },
   kairo: { plats: "Kairo", ar: 1882 },
   alexandria: { plats: "Alexandria", ar: 1882 },
@@ -87,6 +92,8 @@ export const GIOVANNI_TIDER: Record<string, Tid> = {
   "reginalds-skugga": { plats: "Boston", ar: 1972 },
   "den-gamla-i-north-end": { plats: "Boston", ar: 1999 },
   "ladorna-i-hamnen": { plats: "Boston", ar: 1999 },
+  "lararna-i-boston": { plats: "Boston", ar: 1929, etikett: "maj 1929" },
+  "genevras-portfolj": { plats: "Boston", ar: 1999 },
 };
 
 /** Tiden för en berättelse, eller null för berättelser utanför krönikan. */

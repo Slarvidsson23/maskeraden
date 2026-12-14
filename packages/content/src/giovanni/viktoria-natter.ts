@@ -968,8 +968,170 @@ export const DEN_HANGDE_MANNEN: Story = nightStory("egypten", {
   },
 });
 
+export const LARARNA_I_LONDON: Story = nightStory("london48", {
+  id: "lararna-i-london",
+  version: 1,
+  era: "1848",
+  title: "Lärarna i London",
+  teaser: "London har vampyrer från hela imperiet, och några av dem undervisar för rätt pris.",
+  type: "lore",
+  register: "private",
+  area: "london",
+  place: "st-katharine",
+  themes: [],
+  hours: 0,
+  cooldown: "once",
+  entry: "lararna",
+  nodes: {
+    lararna: {
+      id: "lararna",
+      text: "Du är en äldste nu, och äldste lär sig inte gärna. Men London 1848 har lärare som inte fanns för två hundra år sedan. Victoria Ash, Toreadorns stjärna, som får hela Elysiet att vända sig om. Alice Seymour, gangrelen som jagar i hamnarna och aldrig bär skor. Och Monsieur Pachard, Tremerens lärde, som kan mer om de dödas land än han borde.",
+      choices: [
+        {
+          id: "victoria",
+          label: "Låt Victoria Ash bjuda dig på te.",
+          intent: "Lära dig Presence, att bli sedd.",
+          outcomes: { auto: { next: "victoria" } },
+        },
+        {
+          id: "alice",
+          label: "Följ Alice Seymour ner till hamnen en natt.",
+          intent: "Lära dig Protean av en som har glömt hur man är människa.",
+          outcomes: { auto: { next: "alice" } },
+        },
+        {
+          id: "pachard",
+          label: "Besök Monsieur Pachard i hans bibliotek.",
+          intent: "Lära dig de dödas lära, Occult.",
+          outcomes: { auto: { next: "pachard" } },
+        },
+        {
+          id: "ingen",
+          label: "Ingen av dem. Du lär dig själv, eller inte alls.",
+          intent: "Inte stå i skuld till någon.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du lär dig av London själv: av gatorna, av hamnen, av hungern. Det tar längre tid. Det är ditt.",
+              effects: [{ type: "legacy", key: "giovanni-3:larde-sig-sjalv" }],
+            },
+          },
+        },
+      ],
+    },
+    victoria: {
+      id: "victoria",
+      present: ["Victoria Ash"],
+      text: "Hon tar emot dig i en salong där allt är rosa och guld och hon själv är det enda vackra. ”Du är så allvarlig”, säger hon. ”Fyrahundra år och ingen har lärt dig att le som om du menade det. Jag kan lära dig. Det kostar en tjänst, när jag ber om den, och en kyss nu, så att jag vet hur du smakar.”",
+      choices: [
+        {
+          id: "kyss",
+          label: "Ge henne kyssen.",
+          intent: "Betala med en tjänst och en smak.",
+          themes: ["sexual"],
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Det är en kyss med tänder, kort och exakt, och efteråt slickar hon läpparna som en kännare. Sedan lär hon dig hur man går in i ett rum så att rummet vänder sig mot en. Du kommer att använda det i hundrafemtio år. Hon kommer att be om sin tjänst 1888.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-3:larare:disciplines.presence" },
+                { type: "legacy", key: "giovanni-3:larare:victoria" },
+                { type: "legacy", key: "giovanni-3:skuld-till-victoria-ash" },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Säg att du inte ger bort kyssar.",
+          intent: "Behålla något för dig själv.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon skrattar, och hela salongen skrattar med henne fast ni är ensamma. ”Synd”, säger hon. ”Du skulle ha varit charmig.”",
+              effects: [{ type: "legacy", key: "giovanni-3:larare:avstod-victoria" }],
+            },
+          },
+        },
+      ],
+    },
+    alice: {
+      id: "alice",
+      present: ["Alice Seymour"],
+      text: "Hon står barfota på en pråm och äter något du inte vill se på. ”Du rör dig som en präst”, säger hon. ”Stel. Rädd att smutsa ner dig.” Hon kastar det hon åt i floden. ”Spring med mig till gryningen. Från Wapping till Greenwich, över taken. Klarar du det lär jag dig resten.”",
+      choices: [
+        {
+          id: "spring",
+          label: "Spring med henne.",
+          intent: "Betala med kroppen.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Det är vansinne. Ni hoppar mellan tak, över gränder, genom ett lager där råttorna flyr. Vid Greenwich blöder dina fötter och du skrattar så som du inte har skrattat sedan 1444. Hon lär dig klorna samma natt.",
+              effects: [
+                { type: "willpower", amount: -1 },
+                { type: "legacy", key: "giovanni-3:larare:disciplines.protean" },
+                { type: "legacy", key: "giovanni-3:larare:alice-seymour" },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Säg att du inte springer över tak längre.",
+          intent: "Behålla din värdighet.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon ser på dig med något som liknar medlidande, och sedan är hon borta över takkanten.",
+              effects: [{ type: "legacy", key: "giovanni-3:larare:avstod-alice" }],
+            },
+          },
+        },
+      ],
+    },
+    pachard: {
+      id: "pachard",
+      present: ["Monsieur Pachard"],
+      text: "Han har böcker staplade till taket och glasögon han inte behöver. ”De dödas land”, säger han, ”är det enda ämne som Tremere och Giovanni är överens om att ingen annan ska förstå. Jag tycker om att vara oenig. Jag undervisar dig. I gengäld berättar du för mig allt om natten 1444. Allt. Jag skriver ned det.”",
+      choices: [
+        {
+          id: "beratta",
+          label: "Berätta allt om middagen och trädgården.",
+          intent: "Betala med det du aldrig har berättat.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Det tar fyra nätter. Han skriver utan att avbryta. Sedan lär han dig det han vet om strömmarna, om fjättrar och om vad som händer med en själ som ingen släpper. Hans bok om natten 1444 ligger i ett valv i Wien, och den är mer sann än något du själv skulle ha skrivit.",
+              effects: [
+                { type: "legacy", key: "giovanni-3:larare:abilities.occult" },
+                { type: "legacy", key: "giovanni-3:larare:pachard" },
+                { type: "legacy", key: "giovanni-3:pachard-har-historien" },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Säg att den natten är din.",
+          intent: "Behålla det som är ditt.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han lägger ned pennan. ”Förståeligt”, säger han. ”Men den kommer att skrivas ändå, av någon som inte var där.”",
+              effects: [{ type: "legacy", key: "giovanni-3:larare:avstod-pachard" }],
+            },
+          },
+        },
+      ],
+    },
+  },
+});
+
 /** Nätterna i del III, i fönstrens ordning. */
 export const VIKTORIA_NATTER: readonly Story[] = [
+  LARARNA_I_LONDON,
   TVAHUNDRA_AR,
   SKUGGRIKET,
   CLAUDIUS_ATERKOMST,

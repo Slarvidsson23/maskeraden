@@ -559,8 +559,368 @@ export const PESTGROPARNA: Story = nightStory("london66", {
   },
 });
 
+export const LARARNA_I_ROM: Story = nightStory("rom", {
+  id: "lararna-i-rom",
+  version: 1,
+  era: "1666",
+  title: "Lärarna i Rom",
+  teaser: "Rom har lärare för allt. Alla tar betalt, och alla i olika valuta.",
+  type: "lore",
+  register: "private",
+  area: "rom",
+  place: "casa-hardestadt",
+  themes: [],
+  hours: 0,
+  cooldown: "once",
+  entry: "lararna",
+  nodes: {
+    lararna: {
+      id: "lararna",
+      text: "Två hundra år har lärt dig att det man inte har lärt sig av någon har man inte lärt sig alls. I Rom finns det tre som kan lära dig något nytt. Mistress Fanchon av Tremere, i Casa Hardestadt, som ville binda dig redan 1444. Adonijah ben Reuven i judiska kvarteret, som räknar på namn och vet saker om det dolda som ingen kyrka erkänner. Och Ugo, en Nosferatu i katakomberna under Trastevere, som har gömt sig för påvens gardister i hundra år.",
+      choices: [
+        {
+          id: "fanchon",
+          label: "Gå till Mistress Fanchon och be om hennes konst.",
+          intent: "Lära dig Thaumaturgy, som Tremere aldrig ger bort.",
+          outcomes: { auto: { next: "fanchon" } },
+        },
+        {
+          id: "adonijah",
+          label: "Gå till Adonijah i judiska kvarteret efter utgångsförbudet.",
+          intent: "Lära dig det dolda och det lärda, Occult och Academics.",
+          outcomes: { auto: { next: "adonijah" } },
+        },
+        {
+          id: "ugo",
+          label: "Gå ner i katakomberna under Trastevere och leta upp Ugo.",
+          intent: "Lära dig Obfuscate, att inte synas.",
+          outcomes: { auto: { next: "ugo" } },
+        },
+        {
+          id: "ingen",
+          label: "Ingen av dem. Du lär dig själv, eller inte alls.",
+          intent: "Inte stå i skuld till någon.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du går ensam genom Rom med det du kan. Det räcker. För tillfället.",
+              effects: [{ type: "legacy", key: "giovanni-2:larde-sig-sjalv" }],
+            },
+          },
+        },
+      ],
+    },
+    fanchon: {
+      id: "fanchon",
+      present: ["Mistress Fanchon"],
+      text: "Hon tar emot dig i ett rum utan fönster, med flätorna uppsatta och händerna i knät. ”Klanen ger inte bort sin konst”, säger hon. ”Men jag är inte klanen i kväll. Jag är en kvinna som har väntat i två hundra år på att du skulle komma tillbaka.” Hon häller blod i en skål. Hennes eget. ”Tre klunkar. En i kväll. Två senare, när du behöver mer. Du vet vad det betyder.”",
+      choices: [
+        {
+          id: "dricka",
+          label: "Drick den första klunken.",
+          intent: "Betala med det första steget mot att bli hennes.",
+          themes: ["compulsion"],
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Det smakar av järn och av något bittert, som ett läkemedel. Hon ler för första gången. Sedan börjar hon undervisa, och hon är en lysande lärare, tålmodig, exakt. När du går hem den natten tänker du på henne, och du vet att det är blodet som tänker.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:larare:disciplines.thaumaturgy" },
+                { type: "legacy", key: "giovanni-2:larare:fanchon" },
+                { type: "legacy", key: "giovanni-2:fanchons-forsta-klunk" },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Säg nej. Du minns varför du sa nej 1444.",
+          intent: "Inte bli hennes.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon häller tillbaka blodet i flaskan med stadiga händer. ”Jag har tid”, säger hon. Det är det mest skrämmande hon kunde ha sagt.",
+              effects: [{ type: "legacy", key: "giovanni-2:larare:avstod-fanchon" }],
+            },
+          },
+        },
+      ],
+    },
+    adonijah: {
+      id: "adonijah",
+      present: ["Adonijah ben Reuven"],
+      text: "Han öppnar innan du har knackat och ser på dig med de där ögonen som räknar. ”Du vill lära dig”, säger han. ”Bra. Det vill de flesta av er inte. Ni vill bara veta.” Han har lera under naglarna. ”Mitt pris är enkelt. Om det någon gång kommer folk med facklor till den här grinden, och du är i Rom, så står du vid den. Inte på dess utsida.”",
+      choices: [
+        {
+          id: "lova",
+          label: "Lova honom det.",
+          intent: "Betala med ett löfte om att skydda kvarteret.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han nickar och drar fram en stol. Sedan börjar han, och han slutar inte förrän gryningen: om namnens siffror, om bokstäverna som skapade världen, om leran och om ordet man skriver i den. Du kommer aldrig att se en bok på samma sätt igen.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:larare:abilities.occult" },
+                { type: "legacy", key: "giovanni-2:larare:abilities.academics" },
+                { type: "legacy", key: "giovanni-2:larare:adonijah" },
+                { type: "legacy", key: "giovanni-2:lofte-till-ghettot" },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Säg att du inte kan lova något som kanske aldrig går att hålla.",
+          intent: "Inte lova för mycket.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han ser nästan lättad ut. ”Ärligt”, säger han. ”Då lär jag dig ingenting. Men du får gärna komma och prata.”",
+              effects: [{ type: "legacy", key: "giovanni-2:larare:avstod-adonijah" }],
+            },
+          },
+        },
+      ],
+    },
+    ugo: {
+      id: "ugo",
+      present: ["Ugo"],
+      text: "Han hittar dig, inte tvärtom. Plötsligt står han bredvid dig i gången, en varelse som ser ut som någon har format en människa av vax och sedan glömt honom framför elden. ”Du vill försvinna”, säger han. ”Alla vill det, förr eller senare. Jag lär dig. Men jag vill ha ett namn. Någon i påvens garde som vet för mycket om mig. Du tar hand om honom.”",
+      choices: [
+        {
+          id: "ja",
+          label: "Säg ja, och ta hand om gardisten.",
+          intent: "Betala med en annan människas tystnad.",
+          sin: { level: 6, act: "Tystade en gardist åt en Nosferatu för att få lära sig." },
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Gardisten heter Matteo och har tre barn. Det spelar ingen roll. Ugo lär dig att gå genom en full piazza utan att någon ser dig, och första gången du gör det står du bredvid Matteos änka på hans begravning.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:larare:disciplines.obfuscate" },
+                { type: "legacy", key: "giovanni-2:larare:ugo" },
+                {
+                  type: "affected",
+                  person: "Gardisten Matteo",
+                  key: "europa.matteo",
+                  kind: "skada",
+                  place: "via-frattina",
+                  note: "Gardisten Matteo tystades för att en Nosferatu i katakomberna skulle få lära ut sin konst.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Säg att du inte tar liv på beställning.",
+          intent: "Inte betala med någon annans liv.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han skrattar, ett ljud som vatten i ett avlopp. ”Då får du synas”, säger han, och försvinner mitt framför dig, som för att visa vad du går miste om.",
+              effects: [{ type: "legacy", key: "giovanni-2:larare:avstod-ugo" }],
+            },
+          },
+        },
+      ],
+    },
+  },
+});
+
+export const GRINDEN: Story = nightStory("rom", {
+  id: "grinden",
+  version: 1,
+  era: "1666",
+  title: "Grinden efter utgångsförbudet",
+  teaser: "Ghettots grindar stängs vid solnedgång. Den som är på fel sida får ta sitt straff av gardet.",
+  type: "street",
+  register: "street",
+  area: "rom",
+  place: "judiska-kvarteret",
+  themes: ["violence"],
+  hours: 0,
+  cooldown: "once",
+  entry: "grinden",
+  nodes: {
+    grinden: {
+      id: "grinden",
+      present: ["Samuel Corcos"],
+      text: "Grinden till ghettot är stängd och låst sedan solnedgången, som varje natt, som påven har bestämt. På fel sida om den ligger en man i den gula hatt som lagen kräver, och tre av stadens gardister sparkar honom i tur och ordning, inte hårt nog att döda, bara nog. Han heter Samuel Corcos, får du veta senare, och han kom för sent från en förlossning i Trastevere, där han var den enda läkaren som kom. Bakom grinden står folk och ser på, tysta, med lyktor. Ingen av dem kan öppna. Gardisterna skrattar. En av dem har börjat lossa på byxorna.",
+      choices: [
+        {
+          id: "ingripa",
+          label: "Gå fram och säg åt gardisterna att sluta.",
+          intent: "Stoppa det, inför alla som ser på.",
+          roll: { pool: ["attributes.manipulation", "abilities.intimidation"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Du behöver inte höja rösten. Något i hur du står får den äldste av dem att ta ett steg tillbaka, och sedan ett till. De går. Du hjälper Samuel upp och bankar på grinden tills någon öppnar, påvens lag eller inte. Bakom de andra står en gammal man med lera under naglarna och ser på dig. Han nickar.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:grinden:stoppade-gardet" },
+                {
+                  type: "xp",
+                  reason: "stand",
+                  source: "grinden",
+                  part: 2,
+                  note: "Stod mellan gardet och en man på fel sida om grinden.",
+                },
+                {
+                  type: "affected",
+                  person: "Samuel Corcos",
+                  key: "europa.corcos",
+                  kind: "hjalp",
+                  place: "judiska-kvarteret",
+                  note: "Läkaren Samuel Corcos slapp gardets straff utanför grinden, och kom hem.",
+                },
+              ],
+            },
+            failure: {
+              next: "END",
+              text: "De vänder sig mot dig i stället. Det är tre av dem, och du är tvungen att välja mellan att visa vad du är och att ta det. Du tar det. När de är klara med dig är de för trötta för att fortsätta med honom. Gamle Adonijah hjälper er båda in, och han säger ingenting om att dina sår redan har slutat blöda.",
+              effects: [
+                { type: "willpower", amount: -1 },
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-2:grinden:tog-slagen" },
+                {
+                  type: "xp",
+                  reason: "stand",
+                  source: "grinden",
+                  part: 2,
+                  note: "Tog gardets slag i en annans ställe.",
+                },
+                {
+                  type: "affected",
+                  person: "Samuel Corcos",
+                  key: "europa.corcos",
+                  kind: "hjalp",
+                  place: "judiska-kvarteret",
+                  note: "Läkaren Samuel Corcos klarade sig, för att en främling tog slagen.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "gardisten",
+          label: "Vänta tills de går, och följ efter den som lossade på byxorna.",
+          intent: "Straffa honom på ditt sätt, där ingen ser.",
+          sin: { level: 6, act: "Drack en gardist till medvetslöshet som straff." },
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han kissar mot en vägg vid Tibern när du tar honom. Du låter honom leva, men bara precis, och du ser till att han vet varför. Samuel Corcos ligger kvar utanför grinden till gryningen, och ingen hjälper honom förrän den öppnas.",
+              effects: [
+                { type: "blood", amount: 3 },
+                { type: "legacy", key: "giovanni-2:grinden:straffade" },
+                {
+                  type: "affected",
+                  person: "Gardisten vid grinden",
+                  key: "europa.gardisten",
+                  kind: "skada",
+                  place: "judiska-kvarteret",
+                  note: "En gardist som misshandlade en man vid ghettots grind blev tömd på blod vid Tibern samma natt.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "ga",
+          label: "Gå förbi. Det här är människornas sak.",
+          intent: "Inte bryta Maskeraden för en främling.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Bakom dig hör du skrattet, och sedan ingenting. Lyktorna bakom grinden släcks en efter en. När du går förbi nästa natt har någon skrivit ett namn med krita på stenen bredvid grinden. Du kan inte läsa hebreiska.",
+              effects: [{ type: "legacy", key: "giovanni-2:grinden:gick-forbi" }],
+            },
+          },
+        },
+      ],
+    },
+  },
+});
+
+export const JOCALOS_ERBJUDANDE: Story = nightStory("london66", {
+  id: "jocalos-erbjudande",
+  version: 1,
+  era: "1666",
+  title: "Logen på Drury Lane",
+  teaser: "En biljett till Molière, i en loge du inte har bokat. Avsändaren bär en mask av elfenben.",
+  type: "personal",
+  register: "court",
+  area: "london",
+  place: "strand",
+  themes: [],
+  hours: 0,
+  cooldown: "once",
+  entry: "logen",
+  nodes: {
+    logen: {
+      id: "logen",
+      present: ["Greve Jocalo"],
+      text: "På scenen spelas Den inbillade sjuke, på engelska, dåligt. I logen bredvid din sitter en man i lång svart kappa med vinröda fransar och en slät mask av elfenben, och han skrattar på alla fel ställen. I pausen lutar han sig över räcket. ”Greve Jocalo”, säger han, fast du inte har frågat. ”Följeslagare till en gud som var gammal när er Kain var ung. Jag har ett förslag. Ni vill ha manuskriptet. Jag vill ha något mindre: ett löfte. En tjänst, när jag ber om den, om tvåhundra år eller så. I gengäld ser jag till att ni står närmast när det brinner.”",
+      choices: [
+        {
+          id: "lova",
+          label: "Ta hans hand och ge honom löftet.",
+          intent: "Få ett försprång, och betala senare.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hans hand är torr och sval som en orms buk. ”Tvåhundra år”, säger han. ”Ungefär. Jag hör av mig.” Sedan är han borta, och logen bredvid är tom, och det har den varit hela kvällen enligt vaktmästaren. Den natten drömmer du om öken.",
+              effects: [{ type: "legacy", key: "giovanni-2:lovade-jocalo" }],
+            },
+          },
+        },
+        {
+          id: "vagra",
+          label: "Säg att du inte säljer framtida tjänster till masker.",
+          intent: "Inte stå i skuld till Följeslagarna.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han lutar huvudet åt sidan, och för ett ögonblick syns ögonen bakom slitsarna: gula, med lodräta pupiller. ”Så klokt”, säger han. ”Och så ensamt.” Molière fortsätter. Han ser resten av pjäsen med dig, i tystnad, och skrattar inte en enda gång till.",
+              effects: [{ type: "legacy", key: "giovanni-2:vagrade-jocalo" }],
+            },
+          },
+        },
+        {
+          id: "ange",
+          label: "Lova, och gå sedan direkt till prinsen och berätta att Följeslagarna är i staden.",
+          intent: "Använda honom och förråda honom samma natt.",
+          sin: { level: 9, act: "Gav ett löfte hon tänkte bryta." },
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Prins Mithras lyssnar och skickar två riddare till teatern. Logen är tom. Men någon har lämnat en liten gyllene skarabé på din kudde nästa natt, och du har inte sovit i samma säng sedan dess.",
+              effects: [
+                { type: "legacy", key: "giovanni-2:lovade-jocalo" },
+                { type: "legacy", key: "giovanni-2:forradde-jocalo" },
+                {
+                  type: "affected",
+                  person: "Greve Jocalo",
+                  key: "europa.jocalo",
+                  kind: "skada",
+                  place: "strand",
+                  note: "Greve Jocalo fick ett löfte som bröts samma natt, och prinsens riddare i sin loge.",
+                },
+              ],
+            },
+          },
+        },
+      ],
+    },
+  },
+});
+
 /** Nätterna i del II, i fönstrens ordning. */
 export const EUROPA_NATTER: readonly Story[] = [
+  JOCALOS_ERBJUDANDE,
+  GRINDEN,
+  LARARNA_I_ROM,
   FANGARNA,
   DEN_GAMLE_KUSKEN,
   BOKBINDAREN,

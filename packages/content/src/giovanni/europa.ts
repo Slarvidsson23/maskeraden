@@ -3,6 +3,7 @@
  * (supabase/templates/europa-1666.sql).
  */
 import type { Story } from "../../../rules-engine/src/index.ts";
+import { medErfarenhet } from "./erfarenhet.ts";
 import { EUROPA_NATTER } from "./europa-natter.ts";
 import { KALLELSEN } from "./rom.ts";
 import { SPARET } from "./spaaret.ts";
@@ -12,7 +13,7 @@ import { OVERFARTEN } from "./overfarten.ts";
 import { LONDON } from "./london.ts";
 import { BRANDEN } from "./branden.ts";
 
-export const EUROPA_STORIES: readonly Story[] = [
+export const EUROPA_STORIES: readonly Story[] = medErfarenhet([
   KALLELSEN,
   SPARET,
   VAGEN_TILL_KLOSTRET,
@@ -21,7 +22,7 @@ export const EUROPA_STORIES: readonly Story[] = [
   LONDON,
   BRANDEN,
   ...EUROPA_NATTER,
-];
+]);
 
 export const EUROPA_PLACES: Readonly<
   Record<string, { slug: string; name: string; area: string; where: string }>

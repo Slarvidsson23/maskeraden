@@ -4,6 +4,7 @@
  * skiljer sig i början av bok ett och möts i bryggeriet.
  */
 import type { Story } from "../../../rules-engine/src/index.ts";
+import { medErfarenhet } from "./erfarenhet.ts";
 import { JUSTITIARIEN, KAMMARHERREN } from "./viktoria-camarilla.ts";
 import { RATTSLOTTET, VISKGALLERIET } from "./viktoria-sabbat.ts";
 import { BRYGGERIET } from "./viktoria-bryggeriet.ts";
@@ -14,7 +15,7 @@ import { ALEXANDRIA, KAIRO, STJARNKARTAN, VAGEN_TILL_LUXOR } from "./egypten-vag
 import { ELDHOVET, LASARUS_GRAV } from "./egypten-graven.ts";
 import { VIKTORIA_NATTER } from "./viktoria-natter.ts";
 
-export const VIKTORIANSK_STORIES: readonly Story[] = [
+export const VIKTORIANSK_STORIES: readonly Story[] = medErfarenhet([
   JUSTITIARIEN,
   KAMMARHERREN,
   VISKGALLERIET,
@@ -30,7 +31,7 @@ export const VIKTORIANSK_STORIES: readonly Story[] = [
   ELDHOVET,
   LASARUS_GRAV,
   ...VIKTORIA_NATTER,
-];
+]);
 
 /** Platserna i del III, med samma slug som i mallen (supabase/templates/viktoriansk-1848.sql). */
 export const VIKTORIANSK_PLACES: Readonly<Record<string, { slug: string; name: string; area: string }>> = {

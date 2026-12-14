@@ -10,6 +10,7 @@ import { generationLimits } from "./generation.ts";
 import { hasTrait, traitDice } from "./fortjanat.ts";
 import { chance, chanceLabel, roll, type Roll } from "./dice.ts";
 import type { Denied } from "./result.ts";
+import type { XpReason } from "./xp.ts";
 import { deny } from "./result.ts";
 import type { Rng } from "./rng.ts";
 import type { Attribute, Sheet } from "./sheet.ts";
@@ -350,6 +351,12 @@ export type Effect =
   | { type: "legacy"; key: string }
   /** Delen är slut: rollens arvsnycklar (för delen, eller alla) förseglas så att nästa del kan läsa dem. */
   | { type: "legacy_seal"; part?: 1 | 2 | 3 | 4 }
+  /**
+   * Erfarenhet i Giovannikrönikan (planen 14 december): för en avslutad berättelse, en avslutad del, en insikt, att
+   * stå emot till ett pris eller att be om nåd för andra. Spelservern räknar taket per del (XP_AWARDS i xp.ts) och
+   * ger samma källa bara en gång.
+   */
+  | { type: "xp"; reason: XpReason; source: string; part: 1 | 2 | 3 | 4; note?: string }
   /**
    * Ett föremål med tillstånd och slitage. Utan `give: false` får rollen det; `drop` lämnar det ifrån sig. `wear`
    * lägger till slitage (vid tio är det förstört).
@@ -1664,6 +1671,11 @@ export function resultNotes(
       if (a.applied === 0 && a.amount > 0)
         notes.push(a.type === "blood" ? "Du kan inte ta emot mer blod." : "Din Vilja är redan full.");
       else effects.push({ ...a, amount: a.applied });
+      continue;
+    }
+    // Erfarenhet i krönikan: bara det som faktiskt gavs, med varifrån det kom (planen 14 december).
+    if (a.type === "xp") {
+      if ((a.applied ?? 0) > 0) notes.push(`+${a.applied} erfarenhetspoäng: ${a.note ?? "erfarenhet"}`);
       continue;
     }
     if (a.type === "capital" && a.paid !== undefined) {

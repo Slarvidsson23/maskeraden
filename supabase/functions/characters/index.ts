@@ -386,7 +386,9 @@ async function buyXp(req: Request, b: Record<string, unknown>): Promise<Response
   const [{ data: c }, { data: s }] = await Promise.all([
     db
       .from("character")
-      .select("true_clan, true_generation, temp_generation, kind, disciplines_locked")
+      .select(
+        "true_clan, true_generation, temp_generation, kind, disciplines_locked, chronicle:chronicle_id(era)",
+      )
       .eq("id", characterId)
       .single(),
     db.from("character_sheet").select("*").eq("character_id", characterId).single(),
@@ -402,6 +404,22 @@ async function buyXp(req: Request, b: Record<string, unknown>): Promise<Response
     return problem("DENIED", "Du vet ännu inte vad ditt blod kan. Någon måste visa dig först.", {
       reason: "DISCIPLINES_LOCKED",
     });
+  // Giovannikrönikan (planen 14 december): rollen lär sig när hon vilar, mellan berättelserna, aldrig mitt i en
+  // scen. Något hon saknar helt kräver en lärare i fiktionen (arvsnyckeln larare:<grupp>.<nyckel>).
+  const era = (c.chronicle as unknown as { era: string | null } | null)?.era ?? "nutid";
+  const chronicle = era !== "nutid";
+  let teacher = false;
+  if (chronicle) {
+    const [{ data: running }, { data: legacy }] = await Promise.all([
+      db.from("story_run").select("id").eq("character_id", characterId).eq("status", "active").limit(1),
+      db.rpc("legacy_for", { p_character: characterId }),
+    ]);
+    if ((running ?? []).length > 0)
+      return problem("DENIED", "Du lär dig nytt när du vilar, mellan berättelserna. Inte mitt i en scen.", {
+        reason: "IN_SCENE",
+      });
+    teacher = ((legacy as string[] | null) ?? []).some((k) => k.endsWith(`:larare:${group}.${key}`));
+  }
   const gen = c.true_generation ?? 13;
   const cap = generationLimits(gen).maxTrait;
   let current: number;
@@ -449,13 +467,15 @@ async function buyXp(req: Request, b: Record<string, unknown>): Promise<Response
     });
     learned = met === true;
   }
+  if (chronicle && current === 0 && (group === "abilities" || group === "disciplines")) learned = teacher;
   const p = purchase({
     kind,
     current,
     xpUnspent: s.xp_unspent,
     maxTrait,
     hasLearningRecord: learned,
-    hasTastedDiscipline: false,
+    // I krönikan är läraren den som gav av sitt blod; utan lärare går en främmande disciplin inte att börja på.
+    hasTastedDiscipline: chronicle && teacher,
   });
   if (isDenied(p)) return problem("DENIED", p.reason, { reason: p.code });
   const { data, error } = await db.rpc("buy_trait", {

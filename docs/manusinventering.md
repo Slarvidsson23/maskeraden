@@ -2,7 +2,7 @@
 
 Genererad ur manuset med `pnpm manus`. Ändra inte för hand. En rad per val: handlingen, vem som berörs och vad de själva vill (utkast i packages/content/src/vill.ts), vad rollen riskerar, vilka fakta som sparas, var det syns nästa gång och hur grenen prövas.
 
-216 berättelser, 1592 val. 78 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
+223 berättelser, 1648 val. 81 val prövar samvetet; 0 av dem saknar en följd för den som drabbas.
 
 0 val berör någon vars vilja inte är skriven.
 
@@ -1483,6 +1483,9 @@ Inga.
 | kallardorren | Ta sigillstampen och göm den på dig. | – | – | – | karpaterna.anfallet | borgen, det-sista-dagsljuset, skuggan-av-en-gast | slag |
 | vadjan | Be att de andra gästerna skonas också. | – | – | – | karpaterna.anfallet | borgen, det-sista-dagsljuset, skuggan-av-en-gast | val |
 | vadjan | Säg ingenting mer. | – | – | – | karpaterna.anfallet | borgen, det-sista-dagsljuset, skuggan-av-en-gast | val |
+| genom-vaggen | Gå in och ställ dig emellan. | – | – | – | – | – | val |
+| genom-vaggen | Stanna i dörren och se det till slut. | – | – | – | – | – | val |
+| genom-vaggen | Gå förbi. Du har nog med din egen natt. | – | – | – | – | – | val |
 
 ## I de dödas salar (borgen)
 
@@ -1536,8 +1539,8 @@ Inga.
 | planen | Ta emot budet, men be att få veta vad det betyder att han kommer ensam. | Claudius Giovanni, Lothar, din skapare | Att Cappadocius själ blir hans, och att ingen hinner hejda honom. Att herren Giovanni får det han vill, och att ingen tar hans plats vid herrens sida. Att barnet hen gjorde i panik inte blir ett hot. | – | – | – | slag |
 | bakhallet | Ta dig ut genom elden. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | slag |
 | bakhallet | Ropa Clements namn och påminn honom om Röda lammet. | Roderigo | Att så många som möjligt överlever, och att ingen frågar vem han egentligen tjänar. | – | – | – | slag |
-| klostret | Framför Claudius bud. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | durgas-lager, forsta-hungern, hemma, inkvisitionen, katakomberna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet, roderigo-i-stallet, valet | val |
-| klostret | Varna honom: Claudius kommer inte för att be om förlåtelse. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | durgas-lager, forsta-hungern, hemma, inkvisitionen, katakomberna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet, roderigo-i-stallet, valet | val |
+| klostret | Framför Claudius bud. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | durgas-lager, forsta-hungern, hemma, inkvisitionen, katakomberna, lararna-i-karpaterna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet, roderigo-i-stallet, valet | val |
+| klostret | Varna honom: Claudius kommer inte för att be om förlåtelse. | Japheth, Cappadocius | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.akt2-klostret | durgas-lager, forsta-hungern, hemma, inkvisitionen, katakomberna, lararna-i-karpaterna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet, roderigo-i-stallet, valet | val |
 
 ## Valet (valet)
 
@@ -1583,8 +1586,26 @@ Inga.
 | maelstrommen | Ställ dig mellan Augustus och gnistan. | Cappadocius, Augustus Giovanni | Att få veta vad döden är, också om det kostar honom livet. | – | – | – | slag |
 | maelstrommen | Grip efter en flisa av den gamle medan det finns något kvar. | Cappadocius, Augustus Giovanni | Att få veta vad döden är, också om det kostar honom livet. | Det som tas här kommer aldrig tillbaka till honom. Och någon i strömmen ser vem som tog. Synd 1: Drack av Cappadocius i Maelströmmen. | karpaterna.cappadocius | – | samvete |
 | maelstrommen | Släpp gnistan, och dra Marianna ur strömmen innan den tar henne med. | Marianna, Cappadocius, Augustus Giovanni | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att få veta vad döden är, också om det kostar honom livet. | – | karpaterna.marianna-stromen | – | slag |
-| slutet | Gå ut ur trädgården innan någon frågar var du stod. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.del1-slut | durgas-lager, hemma, inkvisitionen, katakomberna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet | val |
-| slutet | Stanna hos Marianna. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | karpaterna.del1-slut | durgas-lager, hemma, inkvisitionen, katakomberna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet | val |
+| slutet | Gå ut ur trädgården innan någon frågar var du stod. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| slutet | Stanna hos Marianna. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | – | – | val |
+| motet | Säg att han ska sitta i kedjor tills solen har lärt honom ånger. | Hardestadt, Mistress Fanchon, Rafael de Corazón, Claudius Giovanni | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att binda till sig dem som kan bli användbara, och att aldrig behöva be om något. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | karpaterna.del1-slut | durgas-lager, hemma, inkvisitionen, katakomberna, lararna-i-karpaterna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet | val |
+| motet | Säg att familjen ska få honom. Ett förbund behöver vänner, också sådana. | Hardestadt, Mistress Fanchon, Rafael de Corazón, Claudius Giovanni | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att binda till sig dem som kan bli användbara, och att aldrig behöva be om något. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | karpaterna.del1-slut | durgas-lager, hemma, inkvisitionen, katakomberna, lararna-i-karpaterna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet | val |
+| motet | Be om nåd för de andra konspiratörerna. De var tolv. Bara en av dem drack. | Hardestadt, Mistress Fanchon, Rafael de Corazón, Claudius Giovanni | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att binda till sig dem som kan bli användbara, och att aldrig behöva be om något. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att Cappadocius själ blir hans, och att ingen hinner hejda honom. | – | karpaterna.del1-slut | durgas-lager, hemma, inkvisitionen, katakomberna, lararna-i-karpaterna, lothars-jakt, mariannas-tystnad, paul-i-roda-lammet | slag |
+
+## Lärarna (lararna-i-karpaterna)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| lararna | Gå ner till Japheth och be honom lära dig se. | – | – | – | – | – | val |
+| lararna | Rid till de resandes läger och be Durga Syn lära dig djurens språk. | – | – | – | – | – | val |
+| lararna | Möt Lady Dimitra i skogen bakom Lejonet. | – | – | – | – | – | val |
+| lararna | Ingen av dem. Du lär dig själv, eller inte alls. | – | – | – | karpaterna.natt.veckan.lararna-i-karpaterna | – | val |
+| japheth | Fasta med honom i tre nätter. | Japheth | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. | – | karpaterna.natt.veckan.lararna-i-karpaterna | – | val |
+| japheth | Tacka nej. Tre nätter är för mycket nu. | Japheth | Att hans fader inte går i fällan, eller att han själv får ett skäl att förlåta. | – | karpaterna.natt.veckan.lararna-i-karpaterna | – | val |
+| durga | Lova, och blanda ditt blod med hennes. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | karpaterna.natt.veckan.lararna-i-karpaterna | – | val |
+| durga | Säg att du inte lovar något du inte vet att du kan hålla. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | karpaterna.natt.veckan.lararna-i-karpaterna | – | val |
+| dimitra | Drick av hennes handled. | Lady Dimitra | Att springa fri, och att ha någon att springa med som inte är rädd. | – | karpaterna.natt.veckan.lararna-i-karpaterna | – | val |
+| dimitra | Säg nej. Du har druckit nog av konspiratörerna. | Lady Dimitra | Att springa fri, och att ha någon att springa med som inte är rädd. | – | karpaterna.natt.veckan.lararna-i-karpaterna | – | val |
 
 ## Det sista dagsljuset (det-sista-dagsljuset)
 
@@ -1746,7 +1767,7 @@ Inga.
 | fanchon | Tänk nej, och håll tyst om det. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | val |
 | fanchon | Säg högt vad hon just bad dig om. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | slag |
 | fanchon | Lyssna efter det hon inte säger, under det hon säger. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | – | – | slag |
-| camilla | Gå upp i natten. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | europa.kallelsen | bokbindaren, den-gamle-kusken, fangarna, spaaret-i-rom | val |
+| camilla | Gå upp i natten. | Hardestadt, Mästarinnan Fanchon, Josef von Bauren, Rafael de Corazón, Milov Petrenkov, Camilla, Adana de Sforza | Att de fredlösa brinner, och att äran för det blir hans och ingen annans. Att inget som går att använda slösas bort, och att det som används binds till henne. Att Grundarnas förbund håller, och att ingen ser för noga på hur. Att människorna aldrig får veta, så att ingen av Kains barn hamnar på bålet. Att förrädare dör, fort, innan de hinner förråda igen. Att kvällen inte blir tråkig. Att se åt vilket håll de andra lutar innan hon säger något. | – | europa.kallelsen | bokbindaren, den-gamle-kusken, fangarna, grinden, lararna-i-rom, spaaret-i-rom | val |
 
 ## Spåret i Rom (spaaret-i-rom)
 
@@ -1800,8 +1821,8 @@ Inga.
 | bernini-svek | Fly innan det blir ett slagsmål på öppen gata. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | slag |
 | bernini-svek | Dra pistolen och skjut i luften. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | – | – | – | slag |
 | bernini-svek | Döda honom, här och nu. | Bernini | Att bli förvandlad, och att få visa de högfärdiga herrarna att han alltid var värd det. | Synd 4: Dödade Bernini vid Giovannis lager. | europa.bernini | – | samvete |
-| avresan | Följ Marios karta. | – | – | – | europa.akt1-slut | bokbindaren, den-gamle-kusken, fangarna, hospitset, vagen-till-klostret | val |
-| avresan | Res den väg du själv väljer. | – | – | – | europa.akt1-slut | bokbindaren, den-gamle-kusken, fangarna, hospitset, vagen-till-klostret | val |
+| avresan | Följ Marios karta. | – | – | – | europa.akt1-slut | bokbindaren, den-gamle-kusken, fangarna, grinden, hospitset, lararna-i-rom, vagen-till-klostret | val |
+| avresan | Res den väg du själv väljer. | – | – | – | europa.akt1-slut | bokbindaren, den-gamle-kusken, fangarna, grinden, hospitset, lararna-i-rom, vagen-till-klostret | val |
 
 ## Vägen till Svarta klostret (vagen-till-klostret)
 
@@ -1953,7 +1974,7 @@ Inga.
 | vagkanten | Undersök brottet på axlarna. | – | – | – | – | – | slag |
 | vagkanten | Ta medaljongen och diktboken. | – | – | – | – | – | val |
 | vagkanten | Lägg handen på vagnsdörren och se vem som rörde den. | – | – | – | – | – | val |
-| londonvagen | Rid till värdshuset Rosewood vid Piazza. | – | – | – | europa.akt3-london | london-1666, pestgroparna | val |
+| londonvagen | Rid till värdshuset Rosewood vid Piazza. | – | – | – | europa.akt3-london | jocalos-erbjudande, london-1666, pestgroparna | val |
 
 ## London (london-1666)
 
@@ -1979,7 +2000,7 @@ Inga.
 | staden | Leta upp Rose. | – | – | – | europa.l-sang | – | val |
 | staden | Försök knäcka chiffret i Mallottes papper. | – | – | – | europa.l-chiffer | – | val |
 | staden | Svara på prinsens bud: Valerius är försvunnen. | – | – | – | europa.l-valerius | – | val |
-| staden | Gå till Justitiarien med det du vet. | – | – | – | europa.akt3-finalen | branden, pestgroparna | val |
+| staden | Gå till Justitiarien med det du vet. | – | – | – | europa.akt3-finalen | branden, jocalos-erbjudande, pestgroparna | val |
 | elysium | Berätta allt: Grundarna, Rom, klostret, Ambrogino. | Violetta, Geoffrey Leigh | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. | – | – | – | val |
 | elysium | Säg så lite som möjligt. | Violetta, Geoffrey Leigh | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. | – | – | – | val |
 | elysium | Ge henne Vances medaljong och diktbok. | Violetta, Geoffrey Leigh | Att Camarillan står, och att hennes egen sak går vidare utan att någon ser den. En rak jakt, Violetta och vildmarken. | – | – | – | val |
@@ -2040,6 +2061,37 @@ Inga.
 | slutet | Lova henne vänskap. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
 | slutet | Säg att ni går var för sig, men inte mot varandra. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
 | slutet | Kräv att få veta allt hon vet. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | europa.del2-slut | – | val |
+
+## Logen på Drury Lane (jocalos-erbjudande)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| logen | Ta hans hand och ge honom löftet. | Greve Jocalo | Skrifterna, eller den som håller dem. | – | europa.natt.london.jocalos-erbjudande | – | val |
+| logen | Säg att du inte säljer framtida tjänster till masker. | Greve Jocalo | Skrifterna, eller den som håller dem. | – | europa.natt.london.jocalos-erbjudande | – | val |
+| logen | Lova, och gå sedan direkt till prinsen och berätta att Följeslagarna är i staden. | Greve Jocalo | Skrifterna, eller den som håller dem. | Synd 9: Gav ett löfte hon tänkte bryta. | europa.jocalo, europa.natt.london.jocalos-erbjudande | – | samvete |
+
+## Grinden efter utgångsförbudet (grinden)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| grinden | Gå fram och säg åt gardisterna att sluta. | Samuel Corcos | Att komma hem till sin familj innan gardet tröttnar på att leka. | – | europa.corcos, europa.natt.rom.grinden | – | slag |
+| grinden | Vänta tills de går, och följ efter den som lossade på byxorna. | Gardisten vid grinden, Samuel Corcos | Att ha roligt på någon annans bekostnad en natt till, utan följder. Att komma hem till sin familj innan gardet tröttnar på att leka. | Synd 6: Drack en gardist till medvetslöshet som straff. | europa.gardisten, europa.natt.rom.grinden | – | samvete |
+| grinden | Gå förbi. Det här är människornas sak. | Samuel Corcos | Att komma hem till sin familj innan gardet tröttnar på att leka. | – | europa.natt.rom.grinden | – | val |
+
+## Lärarna i Rom (lararna-i-rom)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| lararna | Gå till Mistress Fanchon och be om hennes konst. | – | – | – | – | – | val |
+| lararna | Gå till Adonijah i judiska kvarteret efter utgångsförbudet. | – | – | – | – | – | val |
+| lararna | Gå ner i katakomberna under Trastevere och leta upp Ugo. | – | – | – | – | – | val |
+| lararna | Ingen av dem. Du lär dig själv, eller inte alls. | – | – | – | europa.natt.rom.lararna-i-rom | – | val |
+| fanchon | Drick den första klunken. | Mistress Fanchon | Att binda till sig dem som kan bli användbara, och att aldrig behöva be om något. | – | europa.natt.rom.lararna-i-rom | – | val |
+| fanchon | Säg nej. Du minns varför du sa nej 1444. | Mistress Fanchon | Att binda till sig dem som kan bli användbara, och att aldrig behöva be om något. | – | europa.natt.rom.lararna-i-rom | – | val |
+| adonijah | Lova honom det. | Adonijah ben Reuven | Att golemen blir klar innan den behövs, och att de dödas barn hjälper till mot ormen. | – | europa.natt.rom.lararna-i-rom | – | val |
+| adonijah | Säg att du inte kan lova något som kanske aldrig går att hålla. | Adonijah ben Reuven | Att golemen blir klar innan den behövs, och att de dödas barn hjälper till mot ormen. | – | europa.natt.rom.lararna-i-rom | – | val |
+| ugo | Säg ja, och ta hand om gardisten. | Gardisten Matteo, Ugo | Att få sin lön och sin pension, och att ingen frågar vad han har sett i katakomberna. Att påvens garde aldrig hittar honom, och att någon annan gör det smutsiga arbetet. | Synd 6: Tystade en gardist åt en Nosferatu för att få lära sig. | europa.matteo, europa.natt.rom.lararna-i-rom | – | samvete |
+| ugo | Säg att du inte tar liv på beställning. | Ugo | Att påvens garde aldrig hittar honom, och att någon annan gör det smutsiga arbetet. | – | europa.natt.rom.lararna-i-rom | – | val |
 
 ## Fångarna (fangarna)
 
@@ -2128,8 +2180,8 @@ Inga.
 | kyrkan | Gå in tyst och läs det som ligger i sakristian. | Fader Coughlin | Att få sova, och att hans företrädare får vila i det goda namn han förtjänar. | – | viktoria.nottingham | anfallet | slag |
 | kyrkogarden | Följ vargen genom gatorna. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | En varg i London om kvällen syns. Det gör den som jagar den också. | – | – | slag |
 | kyrkogarden | Stå kvar. Den kommer tillbaka om den vill något. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | – | – | – | val |
-| alice | Be henne följa med och berätta det för Valerius. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | – | viktoria.spar | bikten-i-sacred-heart, bryggeriet, claudius-aterkomst, en-fest-for-spoken, pjasen, rattslottet, skuggriket | val |
-| alice | Tacka henne, och gå själv till Southwark. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | – | viktoria.spar | bikten-i-sacred-heart, bryggeriet, claudius-aterkomst, en-fest-for-spoken, pjasen, rattslottet, skuggriket | val |
+| alice | Be henne följa med och berätta det för Valerius. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | – | viktoria.spar | bikten-i-sacred-heart, bryggeriet, claudius-aterkomst, en-fest-for-spoken, lararna-i-london, pjasen, rattslottet, skuggriket | val |
+| alice | Tacka henne, och gå själv till Southwark. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | – | viktoria.spar | bikten-i-sacred-heart, bryggeriet, claudius-aterkomst, en-fest-for-spoken, lararna-i-london, pjasen, rattslottet, skuggriket | val |
 
 ## Viskgalleriet (viskgalleriet)
 
@@ -2161,8 +2213,8 @@ Inga.
 | vinden | Övertyga honom om att du är med honom. | Doktor Streck, Marron | Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. En publik som skrattar, och en pjäs som ingen glömmer. | – | viktoria.streck-litar | – | slag |
 | vinden | Säg att Lady Astor vill att han stoppar anfallet. | Doktor Streck, Marron | Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. En publik som skrattar, och en pjäs som ingen glömmer. | – | – | – | val |
 | vinden | Gå på honom här och nu. | Doktor Streck, Marron | Att de unga lämnar sina äldste, och att han inte är där när räkningen kommer. En publik som skrattar, och en pjäs som ingen glömmer. | Milanokoden förbjuder att spilla Sabbats blod. Den du skyddar den åt bryter du den själv. | – | – | val |
-| gillespi | Gå in och låt honom se vad du har blivit. | Gillespi | Att Ambrogino lämnar London, och att hans egna affärer överlever det. | – | viktoria.spar, viktoria.vet-om-kryptan | bikten-i-sacred-heart, bryggeriet, claudius-aterkomst, en-fest-for-spoken, festen, kammarherren, pjasen, skuggriket | slag |
-| gillespi | Erbjud honom att du låter honom vara, om han talar. | Gillespi | Att Ambrogino lämnar London, och att hans egna affärer överlever det. | – | viktoria.spar, viktoria.vet-om-kryptan, viktoria.gillespi-lofte | bikten-i-sacred-heart, bryggeriet, claudius-aterkomst, en-fest-for-spoken, festen, kammarherren, pjasen, skuggriket | val |
+| gillespi | Gå in och låt honom se vad du har blivit. | Gillespi | Att Ambrogino lämnar London, och att hans egna affärer överlever det. | – | viktoria.spar, viktoria.vet-om-kryptan | bikten-i-sacred-heart, bryggeriet, claudius-aterkomst, en-fest-for-spoken, festen, kammarherren, lararna-i-london, pjasen, skuggriket | slag |
+| gillespi | Erbjud honom att du låter honom vara, om han talar. | Gillespi | Att Ambrogino lämnar London, och att hans egna affärer överlever det. | – | viktoria.spar, viktoria.vet-om-kryptan, viktoria.gillespi-lofte | bikten-i-sacred-heart, bryggeriet, claudius-aterkomst, en-fest-for-spoken, festen, kammarherren, lararna-i-london, pjasen, skuggriket | val |
 
 ## Bryggeriet (bryggeriet)
 
@@ -2242,8 +2294,8 @@ Inga.
 | brevet | Ta brevet, och lämna graven som den är. | – | – | – | – | – | val |
 | brevet | Skriv av det och lägg tillbaka originalet. | – | – | – | – | – | val |
 | durga | Låt henne läsa. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | – | – | val |
-| durga | Avböj. Ditt öde är ditt eget. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | viktoria.bok1 | bikten-i-sacred-heart, claudius-aterkomst, en-fest-for-spoken, pjasen, skuggriket, stjarnkartan | val |
-| synen | Vakna. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | viktoria.bok1 | bikten-i-sacred-heart, claudius-aterkomst, en-fest-for-spoken, pjasen, skuggriket, stjarnkartan | val |
+| durga | Avböj. Ditt öde är ditt eget. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | viktoria.bok1 | bikten-i-sacred-heart, claudius-aterkomst, en-fest-for-spoken, lararna-i-london, pjasen, skuggriket, stjarnkartan | val |
+| synen | Vakna. | Durga Syn | Att de tretton får spela den roll hon har sett i blodet, vad den än är. | – | viktoria.bok1 | bikten-i-sacred-heart, claudius-aterkomst, en-fest-for-spoken, lararna-i-london, pjasen, skuggriket, stjarnkartan | val |
 
 ## Stjärnkartan (stjarnkartan)
 
@@ -2357,6 +2409,21 @@ Inga.
 | blodet | Möt Rossellini i trappan. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | den-hangde-mannen, impetigo, lilims-natt | slag |
 | blodet | Lämna blodet där det står, och gå. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | viktoria.del3-slut | den-hangde-mannen, impetigo, lilims-natt | val |
 
+## Lärarna i London (lararna-i-london)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| lararna | Låt Victoria Ash bjuda dig på te. | – | – | – | – | – | val |
+| lararna | Följ Alice Seymour ner till hamnen en natt. | – | – | – | – | – | val |
+| lararna | Besök Monsieur Pachard i hans bibliotek. | – | – | – | – | – | val |
+| lararna | Ingen av dem. Du lär dig själv, eller inte alls. | – | – | – | viktoria.natt.london.lararna-i-london | – | val |
+| victoria | Ge henne kyssen. | Victoria Ash | Att bli tagen på allvar, och att slippa se sin döde älskare i varje fönster. | – | viktoria.natt.london.lararna-i-london | – | val |
+| victoria | Säg att du inte ger bort kyssar. | Victoria Ash | Att bli tagen på allvar, och att slippa se sin döde älskare i varje fönster. | – | viktoria.natt.london.lararna-i-london | – | val |
+| alice | Spring med henne. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | – | viktoria.natt.london.lararna-i-london | – | val |
+| alice | Säg att du inte springer över tak längre. | Alice Seymour | Att se greve Dunlop falla, och att ha lite roligt medan det händer. | – | viktoria.natt.london.lararna-i-london | – | val |
+| pachard | Berätta allt om middagen och trädgården. | Monsieur Pachard | Att Tremere slipper be Ventrue om något, och att få läsa Sargonfragmentet. | – | viktoria.natt.london.lararna-i-london | – | val |
+| pachard | Säg att den natten är din. | Monsieur Pachard | Att Tremere slipper be Ventrue om något, och att få läsa Sargonfragmentet. | – | viktoria.natt.london.lararna-i-london | – | val |
+
 ## Tvåhundra år (tvahundra-ar)
 
 | Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
@@ -2460,15 +2527,15 @@ Inga.
 | kyrkan | Stå kvar i skuggan och se vad blodet gör med dem som dricker. | Andreas Giovanni, Stephano Giovanni, Hank Rothenstein, Nora Ferraro | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. | – | boston.nora-ghoul | banken, hamnen, kyrkan, rattegangen, roda-mattan | slag |
 | kyrkan | Gå upp på körläktaren och tala med anden i den gamla hatten. | Andreas Giovanni, Stephano Giovanni, Hank Rothenstein, Nora Ferraro | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. | – | boston.nora-ghoul, boston.reginald | banken, genevra, hamnen, kyrkan, rattegangen, roda-mattan | val |
 | kyrkan | Se kalken som en sak, och vad som är i den. | Andreas Giovanni, Stephano Giovanni, Hank Rothenstein, Nora Ferraro | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans. | – | – | – | slag |
-| trappan | Säg att Nora är din, och att löftet från 1528 gäller henne också. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.nora-ansprak | de-tre-dryckerna, kretsen, roda-mattan | val |
+| trappan | Säg att Nora är din, och att löftet från 1528 gäller henne också. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.nora-ansprak | de-tre-dryckerna, kretsen, lararna-i-boston, roda-mattan | val |
 | trappan | Fråga vad han vill ha för att lämna henne i fred. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | – | – | val |
-| trappan | Påminn honom om vad löftet från 1528 faktiskt säger. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.lofte-1528-nora | de-tre-dryckerna, kretsen, roda-mattan | slag |
-| trappan | Säg ingenting om henne. Fråga om Marianna. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.vet-om-marianna | de-tre-dryckerna, kretsen, roda-mattan | slag |
-| villkoren | Säg ja till avtalet, som han har sagt det. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.massan, boston.avtal-andreas | de-tre-dryckerna, kretsen, roda-mattan, trettio-ar | val |
-| villkoren | Säg ja, men bara om Nora själv får be dig om hjälp utan att avtalet bryts. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.massan, boston.avtal-andreas, boston.avtal-klausul, boston.andreas-vet-om-telefonen | de-tre-dryckerna, kretsen, roda-mattan, trettio-ar | slag |
-| villkoren | Säg nej. Fråga honom i stället vart han tror att hon vill gå. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.massan, boston.avtal-nekat | de-tre-dryckerna, kretsen, roda-mattan | val |
-| villkoren-utan | Ta avtalet som det är. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.avtal-andreas | de-tre-dryckerna, kretsen, roda-mattan, trettio-ar | val |
-| villkoren-utan | Säg nej. Hon ska inte köpas av någon av er. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.avtal-nekat | de-tre-dryckerna, kretsen, roda-mattan | val |
+| trappan | Påminn honom om vad löftet från 1528 faktiskt säger. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.lofte-1528-nora | de-tre-dryckerna, kretsen, lararna-i-boston, roda-mattan | slag |
+| trappan | Säg ingenting om henne. Fråga om Marianna. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.vet-om-marianna | de-tre-dryckerna, kretsen, lararna-i-boston, roda-mattan | slag |
+| villkoren | Säg ja till avtalet, som han har sagt det. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.massan, boston.avtal-andreas | de-tre-dryckerna, kretsen, lararna-i-boston, roda-mattan, trettio-ar | val |
+| villkoren | Säg ja, men bara om Nora själv får be dig om hjälp utan att avtalet bryts. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.massan, boston.avtal-andreas, boston.avtal-klausul, boston.andreas-vet-om-telefonen | de-tre-dryckerna, kretsen, lararna-i-boston, roda-mattan, trettio-ar | slag |
+| villkoren | Säg nej. Fråga honom i stället vart han tror att hon vill gå. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.massan, boston.avtal-nekat | de-tre-dryckerna, kretsen, lararna-i-boston, roda-mattan | val |
+| villkoren-utan | Ta avtalet som det är. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.avtal-andreas | de-tre-dryckerna, kretsen, lararna-i-boston, roda-mattan, trettio-ar | val |
+| villkoren-utan | Säg nej. Hon ska inte köpas av någon av er. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.massan, boston.avtal-nekat | de-tre-dryckerna, kretsen, lararna-i-boston, roda-mattan | val |
 
 ## Röda mattan (roda-mattan)
 
@@ -2493,10 +2560,10 @@ Inga.
 | natten | Låt det ske. Det är prinsens strid, och dagen hör inte till dig. | Francis Milliner, Peter Solomon | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att bli något större än sin far, och att herrarna på Beacon Hill håller vad de lovade. | – | boston.motet-sker | – | val |
 | natten | Sök upp en av familjens nya tjänare och säg åt honom att sova över mötet. | Francis Milliner, Peter Solomon | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att bli något större än sin far, och att herrarna på Beacon Hill håller vad de lovade. | – | – | – | slag |
 | natten | Hitta Nora i natt, innan hon tar på sig kappan och går till banken. | Francis Milliner, Peter Solomon | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att bli något större än sin far, och att herrarna på Beacon Hill håller vad de lovade. | {om:boston.avtal-andreas/Det bryter avtalet med Andreas./} | boston.nora-stannade-hemma, boston.avtal-brutet, boston.nora-gick-till-banken | trettio-ar | slag |
-| kvallen | Gå dit, och se vad familjen gör med sina tjänare. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.akt1, boston.banken | agnes, de-tre-dryckerna, kretsen, trettio-ar | val |
-| kvallen | Gå till Nora i stället, medan Andreas är upptagen. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | {om:boston.avtal-andreas/Det bryter avtalet med Andreas./} | boston.avtal-brutet, boston.akt1, boston.banken, boston.nora-band-brutet | agnes, de-tre-dryckerna, kretsen, rattegangen, trettio-ar | slag |
-| kvallen | Gå till King Solomon och berätta vad som hände hans son. | Charles Solomon, Andreas Giovanni, Hank Rothenstein | Att behålla sin klubb och sin son, och att ingen italienare tar det han har byggt. Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.akt1, boston.banken, boston.king-sanningen | agnes, de-tre-dryckerna, kretsen, trettio-ar | val |
-| kvallen | Res bort från Boston ett tag, och låt staden glömma ditt ansikte. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.akt1, boston.banken | agnes, de-tre-dryckerna, kretsen, trettio-ar | val |
+| kvallen | Gå dit, och se vad familjen gör med sina tjänare. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.akt1, boston.banken | agnes, de-tre-dryckerna, kretsen, lararna-i-boston, trettio-ar | val |
+| kvallen | Gå till Nora i stället, medan Andreas är upptagen. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | {om:boston.avtal-andreas/Det bryter avtalet med Andreas./} | boston.avtal-brutet, boston.akt1, boston.banken, boston.nora-band-brutet | agnes, de-tre-dryckerna, kretsen, lararna-i-boston, rattegangen, trettio-ar | slag |
+| kvallen | Gå till King Solomon och berätta vad som hände hans son. | Charles Solomon, Andreas Giovanni, Hank Rothenstein | Att behålla sin klubb och sin son, och att ingen italienare tar det han har byggt. Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.akt1, boston.banken, boston.king-sanningen | agnes, de-tre-dryckerna, kretsen, lararna-i-boston, trettio-ar | val |
+| kvallen | Res bort från Boston ett tag, och låt staden glömma ditt ansikte. | Andreas Giovanni, Hank Rothenstein | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.akt1, boston.banken | agnes, de-tre-dryckerna, kretsen, lararna-i-boston, trettio-ar | val |
 
 ## Trettio år (trettio-ar)
 
@@ -2560,10 +2627,10 @@ Inga.
 | kyrkan | Tala med henne i mörkret, och be henne gå medan hon kan. | Andreas Giovanni, Stephano Giovanni, Marianna, William Halbert | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att döma familjen Giovanni, vad det än kostar honom. | – | boston.mariannas-ritual | – | slag |
 | kyrkan | Gå till de levande vid dopfunten och få ut dem genom sakristian. | Familjens tjänare, Andreas Giovanni, Stephano Giovanni, Marianna, William Halbert | Att komma levande ur kyrkan, och att någon säger dem vad de är skyldiga och till vem. Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att döma familjen Giovanni, vad det än kostar honom. | – | boston.fick-ut-de-levande, boston.tjanarna-1972 | – | slag |
 | kyrkan | Var mellan Andreas och Marianna innan han hinner skjuta. | Andreas Giovanni, Stephano Giovanni, Marianna, William Halbert | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. Att familjen i Boston blir hans, med respekt från dem som står under honom. Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. Att döma familjen Giovanni, vad det än kostar honom. | – | – | – | slag |
-| kyssen | Bär Nora till Marianna. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3, boston.nora-mariannas-barn | den-gamla-i-north-end, forhoret-1972, genevra, kulten, ladorna-i-hamnen, reginalds-skugga | val |
-| kyssen | Håll hennes hand tills det är över. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3, boston.holl-mariannas-hand | den-gamla-i-north-end, forhoret-1972, genevra, ladorna-i-hamnen, reginalds-skugga | val |
-| kyssen | Fråga henne vad hon vet om Cappadocius, medan hon kan svara. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3, boston.mariannas-ritual | den-gamla-i-north-end, forhoret-1972, genevra, ladorna-i-hamnen, reginalds-skugga | slag |
-| kyssen | Vänd dig bort och vänta på gryningen vid väggen. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3 | den-gamla-i-north-end, forhoret-1972, genevra, ladorna-i-hamnen, reginalds-skugga | val |
+| kyssen | Bär Nora till Marianna. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3, boston.nora-mariannas-barn | den-gamla-i-north-end, forhoret-1972, genevra, genevras-portfolj, kulten, ladorna-i-hamnen, reginalds-skugga | val |
+| kyssen | Håll hennes hand tills det är över. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3, boston.holl-mariannas-hand | den-gamla-i-north-end, forhoret-1972, genevra, genevras-portfolj, ladorna-i-hamnen, reginalds-skugga | val |
+| kyssen | Fråga henne vad hon vet om Cappadocius, medan hon kan svara. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3, boston.mariannas-ritual | den-gamla-i-north-end, forhoret-1972, genevra, genevras-portfolj, ladorna-i-hamnen, reginalds-skugga | slag |
+| kyssen | Vänd dig bort och vänta på gryningen vid väggen. | Marianna | Att aldrig mer sitta vid ett bord där hon är maten, och att få veta vad hon är nu. | – | boston.akt3 | den-gamla-i-north-end, forhoret-1972, genevra, genevras-portfolj, ladorna-i-hamnen, reginalds-skugga | val |
 
 ## Mordet på Genevra (genevra)
 
@@ -2575,12 +2642,12 @@ Inga.
 | aren | Låt familjen sköta sina egna döda. | Genevra | Att sälja det hon vet dyrt, och överleva familjen en gång till. | – | boston.mord-rykte | – | val |
 | aren | Rör vid stolen där hon satt, och se vad den minns. | Genevra | Att sälja det hon vet dyrt, och överleva familjen en gång till. | – | – | – | slag |
 | aren | Gå till hotellet och leta efter det hon ville sälja. | Genevra | Att sälja det hon vet dyrt, och överleva familjen en gång till. | – | – | – | val |
-| sanningen | Berätta för Mariannas sista barn vem det var. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.berattade-om-milliner | den-gamla-i-north-end, kulten | val |
-| sanningen | Gå till Francis Milliner och lägg fram det du kan visa. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.milliner-i-handen | den-gamla-i-north-end, kulten | slag |
-| sanningen | Låt Milliner förstå att du vet det Effie vet. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.milliner-i-handen, boston.effie-utsatt | den-gamla-i-north-end, kulten | slag |
-| sanningen | Berätta för Milliner vad du misstänker, och se hur han tar det. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.mord-belagt, boston.milliner-vaksam | den-gamla-i-north-end, kulten | slag |
-| sanningen | Ge hemligheten till prinsen på Beacon Hill. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.prinsen-vet-om-mordet | den-gamla-i-north-end, kulten | val |
-| sanningen | Behåll den för dig själv. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra | den-gamla-i-north-end, kulten | val |
+| sanningen | Berätta för Mariannas sista barn vem det var. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.berattade-om-milliner | den-gamla-i-north-end, genevras-portfolj, kulten | val |
+| sanningen | Gå till Francis Milliner och lägg fram det du kan visa. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.milliner-i-handen | den-gamla-i-north-end, genevras-portfolj, kulten | slag |
+| sanningen | Låt Milliner förstå att du vet det Effie vet. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.milliner-i-handen, boston.effie-utsatt | den-gamla-i-north-end, genevras-portfolj, kulten | slag |
+| sanningen | Berätta för Milliner vad du misstänker, och se hur han tar det. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.mord-belagt, boston.milliner-vaksam | den-gamla-i-north-end, genevras-portfolj, kulten | slag |
+| sanningen | Ge hemligheten till prinsen på Beacon Hill. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra, boston.prinsen-vet-om-mordet | den-gamla-i-north-end, genevras-portfolj, kulten | val |
+| sanningen | Behåll den för dig själv. | Francis Milliner, Stephano Giovanni | Pengar, och att Kennedys aldrig får det som borde ha varit hans. Att familjen i Boston blir hans, med respekt från dem som står under honom. | – | boston.genevra | den-gamla-i-north-end, genevras-portfolj, kulten | val |
 
 ## Den nya sjukan (kulten)
 
@@ -2615,12 +2682,36 @@ Inga.
 | ritualen | Låt Mariannas barn vara fjättran. Det är hennes ritual, och hennes blod. | Cappadocius, Danny Russo | Att få veta vad döden är, också om det kostar honom livet. Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.cappadocius-vilar, boston.barnet-bar-fjattran | – | val |
 | ritualen | Låt en av de andra gamla vara fjättran. | Cappadocius, Danny Russo | Att få veta vad döden är, också om det kostar honom livet. Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.cappadocius-vilar, boston.en-gammal-dog | – | val |
 | ritualen | Låt anden som ger fjättran ta den själv, om den vill. | Cappadocius, Danny Russo | Att få veta vad döden är, också om det kostar honom livet. Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.cappadocius-vilar, boston.fjattran-sargad | – | slag |
-| slutet | Stanna i Boston, och håll ett öga på familjen. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | den-gamla-i-north-end, ladorna-i-hamnen | val |
-| slutet | Lägg dig i jorden, och låt seklet gå utan dig. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | den-gamla-i-north-end, ladorna-i-hamnen | val |
-| slutet | Gå till familjen, och föreslå att fem hundra år av krig får ta slut. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | den-gamla-i-north-end, ladorna-i-hamnen | slag |
-| slutet | Låt Mariannas barn föra dig till familjen, och tala för er båda. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | den-gamla-i-north-end, ladorna-i-hamnen | slag |
-| slutet | {om:giovanni-1:del-i-slut/Res till Karpaterna, där det började./Res till Karpaterna, där de andra säger att det började.} | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | den-gamla-i-north-end, ladorna-i-hamnen | val |
+| slutet | Stanna i Boston, och håll ett öga på familjen. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | den-gamla-i-north-end, genevras-portfolj, ladorna-i-hamnen | val |
+| slutet | Lägg dig i jorden, och låt seklet gå utan dig. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | den-gamla-i-north-end, genevras-portfolj, ladorna-i-hamnen | val |
+| slutet | Gå till familjen, och föreslå att fem hundra år av krig får ta slut. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | den-gamla-i-north-end, genevras-portfolj, ladorna-i-hamnen | slag |
+| slutet | Låt Mariannas barn föra dig till familjen, och tala för er båda. | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | den-gamla-i-north-end, genevras-portfolj, ladorna-i-hamnen | slag |
+| slutet | {om:giovanni-1:del-i-slut/Res till Karpaterna, där det började./Res till Karpaterna, där de andra säger att det började.} | Danny Russo | Att förstå vad Marianna gav honom, och att familjen slutar se på honom som en kniv. | – | boston.del4-slut | den-gamla-i-north-end, genevras-portfolj, ladorna-i-hamnen | val |
 | bordet | Stäng boken. | – | – | – | – | – | val |
+
+## Genevras portfölj (genevras-portfolj)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| portfoljen | Lägg brevet på Quentin Kings bord på Beacon Hill. | – | – | – | boston.natt.1999.genevras-portfolj | – | val |
+| portfoljen | Gå till Andreas Giovanni och visa honom att du har den. | – | – | – | boston.natt.1999.genevras-portfolj | – | val |
+| portfoljen | Lägg Rosas fotografi bredvid brevet, och se vad de säger tillsammans. | – | – | – | boston.natt.1999.genevras-portfolj | – | val |
+| portfoljen | Bränn alltihop. Hon har fått nog av att användas. | – | – | – | boston.natt.1999.genevras-portfolj | – | val |
+
+## Lärarna i Boston (lararna-i-boston)
+
+| Nod | Handling | Berörd | Vill | Risk | Sparas | Syns nästa gång | Prövas |
+|---|---|---|---|---|---|---|---|
+| lararna | Gå till Andreas Giovanni och be honom lära dig de dödas konst. | – | – | – | – | – | val |
+| lararna | Bjud Hank Rothenstein på middag han inte kan äta. | – | – | – | – | – | val |
+| lararna | Leta upp Effie Feng i Chinatown. | – | – | – | – | – | val |
+| lararna | Ingen av dem. Du lär dig själv, eller inte alls. | – | – | – | boston.natt.1929.lararna-i-boston | – | val |
+| andreas | Ta emot hans undervisning. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.natt.1929.lararna-i-boston | – | val |
+| andreas | Säg att du inte vill bli en av dem, inte ens lite. | Andreas Giovanni | Att förstå vad som blir kvar av en människa när blodet har tagit allt, och att aldrig själv bli rädd. | – | boston.natt.1929.lararna-i-boston | – | val |
+| hank | Lova honom det. | Hank Rothenstein | Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.natt.1929.lararna-i-boston | – | val |
+| hank | Säg att du inte säljer det du vet. | Hank Rothenstein | Att kunna skaffa allt åt alla och slippa förvandlingen, och att någon är vänlig mot honom ibland. | – | boston.natt.1929.lararna-i-boston | – | val |
+| effie | Lova att stå mellan henne och dem. | Effie Feng | Att ingen av hennes egna hittar henne, och att den nya staden står i skuld till henne. | – | boston.natt.1929.lararna-i-boston | – | val |
+| effie | Säg att du inte kan lova att slåss mot någon du inte känner. | Effie Feng | Att ingen av hennes egna hittar henne, och att den nya staden står i skuld till henne. | – | boston.natt.1929.lararna-i-boston | – | val |
 
 ## De tre dryckerna (de-tre-dryckerna)
 

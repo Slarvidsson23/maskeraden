@@ -178,7 +178,7 @@ export const NIGHT_WINDOWS: Readonly<Record<string, NightWindow>> = {
     title: "London efter pesten",
     intro: "Staden har begravt var sjätte invånare på ett år. Den som går om nätterna här går bland de döda.",
     prefix: "europa.natt.london.",
-    nights: 1,
+    nights: 2,
     open: [
       { type: "flag", key: "europa.akt3-london" },
       { type: "flag", key: "europa.akt3-finalen", value: false },

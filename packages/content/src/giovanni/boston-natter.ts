@@ -683,8 +683,254 @@ export const LADORNA_I_HAMNEN: Story = nightStory("boston99", {
   },
 });
 
+export const LARARNA_I_BOSTON: Story = nightStory("boston29", {
+  id: "lararna-i-boston",
+  version: 1,
+  era: "1929",
+  title: "Lärarna i Boston",
+  teaser: "Boston har lärare för den som vågar fråga, och de flesta av dem är farliga.",
+  type: "lore",
+  register: "private",
+  area: "boston",
+  place: "north-end",
+  themes: [],
+  hours: 0,
+  cooldown: "once",
+  entry: "lararna",
+  nodes: {
+    lararna: {
+      id: "lararna",
+      text: "Boston 1929 har tre som kan lära dig något du inte redan kan, efter femhundra år. Andreas Giovanni, familjens capo, som vet allt om de döda. Hank Rothenstein, som kan skaffa vad som helst och förklara hur pengar fungerar i ett land där alla ljuger. Och Effie Feng i Chinatown, som har gömt sig för sina egna i trettio år och vet hur man inte syns.",
+      choices: [
+        {
+          id: "andreas",
+          label: "Gå till Andreas Giovanni och be honom lära dig de dödas konst.",
+          intent: "Lära dig Necromancy av fienden.",
+          outcomes: { auto: { next: "andreas" } },
+        },
+        {
+          id: "hank",
+          label: "Bjud Hank Rothenstein på middag han inte kan äta.",
+          intent: "Lära dig gatans och pengarnas språk, Streetwise och Finance.",
+          outcomes: { auto: { next: "hank" } },
+        },
+        {
+          id: "effie",
+          label: "Leta upp Effie Feng i Chinatown.",
+          intent: "Lära dig Obfuscate av den som har gömt sig längst.",
+          outcomes: { auto: { next: "effie" } },
+        },
+        {
+          id: "ingen",
+          label: "Ingen av dem. Du lär dig själv, eller inte alls.",
+          intent: "Inte stå i skuld till någon.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du lär dig Boston på egen hand, gata för gata. Det kostar dig ingenting utom tid, och tid har du.",
+              effects: [{ type: "legacy", key: "giovanni-4:larde-sig-sjalv" }],
+            },
+          },
+        },
+      ],
+    },
+    andreas: {
+      id: "andreas",
+      present: ["Andreas Giovanni"],
+      text: "Han tar emot dig i sin kyrka med händerna knäppta, som en präst. ”Du har jagat oss i femhundra år”, säger han. ”Och nu vill du lära dig det vi kan. Det är vackert. Jag gör det. Men du ska veta vad det kostar: varje gång du använder det, ser en av mina förfäder genom dina ögon. Och familjen kommer att veta var du är.”",
+      choices: [
+        {
+          id: "ja",
+          label: "Ta emot hans undervisning.",
+          intent: "Bli farligare för dem genom att bli lik dem.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han lär dig hur man kallar på en skugga, och hur man håller den. Första gången du gör det ser du en gammal man i ögonvrån, med Augustus ansikte, som ler. Han kommer att vara där varje gång.",
+              effects: [
+                { type: "legacy", key: "giovanni-4:larare:disciplines.necromancy" },
+                { type: "legacy", key: "giovanni-4:larare:andreas" },
+                { type: "legacy", key: "giovanni-4:augustus-ser-genom-dig" },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Säg att du inte vill bli en av dem, inte ens lite.",
+          intent: "Hålla fast vid det du är.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han ler och nickar. ”Det är därför du förlorar”, säger han. ”Men jag respekterar det.”",
+              effects: [{ type: "legacy", key: "giovanni-4:larare:avstod-andreas" }],
+            },
+          },
+        },
+      ],
+    },
+    hank: {
+      id: "hank",
+      present: ["Hank Rothenstein"],
+      text: "Han sitter vid bordet på ett italienskt ställe i North End och dricker vatten. ”Pengar”, säger han, ”är blod för de levande. Det flödar dit där det är varmt. Jag kan visa dig vägarna. Men jag vill ha något: när familjen gör sitt nästa drag vill jag veta det en dag före alla andra.”",
+      choices: [
+        {
+          id: "ja",
+          label: "Lova honom det.",
+          intent: "Betala med det du får veta.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han lär dig mer om Boston på tre nätter än du lärt dig på tre månader: vem som äger vem, vilka poliser som går att köpa, var spriten kommer in. Han ringer dig 1959 och ber om sin dag.",
+              effects: [
+                { type: "legacy", key: "giovanni-4:larare:abilities.streetwise" },
+                { type: "legacy", key: "giovanni-4:larare:abilities.finance" },
+                { type: "legacy", key: "giovanni-4:larare:hank" },
+                { type: "legacy", key: "giovanni-4:skuld-till-hank" },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Säg att du inte säljer det du vet.",
+          intent: "Inte bli hans källa.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han rycker på axlarna och betalar notan. ”Alla säljer”, säger han. ”Frågan är bara till vem.”",
+              effects: [{ type: "legacy", key: "giovanni-4:larare:avstod-hank" }],
+            },
+          },
+        },
+      ],
+    },
+    effie: {
+      id: "effie",
+      present: ["Effie Feng"],
+      text: "Hon hittar dig i en gränd bakom en tehandel, och hon har stått där hela tiden. ”De letar efter mig fortfarande”, säger hon. ”Mina egna. Om de kommer hit vill jag att någon står mellan dem och mig. Lova det, så visar jag dig hur man blir en del av väggen.”",
+      choices: [
+        {
+          id: "lova",
+          label: "Lova att stå mellan henne och dem.",
+          intent: "Betala med ett löfte om skydd.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon lär dig att stå i ett rum utan att rummet minns dig. Det är en annan konst än den du kanske har lärt dig förut, tystare, äldre. Hon tackar dig på ett språk du inte förstår.",
+              effects: [
+                { type: "legacy", key: "giovanni-4:larare:disciplines.obfuscate" },
+                { type: "legacy", key: "giovanni-4:larare:effie" },
+                { type: "legacy", key: "giovanni-4:lofte-till-effie" },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Säg att du inte kan lova att slåss mot någon du inte känner.",
+          intent: "Inte lova blint.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon nickar och blir en del av väggen igen. Du ser inte när hon går.",
+              effects: [{ type: "legacy", key: "giovanni-4:larare:avstod-effie" }],
+            },
+          },
+        },
+      ],
+    },
+  },
+});
+
+export const GENEVRAS_PORTFOLJ: Story = nightStory("boston99", {
+  id: "genevras-portfolj",
+  version: 1,
+  era: "1929",
+  title: "Genevras portfölj",
+  teaser:
+    "Polisen hittade aska i hotellrummet på Copley Square. De hittade inte portföljen. Du vet var den är.",
+  type: "lore",
+  register: "private",
+  area: "boston",
+  place: "beacon-hill",
+  themes: [],
+  hours: 0,
+  cooldown: "once",
+  requires: [{ type: "flag", key: "boston.genevra" }],
+  entry: "portfoljen",
+  nodes: {
+    portfoljen: {
+      id: "portfoljen",
+      text: "Den låg i hotellets förvaringsrum, inlämnad under ett falskt namn två dagar innan hon dog, med en notering om att den skulle hämtas av den som kunde säga ett visst ord. Genevra sa ordet till dig, den kvällen hon besökte dig. Du förstod det inte då. Nu sitter du med portföljen i knät: ett brev med familjens sigill som ger Francis Milliner tillstånd att ”ta det som hon bär” när hon kommer till Boston, undertecknat av tre av Giovannis äldste. Ett diableri, beställt av hennes egen familj. Och ett kort, handskrivet av Genevra: Till den som jagar oss. Gör något vackert av det här.",
+      choices: [
+        {
+          id: "prinsen",
+          label: "Lägg brevet på Quentin Kings bord på Beacon Hill.",
+          intent: "Låta Camarillan se vad familjen gör med sina egna.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Prinsen läser det två gånger och kallar sina riddare. Löftet från 1528 säger att Giovanni håller sig utanför vampyrernas affärer. Ett beställt diableri på Camarillans mark är en sådan affär. Det räcker inte för att bryta familjen, men det räcker för att Boston stänger sina dörrar för dem i ett år.",
+              effects: [{ type: "legacy", key: "giovanni-4:portfoljen:till-prinsen" }],
+            },
+          },
+        },
+        {
+          id: "andreas",
+          label: "Gå till Andreas Giovanni och visa honom att du har den.",
+          intent: "Göra familjen skyldig dig.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han läser brevet utan att ändra min, och sedan lägger han det i elden själv. ”Vad vill du ha?” frågar han. Du säger det. Han ger dig det. Det är första gången på femhundrafemtiofem år som familjen Giovanni står i skuld till dig, och han ser på dig som om han försökte minnas ditt ansikte till nästa gång.",
+              effects: [{ type: "legacy", key: "giovanni-4:portfoljen:andreas-skuld" }],
+            },
+          },
+        },
+        {
+          id: "fotografiet",
+          label: "Lägg Rosas fotografi bredvid brevet, och se vad de säger tillsammans.",
+          intent: "Förstå vem Milliner egentligen tjänar.",
+          requires: [{ type: "item", key: "rosas-fotografi" }],
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "I bakgrunden på fotografiet från 1929, bakom Milliner och Genevra, sitter en man vid ett bord, suddig, med glaset höjt. Du har sett honom förut, på ett fotografi från 1959, på ett porträtt i Venedig, i en trädgård 1444. Claudius. Han har varit i Boston hela tiden. Milliner har aldrig tjänat familjen. Han har tjänat honom.",
+              effects: [
+                { type: "legacy", key: "giovanni-4:portfoljen:claudius-bakom" },
+                {
+                  type: "xp",
+                  reason: "insight",
+                  source: "genevras-portfolj",
+                  part: 4,
+                  note: "Såg vem som stod bakom Milliner i sjuttio år.",
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: "branna",
+          label: "Bränn alltihop. Hon har fått nog av att användas.",
+          intent: "Låta Genevra vila.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Pappret brinner snabbt. Kortet sist. Till den som jagar oss. Du vet inte om det du gjorde var vackert, men det var tyst.",
+              effects: [{ type: "legacy", key: "giovanni-4:portfoljen:brand" }],
+            },
+          },
+        },
+      ],
+    },
+  },
+});
+
 /** Nätterna i del IV, i fönstrens ordning. */
 export const BOSTON_NATTER: readonly Story[] = [
+  GENEVRAS_PORTFOLJ,
+  LARARNA_I_BOSTON,
   DE_TRE_DRYCKERNA,
   KRETSEN,
   AGNES_1959,

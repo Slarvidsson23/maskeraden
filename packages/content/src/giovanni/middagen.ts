@@ -12,7 +12,10 @@
  * det obehagliga ska bära scenen och valen.
  */
 import {
+  type Choice,
   type Effect,
+  type Outcome,
+  type StoryNode,
   vignetteChoices,
   type Story,
   type VignetteSet,
@@ -145,7 +148,7 @@ export const HARROWING: VignetteSet = {
   ],
 };
 
-export const MIDDAGEN: Story = {
+const MIDDAGEN_GRUND: Story = {
   id: "middagen",
   version: 1,
   era: "1444",
@@ -1779,3 +1782,127 @@ export const MIDDAGEN: Story = {
     },
   },
 };
+
+/**
+ * Genom väggen (en modigare krönika, 14 december). Efter sin egen plåga ser rollen en annan gästs, i ett rum där
+ * en av de klaner som aldrig kan bli hennes egen har sin värd: Tzimisce, Följeslagarna, Assamiterna, Ravnos och
+ * Lasombra. Gästerna i de andra plågorna lever vidare till bordet, vad rollen än gör; det som ändras är vad hon bär
+ * med sig, och vem som minns henne.
+ */
+const GENOM_VAGGEN: StoryNode = {
+  id: "genom-vaggen",
+  text: "På vägen tillbaka till salen går du förbi en dörr som står på glänt. Bakom den sitter Bajazet Al-Nasir, turken i siden, med ett timglas på bordet framför sig och hästhandlaren Mircea på knä framför sig. ”Femton minuter”, säger Al-Nasir på sin mjuka latin. ”Du jagar mig. Sedan fem minuter då jag jagar dig. Det är en lek. Jag har aldrig förlorat den.” Mircea gråter. Sanden har redan börjat rinna.",
+  variants: [
+    {
+      when: [{ type: "clan", clans: ["brujah", "toreador"] }],
+      text: "På vägen tillbaka till salen går trappan förbi källaren, och dörren står på glänt. Därnere står Lord Mieczyslav, den unge stilige i munkkåpa, vid en man som hänger naken i kedjor från taket. Det är inte en av gästerna; det är någon annan, med ett ärr av en ros på bröstet. Mieczyslav håller en kniv som ett anteckningsstift. ”Fienden ska förstås innan han förgörs”, säger han till guldsmeden Jakob Grün, som står bredvid honom med kniven i handen och kräks. ”Sätt den här. Under revbenet. Han kommer inte att dö av det, och du kommer att lära dig något om dig själv.”",
+    },
+    {
+      when: [{ type: "clan", clans: ["ventrue", "tremere"] }],
+      text: "På vägen tillbaka till salen går du förbi trädgårdsdörren, och ute i mörkret står Lady Amisa med sin huvudbonad av guld och ser på medan två tjänare skottar jord över en grop. I gropen ligger en tredje tjänare, en ung kvinna i Giovannis livré, med händerna knäppta. Hon lever. Färgerskan Hedvig står bredvid Amisa med en spade i händerna. ”Vad är gott?” frågar Amisa henne vänligt. ”Att hon får leva, eller att du får det du har drömt om? Skotta, så har du ett hertigdöme i Österrike.”",
+    },
+    {
+      when: [{ type: "clan", clans: ["malkavian"] }],
+      text: "På vägen tillbaka till salen går du förbi biblioteket, och Gabrin sitter där i sina guldsmycken med vävardottern Ilona i knät. Han har skurit sig i läppen och kysst henne, och nu ser hon något som inte finns: hon slår efter luften, efter något med många ben som kryper upp för hennes armar och in i hennes mun. Gabrin skrattar och klappar henne på kinden. ”Det är bara en dröm”, säger han. ”Men du kommer att ha den i månader.”",
+    },
+    {
+      when: [{ type: "clan", clans: ["nosferatu"] }],
+      text: "På vägen tillbaka till salen går du förbi kapellet, och Lord Valdemar står i det, skallig och leende i sin sammetsrock, med fader Benedek framför sig. Runt prästens fötter har skuggorna börjat röra sig. De klättrar uppför hans ben som svart vatten. ”Var är din Gud nu?” frågar Valdemar, som om det var en fråga i ett lärt samtal. ”Var i det här mörkret?” Prästen ber. Skuggorna når hans midja.",
+    },
+  ],
+  choices: [
+    {
+      id: "ingripa",
+      label: "Gå in och ställ dig emellan.",
+      intent: "Inte låta det hända medan du ser på.",
+      outcomes: {
+        auto: {
+          next: "middagen",
+          text: "Värden ser på dig med verkligt intresse, som på ett djur som har gjort något oväntat. Det kostar dig. Det gör ont på ett sätt som du inte kommer att kunna beskriva för någon. Men det som pågick slutar, för i kväll, och gästen ser dig. Vid bordet senare söker hen din blick.",
+          effects: [
+            { type: "willpower", amount: -1 },
+            { type: "legacy", key: "giovanni-1:genom-vaggen:ingrep" },
+            {
+              type: "xp",
+              reason: "stand",
+              source: "middagen/genom-vaggen",
+              part: 1,
+              note: "Gick emellan när en annan gäst pinades.",
+            },
+          ],
+        },
+      },
+    },
+    {
+      id: "se",
+      label: "Stanna i dörren och se det till slut.",
+      intent: "Förstå vad de är, allihop, så att du vet vad som väntar.",
+      outcomes: {
+        auto: {
+          next: "middagen",
+          text: "Du ser det till slut. Det tar inte så lång tid som det borde. Efteråt vet du något om dem som de andra gästerna inte vet, och du kommer att använda det. Du kommer också att drömma om det.",
+          effects: [
+            { type: "legacy", key: "giovanni-1:genom-vaggen:sag" },
+            {
+              type: "xp",
+              reason: "insight",
+              source: "middagen/genom-vaggen",
+              part: 1,
+              note: "Såg vad de tretton är beredda att göra.",
+            },
+          ],
+        },
+      },
+    },
+    {
+      id: "ga",
+      label: "Gå förbi. Du har nog med din egen natt.",
+      intent: "Inte bära någon annans plåga också.",
+      outcomes: {
+        auto: {
+          next: "middagen",
+          text: "Ljuden följer dig genom korridoren. Ingen har sett att du gick förbi. Det är det värsta med det.",
+          effects: [{ type: "legacy", key: "giovanni-1:genom-vaggen:gick-forbi" }],
+        },
+      },
+    },
+  ],
+};
+
+/** Alla noder i plågorna: från vinjetterna fram till salen. Där de går till middagen går de nu förbi dörren först. */
+function medGenomVaggen(base: Story): Story {
+  const plaga = new Set<string>();
+  const ko = HARROWING.vignettes.map((v) => v.node);
+  while (ko.length) {
+    const id = ko.shift()!;
+    if (plaga.has(id) || id === "middagen" || id === "END" || !base.nodes[id]) continue;
+    plaga.add(id);
+    for (const c of base.nodes[id]!.choices)
+      for (const o of Object.values(c.outcomes)) if (o) ko.push(o.next);
+  }
+  const om = (o: Outcome | undefined) => (o && o.next === "middagen" ? { ...o, next: "genom-vaggen" } : o);
+  return {
+    ...base,
+    nodes: {
+      ...Object.fromEntries(
+        Object.entries(base.nodes).map(([id, n]) => [
+          id,
+          plaga.has(id)
+            ? {
+                ...n,
+                choices: n.choices.map((c) => ({
+                  ...c,
+                  outcomes: Object.fromEntries(
+                    Object.entries(c.outcomes).map(([k, o]) => [k, om(o)]),
+                  ) as Choice["outcomes"],
+                })),
+              }
+            : n,
+        ]),
+      ),
+      "genom-vaggen": GENOM_VAGGEN,
+    },
+  };
+}
+
+export const MIDDAGEN: Story = medGenomVaggen(MIDDAGEN_GRUND);
