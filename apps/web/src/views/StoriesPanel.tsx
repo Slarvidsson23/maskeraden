@@ -495,6 +495,8 @@ export function StoriesPanel(props: {
             style={{ marginTop: 12 }}
             aria-labelledby="story-title"
           >
+            {/* Det som hände står först på nästa sida: följden läses före den nya scenen och valen (14 december). */}
+            {scope === "city" && resultCard}
             {c.perspective && (
               <div className="register-court-head perspective-head">
                 <Icon name="mask" />I natt är du {c.perspective.name}
@@ -758,11 +760,9 @@ export function StoriesPanel(props: {
                   <HumanityCandles value={props.humanity} />
                 </section>
               )}
-              {resultCard || (
-                <p className="t-ui-caption muted" style={{ margin: 0 }}>
-                  Det som händer efter varje val står här. Scenen sparas efter varje val.
-                </p>
-              )}
+              <p className="t-ui-caption muted" style={{ margin: 0 }}>
+                Scenen sparas efter varje val. Det som hände står överst på nästa sida.
+              </p>
             </aside>
           )}
         </div>

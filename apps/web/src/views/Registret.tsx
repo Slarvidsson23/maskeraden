@@ -72,7 +72,7 @@ export function RegisterText(props: { text: string; people: readonly Kannedom[] 
         if (!hit) return <span key={i}>{part}</span>;
         const tip = hit.p.vet.join(" ");
         return (
-          <span key={i} className="reg-namn" tabIndex={0} title={`${hit.p.namn}. ${tip}`}>
+          <span key={i} className="reg-namn" tabIndex={0}>
             {part}
             <span className="reg-tips" role="tooltip">
               <b>{hit.p.namn}</b> {tip}
