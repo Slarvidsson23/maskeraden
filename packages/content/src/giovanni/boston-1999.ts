@@ -790,6 +790,14 @@ export const SLUTET: Story = {
       text: "Kriget kommer i september. Max Lowell, stadsgangrelen som har velat ha Boston i femtio år, kommer från New York med fyra flockar. Camarillan skickar riddare från sex provinser till prinsen på Beacon Hill, och prinsen, som tror att han är kung Artur, ser dem som sina egna. Familjen Giovanni gräver ner sig i North End. Och mitt i det skickar Cappadocius sina andar genom staden, och de tar alla som står i vägen: Giovanni först, sedan vem som helst. En natt skjuter Sabbat ihjäl Lillian på trappan till Park Street, och hennes sekt glömmer allt utom hämnd. Du har en natt på dig att välja var du står innan ritualen.",
       notices: [
         {
+          when: [{ type: "legacy", key: "giovanni-4:rosas-fotografi" }],
+          text: "Rosas fotografi ligger i din innerficka. Francis Milliner vet att det finns. Han vet inte var.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-4:frankie-angav" }],
+          text: "Leopoldssällskapet har en akt om dig sedan 1972, med Frankie Callahans namn på första sidan. Två av deras män har stått utanför ditt hus i tre nätter.",
+        },
+        {
           when: [{ type: "flag", key: "boston.max-kontakt" }],
           text: "Max Lowell minns ditt samtal 1959. Han skickar ett bud: det finns en plats bredvid honom när North End faller.",
         },
@@ -973,6 +981,10 @@ export const SLUTET: Story = {
         {
           when: [{ type: "flag", key: "boston.lade-pa-for-cappadocius" }],
           text: "Han vet var ni är, och han vet att ni inte ville lyssna. Det känns i luften vid stadsgränsen som tryck före ett åskväder.",
+        },
+        {
+          when: [{ type: "item", key: "japheths-kappa" }],
+          text: "Du bär Japheths kappa. När Cappadocius ser den stannar han, bara ett ögonblick, som en man som känner igen sitt barns handstil på ett kuvert.",
         },
         {
           when: [{ type: "flag", key: "boston.svarade-cappadocius" }],

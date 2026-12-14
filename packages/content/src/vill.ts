@@ -18,7 +18,25 @@ export const WANTS: Readonly<Record<string, string>> = {
   "Garvaren i Deverick": "Att komma hem från krogen utan att frun märker hur mycket han har druckit.",
   Zsófia: "Att slippa sin mans händer, och att ingen i byn ska se blåmärkena.",
   Rozália: "Att hennes man ska överleva febern, och att hennes syskon ska finna frid var det än är.",
+  // Giovannikrönikan, del III: nätterna i London och Egypten (14 december).
+  "Skärvan i askan": "Att få gå vidare, eller åtminstone tillhöra någon som minns vem den var.",
+  "Claudius tjänsteflicka": "Att få lämna huset på Isle of Dogs innan hon inte längre vill det.",
+  "Ezra Holloway": "Att skriva något som överlever honom, och att få betalt för det medan han lever.",
+  "Henrietta i grönt siden": "Att musiken ska fortsätta.",
+  "Mr Ashby": "Att tjäna nog i Kairo för att aldrig behöva åka hem till Leeds.",
+  "Prästinnan Nefret": "Att Lilims barn ska överleva Giovanni, och att ingen ska få äga dem.",
+  Yusuf: "Att få fram karavanen och alla i den, och skratta åt det efteråt.",
   // Giovannikrönikan, del IV: Boston 1929–1999.
+  "Frankie Callahan":
+    "Att bli något mer än en spritlangare från Southie, och att få välja själv vad det kostar.",
+  "Eamon Walsh": "Att betala av skulden till familjen och komma hem till sina barn med båda ögonen kvar.",
+  Reginald:
+    "Att arbeta av sin tid i skärselden, och att det mörka under hans röst aldrig får tala för honom.",
+  "Sal Benedetto": "Att komma levande ur ringen och åka hem till Providence med pengarna.",
+  "Agnes Callahan": "Att inte bli gammal ensam bredvid en man som inte blir det.",
+  "Margaret Doyle": "Att göra sin plikt i juryn och komma hem till sin katt.",
+  "Rosa Bellini": "Att någon äntligen frågar, och att hon får dö i sin egen säng.",
+  "Hector Ramos": "Att ta sig igenom natten utan att behöva öppna lådorna.",
   "Nora Ferraro":
     "Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans.",
   "Doktor Abbott": "Att någon skriver under, så att han kan gå hem före gryningen.",

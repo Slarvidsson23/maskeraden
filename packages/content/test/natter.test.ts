@@ -66,11 +66,15 @@ function playFirst(story: Story, ctx: StoryContext) {
   return { ended: node === "END", flags };
 }
 
+/** Alla nätter i krönikan, i alla delar. */
+const NIGHTS = STORIES.filter((s) => s.night);
+
 const veckan = { "karpaterna.akt2-borgen": true, "karpaterna.akt2-klostret": true };
 
 describe("nätterna i staden", () => {
   it("varje natt hänger ihop och hör till ett fönster", () => {
-    for (const s of KARPATERNA_NATTER) {
+    expect(NIGHTS.length).toBeGreaterThanOrEqual(KARPATERNA_NATTER.length);
+    for (const s of NIGHTS) {
       expect(validateStory(s), s.id).toEqual([]);
       expect(s.night && NIGHT_WINDOWS[s.night], s.id).toBeTruthy();
       expect(s.locked, s.id).toBeFalsy();
@@ -82,7 +86,7 @@ describe("nätterna i staden", () => {
   });
 
   it("varje slut tar en natt i sitt fönster", () => {
-    for (const s of KARPATERNA_NATTER) {
+    for (const s of NIGHTS) {
       const w = NIGHT_WINDOWS[s.night!]!;
       for (const n of Object.values(s.nodes))
         for (const c of n.choices)
