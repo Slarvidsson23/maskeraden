@@ -456,7 +456,12 @@ export function useCourt(
 
 /** Plattformsroller för spelledning. Personaldelen visas bara för den som har en. */
 export function useStaffRoles(client: SupabaseClient | null, signedIn: boolean) {
-  const [roles, setRoles] = useState<string[]>([]);
+  return useStaffRolesState(client, signedIn) ?? [];
+}
+
+/** Rollerna i spelledningen, eller null tills svaret har kommit (spelledningens egen ingång väntar på det). */
+export function useStaffRolesState(client: SupabaseClient | null, signedIn: boolean): string[] | null {
+  const [roles, setRoles] = useState<string[] | null>(null);
   useEffect(() => {
     if (!client || !signedIn) return;
     client

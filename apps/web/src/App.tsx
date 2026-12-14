@@ -31,7 +31,7 @@ import {
   usePlaces,
   useScene,
   useSheet,
-  useStaffRoles,
+  useStaffRolesState,
 } from "./lib/game.ts";
 import { supabase } from "./lib/supabase.ts";
 import { firstSceneDone, nextThreadStep, useHaven, useInbox, useStories } from "./lib/city.ts";
@@ -74,7 +74,6 @@ import {
 } from "./lib/route.ts";
 import { useCityKnowledge, useOpenings, useSeason } from "./lib/staden.ts";
 import { CourtView } from "./views/CourtView.tsx";
-import { StaffView } from "./views/StaffView.tsx";
 import { CreatorView, GuestStart } from "./views/CreatorView.tsx";
 import { GiovanniStart } from "./views/GiovanniStart.tsx";
 import { PersonRegister, useRegister } from "./views/Registret.tsx";
@@ -99,6 +98,7 @@ import { StoriesPanel } from "./views/StoriesPanel.tsx";
 import { InreLivetView } from "./views/InreLivet.tsx";
 import { SheetView } from "./views/SheetView.tsx";
 import { LoginView } from "./views/LoginView.tsx";
+import { adminHref, isAdminAddress, Spelledning } from "./views/Spelledning.tsx";
 import { OnboardingView } from "./views/OnboardingView.tsx";
 import { PlacesView, SceneView } from "./views/SceneView.tsx";
 import { TonightView } from "./views/TonightView.tsx";
@@ -427,7 +427,8 @@ function Game(props: { session: SessionState }) {
     tick,
     active?.chronicle_id ?? null,
   );
-  const staffRoles = useStaffRoles(supabase, signedIn);
+  const staffRolesState = useStaffRolesState(supabase, signedIn);
+  const staffRoles = staffRolesState ?? [];
   // Efter en handling: allt som visar rollens läge hämtas om, och tills servern har svarat står det att staden
   // uppdateras i stället för gamla siffror bredvid ett nytt kvitto (R2 i omtestet).
   const refresh = (kind: "action" | "night" = "action"): Promise<void> => {
@@ -445,6 +446,19 @@ function Game(props: { session: SessionState }) {
         Hämtar…
       </p>
     );
+  // Spelledningens egen ingång (?spelledning): ingen rollperson, ingen nattbok, bara verktygen.
+  if (isAdminAddress()) {
+    if (!signedIn || !supabase) return <LoginView client={supabase} admin />;
+    const db = supabase;
+    return (
+      <Spelledning
+        client={db}
+        roles={staffRolesState}
+        places={places}
+        onSignOut={() => void db.auth.signOut()}
+      />
+    );
+  }
   if (!signedIn || !supabase) return <LoginView client={supabase} />;
   if (account === undefined || characters === null)
     return (
@@ -1119,7 +1133,12 @@ function Game(props: { session: SessionState }) {
         )}
       </>
     );
-  else if (view === "staff" && staffRoles.length > 0) content = <StaffView client={client} places={places} />;
+  else if (view === "staff" && staffRoles.length > 0)
+    content = (
+      <p className="t-prose-small">
+        Spelledningen har flyttat ut ur spelet. <a href={adminHref()}>Öppna spelledningen</a>.
+      </p>
+    );
   else if (view === "businesses" && active)
     content = (
       <RorelserView
@@ -1368,6 +1387,7 @@ function Game(props: { session: SessionState }) {
           badges={{ ...attentionBadges(attention), scenes: windows.length }}
           fresh={{ inbox: (unread.inbox ?? 0) > 0 }}
           staff={staffRoles.length > 0}
+          adminHref={adminHref()}
         >
           <SubNav sections={page.sections} active={page.active} />
           {content}

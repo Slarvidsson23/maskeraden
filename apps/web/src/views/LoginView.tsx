@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { callFn } from "../lib/api.ts";
 
 /** Inloggning med e-postlänk, som är standard. Sidan ligger utanför fiktionen men har spelets ton. */
-export function LoginView({ client }: { client: SupabaseClient | null }) {
+export function LoginView({ client, admin }: { client: SupabaseClient | null; admin?: boolean }) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
@@ -13,19 +13,24 @@ export function LoginView({ client }: { client: SupabaseClient | null }) {
     setState("sending");
     const { error } = await client.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL },
+      // Spelledningen loggar in på sin egen adress och kommer tillbaka dit.
+      options: {
+        emailRedirectTo: window.location.origin + import.meta.env.BASE_URL + (admin ? "?spelledning" : ""),
+      },
     });
     setState(error ? "error" : "sent");
   }
 
   return (
     <main className="login">
-      <div className="overline">Vinterhamn</div>
+      <div className="overline">{admin ? "Utanför spelet" : "Vinterhamn"}</div>
       <h1 className="t-display-xl" style={{ margin: "8px 0 4px" }}>
-        Maskeraden
+        {admin ? "Spelledningen" : "Maskeraden"}
       </h1>
       <p className="t-epithet muted" style={{ margin: 0 }}>
-        En gäst vid hovet, i natt som alla nätter.
+        {admin
+          ? "Logga in med kontot som har en roll i spelledningen."
+          : "En gäst vid hovet, i natt som alla nätter."}
       </p>
 
       {!client ? (

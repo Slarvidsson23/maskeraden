@@ -144,23 +144,21 @@ export function AppShell(props: {
   badges?: Partial<Record<ViewId, number>>;
   /** Vyer med något nytt som spelaren inte har sett. Visas som ordet "nytt", aldrig som en siffra. */
   fresh?: Partial<Record<ViewId, boolean>>;
-  /** Visar Personal för den som har en roll i spelledningen. */
+  /** Visar länken till spelledningen för den som har en roll där. */
   staff?: boolean;
+  /** Spelledningens egen adress. */
+  adminHref?: string;
   children: ReactNode;
 }) {
   const { character, view, onNavigate } = props;
   const part = partOf(view);
   const game: GameId = props.character?.game ?? "vinterhamn";
   const features = GAME_FEATURES[game];
-  const pages =
-    view === "staff" ? [...part.pages, { view: "staff" as ViewId, label: "Personal" }] : part.pages;
+  const pages = part.pages;
   // Sidor vars modul är avstängd i krönikans epok (telefonen, rörelserna, hovet) syns inte.
   const { modules } = useProfile();
-  const subPages = (
-    part.id === "du" && props.staff && view !== "staff"
-      ? [...pages, { view: "staff" as ViewId, label: "Personal" }]
-      : pages
-  ).filter((x) => viewAllowed(x.view, modules));
+  // Spelledningen ligger inte under Du längre: den har en egen ingång utanför spelet (sidfoten, ?spelledning).
+  const subPages = pages.filter((x) => viewAllowed(x.view, modules));
   const count = (p: (typeof PARTS)[number]) =>
     p.pages
       .filter((x) => viewAllowed(x.view, modules))
@@ -305,6 +303,11 @@ export function AppShell(props: {
           <button type="button" className="btn btn-quiet" onClick={props.onHome}>
             Startsidan
           </button>
+        )}
+        {props.staff && props.adminHref && (
+          <a className="btn btn-quiet" href={props.adminHref}>
+            Spelledningen
+          </a>
         )}
         <button type="button" className="btn btn-quiet" onClick={props.onSignOut}>
           Logga ut
