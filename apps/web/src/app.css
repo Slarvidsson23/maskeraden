@@ -2806,3 +2806,7 @@ button.mk-card:hover,
 .start-del svg {
   color: var(--brass);
 }
+.scen-del-sep {
+  white-space: pre;
+  color: var(--ink-muted);
+}
