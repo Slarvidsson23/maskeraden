@@ -3001,3 +3001,37 @@ button.mk-card:hover,
   border-radius: var(--radius-sm);
   padding: 4px 8px;
 }
+
+/* Vem du är (14 december) */
+.vem-du-ar {
+  border-left: 3px solid var(--brass);
+}
+.vem-delar {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 2px;
+}
+.utv-kurva {
+  width: 100%;
+  max-width: 920px;
+  height: auto;
+  overflow: visible;
+}
+.utv-kurva text {
+  font-size: 11px;
+  fill: currentColor;
+}
+.utv-kurva .axel {
+  stroke: currentColor;
+  opacity: 0.25;
+}
+.utv-kurva .noll {
+  stroke: currentColor;
+  opacity: 0.5;
+  stroke-dasharray: 3 3;
+}
+.utv-kurva .linje {
+  fill: none;
+  stroke-width: 2;
+}

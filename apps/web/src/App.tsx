@@ -57,6 +57,7 @@ import { HuntSection } from "./views/Skattjakten.tsx";
 import { ContactsView } from "./views/ContactsView.tsx";
 import { ChapterMargin, NightMargin, useCompass } from "./views/Kompassen.tsx";
 import { AccountCard, BugDialog } from "./views/Konto.tsx";
+import { VemDuArCard } from "./views/VemDuAr.tsx";
 import { useAttentionNotices, useBackgroundTick } from "./lib/notiser.ts";
 import { EndingCard, useEnding } from "./views/Slutet.tsx";
 import { requestOpenPerson } from "./views/Personakter.tsx";
@@ -1003,6 +1004,7 @@ function Game(props: { session: SessionState }) {
           />
         )}
         {!mortal && <HumanityCard client={client} character={active} humanity={fullSheet?.humanity ?? 7} />}
+        <VemDuArCard client={client} characterId={active.id} refresh={pilotTick} />
         <AccountCard
           client={client}
           signum={account?.signum ?? null}

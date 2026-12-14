@@ -32,6 +32,7 @@ import { NEW_IN_PART } from "@maskeraden/content";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useMemo, useState } from "react";
 import { callFn } from "../lib/api.ts";
+import { VemDuArCard } from "./VemDuAr.tsx";
 
 const START_CONCEPT: Record<Estate, string> = {
   adel: "arvtagaren",
@@ -53,6 +54,7 @@ type Mode =
 
 const label = (k: string) => TRAIT_LABEL[k] ?? k;
 const ROMAN: Record<number, string> = { 1: "I", 2: "II", 3: "III", 4: "IV" };
+const FROM_ERA: Record<number, string> = { 1: "1444", 2: "1666", 3: "1848", 4: "1929" };
 
 /** Raderna i poängbutiken, med nyckel och grupp. */
 function rows(
@@ -265,6 +267,14 @@ export function Mellanspel(props: {
               </aside>
             ) : null;
           })()}
+          {carryFrom && (
+            <VemDuArCard
+              client={props.client}
+              characterId={carryFrom}
+              era={FROM_ERA[interlude.from]}
+              heading={`Vem du var i del ${ROMAN[interlude.from]}`}
+            />
+          )}
           {props.mode.kind === "new" && (
             <div className="mk-col" style={{ gap: 14 }}>
               <fieldset className="mk-col" style={{ gap: 6, border: 0, padding: 0 }}>

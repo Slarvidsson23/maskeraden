@@ -10,6 +10,7 @@
 import type { Rng } from "./rng.ts";
 import type { Sheet } from "./sheet.ts";
 import { isDenied } from "./result.ts";
+import { chance } from "./dice.ts";
 import {
   flatConditions,
   choose,
@@ -697,4 +698,118 @@ export function playChapter(
     later = later.filter((x) => x.nights > 0);
   }
   return { played, ctx };
+}
+
+export interface SimulatedChoice {
+  /** Hur många gånger valet togs. */
+  picked: number;
+  /** Hur ofta det fanns men var låst när någon stod i noden. */
+  locked: number;
+  rolled: number;
+  success: number;
+  botch: number;
+  /** Regelmotorns chans för slaget, i snitt över de gånger det slogs. Null utan slag. */
+  expected: number | null;
+}
+
+export interface Simulation {
+  plays: number;
+  ended: number;
+  /** Hur många genomspelningar som kom fram till noden. */
+  reached: Record<string, number>;
+  /** Per "nod/val". */
+  choices: Record<string, SimulatedChoice>;
+  /** Summan av Mänsklighet, blod och vilja per genomspelning, i snitt. */
+  humanity: number;
+  blood: number;
+  willpower: number;
+}
+
+/**
+ * Simulerade genomspelningar (14 december): varje provroll spelar berättelsen många gånger och väljer på måfå bland
+ * valen som går. Utvärderingen lägger resultatet bredvid det spelarna faktiskt gjorde: var regelmotorns förväntan och
+ * utfallet skiljer sig, vilka noder ingen roll når och vilka val som alltid är låsta.
+ */
+export function simulateStory(
+  story: Story,
+  roles: readonly TestRole[] = TEST_ROLES,
+  seeds = 25,
+  maxSteps = 25,
+): Simulation {
+  const sim: Simulation = {
+    plays: 0,
+    ended: 0,
+    reached: {},
+    choices: {},
+    humanity: 0,
+    blood: 0,
+    willpower: 0,
+  };
+  const expectedSum: Record<string, number> = {};
+  const slot = (key: string): SimulatedChoice =>
+    (sim.choices[key] ??= { picked: 0, locked: 0, rolled: 0, success: 0, botch: 0, expected: null });
+  for (const role of roles)
+    for (let seed = 1; seed <= seeds; seed++) {
+      const rng = seededRng(seed * 7919 + role.id.length);
+      let ctx: StoryContext = {
+        ...role.ctx,
+        world:
+          story.scenario && !role.ctx.world?.scenarios[story.scenario]
+            ? {
+                ...(role.ctx.world ?? EMPTY_WORLD),
+                scenarios: {
+                  ...(role.ctx.world ?? EMPTY_WORLD).scenarios,
+                  [story.scenario]: { status: "active", clocks: {} },
+                },
+              }
+            : role.ctx.world,
+      };
+      sim.plays++;
+      const seen = new Set<string>();
+      let node = story.entry;
+      for (let i = 0; i < maxSteps; i++) {
+        const view = viewNode(story, node, ctx);
+        if (!view) break;
+        if (!seen.has(node)) {
+          seen.add(node);
+          sim.reached[node] = (sim.reached[node] ?? 0) + 1;
+        }
+        for (const c of view.choices) if (!c.available) slot(`${node}/${c.id}`).locked++;
+        const open = view.choices.filter((c) => c.available);
+        if (open.length === 0) break;
+        const pick = open[pickIndex(rng, open.length)]!;
+        const r = choose(story, node, pick.id, ctx, rng);
+        if (isDenied(r)) break;
+        const s = slot(`${node}/${pick.id}`);
+        s.picked++;
+        if (pick.dice && r.outcome !== "auto") {
+          s.rolled++;
+          if (r.outcome === "success") s.success++;
+          if (r.outcome === "botch") s.botch++;
+          const key = `${node}/${pick.id}`;
+          expectedSum[key] = (expectedSum[key] ?? 0) + chance(pick.dice).success;
+        }
+        for (const e of r.effects) {
+          if (e.type === "humanity") sim.humanity += e.amount;
+          if (e.type === "blood") sim.blood += e.amount;
+          if (e.type === "willpower") sim.willpower += e.amount;
+        }
+        ctx = applyToContext(ctx, r.effects);
+        if (r.next === "END") {
+          sim.ended++;
+          break;
+        }
+        node = r.next;
+      }
+    }
+  for (const [key, sum] of Object.entries(expectedSum)) {
+    const s = sim.choices[key]!;
+    s.expected = s.rolled ? sum / s.rolled : null;
+  }
+  if (sim.plays) {
+    sim.humanity /= sim.plays;
+    sim.blood /= sim.plays;
+    sim.willpower /= sim.plays;
+  }
+  return sim;
 }
