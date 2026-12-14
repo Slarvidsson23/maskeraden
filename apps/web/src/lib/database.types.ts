@@ -4151,8 +4151,7 @@ isOneToOne: false
                            },
 "eval_profiles":
 { Args: { "p_clan": string,"p_days": number,"p_era": string,"p_game": string,"p_kind": string }; Returns: {
-              "character_id": string,
-"key": string
+              "character_id": string,"key": string
             }[]
                            },
 "eval_pseudonym":
