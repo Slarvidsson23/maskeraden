@@ -510,7 +510,8 @@ export function StoriesPanel(props: {
               {features.parts && partNow && (
                 <span className="scen-del">
                   <Ikon namn={DELENS_IKON[partNow]} storlek={14} />
-                  Del {ROMAN[partNow]} ·{" "}
+                  Del {ROMAN[partNow]}
+                  <span className="scen-del-sep"> · </span>
                 </span>
               )}
               {props.stories?.find((x) => x.id === c.storyId)?.area ?? c.area} ·{" "}
