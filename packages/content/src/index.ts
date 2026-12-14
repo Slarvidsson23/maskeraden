@@ -57,3 +57,4 @@ export * from "./giovanni/registret.ts";
 export * from "./giovanni/scenlager.ts";
 export * from "./scenlager.ts";
 export { VINTERHAMN_PLATSER } from "./vinterhamn/scenlager.ts";
+export * from "./vemduar.ts";

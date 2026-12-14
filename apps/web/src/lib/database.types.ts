@@ -4107,6 +4107,9 @@ isOneToOne: false
 "epithet_save":
 { Args: { "p_character": string,"p_clear_epithet": string,"p_events": Json,"p_persona_epithet": string,"p_records": Json }; Returns: undefined
                            },
+"eval_curves":
+{ Args: { "p_clan"?: string,"p_days": number,"p_era"?: string,"p_game"?: string,"p_kind"?: string }; Returns: Json
+                           },
 "eval_events":
 { Args: { "p_clan": string,"p_days": number,"p_era": string,"p_game": string,"p_kind": string }; Returns: {
               "at": string,
@@ -4145,6 +4148,12 @@ isOneToOne: false
                            },
 "eval_overview":
 { Args: { "p_clan"?: string,"p_days": number,"p_era"?: string,"p_game"?: string,"p_group"?: string,"p_kind"?: string }; Returns: Json
+                           },
+"eval_profiles":
+{ Args: { "p_clan": string,"p_days": number,"p_era": string,"p_game": string,"p_kind": string }; Returns: {
+              "character_id": string,
+"key": string
+            }[]
                            },
 "eval_pseudonym":
 { Args: { "p_character": string }; Returns: string
@@ -4416,6 +4425,9 @@ isOneToOne: false
               "closes_at": string,"id": string,"is_elysium": boolean,"kind": string,"mood": string,"name": string,"rules": Json,"slug": string
             }[]
                            },
+"my_profile":
+{ Args: { "p_character": string }; Returns: Json
+                           },
 "my_progeny":
 { Args: { "p_character": string }; Returns: Json
                            },
@@ -4610,6 +4622,9 @@ isOneToOne: false
                            },
 "post_thread":
 { Args: { "p_body": string,"p_character": string,"p_thread": string }; Returns: string
+                           },
+"profile_key":
+{ Args: { "p_beast": number,"p_blood_spent": number,"p_choices": number,"p_held": number,"p_humanity_lost": number,"p_rolls": number }; Returns: string
                            },
 "propose_boon":
 { Args: { "p_character": string,"p_level": string,"p_limits": string,"p_my_role": string,"p_other_persona": string,"p_secret": boolean,"p_terms": string,"p_transferable": boolean,"p_trigger": string,"p_witness_persona": string }; Returns: string

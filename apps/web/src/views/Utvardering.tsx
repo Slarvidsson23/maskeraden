@@ -5,16 +5,17 @@
  *
  * Ändringar görs i koden, med tester: vyn pekar ut vad som behöver ses över, den ändrar inte spelet.
  */
-import { STORIES } from "@maskeraden/content";
-import { CLANS, ERA_IDS, ERAS } from "@maskeraden/rules-engine";
+import { PROFILE_KEYS, PROFILES, STORIES } from "@maskeraden/content";
+import { CLANS, ERA_IDS, ERAS, simulateStory } from "@maskeraden/rules-engine";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { rpc } from "../lib/rpc.ts";
 
-type Level = "oversikt" | "berattelse" | "slag" | "enskilda";
+type Level = "oversikt" | "berattelse" | "kurvor" | "slag" | "enskilda";
 const LEVELS: [Level, string][] = [
   ["oversikt", "Översikt"],
   ["berattelse", "Berättelse nod för nod"],
+  ["kurvor", "Följder över tid"],
   ["slag", "Slag och svårighet"],
   ["enskilda", "Enskilda genomspelningar"],
 ];
@@ -25,7 +26,7 @@ interface Filter {
   era: string | null;
   clan: string | null;
   kind: string | null;
-  group: "game" | "era" | "clan" | "kind";
+  group: "game" | "era" | "clan" | "kind" | "profile";
 }
 
 /** Under så många bakom en siffra är den osäker, och vyn säger det. */
@@ -42,6 +43,7 @@ const GROUP_NAME: Record<string, string> = {
   vampire: "Vampyr",
   ...Object.fromEntries(ERA_IDS.map((e) => [e, ERAS[e].name])),
   ...Object.fromEntries(Object.entries(CLANS).map(([k, v]) => [k, v.name])),
+  ...Object.fromEntries(PROFILE_KEYS.map((k) => [k, PROFILES[k].name])),
 };
 const groupName = (k: string) => GROUP_NAME[k] ?? k;
 
@@ -119,6 +121,7 @@ export function UtvarderingTab(props: { client: SupabaseClient }) {
       {level === "berattelse" && (
         <Berattelse client={props.client} f={f} story={story} setStory={setStory} onRun={openRun} />
       )}
+      {level === "kurvor" && <Kurvor client={props.client} f={f} />}
       {level === "slag" && <Slag client={props.client} f={f} onStory={openStory} />}
       {level === "enskilda" && (
         <Enskilda client={props.client} f={f} run={run} setRun={setRun} story={story} />
@@ -288,6 +291,7 @@ function Oversikt(props: { client: SupabaseClient; f: Filter; onStory: (id: stri
               <option value="era">Del</option>
               <option value="clan">Klan</option>
               <option value="kind">Människa eller vampyr</option>
+              <option value="profile">Vem de är</option>
             </select>
           </label>
         </div>
@@ -432,6 +436,8 @@ function Berattelse(props: {
     `${story}:${fkey(f)}`,
   );
   const def = STORIES.find((s) => s.id === story);
+  // Simulerade genomspelningar med provrollerna, bredvid det spelarna gjorde.
+  const sim = useMemo(() => (def ? simulateStory(def) : null), [def]);
   return (
     <div className="mk-col" style={{ gap: 16 }}>
       <label className="utv-filter">
@@ -450,6 +456,25 @@ function Berattelse(props: {
       {story && !r.data && !r.error && <p className="muted">Hämtar…</p>}
       {story && r.data && r.data.nodes.length === 0 && (
         <p className="muted t-prose-small">Ingen har gjort ett val i den här berättelsen i urvalet.</p>
+      )}
+      {sim && (
+        <p className="t-ui-caption muted" style={{ margin: 0, maxWidth: "75ch" }}>
+          Provspel: fyra provroller spelade berättelsen {sim.plays} gånger och valde på måfå bland valen som
+          gick. {Math.round((sim.ended / sim.plays) * 100)} % kom till ett slut. I snitt per genomspelning:
+          Mänsklighet {sim.humanity.toFixed(1)}, blod {sim.blood.toFixed(1)}, vilja {sim.willpower.toFixed(1)}
+          .
+          {def && Object.keys(def.nodes).filter((n) => !sim.reached[n]).length > 0 && (
+            <>
+              {" "}
+              Ingen provroll nådde{" "}
+              {Object.keys(def.nodes)
+                .filter((n) => !sim.reached[n])
+                .map((n) => n)
+                .join(", ")}
+              .
+            </>
+          )}
+        </p>
       )}
       {r.data?.stops && r.data.stops.length > 0 && (
         <section>
@@ -478,6 +503,7 @@ function Berattelse(props: {
               <span className="t-ui-caption muted">
                 {n.runs} genomspelningar · stannar i median{" "}
                 {n.dwell_median == null ? "–" : `${Math.round(n.dwell_median)} s`}
+                {sim && ` · provspelen når noden ${pct((sim.reached[n.node] ?? 0) / sim.plays)}`}
               </span>
               <Few n={n.runs} />
             </div>
@@ -490,6 +516,7 @@ function Berattelse(props: {
                     <th scope="col">Låst</th>
                     <th scope="col">Lyckas</th>
                     <th scope="col">Förväntat</th>
+                    <th scope="col">Provspel</th>
                     <th scope="col">Riktigt illa</th>
                     <th scope="col">Blod</th>
                     <th scope="col">Vilja</th>
@@ -522,6 +549,15 @@ function Berattelse(props: {
                         <td className="muted">
                           {c.expected == null ? "–" : `${pct(c.expected)} (${c.pool} mot ${c.difficulty})`}
                         </td>
+                        <td className="muted">
+                          {(() => {
+                            const x = sim?.choices[`${n.node}/${c.choice}`];
+                            if (!x) return "–";
+                            return x.rolled
+                              ? `${pct(x.success / x.rolled)} av ${x.rolled}`
+                              : `valt ${x.picked}${x.locked ? `, låst ${x.locked}` : ""}`;
+                          })()}
+                        </td>
                         <td>{rolled ? pct(c.botch / rolled) : "–"}</td>
                         <td>{c.blood || ""}</td>
                         <td>{c.willpower || ""}</td>
@@ -540,10 +576,16 @@ function Berattelse(props: {
                       </th>
                       <td>0 %</td>
                       <td>{n.locked[c.id] ?? 0}</td>
-                      <td colSpan={7} className="t-ui-caption muted">
+                      <td colSpan={8} className="t-ui-caption muted">
                         {(n.locked[c.id] ?? 0) > 0
                           ? "Låst varje gång någon stod här, eller valdes bort."
                           : "Valdes bort."}
+                        {(() => {
+                          const x = sim?.choices[`${n.node}/${c.id}`];
+                          return x
+                            ? ` Provspelen: valt ${x.picked}, låst ${x.locked}.`
+                            : " Provspelen tog det aldrig.";
+                        })()}
                       </td>
                     </tr>
                   ))}
@@ -557,6 +599,191 @@ function Berattelse(props: {
         <button className="btn btn-quiet" style={{ alignSelf: "flex-start" }} onClick={() => props.onRun("")}>
           Visa genomspelningarna av {storyTitle(story)}
         </button>
+      )}
+    </div>
+  );
+}
+
+interface CurveRow {
+  story: string;
+  era: string;
+  profile: string;
+  players: number;
+  humanity: number;
+  blood: number;
+  willpower: number;
+}
+
+const MEASURES = [
+  ["humanity", "Mänsklighet", "var(--ink)"],
+  ["blood", "Blod", "var(--blood)"],
+  ["willpower", "Vilja", "var(--amber)"],
+] as const;
+
+/**
+ * Följder över tid: vad en rollperson i snitt har vunnit eller förlorat i Mänsklighet, blod och vilja, summerat
+ * berättelse för berättelse i spelets ordning. Den streckade linjen är provspelens Mänsklighet för samma berättelser.
+ */
+function Kurvor(props: { client: SupabaseClient; f: Filter }) {
+  const { f } = props;
+  const [profile, setProfile] = useState<string>("");
+  const r = useEval<CurveRow[]>(() => rpc(props.client, "eval_curves", args(f)), fkey(f));
+  const rows = (r.data ?? []).filter((x) => !profile || x.profile === profile);
+  // Per berättelse: vägt snitt över beskrivningarna.
+  const per = new Map<string, { players: number; humanity: number; blood: number; willpower: number }>();
+  for (const x of rows) {
+    const a = per.get(x.story) ?? { players: 0, humanity: 0, blood: 0, willpower: 0 };
+    a.players += x.players;
+    a.humanity += Number(x.humanity) * x.players;
+    a.blood += Number(x.blood) * x.players;
+    a.willpower += Number(x.willpower) * x.players;
+    per.set(x.story, a);
+  }
+  const order = (id: string) => {
+    const i = STORIES.findIndex((s) => s.id === id);
+    const era = STORIES[i]?.era ?? "nutid";
+    return ERA_IDS.indexOf(era as (typeof ERA_IDS)[number]) * 1000 + (i < 0 ? 999 : i);
+  };
+  const stories = [...per.keys()].sort((a, b) => order(a) - order(b));
+  const sims = useMemo(
+    () =>
+      Object.fromEntries(
+        stories.map((id) => {
+          const def = STORIES.find((s) => s.id === id);
+          return [id, def ? simulateStory(def, undefined, 8).humanity : 0];
+        }),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [stories.join(",")],
+  );
+  const cum: Record<string, number[]> = { humanity: [], blood: [], willpower: [], sim: [] };
+  let acc = { humanity: 0, blood: 0, willpower: 0, sim: 0 };
+  for (const id of stories) {
+    const a = per.get(id)!;
+    acc = {
+      humanity: acc.humanity + a.humanity / a.players,
+      blood: acc.blood + a.blood / a.players,
+      willpower: acc.willpower + a.willpower / a.players,
+      sim: acc.sim + (sims[id] ?? 0),
+    };
+    cum.humanity!.push(acc.humanity);
+    cum.blood!.push(acc.blood);
+    cum.willpower!.push(acc.willpower);
+    cum.sim!.push(acc.sim);
+  }
+  const all = Object.values(cum).flat();
+  const lo = Math.min(0, ...all);
+  const hi = Math.max(0, ...all);
+  const W = 900;
+  const H = 260;
+  const P = 36;
+  const x = (i: number) => P + (stories.length <= 1 ? 0 : (i * (W - 2 * P)) / (stories.length - 1));
+  const y = (v: number) => (hi === lo ? H / 2 : P / 2 + ((hi - v) * (H - P - P / 2)) / (hi - lo));
+  const path = (vs: number[]) =>
+    vs.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const parts = stories.map((id) => STORIES.find((s) => s.id === id)?.era ?? "nutid");
+  return (
+    <div className="mk-col" style={{ gap: 12 }}>
+      <div className="mk-row" style={{ gap: 12, alignItems: "baseline", flexWrap: "wrap" }}>
+        <label className="utv-filter">
+          <span className="t-ui-caption">Vem de är</span>
+          <select value={profile} onChange={(e) => setProfile(e.target.value)}>
+            <option value="">Alla</option>
+            {PROFILE_KEYS.map((k) => (
+              <option key={k} value={k}>
+                {PROFILES[k].name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {profile && (
+          <span className="t-ui-caption muted">{PROFILES[profile as keyof typeof PROFILES]?.rule}</span>
+        )}
+      </div>
+      {r.error && <p className="t-blood">{r.error}</p>}
+      {!r.data && !r.error && <p className="muted">Hämtar…</p>}
+      {r.data && stories.length === 0 && <p className="muted t-prose-small">Inga val i urvalet.</p>}
+      {stories.length > 0 && (
+        <>
+          <svg
+            className="utv-kurva"
+            viewBox={`0 0 ${W} ${H + 24}`}
+            role="img"
+            aria-label="Mänsklighet, blod och vilja summerat berättelse för berättelse"
+          >
+            <line className="axel" x1={P} x2={P} y1={P / 2} y2={H - P} />
+            <line className="noll" x1={P} x2={W - P} y1={y(0)} y2={y(0)} />
+            <text x={P - 6} y={y(hi) + 4} textAnchor="end">
+              {hi.toFixed(1)}
+            </text>
+            <text x={P - 6} y={y(lo) + 4} textAnchor="end">
+              {lo.toFixed(1)}
+            </text>
+            {parts.map((e, i) =>
+              i === 0 || parts[i - 1] !== e ? (
+                <g key={`del-${i}`}>
+                  <line className="axel" x1={x(i)} x2={x(i)} y1={P / 2} y2={H - P} />
+                  <text x={x(i) + 4} y={H - P + 16}>
+                    {groupName(e)}
+                  </text>
+                </g>
+              ) : null,
+            )}
+            <path className="linje" d={path(cum.sim!)} stroke="var(--ink-muted)" strokeDasharray="5 4" />
+            {MEASURES.map(([k, , color]) => (
+              <path key={k} className="linje" d={path(cum[k]!)} stroke={color} />
+            ))}
+            {stories.map((id, i) => (
+              <circle key={id} cx={x(i)} cy={y(cum.humanity![i]!)} r={3} fill="var(--ink)">
+                <title>
+                  {storyTitle(id)}: Mänsklighet {cum.humanity![i]!.toFixed(1)}, blod{" "}
+                  {cum.blood![i]!.toFixed(1)}, vilja {cum.willpower![i]!.toFixed(1)}
+                </title>
+              </circle>
+            ))}
+          </svg>
+          <p className="t-ui-caption" style={{ margin: 0 }}>
+            {MEASURES.map(([k, label, color]) => (
+              <span key={k} style={{ marginRight: 16 }}>
+                <span style={{ color }}>━</span> {label}
+              </span>
+            ))}
+            <span className="muted">╌ Provspelens Mänsklighet</span>
+          </p>
+          <div className="utv-tabell-ram">
+            <table className="utv-tabell">
+              <thead>
+                <tr>
+                  <th scope="col">Berättelse</th>
+                  <th scope="col">Spelare</th>
+                  <th scope="col">Mänsklighet</th>
+                  <th scope="col">Provspel</th>
+                  <th scope="col">Blod</th>
+                  <th scope="col">Vilja</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stories.map((id) => {
+                  const a = per.get(id)!;
+                  const h = a.humanity / a.players;
+                  const off = a.players >= FA && Math.abs(h - (sims[id] ?? 0)) > 0.5;
+                  return (
+                    <tr key={id}>
+                      <th scope="row">
+                        {storyTitle(id)} <Few n={a.players} />
+                      </th>
+                      <td>{a.players}</td>
+                      <td className={off ? "utv-varning" : undefined}>{h.toFixed(2)}</td>
+                      <td className="muted">{(sims[id] ?? 0).toFixed(2)}</td>
+                      <td>{(a.blood / a.players).toFixed(2)}</td>
+                      <td>{(a.willpower / a.players).toFixed(2)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );
