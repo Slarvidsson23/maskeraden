@@ -3,6 +3,7 @@
  * (supabase/templates/europa-1666.sql).
  */
 import type { Story } from "../../../rules-engine/src/index.ts";
+import { EUROPA_NATTER } from "./europa-natter.ts";
 import { KALLELSEN } from "./rom.ts";
 import { SPARET } from "./spaaret.ts";
 import { VAGEN_TILL_KLOSTRET } from "./basel.ts";
@@ -19,6 +20,7 @@ export const EUROPA_STORIES: readonly Story[] = [
   OVERFARTEN,
   LONDON,
   BRANDEN,
+  ...EUROPA_NATTER,
 ];
 
 export const EUROPA_PLACES: Readonly<

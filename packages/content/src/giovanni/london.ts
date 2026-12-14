@@ -39,6 +39,18 @@ export const LONDON: Story = {
       text: "Värdshusets dörr står öppen. Värden, en sömnig man som heter Charles Robin, kommer ut från sitt bakrum när du knackar på disken. Rosewood är rent, osmyckat, för köpmän. Han ser på dina kläder och bestämmer sig för att du är en köpman som de andra. I krogen sitter bara en gäst, en ung Ventrue som heter Joseph Gaiman, och han har väntat på Lester Vance. Han känner igen dig. Han frågar var Vance är.",
       notices: [
         {
+          when: [{ type: "legacy", key: "giovanni-2:kaldeiska-bladet" }],
+          text: "Bladet från Trastevere ligger i din innerficka. Kvinnan med vingar i marginalen ser på dig varje gång du tar fram det.",
+        },
+        {
+          when: [{ type: "count", prefix: "europa.rykte.", min: 2 }],
+          text: "Det har talats om dig på vägen hit, i Rom och i passet. Värden på Rosewood vet ditt namn innan du har sagt det.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-2:roderigo-lever" }],
+          text: "Roderigo kör din vagn genom Londons gator, gammal men med stadiga händer, och han svär på spanska åt varenda kusk som inte viker undan.",
+        },
+        {
           when: [{ type: "flag", key: "europa.vaulderie-skuld" }],
           text: "Det ligger ett brev åt dig hos värden, utan sigill. Julian Sanders är i London och behöver ett tak över huvudet en natt, och han påminner dig om skålen i klostret. Hjälp när en av oss kallar, skriver han. Nu kallar jag.",
         },

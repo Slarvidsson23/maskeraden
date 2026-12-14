@@ -148,6 +148,43 @@ export const NIGHT_WINDOWS: Readonly<Record<string, NightWindow>> = {
     ],
     rumor: "boston.rykte.",
   },
+  rom: {
+    id: "rom",
+    title: "Nätter i Rom",
+    intro:
+      "Rom 1666: palats och gränder, kardinaler och tjuvar. Tjuvens spår kallnar för varje natt, men några av dem är dina.",
+    prefix: "europa.natt.rom.",
+    nights: 2,
+    open: [
+      { type: "flag", key: "europa.kallelsen" },
+      { type: "flag", key: "europa.akt1-slut", value: false },
+    ],
+    rumor: "europa.rykte.",
+  },
+  alperna: {
+    id: "alperna",
+    title: "Passet över Alperna",
+    intro: "Snö, rövare och munkar med en tro som bränns. En natt i passet innan Svarta klostret.",
+    prefix: "europa.natt.alperna.",
+    nights: 1,
+    open: [
+      { type: "flag", key: "europa.akt1-slut" },
+      { type: "flag", key: "europa.akt2-ankomst", value: false },
+    ],
+    rumor: "europa.rykte.",
+  },
+  london66: {
+    id: "london66",
+    title: "London efter pesten",
+    intro: "Staden har begravt var sjätte invånare på ett år. Den som går om nätterna här går bland de döda.",
+    prefix: "europa.natt.london.",
+    nights: 1,
+    open: [
+      { type: "flag", key: "europa.akt3-london" },
+      { type: "flag", key: "europa.akt3-finalen", value: false },
+    ],
+    rumor: "europa.rykte.",
+  },
 };
 
 /** Hur många av fönstrets nätter som är använda. */
