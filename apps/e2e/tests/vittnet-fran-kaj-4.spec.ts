@@ -714,6 +714,7 @@ async function play(browser: Browser, pages: [string, Page][]) {
     }
     await reloadTo(pTor, "Personal");
     for (const t of [
+      "Utvärdering",
       "Bedömningskö",
       "Scenarier",
       "Säsonger",

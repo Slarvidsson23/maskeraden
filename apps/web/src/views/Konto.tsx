@@ -44,8 +44,9 @@ export function AccountCard(props: { client: SupabaseClient; signum: string | nu
         som hör till det.
       </p>
       <p className="t-ui-caption muted" style={{ margin: 0 }}>
-        Valen du gör i berättelserna sparas också utan namn, så att spelledningen kan se vad som är för svårt, vad
-        ingen väljer och var spelare fastnar. De går inte att föra tillbaka till ditt konto, och de raderas med det.
+        Valen du gör i berättelserna sparas också utan namn, så att spelledningen kan se vad som är för svårt,
+        vad ingen väljer och var spelare fastnar. De går inte att föra tillbaka till ditt konto, och de
+        raderas med det.
       </p>
       <div className="mk-row" style={{ gap: 8, flexWrap: "wrap" }}>
         <button className="btn" disabled={busy} onClick={() => void exportData()}>

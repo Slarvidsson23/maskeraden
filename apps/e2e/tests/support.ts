@@ -149,8 +149,22 @@ const PAGES: Record<string, { part: string; page?: string }> = {
   Rollformulär: { part: "Du", page: "Rollformuläret" },
   Tillhåll: { part: "Du", page: "Tillhållet" },
   Rörelser: { part: "Du", page: "Tillgångar" },
-  Personal: { part: "Du", page: "Personal" },
 };
+
+/**
+ * Spelledningen ligger utanför spelet sedan 14 december: en egen adress (?spelledning) i stället för Du › Personal.
+ */
+async function toAdmin(page: Page) {
+  const url = new URL(page.url());
+  if (!url.searchParams.has("spelledning")) {
+    url.search = "?spelledning";
+    url.hash = "";
+    await page.goto(url.toString());
+  }
+  await expect(page.getByRole("navigation", { name: "Spelledningens verktyg" })).toBeVisible({
+    timeout: 30_000,
+  });
+}
 
 function where(label: string) {
   const w = PAGES[label];
@@ -176,6 +190,7 @@ export function nav(page: Page, label: string): Locator {
 }
 
 export async function go(page: Page, label: string) {
+  if (label === "Personal") return toAdmin(page);
   const w = where(label);
   await part(page, w.part).click();
   if (w.page) await nav(page, label).click();
