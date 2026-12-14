@@ -1,5 +1,6 @@
 import { meritInfo } from "@maskeraden/rules-engine";
 import { StatistikTab } from "./Statistik.tsx";
+import { UtvarderingTab } from "./Utvardering.tsx";
 import {
   ModerationTab,
   OfficesTab,
@@ -18,6 +19,7 @@ import { render, type Observation } from "../lib/templates.ts";
 import { PlaytestTab } from "./Forfattarprov.tsx";
 
 type Tab =
+  | "eval"
   | "queue"
   | "scenarios"
   | "seasons"
@@ -31,20 +33,35 @@ type Tab =
   | "test"
   | "playtest"
   | "stats";
-const TABS: [Tab, string][] = [
-  ["queue", "Bedömningskö"],
-  ["scenarios", "Scenarier"],
-  ["seasons", "Säsonger"],
-  ["stories", "Berättelser"],
-  ["npcs", "Bifigurer"],
-  ["scenes", "Scener och insyn"],
-  ["offices", "Ämbeten"],
-  ["edicts", "Påbud"],
-  ["areas", "Områden"],
-  ["moderation", "Moderering"],
-  ["test", "Provspel"],
-  ["playtest", "Författarens provspel"],
-  ["stats", "Statistik"],
+/**
+ * Flikarna i grupper (14 december): förut stod tretton flikar i en rad. Utvärderingen först, sedan det som hör till
+ * en stad i drift, innehållet och modereringen.
+ */
+const TAB_GROUPS: { label: string; tabs: [Tab, string][] }[] = [
+  {
+    label: "Utvärdera",
+    tabs: [
+      ["eval", "Utvärdering"],
+      ["stats", "Statistik"],
+      ["test", "Provspel"],
+      ["playtest", "Författarens provspel"],
+    ],
+  },
+  {
+    label: "Staden i drift",
+    tabs: [
+      ["queue", "Bedömningskö"],
+      ["scenarios", "Scenarier"],
+      ["seasons", "Säsonger"],
+      ["npcs", "Bifigurer"],
+      ["scenes", "Scener och insyn"],
+      ["offices", "Ämbeten"],
+      ["edicts", "Påbud"],
+      ["areas", "Områden"],
+    ],
+  },
+  { label: "Innehåll", tabs: [["stories", "Berättelser"]] },
+  { label: "Trygghet", tabs: [["moderation", "Moderering"]] },
 ];
 
 interface Queue {
@@ -105,7 +122,7 @@ const when = (t: string) => new Date(t).toLocaleString("sv-SE", { dateStyle: "sh
 
 /** Spelledarens verktyg. Ligger utanför fiktionen. Allt som görs här loggas. */
 export function StaffView(props: { client: SupabaseClient; places: Place[] }) {
-  const [tab, setTab] = useState<Tab>("queue");
+  const [tab, setTab] = useState<Tab>("eval");
   const [error, setError] = useState<string | null>(null);
   const call = useCallback(
     async <T,>(path: string, body: unknown = {}) => {
@@ -125,28 +142,36 @@ export function StaffView(props: { client: SupabaseClient; places: Place[] }) {
       <div className="mk-ooc staff-head">
         <span className="chip">OOC</span>
         <span className="overline" style={{ color: "var(--ooc-ink)" }}>
-          Personal
+          Spelledningen
         </span>
         <span className="muted">Spelledarens verktyg. Insyn och ingrepp loggas.</span>
       </div>
-      <nav className="mk-row staff-tabs" role="tablist">
-        {TABS.map(([t, l]) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            className={`mode${tab === t ? " on" : ""}`}
-            onClick={() => setTab(t)}
-          >
-            {l}
-          </button>
+      <nav className="staff-grupper" aria-label="Spelledningens verktyg">
+        {TAB_GROUPS.map((g) => (
+          <div key={g.label} className="staff-grupp">
+            <span className="t-ui-caption staff-grupp-namn">{g.label}</span>
+            <div className="mk-row staff-tabs" role="tablist" aria-label={g.label}>
+              {g.tabs.map(([t, l]) => (
+                <button
+                  key={t}
+                  role="tab"
+                  aria-selected={tab === t}
+                  className={`mode${tab === t ? " on" : ""}`}
+                  onClick={() => setTab(t)}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
-      </nav>
+      </nav>{" "}
       {error && (
         <p role="alert" className="t-blood">
           {error}
         </p>
       )}
+      {tab === "eval" && <UtvarderingTab client={props.client} />}
       {tab === "queue" && <QueueTab call={call} />}
       {tab === "npcs" && (
         <>

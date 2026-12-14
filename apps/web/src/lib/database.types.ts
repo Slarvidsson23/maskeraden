@@ -669,6 +669,32 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"choice_event": {
+                  Row: {
+                    "at": string,"beast": string | null,"blood": number,"character_id": string,"choice_id": string,"clan": string | null,"conscience": string | null,"difficulty": number | null,"era": string,"expected": number | null,"game": string,"humanity": number,"id": number,"kind": string,"next_node": string | null,"node_id": string,"options": NonNullable<Json>,"outcome": string,"pool": number | null,"run_id": string,"story_id": string,"story_version": number,"successes": number | null,"willpower": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"beast"?: string | null,"blood"?: number,"character_id": string,"choice_id": string,"clan"?: string | null,"conscience"?: string | null,"difficulty"?: number | null,"era": string,"expected"?: number | null,"game": string,"humanity"?: number,"id"?: never,"kind": string,"next_node"?: string | null,"node_id": string,"options"?: NonNullable<Json>,"outcome": string,"pool"?: number | null,"run_id": string,"story_id": string,"story_version"?: number,"successes"?: number | null,"willpower"?: number
+                  }
+                  Update: {
+                    "at"?: string,"beast"?: string | null,"blood"?: number,"character_id"?: string,"choice_id"?: string,"clan"?: string | null,"conscience"?: string | null,"difficulty"?: number | null,"era"?: string,"expected"?: number | null,"game"?: string,"humanity"?: number,"id"?: never,"kind"?: string,"next_node"?: string | null,"node_id"?: string,"options"?: NonNullable<Json>,"outcome"?: string,"pool"?: number | null,"run_id"?: string,"story_id"?: string,"story_version"?: number,"successes"?: number | null,"willpower"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "choice_event_character_id_fkey"
+      columns: ["character_id"]
+isOneToOne: false
+      referencedRelation: "character"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "choice_event_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "story_run"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"chronicle": {
                   Row: {
                     "created_at": string,"era": string,"id": string,"mode": string,"name": string,"open_clans": (string)[],"slug": string,"solo_date": string | null,"timezone": string,"updated_at": string
@@ -4064,6 +4090,60 @@ isOneToOne: false
 "epithet_save":
 { Args: { "p_character": string,"p_clear_epithet": string,"p_events": Json,"p_persona_epithet": string,"p_records": Json }; Returns: undefined
                            },
+"eval_events":
+{ Args: { "p_clan": string,"p_days": number,"p_era": string,"p_game": string,"p_kind": string }; Returns: {
+              "at": string,
+"beast": string | null,
+"blood": number,
+"character_id": string,
+"choice_id": string,
+"clan": string | null,
+"conscience": string | null,
+"difficulty": number | null,
+"era": string,
+"expected": number | null,
+"game": string,
+"humanity": number,
+"id": number,
+"kind": string,
+"next_node": string | null,
+"node_id": string,
+"options": NonNullable<Json>,
+"outcome": string,
+"pool": number | null,
+"run_id": string,
+"story_id": string,
+"story_version": number,
+"successes": number | null,
+"willpower": number
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "choice_event"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"eval_guard":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"eval_overview":
+{ Args: { "p_clan"?: string,"p_days": number,"p_era"?: string,"p_game"?: string,"p_group"?: string,"p_kind"?: string }; Returns: Json
+                           },
+"eval_pseudonym":
+{ Args: { "p_character": string }; Returns: string
+                           },
+"eval_rolls":
+{ Args: { "p_clan"?: string,"p_days": number,"p_era"?: string,"p_game"?: string,"p_kind"?: string }; Returns: Json
+                           },
+"eval_run":
+{ Args: { "p_run": string }; Returns: Json
+                           },
+"eval_runs":
+{ Args: { "p_clan"?: string,"p_days": number,"p_era"?: string,"p_game"?: string,"p_kind"?: string,"p_story"?: string }; Returns: Json
+                           },
+"eval_story":
+{ Args: { "p_clan"?: string,"p_days": number,"p_era"?: string,"p_game"?: string,"p_kind"?: string,"p_story": string }; Returns: Json
+                           },
 "evidence_betray":
 { Args: { "p_character": string,"p_offer": string,"p_persona": string }; Returns: undefined
                            },
@@ -4202,6 +4282,9 @@ isOneToOne: false
                            },
 "lift_wanted":
 { Args: { "p_sheriff": string,"p_wanted": string }; Returns: undefined
+                           },
+"log_choice_event":
+{ Args: { "p": Json }; Returns: undefined
                            },
 "log_view":
 { Args: { "p_solo": boolean,"p_view": string }; Returns: undefined
