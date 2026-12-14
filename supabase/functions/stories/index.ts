@@ -40,6 +40,8 @@ import {
   innerVoices,
   aftermathLine,
   isDenied,
+  chance,
+  type StepResult,
   isEstate,
   eraOf,
   featuresOfEra,
@@ -247,6 +249,59 @@ function withReadings(
     if (l.length) out.push({ namn: p.namn, slag: "mer", text: "", lasningar: l });
   }
   return out;
+}
+
+/** Summan av ett slags följd i ett steg: blod, Vilja eller Mänsklighet. */
+function deltaOf(effects: readonly { type: string }[], type: "blood" | "willpower" | "humanity"): number {
+  return effects
+    .filter((e) => e.type === type)
+    .reduce((n, e) => n + Number((e as { amount?: number }).amount ?? 0), 0);
+}
+
+/**
+ * Ett val som en händelse för spelledningens utvärdering: berättelse, nod, val, slag mot förväntad chans, följder,
+ * vilka val som var låsta, klan och om rollen var människa. Inga namn.
+ */
+async function logChoice(
+  db: SupabaseClient,
+  a: {
+    run: { id: string; node_id: string; story_version?: number | null };
+    characterId: string;
+    story: Story;
+    choiceId: string;
+    step: StepResult;
+    ctx: StoryContext;
+    mortal: boolean;
+  },
+): Promise<void> {
+  const view = viewNode(a.story, a.run.node_id, a.ctx);
+  const roll = a.step.roll;
+  await db.rpc("log_choice_event", {
+    p: {
+      run_id: a.run.id,
+      character_id: a.characterId,
+      game: gameOfEra(a.ctx.era),
+      era: a.ctx.era ?? "nutid",
+      story_id: a.story.id,
+      story_version: a.run.story_version ?? 1,
+      node_id: a.run.node_id,
+      choice_id: a.choiceId,
+      next_node: a.step.next === "END" ? null : a.step.next,
+      outcome: a.step.outcome,
+      pool: roll?.pool ?? null,
+      difficulty: roll?.difficulty ?? null,
+      expected: roll ? chance({ pool: roll.pool, difficulty: roll.difficulty }).success : null,
+      successes: roll?.total ?? null,
+      blood: deltaOf(a.step.effects, "blood"),
+      willpower: deltaOf(a.step.effects, "willpower"),
+      humanity: deltaOf(a.step.effects, "humanity"),
+      conscience: a.step.conscience?.result ?? null,
+      beast: a.step.beast,
+      options: (view?.choices ?? []).map((c) => ({ id: c.id, available: c.available })),
+      clan: a.mortal ? null : a.ctx.clan || null,
+      kind: a.mortal ? "mortal" : "vampire",
+    },
+  });
 }
 
 Deno.serve(async (req) => {
@@ -899,6 +954,18 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
         p_source: story.id,
       });
     }
+    // Utvärderingen (14 december): valet som en händelse för spelledningen. Ett fel här stoppar aldrig spelet.
+    const eventP = r.replay
+      ? Promise.resolve()
+      : logChoice(db, {
+          run: active,
+          characterId,
+          story,
+          choiceId: String(b.choiceId),
+          step,
+          ctx: L.ctx,
+          mortal: !!L.mortal,
+        }).catch(() => undefined);
     // Egenskaperna och hovets protokoll skriver olika saker och kan göras samtidigt.
     const traitsP = !r.replay && (r.done || step.beast) ? earnTraits(db, characterId) : Promise.resolve([]);
     // Hovets protokoll: seneschalen skickar det när mötet är slut, en gång per möte.
@@ -921,7 +988,7 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
         p_blood_max: L.bloodMax,
       });
     }
-    const traits = await traitsP;
+    const [traits] = await Promise.all([traitsP, eventP]);
     t.mark("egenskaper");
     // Det nya läget läses om, så att valen speglar blod och flaggor efter steget. Läget, steget som det sparades,
     // kapitlet och platsen hämtas samtidigt.
