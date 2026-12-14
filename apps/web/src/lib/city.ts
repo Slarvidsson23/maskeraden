@@ -154,6 +154,8 @@ export interface StoryListItem {
   status: "open" | "resting" | "active" | "paused";
   /** En låst berättelse i Giovannikrönikan: rollens nästa steg. */
   locked?: boolean;
+  /** En natt i staden: en sidoscen som tar en av fönstrets nätter (14 december). */
+  night?: { title: string; intro: string; used: number; total: number; rumor: string } | null;
   /** Mötesunderlaget, för ett möte vid hovet. */
   brief?: CourtBrief | null;
   /** En perspektivscen. */

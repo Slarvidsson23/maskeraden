@@ -579,6 +579,11 @@ export interface Story {
   brief?: CourtBrief;
   /** En perspektivscen: spelaren är en bifigur i natt, med egna val. */
   perspective?: { npc: string; name: string };
+  /**
+   * En natt i staden (Giovannikrönikan, 14 december): en sidoscen mellan två huvudscener. Den hör till ett fönster
+   * med ett begränsat antal nätter, och varje sådan scen tar en natt. Fönstrets id; se content/giovanni/natter.ts.
+   */
+  night?: string;
 }
 
 export interface StoryContext {

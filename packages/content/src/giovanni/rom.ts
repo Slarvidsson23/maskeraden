@@ -47,6 +47,28 @@ export const KALLELSEN: Story = {
     grinden: {
       id: "grinden",
       text: "Den trettonde februari 1666 står du på en regnvåt gata på Kapitolium. Dimman har krupit uppför kullen ända hit och slutar vid en järngrind. Bakom den ligger ett herresäte med rosa stuckmurar, en grusgång och en liten fontän där en Amor med hullingförsedda pilar porlar för ingen. Längre upp på kullen spelas en menuett. Vagnar med vapensköldar rullar förbi, och en lakej i pudrad peruk ser ner på dig som på något han har klivit i. Tvånget som har dragit dig hit släpper för ett ögonblick, just här vid grinden, som om någon vill att du ska hinna se dig omkring.",
+      notices: [
+        {
+          when: [{ type: "legacy", key: "giovanni-1:paul-ghoul" }],
+          text: "Paul går ett halvt steg bakom dig, som han har gjort i tvåhundra år. Han har inte åldrats en dag sedan stallet på Röda lammet, och benet bär honom fortfarande. Han ser på grinden och sedan på dig. Han frågar inte om ni ska in. Han har aldrig frågat.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:lovade-roderigo" }],
+          text: "Vid stallporten längre ner står en gammal man och borstar en häst i regnet. Han rör sig som Roderigo gjorde. Han är för gammal för att vara han, och för ung för att inte vara det. Han höjer handen till hälsning, och sedan går han in.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:lothar-lever" }],
+          text: "En vagn med Giovannis vapen rullar förbi i dimman. Kusken har ett ärr längs högra sidan av ansiktet. Han vänder inte på huvudet, men han slickar sig om läpparna.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:inkvisitionen:brevet-till-rom" }],
+          text: "Det här är staden dit fader Dominic skrev sitt brev. Det ligger i ett arkiv någonstans i Vatikanen, med ditt namn i, och tvåhundra år är ingenting för den som har tålamod.",
+        },
+        {
+          when: [{ type: "legacy", key: "giovanni-1:hemma:anca-vet" }],
+          text: "En kvinna i en fönsternisch har samma sätt att luta huvudet som Anca hade. Hon har varit död i hundrafemtio år. Det går över.",
+        },
+      ],
       choices: [
         {
           id: "smidet",

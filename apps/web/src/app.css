@@ -3035,3 +3035,23 @@ button.mk-card:hover,
   fill: none;
   stroke-width: 2;
 }
+
+/* Nätterna i staden (14 december) */
+.natter-kort {
+  border-left: 3px solid var(--brass);
+}
+.natter-klocka {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+}
+.natter-klocka .natt {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--brass);
+}
+.natter-klocka .natt.brunnen {
+  background: var(--brass);
+  opacity: 0.45;
+}

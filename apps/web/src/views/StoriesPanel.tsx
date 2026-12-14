@@ -798,6 +798,38 @@ export function StoriesPanel(props: {
               {cannotAfford(1, 0)}
             </p>
           )}
+          {(() => {
+            // Nätterna i staden (14 december): fönstret mellan två huvudscener, med klockan och ryktet.
+            const n = shown.find((s) => s.night && s.status === "open")?.night;
+            return n ? (
+              <section
+                className="mk-card natter-kort"
+                aria-labelledby="natter-rubrik"
+                style={{ marginTop: 12 }}
+              >
+                <div className="overline">Nätterna emellan</div>
+                <h3 id="natter-rubrik" className="t-title" style={{ fontSize: 20, margin: "2px 0 4px" }}>
+                  {n.title}
+                </h3>
+                <p className="t-prose-small" style={{ margin: 0 }}>
+                  {n.intro}
+                </p>
+                <p className="t-ui-caption" style={{ margin: "6px 0 0" }}>
+                  <span
+                    className="natter-klocka"
+                    aria-label={`${n.total - n.used} av ${n.total} nätter kvar`}
+                  >
+                    {Array.from({ length: n.total }, (_, i) => (
+                      <span key={i} className={i < n.used ? "natt brunnen" : "natt"} aria-hidden="true" />
+                    ))}
+                  </span>{" "}
+                  {n.total - n.used === 1 ? "En natt kvar." : `${n.total - n.used} nätter kvar.`} Varje scen
+                  här tar en natt. Krönikan väntar så länge du vill, men nätterna räcker inte till allt.{" "}
+                  {n.rumor}
+                </p>
+              </section>
+            ) : null;
+          })()}
           <div className="card-grid" style={{ marginTop: 12 }}>
             {props.stories === null && <p className="muted">Hämtar…</p>}
             {/* Löftena förklaras en gång över listan, inte under varje mänsklig berättelse (genomspelningen 12 dec). */}
@@ -827,11 +859,15 @@ export function StoriesPanel(props: {
                   {s.thread ? `${s.thread.title}, del ${s.thread.step} · ` : ""}
                   {s.web ? `Spår: ${s.web.title} · ` : ""}
                   {s.area} ·{" "}
-                  {s.hours === 0
-                    ? "ett ögonblick, kostar ingen tid"
-                    : s.status === "paused"
-                      ? "redan betald, att fortsätta kostar inget"
-                      : costLine(s.hours, props.hoursLeft, props.hoursMax)}
+                  {s.night
+                    ? "en natt"
+                    : s.locked && s.status === "open"
+                      ? "krönikan går vidare"
+                      : s.hours === 0
+                        ? "ett ögonblick, kostar ingen tid"
+                        : s.status === "paused"
+                          ? "redan betald, att fortsätta kostar inget"
+                          : costLine(s.hours, props.hoursLeft, props.hoursMax)}
                 </div>
                 <div className="t-title" style={{ fontSize: 20 }}>
                   {s.title}

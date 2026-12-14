@@ -27,6 +27,9 @@ import {
   type SceneLayers,
   type KordaBerattelse,
   registret,
+  NIGHT_WINDOWS,
+  nightsUsed,
+  rumorWord,
 } from "../../../packages/content/src/index.ts";
 import {
   type AppliedEffect,
@@ -479,6 +482,17 @@ async function handle(req: Request, path: string, clock: ReturnType<typeof timer
       status: active?.story_id === s.id ? "active" : paused ? "paused" : resting ? "resting" : "open",
       // En låst berättelse i en krönika (G4): den är rollens nästa steg, och nattsidan visar den.
       locked: !!s.locked,
+      // En natt i staden (14 december): fönstret, hur många nätter som är använda och vad som viskas om rollen.
+      night:
+        s.night && NIGHT_WINDOWS[s.night]
+          ? {
+              title: NIGHT_WINDOWS[s.night]!.title,
+              intro: NIGHT_WINDOWS[s.night]!.intro,
+              used: nightsUsed(NIGHT_WINDOWS[s.night]!, ctx.flags),
+              total: NIGHT_WINDOWS[s.night]!.nights,
+              rumor: rumorWord(NIGHT_WINDOWS[s.night]!, ctx.flags),
+            }
+          : null,
       categories: [
         ...(s.scenario || s.thread ? ["plot"] : []),
         ...(Object.values(s.nodes).some((n) => n.choices.some((c) => c.sin)) ? ["humanity"] : []),

@@ -6,6 +6,18 @@
 import { NPCS } from "./npcs.ts";
 
 export const WANTS: Readonly<Record<string, string>> = {
+  // Giovannikrönikan, del I: nätterna mellan huvudscenerna (14 december).
+  "Fader Mihai":
+    "Att hans församling klarar sig genom vintern, och att Gud ännu hör den som ber för de förlorade.",
+  Anca: "Att någon kommer tillbaka till henne för hennes egen skull, och att hon får veta sanningen.",
+  Ferenc: "Att få sina pengar, och att byn ser honom som en hederlig man.",
+  Dorottya: "Att komma hem till sin döde mans grav levande, och slippa bordet hon har drömt om.",
+  "Byn under Deverick": "Att borgen ovanför ska låta dem vara, och att de som försvinner ska komma tillbaka.",
+  "Broder Clement": "Att djävulen i Karpaterna ska ställas inför Gud, och att någon ska tro honom.",
+  "Fader Dominic": "Att få rätt inför Rom, och att elden ska rena det han har sett.",
+  "Garvaren i Deverick": "Att komma hem från krogen utan att frun märker hur mycket han har druckit.",
+  Zsófia: "Att slippa sin mans händer, och att ingen i byn ska se blåmärkena.",
+  Rozália: "Att hennes man ska överleva febern, och att hennes syskon ska finna frid var det än är.",
   // Giovannikrönikan, del IV: Boston 1929–1999.
   "Nora Ferraro":
     "Att få veta vem mannen eller kvinnan i medaljongen är, och att få leva sitt eget liv i stället för någon annans.",
