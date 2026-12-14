@@ -23,7 +23,7 @@ import {
 } from "@maskeraden/rules-engine";
 import { ClanMark, Icon, type Clan } from "@maskeraden/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { callFn } from "../lib/api.ts";
 import type { FullSheet } from "../lib/game.ts";
 import { Term } from "../shell/Term.tsx";
@@ -182,6 +182,18 @@ export function SheetView(props: {
   const [buying, setBuying] = useState<Row | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Lärarna i Giovannikrönikan (planen 14 december): det rollen har fått lära sig av någon i berättelsen.
+  const [teachers, setTeachers] = useState<Set<string>>(new Set());
+  const chronicle = era !== "nutid";
+  useEffect(() => {
+    if (!chronicle) return;
+    void props.client.rpc("my_legacy", { p_character: props.characterId }).then(({ data }) => {
+      const keys = (data as string[] | null) ?? [];
+      setTeachers(
+        new Set(keys.flatMap((k) => k.match(/:larare:((?:abilities|disciplines)\.[a-z_]+)$/)?.[1] ?? [])),
+      );
+    });
+  }, [props.client, props.characterId, chronicle]);
   if (!sheet) return <p className="muted">Hämtar rollformuläret…</p>;
   const clan = CLANS[props.clan as ClanId];
   const clanDisc = clan?.disciplines ?? [];
@@ -202,8 +214,9 @@ export function SheetView(props: {
     } else setError(res.error.detail);
   }
 
+  const taught = (r: Row) => teachers.has(`${r.group}.${r.key}`);
   const canRaise = (r: Row) =>
-    r.value < r.max && (r.value > 0 || (r.kind !== "ability" && !r.kind.endsWith("Discipline")));
+    r.value < r.max && (r.value > 0 || taught(r) || (r.kind !== "ability" && !r.kind.endsWith("Discipline")));
 
   const line = (r: Row) => (
     <div key={r.group + r.key} className="dots-row">
@@ -275,7 +288,13 @@ export function SheetView(props: {
       kind: "ability",
       max: props.maxTrait,
     }));
-  const discRows: Row[] = Array.from(new Set([...clanDisc, ...Object.keys(sheet.disciplines)])).map((d) => ({
+  const discRows: Row[] = Array.from(
+    new Set([
+      ...clanDisc,
+      ...Object.keys(sheet.disciplines),
+      ...[...teachers].filter((t) => t.startsWith("disciplines.")).map((t) => t.slice("disciplines.".length)),
+    ]),
+  ).map((d) => ({
     group: "disciplines",
     key: d,
     label: TRAIT_LABEL[d] ?? d,
@@ -453,6 +472,14 @@ export function SheetView(props: {
           <h2 className="t-ui-heading" style={{ margin: "0 0 8px" }}>
             Erfarenhet
           </h2>
+          {chronicle && (
+            <p className="t-ui-caption muted" style={{ margin: "0 0 8px" }}>
+              I krönikan får du en poäng för varje huvudscen du spelar till slut och tre när en del är slut.
+              Insikter, att stå emot när det kostar och att be om nåd för andra ger en poäng var, några gånger
+              per del. Du lär dig nytt när du vilar mellan berättelserna, och det du saknar helt kräver en
+              lärare i berättelsen.
+            </p>
+          )}
           {props.ledger.map((l, i) => (
             <div key={i} className="dots-row">
               <span className="t-ui-body">{l.type === "spend" ? l.note : l.note || l.type}</span>

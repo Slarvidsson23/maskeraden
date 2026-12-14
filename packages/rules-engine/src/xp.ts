@@ -74,3 +74,33 @@ export function purchase(p: PurchaseInput): Purchase | Denied {
     return deny("REQUIREMENT", "Du måste ha druckit blod från någon som behärskar den.");
   return { cost, from: p.current, to, xpAfter: p.xpUnspent - cost };
 }
+
+/* ---------- Erfarenhet i Giovannikrönikan (planen 14 december) ---------- */
+
+/** Varför rollen får erfarenhet i krönikan. */
+export type XpReason = "story" | "part" | "insight" | "stand" | "mercy";
+
+/**
+ * Vad varje slag av erfarenhet ger och hur många gånger per del. Omkring 10–14 per del: en per avslutad berättelse,
+ * tre för delen, och högst tre insikter, två gånger att stå emot till ett pris och en bön om nåd för andra.
+ */
+export const XP_AWARDS: Readonly<
+  Record<XpReason, { amount: number; perPart: number | null; label: string }>
+> = {
+  story: { amount: 1, perPart: null, label: "En berättelse spelad till slut" },
+  part: { amount: 3, perPart: 1, label: "En del av krönikan spelad till slut" },
+  insight: { amount: 1, perPart: 3, label: "En insikt" },
+  stand: { amount: 1, perPart: 2, label: "Stod emot, och betalade för det" },
+  mercy: { amount: 1, perPart: 1, label: "Bad om nåd för andra" },
+};
+
+/** Hur mycket en tilldelning ger, med vad rollen redan har fått av samma slag i samma del. Noll när taket är nått. */
+export function xpAward(reason: XpReason, alreadyInPart: number): number {
+  const a = XP_AWARDS[reason];
+  return a.perPart !== null && alreadyInPart >= a.perPart ? 0 : a.amount;
+}
+
+/** Delen för en epok i krönikan. */
+export function partOfEra(era: string | null | undefined): 1 | 2 | 3 | 4 | null {
+  return era === "1444" ? 1 : era === "1666" ? 2 : era === "1848" ? 3 : era === "1929" ? 4 : null;
+}

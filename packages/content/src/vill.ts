@@ -19,6 +19,12 @@ export const WANTS: Readonly<Record<string, string>> = {
   Zsófia: "Att slippa sin mans händer, och att ingen i byn ska se blåmärkena.",
   Rozália: "Att hennes man ska överleva febern, och att hennes syskon ska finna frid var det än är.",
   // Giovannikrönikan, del II: nätterna i Rom, Alperna och London (14 december).
+  "Lady Dimitra": "Att springa fri, och att ha någon att springa med som inte är rädd.",
+  "Mistress Fanchon": "Att binda till sig dem som kan bli användbara, och att aldrig behöva be om något.",
+  Ugo: "Att påvens garde aldrig hittar honom, och att någon annan gör det smutsiga arbetet.",
+  "Samuel Corcos": "Att komma hem till sin familj innan gardet tröttnar på att leka.",
+  "Gardisten vid grinden": "Att ha roligt på någon annans bekostnad en natt till, utan följder.",
+  "Gardisten Matteo": "Att få sin lön och sin pension, och att ingen frågar vad han har sett i katakomberna.",
   Marchettus:
     "Att få det att ta slut, på ett eller annat sätt, och att någon ser honom som något annat än en hund.",
   "Lady Theophana": "Att komma ut ur cellen och se om hennes drömmar stämmer.",

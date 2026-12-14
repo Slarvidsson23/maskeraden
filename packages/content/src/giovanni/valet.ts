@@ -907,9 +907,8 @@ export const VALET: Story = {
           intent: "Överleva det som kommer efter.",
           outcomes: {
             auto: {
-              next: "END",
+              next: "motet",
               text: "Du går ut genom klosterporten medan munkarna fortfarande ber för den som inte längre finns. Ingen frågar var du stod. Någon kommer att fråga, om hundra år eller två, men inte i natt.",
-              effects: endOfPart([]),
             },
           },
         },
@@ -919,9 +918,79 @@ export const VALET: Story = {
           intent: "Inte vara ensam med det här.",
           outcomes: {
             auto: {
-              next: "END",
+              next: "motet",
               text: "Ni står bredvid varandra tills gryningen tvingar er ner i katakomberna. Ingen av er säger något. Hon håller din hand som om den vore det enda i trädgården som fortfarande är varmt, fast ingen av er är det längre.",
-              effects: endOfPart([{ type: "legacy", key: "giovanni-1:stannade-hos-marianna" }]),
+              effects: [{ type: "legacy", key: "giovanni-1:stannade-hos-marianna" }],
+            },
+          },
+        },
+      ],
+    },
+    motet: {
+      id: "motet",
+      present: ["Hardestadt", "Mistress Fanchon", "Rafael de Corazón", "Claudius Giovanni"],
+      text: "Natten efter står Claudius i kedjor mitt i Hardestadts kartrum, med dödskallen i guld fortfarande om halsen. Grundarna sitter runt bordet, alla sju, och för första gången sitter också andra med dem: sändebud från klanerna som inte var där i trädgården. Det är det första riktiga mötet av något som ännu inte har ett namn. ”De äger blodslinjen nu”, säger Mistress Fanchon och ser på Claudius med något som liknar beundran. ”Han drack sin far och sin farfar. Det finns ingen över honom längre.” Familjen Giovanni har redan skickat bud: de vill ha honom tillbaka, och de erbjuder sitt stöd för förbundet i gengäld. Hardestadt vänder sig mot dig. ”Du var där. Säg vad du tycker. Jag lovar inte att lyssna.”",
+      choices: [
+        {
+          id: "kedjorna",
+          label: "Säg att han ska sitta i kedjor tills solen har lärt honom ånger.",
+          intent: "Låta straffet vara lika långt som det han tog.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hardestadt nickar långsamt. ”Ett torn i Frankrike”, säger han. ”Med ett fönster mot söder.” Claudius ser på dig, och han ler, och han säger ingenting. Han kommer att sitta där i fyrahundra år. Han kommer att minnas vem som föreslog fönstret.",
+              effects: endOfPart([
+                { type: "legacy", key: "giovanni-1:motet:kedjorna" },
+                { type: "legacy", key: "giovanni-1:claudius-minns-fonstret" },
+              ]),
+            },
+          },
+        },
+        {
+          id: "familjen",
+          label: "Säg att familjen ska få honom. Ett förbund behöver vänner, också sådana.",
+          intent: "Köpa Giovannis stöd åt det som håller på att födas.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Rafael de Corazón applåderar, tre gånger, långsamt. ”Hon förstår”, säger han. Giovanni förlorade slaget i trädgården och vann kriget i kartrummet, och du var den som höll i pennan. Claudius blir hämtad i en svart vagn tre nätter senare. Han kör förbi dig i porten och lyfter på hatten.",
+              effects: endOfPart([{ type: "legacy", key: "giovanni-1:motet:familjen" }]),
+            },
+          },
+        },
+        {
+          id: "nad",
+          label: "Be om nåd för de andra konspiratörerna. De var tolv. Bara en av dem drack.",
+          intent: "Skilja den skyldige från dem som bara satt vid samma bord.",
+          roll: { pool: ["attributes.charisma", "abilities.leadership"], difficulty: 7 },
+          outcomes: {
+            success: {
+              next: "END",
+              text: "Det blir tyst runt bordet. Adana de Sforza, som aldrig kan bestämma sig, bestämmer sig och ställer sig bakom dig. Det räcker. De andra konspiratörerna döms till fångenskap, inte till solen. Hardestadt ser på dig länge efteråt och säger: ”Du kommer att bli besvärlig.” Han menar det som en komplimang, nästan.",
+              effects: endOfPart([
+                { type: "legacy", key: "giovanni-1:motet:nad" },
+                {
+                  type: "xp",
+                  reason: "mercy",
+                  source: "valet/motet",
+                  part: 1,
+                  note: "Bad om nåd för konspiratörerna inför Grundarna.",
+                },
+              ]),
+            },
+            failure: {
+              next: "END",
+              text: "Hardestadt skrattar. ”Nåd”, säger han, ”är vad man ger dem som inte kan skada en igen.” Men han minns att du bad, och Adana de Sforza minns det också.",
+              effects: endOfPart([
+                { type: "legacy", key: "giovanni-1:motet:bad-om-nad" },
+                {
+                  type: "xp",
+                  reason: "mercy",
+                  source: "valet/motet",
+                  part: 1,
+                  note: "Bad om nåd för konspiratörerna inför Grundarna.",
+                },
+              ]),
             },
           },
         },

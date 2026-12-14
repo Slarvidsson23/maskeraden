@@ -1857,8 +1857,169 @@ export const INKVISITIONEN: Story = nightStory("veckan", {
   },
 });
 
+export const LARARNA_I_KARPATERNA: Story = nightStory("veckan", {
+  id: "lararna-i-karpaterna",
+  version: 1,
+  era: "1444",
+  title: "Lärarna",
+  teaser: "Ditt blod kan mer än du vet. Någon måste visa dig, och ingen visar gratis.",
+  type: "lore",
+  register: "private",
+  area: "karpaterna",
+  place: "klostret",
+  themes: [],
+  hours: 0,
+  cooldown: "once",
+  entry: "lararna",
+  nodes: {
+    lararna: {
+      id: "lararna",
+      text: "Roderigo sa det i stallet: blodet är en tunga, och den talar bara de språk man har fått lära sig. De du kan lära av den här veckan går att räkna på ena handen, och var och en av dem vill något. Japheth i klostrets källare ser genom murar. Durga Syn talar med djuren, och de svarar henne. Och Lady Dimitra, gangrelen som respekterade dig på taket, har skickat bud från Lejonet om att hon kan visa dig hur kroppen glömmer att den är människa.",
+      choices: [
+        {
+          id: "japheth",
+          label: "Gå ner till Japheth och be honom lära dig se.",
+          intent: "Lära dig Auspex av den som ser mest.",
+          outcomes: { auto: { next: "japheth" } },
+        },
+        {
+          id: "durga",
+          label: "Rid till de resandes läger och be Durga Syn lära dig djurens språk.",
+          intent: "Lära dig Animalism.",
+          outcomes: { auto: { next: "durga" } },
+        },
+        {
+          id: "dimitra",
+          label: "Möt Lady Dimitra i skogen bakom Lejonet.",
+          intent: "Lära dig Protean, kroppens glömska.",
+          outcomes: { auto: { next: "dimitra" } },
+        },
+        {
+          id: "ingen",
+          label: "Ingen av dem. Du lär dig själv, eller inte alls.",
+          intent: "Inte stå i skuld till någon.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Du sitter i trädgården och försöker själv. Blodet svarar inte. Men du står inte i skuld till någon, och det har ett värde som man först förstår efter några hundra år.",
+              effects: [{ type: "legacy", key: "giovanni-1:larde-sig-sjalv" }],
+            },
+          },
+        },
+      ],
+    },
+    japheth: {
+      id: "japheth",
+      present: ["Japheth"],
+      text: "Han sitter i mörkret som om ljuset vore en distraktion. ”Att se är inte en gåva”, säger han. ”Det är en börda man väljer. Jag kan visa dig hur man lyfter den. Men den som ser kan inte låtsas att hon inte har sett, och du måste fasta med mig i tre nätter först. Inget blod. Bara bön, eller tystnad om du inte ber.”",
+      choices: [
+        {
+          id: "fasta",
+          label: "Fasta med honom i tre nätter.",
+          intent: "Betala med hungern.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Tre nätter utan blod. Den tredje natten är hungern en annan människa i rummet, och Japheth talar med den som med en gammal bekant. Sedan lägger han handen över dina ögon, och när han tar bort den ser du honom som han är: en eld som har brunnit i sju tusen år och snart ska slockna. Du kommer aldrig att kunna sluta se det.",
+              effects: [
+                { type: "willpower", amount: -1 },
+                { type: "legacy", key: "giovanni-1:larare:disciplines.auspex" },
+                { type: "legacy", key: "giovanni-1:larare:japheth" },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Tacka nej. Tre nätter är för mycket nu.",
+          intent: "Behålla krafterna till offret.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Han nickar som om han visste. ”Synen kommer till dig ändå, en dag”, säger han. ”Då utan lärare.”",
+              effects: [{ type: "legacy", key: "giovanni-1:larare:avstod-japheth" }],
+            },
+          },
+        },
+      ],
+    },
+    durga: {
+      id: "durga",
+      present: ["Durga Syn"],
+      text: "Hon sitter vid elden med en räv i knät, och räven ser på dig utan rädsla. ”Djuren vet vad du är”, säger hon. ”De har vetat det sedan Kain. Jag kan lära dig att tala med dem så att de lyssnar. Priset är ett löfte: att du aldrig dödar ett djur som har sökt skydd hos dig.” Hon håller fram handen. Det är ett blodlöfte; du ser det på hur hennes nagel redan har rispat huden.",
+      choices: [
+        {
+          id: "lova",
+          label: "Lova, och blanda ditt blod med hennes.",
+          intent: "Ta hennes undervisning och hennes villkor.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hennes blod är kallt och gammalt och smakar av skogsbrand. Räven kommer fram och lägger nosen i din hand. Den natten hör du för första gången vad ugglorna säger om dig, och det är inte vänligt, men det är sant.",
+              effects: [
+                { type: "blood", amount: -1 },
+                { type: "legacy", key: "giovanni-1:larare:disciplines.animalism" },
+                { type: "legacy", key: "giovanni-1:larare:durga" },
+                { type: "legacy", key: "giovanni-1:lofte-till-durga" },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Säg att du inte lovar något du inte vet att du kan hålla.",
+          intent: "Inte binda dig.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon skrattar och kliar räven bakom örat. ”Ärlig”, säger hon. ”Det är sällsynt hos er sort. Kom tillbaka när du har lärt dig ljuga bättre.”",
+              effects: [{ type: "legacy", key: "giovanni-1:larare:avstod-durga" }],
+            },
+          },
+        },
+      ],
+    },
+    dimitra: {
+      id: "dimitra",
+      present: ["Lady Dimitra"],
+      text: "Hon väntar på en klippa i månskenet, i herrkläder, med en ridpiska i bältet. ”Du sprang bra på taket”, säger hon. ”Jag tycker om dem som springer bra. Jag kan lära dig att få klor, och att se i mörkret, och en dag att sjunka ner i jorden när solen kommer. Men det sitter i blodet. Du måste dricka av mig.” Hon drar upp ärmen. Det är ett steg mot ett band, och ni vet det båda.",
+      choices: [
+        {
+          id: "dricka",
+          label: "Drick av hennes handled.",
+          intent: "Betala med ett steg mot ett band.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hennes blod är vilt och salt och smakar av regn på sten. Hon håller ditt huvud mot handleden med fast hand. Efteråt springer ni genom skogen till gryningen, och någon gång under natten märker du att dina naglar har blivit något annat.",
+              effects: [
+                { type: "legacy", key: "giovanni-1:larare:disciplines.protean" },
+                { type: "legacy", key: "giovanni-1:larare:dimitra" },
+                { type: "legacy", key: "giovanni-1:drack-av-dimitra" },
+              ],
+            },
+          },
+        },
+        {
+          id: "avsta",
+          label: "Säg nej. Du har druckit nog av konspiratörerna.",
+          intent: "Inte bindas till en av dem.",
+          outcomes: {
+            auto: {
+              next: "END",
+              text: "Hon rycker på axlarna. ”Synd”, säger hon. ”Du hade blivit snabb.” Hon är borta innan du har vänt dig om.",
+              effects: [{ type: "legacy", key: "giovanni-1:larare:avstod-dimitra" }],
+            },
+          },
+        },
+      ],
+    },
+  },
+});
+
 /** Nätterna i del I, i fönstrens ordning. */
 export const KARPATERNA_NATTER: readonly Story[] = [
+  LARARNA_I_KARPATERNA,
   SISTA_DAGSLJUSET,
   SKUGGAN_AV_EN_GAST,
   FORSTA_HUNGERN,

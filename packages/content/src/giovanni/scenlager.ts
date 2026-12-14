@@ -535,6 +535,48 @@ export const PLATSER: Readonly<Record<string, Plats>> = {
       ),
     ],
   },
+  "lararna-i-karpaterna": {
+    namn: "Veckan i Karpaterna",
+    text: "Klostrets källare, de resandes eld och en klippa i månskenet bakom Lejonet. Tre platser där någon kan lära dig det ditt blod ännu inte vet.",
+  },
+  "lararna-i-rom": {
+    namn: "Lärarna i Rom",
+    text: "Ett rum utan fönster i Casa Hardestadt, ett hus med en mezuza på en spik, och katakomber där påvens gardister aldrig går.",
+  },
+  grinden: {
+    namn: "Ghettots grind",
+    text: "En grind av järn som stängs vid solnedgången på påvens order. På insidan lyktor och tysta ansikten. På utsidan den som kom för sent.",
+    lasningar: [
+      L(
+        "abilities.empathy",
+        2,
+        "Empati",
+        "De som står bakom grinden är inte rädda för gardisterna. De är rädda för vad som händer om någon av dem öppnar.",
+      ),
+    ],
+  },
+  "jocalos-erbjudande": {
+    namn: "Logen på Drury Lane",
+    text: "Röd sammet, talgljus och en publik som pratar högre än skådespelarna. Logen bredvid din har en gardin som rör sig fast det inte drar.",
+    lasningar: [
+      auspex(
+        2,
+        "Mannen i masken har ingen aura alls. Det är som att se på ett hål i luften som har lärt sig att le.",
+      ),
+    ],
+  },
+  "lararna-i-london": {
+    namn: "Lärarna i London",
+    text: "En salong i rosa och guld, en pråm i Wapping och ett bibliotek med böcker staplade till taket.",
+  },
+  "lararna-i-boston": {
+    namn: "Lärarna i Boston",
+    text: "En kyrka i North End, ett italienskt bord där ingen äter och en gränd bakom en tehandel i Chinatown.",
+  },
+  "genevras-portfolj": {
+    namn: "Portföljen",
+    text: "Svart läder, ett lås som redan är brutet, och en doft av Genevras parfym som har överlevt henne.",
+  },
   kallelsen: {
     namn: "Rom, katakomberna",
     text: "Rom 1666: palatsens fönster lysande högt uppe, och i gränderna under dem ruttnande kål och sjuka barn. Under staden ligger de döda i lager, kalk och ben, och luften där nere har inte rört sig på tusen år.",
