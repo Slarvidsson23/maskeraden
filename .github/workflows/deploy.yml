@@ -54,6 +54,12 @@ jobs:
         run: |
           scripts/seed-som-en-sats.sh /tmp/seed.sql
           supabase db query --remote --yes -f /tmp/seed.sql
+      # Spelledningens administratörer: bara kontrollsumman (sha256) av e-postadressen står här, aldrig adressen.
+      # Kontot får rollen nu om det finns, annars när det skapas (staff_invite).
+      - if: inputs.what != 'funktioner'
+        run: >-
+          supabase db query --remote --yes
+          "select public.invite_staff('3ab67339904298a4604476b4e14886be47fb26dd40d2ad6e1c45a9ee01b7ced3', 'admin')"
       - if: inputs.what != 'migrationer'
         run: supabase functions deploy --use-api --yes
       # Nattens arbetare: databasens cron väcker functions/night när rutiner och spårupptäckt väntar.

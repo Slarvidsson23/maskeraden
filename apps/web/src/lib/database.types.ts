@@ -3311,6 +3311,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"staff_invite": {
+                  Row: {
+                    "created_at": string,"email_sha256": string,"role": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email_sha256": string,"role": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email_sha256"?: string,"role"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"staff_resolution": {
                   Row: {
                     "kind": string,"note": string,"ref_id": string,"resolved_at": string,"resolved_by": string
@@ -4064,6 +4078,9 @@ isOneToOne: false
 "dossier_learn":
 { Args: { "p_body": string,"p_character": string,"p_field": string,"p_gives": string,"p_hours": number,"p_npc": string,"p_secret_key": string,"p_value": number }; Returns: undefined
                            },
+"email_sha256":
+{ Args: { "p_email": string }; Returns: string
+                           },
 "emit":
 { Args: { "p_channel"?: string,"p_event": number,"p_params": Json,"p_recipient": string,"p_scene": string,"p_shown"?: (string)[],"p_template": string }; Returns: string
                            },
@@ -4238,6 +4255,9 @@ isOneToOne: false
                            },
 "intrigue_draw":
 { Args: { "p_character": string,"p_draw": Json }; Returns: Json
+                           },
+"invite_staff":
+{ Args: { "p_email_sha256": string,"p_role": string }; Returns: undefined
                            },
 "invite_to_scene":
 { Args: { "p_character": string,"p_persona": string,"p_scene": string }; Returns: undefined

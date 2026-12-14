@@ -2970,3 +2970,34 @@ button.mk-card:hover,
 .utv-nod {
   padding: 12px 16px;
 }
+
+/* Läsrutan får luft över och under texten, inte bara på sidorna (14 december). */
+.scen-sidan.story-card {
+  padding: 28px 28px 32px;
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 640px) {
+  .scen-sidan.story-card {
+    padding: 20px 16px 24px;
+  }
+}
+/* Det som hände står överst på nästa sida i scenen, före den nya texten. */
+.scen-sidan > .result-card {
+  margin: 0 0 8px;
+}
+.tva-steg-qr {
+  background: #fff;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+}
+.tva-steg-kod {
+  min-height: 40px;
+  width: 10ch;
+  font: 500 20px/1 var(--font-mono);
+  letter-spacing: 0.2em;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+}
