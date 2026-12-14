@@ -3697,14 +3697,14 @@ isOneToOne: false
                   ]
                 },"xp_ledger": {
                   Row: {
-                    "amount": number,"chapter_id": string | null,"character_id": string,"created_at": string,"id": string,"note": string,"type": string
+                    "amount": number,"chapter_id": string | null,"character_id": string,"created_at": string,"id": string,"note": string,"part": number | null,"source": string | null,"type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"chapter_id"?: string | null,"character_id": string,"created_at"?: string,"id"?: string,"note"?: string,"type": string
+                    "amount": number,"chapter_id"?: string | null,"character_id": string,"created_at"?: string,"id"?: string,"note"?: string,"part"?: number | null,"source"?: string | null,"type": string
                   }
                   Update: {
-                    "amount"?: number,"chapter_id"?: string | null,"character_id"?: string,"created_at"?: string,"id"?: string,"note"?: string,"type"?: string
+                    "amount"?: number,"chapter_id"?: string | null,"character_id"?: string,"created_at"?: string,"id"?: string,"note"?: string,"part"?: number | null,"source"?: string | null,"type"?: string
                   }
                   Relationships: [
                     {
@@ -3786,6 +3786,9 @@ isOneToOne: false
 "apply_story_effects_fore_arv":
 { Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
                            },
+"apply_story_effects_fore_erfarenhet":
+{ Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
+                           },
 "apply_story_effects_fore_forvandlingen":
 { Args: { "p_area_slug": string,"p_blood_max": number,"p_character": string,"p_effects": Json,"p_source": string,"p_title": string }; Returns: Json
                            },
@@ -3808,6 +3811,9 @@ isOneToOne: false
 { Args: { "p_kind": string }; Returns: {
               "capital": number,"influence": number,"intel": number,"sphere": string
             }[]
+                           },
+"award_chronicle_xp":
+{ Args: { "p_character": string,"p_note": string,"p_part": number,"p_reason": string,"p_source": string }; Returns: number
                            },
 "backfill_harpies":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -3930,6 +3936,11 @@ isOneToOne: false
                            },
 "chronicle_modules":
 { Args: { "p_chronicle": string }; Returns: Json
+                           },
+"chronicle_xp_rule":
+{ Args: { "p_reason": string }; Returns: {
+              "amount": number,"per_part": number
+            }[]
                            },
 "city_hour":
 { Args: { "p_at"?: string }; Returns: number
@@ -4341,6 +4352,9 @@ isOneToOne: false
 { Args: { "p_character": string }; Returns: {
               "deadline": string,"id": string,"level": string,"limits": string,"my_role": string,"other_label": string,"other_persona_id": string,"proposed_by": string,"request": string,"response": string,"secret": boolean,"status": string,"terms": string,"transferable": boolean,"trigger_text": string,"updated_at": string,"witness_label": string,"witness_status": string
             }[]
+                           },
+"my_chronicle_xp":
+{ Args: { "p_character": string }; Returns: Json
                            },
 "my_chronicles":
 { Args: Record<PropertyKey, never>; Returns: string[]
